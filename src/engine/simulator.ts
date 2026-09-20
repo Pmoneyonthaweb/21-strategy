@@ -27,11 +27,17 @@ import {
 } from './compactGame';
 import { chooseMoveFast } from './strategyEngineFast';
 import { chooseMoveExpectimax } from './strategyEngineExpectimax';
+import { chooseMoveValueD1, chooseMoveValueGreedy, loadValueModel, type ValueModelData } from './valueModel';
+import { createSearchV2, DEFAULT_SIM_SEARCH, type SearchConfig } from './strategyEngineV2';
 import { applyCard, createInitialState } from './gameEngine';
 import { recommendMove, type RecommendOptions } from './strategyEngine';
 
-/** 'expectimax-live' = iterative deepening + root pruning exactly as the live UI (minus the time cap). */
-export type PolicyId = 'fast' | 'expectimax' | 'expectimax-live' | 'greedy' | 'random';
+/**
+ * 'expectimax-live' = iterative deepening + root pruning exactly as the V1 live UI (minus the time cap).
+ * 'value-greedy'    = one-ply greedy over a learned value model (needs SimConfig.model).
+ * 'value-search'    = the V2 search (expectimax over the value model, fixed depth schedule; needs model).
+ */
+export type PolicyId = 'fast' | 'expectimax' | 'expectimax-live' | 'greedy' | 'random' | 'value-greedy' | 'value-d1' | 'value-search';
 
 export interface SimConfig {
   readonly games: number;
@@ -39,6 +45,10 @@ export interface SimConfig {
   readonly policy: PolicyId;
   readonly weights?: StrategyWeights;
   readonly rules?: GameRules;
+  /** Learned value model for the value-* policies. */
+  readonly model?: ValueModelData;
+  /** value-search: search configuration (depth schedule / node budget). */
+  readonly search?: SearchConfig;
   /** Expectimax depth (fixed, no time limit – reproducible). */
   readonly depth?: number;
   /** First game index (for splitting a run across workers). */
@@ -89,7 +99,14 @@ export type Chooser = (s: CompactState, r: number) => number;
 
 const RANDOM_BUF = new Int32Array(64);
 
-export function makeChooser(policy: PolicyId, ctx: EvalContext, depth = 2, rng: () => number = Math.random): Chooser {
+export function makeChooser(
+  policy: PolicyId,
+  ctx: EvalContext,
+  depth = 2,
+  rng: () => number = Math.random,
+  model?: ValueModelData,
+  search?: SearchConfig,
+): Chooser {
   switch (policy) {
     case 'fast':
       return (s, r) => chooseMoveFast(s, r, ctx);
@@ -97,6 +114,21 @@ export function makeChooser(policy: PolicyId, ctx: EvalContext, depth = 2, rng: 
       return (s, r) => chooseMoveExpectimax(s, r, ctx, depth);
     case 'expectimax-live':
       return (s, r) => chooseMoveExpectimax(s, r, ctx, depth, true);
+    case 'value-greedy': {
+      if (!model) throw new Error('value-greedy needs a value model');
+      const vm = loadValueModel(model);
+      return (s, r) => chooseMoveValueGreedy(s, r, vm, ctx.cr);
+    }
+    case 'value-d1': {
+      if (!model) throw new Error('value-d1 needs a value model');
+      const vm = loadValueModel(model);
+      return (s, r) => chooseMoveValueD1(s, r, vm, ctx.cr);
+    }
+    case 'value-search': {
+      if (!model) throw new Error('value-search needs a value model');
+      const searcher = createSearchV2(loadValueModel(model), ctx.cr, search ?? DEFAULT_SIM_SEARCH);
+      return (s, r) => searcher.chooseForSimulation(s, r);
+    }
     case 'random':
       // Uniformly random plain play (never Holds) – a floor baseline.
       return (s, r) => {
@@ -502,7 +534,7 @@ export function runSimulation(
   // The policy's own randomness (only the 'random' baseline uses it) is also derived per game
   // index, so a run split across workers gives exactly the same result as a single-threaded one.
   let policyRng: () => number = Math.random;
-  const choose = makeChooser(config.policy, ctx, config.depth ?? 2, () => policyRng());
+  const choose = makeChooser(config.policy, ctx, config.depth ?? 2, () => policyRng(), config.model, config.search);
   const s = createCompactState(rules.columnCount);
   const acc = newAccumulator(config.keepRecords ? config.games : 0);
   const start = now();

@@ -1,0 +1,365 @@
+/**
+ * Feature extraction for the learned value function V(state).
+ *
+ * Every feature is computed from the compact state (column codes, exact
+ * remaining deck, Holds, busts, streak, cards remaining) and is invariant to
+ * column order. Allocation-free and tight: it runs at every search leaf.
+ *
+ * Groups:
+ *   resources   – cards remaining, lives, Holds, streak (with interactions)
+ *   banked      – points already banked (only used by non-linear profiles)
+ *   deck        – exact remaining-rank densities
+ *   board shape – column totals (hard/soft bins), card counts, empties,
+ *                 lone Aces, 7-pairs, five-card readiness
+ *   next card   – for every remaining rank weighted by its exact probability:
+ *                 safe landings, scoring, bust, stuck, premium hands
+ *   chain       – P(score next) and P(score next two in a row), expected points
+ *
+ * The value model is piecewise-linear over PHASE buckets of cards remaining,
+ * which captures how all of these change meaning as the deck runs out.
+ */
+import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, NUM_RANKS } from './columnTable';
+import { SEVEN, TEN } from './cards';
+import type { CompactRules } from './compactGame';
+
+export const FEATURE_NAMES: readonly string[] = [
+  // resources
+  'bias',
+  'nFrac',
+  'nFrac2',
+  'busts0',
+  'busts1',
+  'busts2',
+  'busts0_x_n',
+  'busts1_x_n',
+  'busts2_x_n',
+  'holds1plus',
+  'holds2',
+  'holds1plus_x_n',
+  'holds2_x_n',
+  'streak',
+  'streak_x_n',
+  // banked (non-linear profiles only)
+  'banked',
+  'banked2',
+  'banked_ge_5k',
+  'banked_ge_7k',
+  'banked_ge_8k',
+  'banked_ge_9k',
+  // deck densities (A..T)
+  'dens_A',
+  'dens_2',
+  'dens_3',
+  'dens_4',
+  'dens_5',
+  'dens_6',
+  'dens_7',
+  'dens_8',
+  'dens_9',
+  'dens_T',
+  'dens_low',
+  // board shape
+  'empties',
+  'empties_x_n',
+  'hard_2',
+  'hard_3',
+  'hard_4',
+  'hard_5',
+  'hard_6',
+  'hard_7',
+  'hard_8',
+  'hard_9',
+  'hard_10',
+  'hard_11',
+  'hard_12',
+  'hard_13',
+  'hard_14',
+  'hard_15',
+  'hard_16',
+  'hard_17',
+  'hard_18',
+  'hard_19',
+  'hard_20',
+  'soft_11',
+  'soft_12',
+  'soft_13',
+  'soft_14',
+  'soft_15',
+  'soft_16',
+  'soft_17',
+  'soft_18',
+  'soft_19',
+  'soft_20',
+  'cols_1card',
+  'cols_2cards',
+  'cols_3cards',
+  'cols_4cards',
+  'loneAce_x_tenDensity',
+  'sevenPair_x_sevenDensity',
+  'singleSeven_sevensLeft',
+  'fourCard_safeProb',
+  'fourCard_five21Prob',
+  'threeCard_twoFitProb',
+  // next card
+  'p_stuck',
+  'p_fragile',
+  'e_safeLandings',
+  'p_score',
+  'e_bestPoints',
+  'e_extraPoints',
+  'p_premium',
+  'e_dangerCols',
+  'n_dangerCols',
+  'p_forcedHold',
+  'p_forcedBust',
+  // chain
+  'p_chain2',
+  'e_points2',
+];
+export const NF = FEATURE_NAMES.length;
+
+const I = Object.fromEntries(FEATURE_NAMES.map((name, i) => [name, i])) as Record<string, number>;
+const HARD0 = I['hard_2']! - 2;
+const SOFT0 = I['soft_11']! - 11;
+const DENS0 = I['dens_A']!;
+const COLS0 = I['cols_1card']! - 1;
+
+/** Cards-remaining phase buckets (upper bounds, inclusive). */
+export const PHASE_BOUNDS: readonly number[] = [6, 12, 20, 30, 40, 52];
+export const NUM_PHASES = PHASE_BOUNDS.length;
+
+export function phaseOf(n: number): number {
+  for (let i = 0; i < PHASE_BOUNDS.length; i++) if (n <= PHASE_BOUNDS[i]!) return i;
+  return PHASE_BOUNDS.length - 1;
+}
+
+const safeCount = new Int32Array(NUM_RANKS);
+const bestPts = new Float64Array(NUM_RANKS);
+const sumPts = new Float64Array(NUM_RANKS);
+const bestCol = new Int32Array(NUM_RANKS);
+const scratchCols = new Int32Array(8);
+
+/**
+ * Fill `out` (length NF) with the features of a chance-node state (before the
+ * next card is drawn). `banked` is only written when `useBanked` is set.
+ */
+export function extractFeatures(
+  cols: Int32Array,
+  deck: Int32Array,
+  n: number,
+  holds: number,
+  busts: number,
+  streak: number,
+  banked: number,
+  useBanked: boolean,
+  cr: CompactRules,
+  out: Float64Array,
+): void {
+  out.fill(0);
+  const T = cr.table;
+  const invN = n > 0 ? 1 / n : 0;
+  const nFrac = n / cr.deckSize;
+
+  out[0] = 1;
+  out[1] = nFrac;
+  out[2] = nFrac * nFrac;
+  const b = Math.min(2, busts);
+  out[3 + b] = 1;
+  out[6 + b] = nFrac;
+  if (holds >= 1) {
+    out[9] = 1;
+    out[11] = nFrac;
+  }
+  if (holds >= 2) {
+    out[10] = 1;
+    out[12] = nFrac;
+  }
+  const st = Math.min(streak, 6);
+  out[13] = st;
+  out[14] = st * nFrac;
+  if (useBanked) {
+    const bk = banked / 10000;
+    out[15] = bk;
+    out[16] = bk * bk;
+    if (banked >= 5000) out[17] = 1;
+    if (banked >= 7000) out[18] = 1;
+    if (banked >= 8000) out[19] = 1;
+    if (banked >= 9000) out[20] = 1;
+  }
+
+  let low = 0;
+  for (let r = 0; r < NUM_RANKS; r++) {
+    const d = deck[r]! * invN;
+    out[DENS0 + r] = d;
+    if (r <= 5) low += d;
+  }
+  out[DENS0 + 10] = low;
+  const tenDensity = deck[TEN]! * invN;
+  const sevenDensity = deck[SEVEN]! * invN;
+
+  for (let r = 0; r < NUM_RANKS; r++) {
+    safeCount[r] = 0;
+    bestPts[r] = 0;
+    sumPts[r] = 0;
+    bestCol[r] = -1;
+  }
+
+  let empties = 0;
+  let eDanger = 0;
+  let nDanger = 0;
+  const nc = cols.length;
+  for (let c = 0; c < nc; c++) {
+    const code = cols[c]!;
+    if (code === 0) {
+      empties++;
+      continue;
+    }
+    const total = T.total[code]!;
+    const cnt = T.count[code]!;
+    const soft = T.soft[code] === 1;
+    if (soft) out[SOFT0 + Math.min(20, Math.max(11, total))]! += 1;
+    else out[HARD0 + Math.min(20, Math.max(2, total))]! += 1;
+    if (cnt >= 1 && cnt <= 4) out[COLS0 + cnt]! += 1;
+
+    const base = code * NUM_RANKS;
+    let safeW = 0;
+    let bustW = 0;
+    for (let r = 0; r < NUM_RANKS; r++) {
+      const k = deck[r]!;
+      if (k === 0) continue;
+      const f = T.flags[base + r]!;
+      if (f & F_BUST) {
+        bustW += k;
+        continue;
+      }
+      safeCount[r]!++;
+      safeW += k;
+      const p = T.points[base + r]!;
+      if (p > 0) {
+        const pb = cr.streakActive ? p + cr.streakFn({ streak: streak + 1, basePoints: p, scores: cr.scoreTypes[base + r]! }) : p;
+        sumPts[r]! += pb;
+        if (pb > bestPts[r]!) {
+          bestPts[r] = pb;
+          bestCol[r] = c;
+        }
+      }
+    }
+    const pBust = bustW * invN;
+    eDanger += pBust;
+    if (pBust > 0.5) nDanger++;
+    const pSafe = safeW * invN;
+
+    if (cnt === 1 && soft) {
+      out[I['loneAce_x_tenDensity']!]! += tenDensity;
+    } else if (T.allSevens[code] === 1) {
+      if (cnt === 2) out[I['sevenPair_x_sevenDensity']!]! += sevenDensity;
+      else if (cnt === 1 && deck[SEVEN]! >= 2) out[I['singleSeven_sevensLeft']!]! += 1;
+    }
+
+    if (cnt === 4) {
+      out[I['fourCard_safeProb']!]! += pSafe;
+      // P(next card makes exactly 21) for this 4-card column.
+      let w21 = 0;
+      for (let r = 0; r < NUM_RANKS; r++) {
+        const k = deck[r]!;
+        if (k === 0) continue;
+        if (T.flags[base + r]! & F_T521) w21 += k;
+      }
+      out[I['fourCard_five21Prob']!]! += w21 * invN;
+    } else if (cnt === 3 && n > 1) {
+      let p2 = 0;
+      for (let r = 0; r < NUM_RANKS; r++) {
+        const k = deck[r]!;
+        if (k === 0) continue;
+        const i1 = base + r;
+        if (T.flags[i1]! & F_BUST) continue;
+        const nextCode = T.next[i1]!;
+        if (nextCode === 0) continue;
+        const b2 = nextCode * NUM_RANKS;
+        let s2 = 0;
+        for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+          const k2 = r2 === r ? deck[r2]! - 1 : deck[r2]!;
+          if (k2 <= 0) continue;
+          if (!(T.flags[b2 + r2]! & F_BUST)) s2 += k2;
+        }
+        p2 += k * s2;
+      }
+      out[I['threeCard_twoFitProb']!]! += (p2 * invN) / (n - 1);
+    }
+  }
+  out[I['empties']!] = empties;
+  out[I['empties_x_n']!] = empties * nFrac;
+  out[I['e_dangerCols']!] = eDanger;
+  out[I['n_dangerCols']!] = nDanger;
+
+  // Next-card aggregates.
+  let stuck = 0;
+  let fragile = 0;
+  let safeLand = 0;
+  let pScore = 0;
+  let eBest = 0;
+  let eExtra = 0;
+  let pPremium = 0;
+  for (let r = 0; r < NUM_RANKS; r++) {
+    const k = deck[r]!;
+    if (k === 0) continue;
+    const kk = safeCount[r]! + empties;
+    if (kk === 0) stuck += k;
+    else if (kk === 1) fragile += k;
+    safeLand += k * kk;
+    if (bestPts[r]! > 0) {
+      pScore += k;
+      eBest += k * bestPts[r]!;
+      eExtra += k * (sumPts[r]! - bestPts[r]!);
+      // premium = five-card / five-card-21 / three 7s available for this rank
+      const bc = bestCol[r]!;
+      const f = T.flags[cols[bc]! * NUM_RANKS + r]!;
+      if (f & (F_T5 | F_T521 | F_T777)) pPremium += k;
+    }
+  }
+  out[I['p_stuck']!] = stuck * invN;
+  out[I['p_fragile']!] = fragile * invN;
+  out[I['e_safeLandings']!] = (safeLand * invN) / 4;
+  out[I['p_score']!] = pScore * invN;
+  out[I['e_bestPoints']!] = eBest * invN;
+  out[I['e_extraPoints']!] = eExtra * invN;
+  out[I['p_premium']!] = pPremium * invN;
+  out[I['p_forcedHold']!] = holds > 0 ? stuck * invN : 0;
+  out[I['p_forcedBust']!] = holds > 0 ? 0 : stuck * invN;
+
+  // Chain: score now (best column) AND the following card can score on the resulting board.
+  if (n >= 2) {
+    let chain2 = 0;
+    let pts2 = 0;
+    const inv2 = 1 / (n - 1);
+    for (let r = 0; r < NUM_RANKS; r++) {
+      const k = deck[r]!;
+      if (k === 0 || bestPts[r]! <= 0) continue;
+      const bc = bestCol[r]!;
+      for (let c = 0; c < nc; c++) scratchCols[c] = cols[c]!;
+      const i1 = cols[bc]! * NUM_RANKS + r;
+      scratchCols[bc] = T.flags[i1]! & F_CLEARS ? 0 : T.next[i1]!;
+      let w = 0;
+      let wp = 0;
+      for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+        const k2 = r2 === r ? deck[r2]! - 1 : deck[r2]!;
+        if (k2 <= 0) continue;
+        let best2 = 0;
+        for (let c = 0; c < nc; c++) {
+          const j = scratchCols[c]! * NUM_RANKS + r2;
+          if (T.flags[j]! & F_BUST) continue;
+          const p = T.points[j]!;
+          if (p > best2) best2 = p;
+        }
+        if (best2 > 0) {
+          w += k2;
+          wp += k2 * best2;
+        }
+      }
+      chain2 += k * w * inv2;
+      pts2 += k * (bestPts[r]! + wp * inv2);
+    }
+    out[I['p_chain2']!] = chain2 * invN;
+    out[I['e_points2']!] = pts2 * invN;
+  }
+}

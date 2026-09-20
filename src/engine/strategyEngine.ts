@@ -35,12 +35,17 @@ import { makeEvalContext, stuckProbability, TERM, TERM_COUNT, TERM_KEYS, TERM_LA
 import { evalMoveInPlace, newMoveEvalInfo, type MoveEvalInfo } from './strategyEngineFast';
 import { searchExpectimax, type InnerHoldPolicy } from './strategyEngineExpectimax';
 import { scoreTypeLabel } from './scoringEngine';
+import { recommendMoveV2 } from './strategyEngineV2Live';
+import type { ValueModelData } from './valueModel';
 
 /** Hard budget for the optional deep search (ms). */
 export const MAX_DECISION_TIME_MS = 35;
 
 export interface RecommendOptions {
   readonly engine?: EngineId;
+  /** engine 'v2': the learned value model to search over. */
+  readonly model?: ValueModelData;
+  readonly engineLabel?: string;
   readonly weights?: StrategyWeights;
   readonly rules?: GameRules;
   /** Expectimax time budget in ms (default MAX_DECISION_TIME_MS). */
@@ -192,6 +197,15 @@ function buildReasons(
  * Throws only if the card is not available (callers validate first).
  */
 export function recommendMove(state: GameState, incomingCard: Rank, options: RecommendOptions = {}): Recommendation {
+  if (options.engine === 'v2') {
+    if (!options.model) throw new Error('engine "v2" needs a value model');
+    return recommendMoveV2(state, incomingCard, {
+      model: options.model,
+      rules: options.rules,
+      timeBudgetMs: options.timeBudgetMs,
+      engineLabel: options.engineLabel,
+    });
+  }
   const t0 = now();
   const rules = options.rules ?? GAME_RULES;
   const weights = options.weights ?? STRATEGY_WEIGHTS;

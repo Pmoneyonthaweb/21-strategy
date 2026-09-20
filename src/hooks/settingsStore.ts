@@ -6,8 +6,11 @@ import { useSyncExternalStore } from 'react';
 import type { EngineId } from '../types/game';
 import { parseWeights, type StrategyWeights } from '../config/strategyWeights';
 import { MAX_DECISION_TIME_MS } from '../engine/strategyEngine';
+import { availableModes, DEFAULT_STRATEGY_MODE, type StrategyMode } from '../config/liveStrategies';
 
 export interface AppSettings {
+  /** Live strategy mode (CLASSIC = V1 engine controlled by `engine`; others = learned V2 models). */
+  readonly strategyMode: StrategyMode;
   readonly engine: EngineId;
   readonly showExplanation: boolean;
   readonly showDeck: boolean;
@@ -23,6 +26,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  strategyMode: DEFAULT_STRATEGY_MODE,
   engine: 'expectimax',
   showExplanation: true,
   showDeck: true,
@@ -45,6 +49,7 @@ function load(): AppSettings {
     const merged: AppSettings = { ...DEFAULT_SETTINGS, ...parsed };
     return {
       ...merged,
+      strategyMode: availableModes().includes(merged.strategyMode) ? merged.strategyMode : DEFAULT_STRATEGY_MODE,
       engine: merged.engine === 'fast' ? 'fast' : 'expectimax',
       customWeights: merged.customWeights ? parseWeights(merged.customWeights) : null,
     };

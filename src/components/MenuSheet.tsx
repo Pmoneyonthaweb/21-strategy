@@ -1,9 +1,10 @@
 import { memo, type ReactNode } from 'react';
 import { RULE_ASSUMPTIONS } from '../config/gameRules';
+import { DEFAULT_STRATEGY_MODE, LIVE_STRATEGIES, liveModelFor, type StrategyMode } from '../config/liveStrategies';
 import { settingsStore, useSettings } from '../hooks/settingsStore';
 import { gameStore } from '../hooks/gameStore';
 
-export type View = 'play' | 'lab' | 'replay';
+export type View = 'play' | 'lab' | 'replay' | 'results';
 
 function Toggle({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
@@ -39,7 +40,7 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
         </div>
 
         <nav className="menu__nav">
-          {(['play', 'lab', 'replay'] as const).map((v) => (
+          {(['play', 'lab', 'replay', 'results'] as const).map((v) => (
             <button
               key={v}
               type="button"
@@ -49,7 +50,7 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
                 onClose();
               }}
             >
-              {v === 'play' ? 'Play' : v === 'lab' ? 'Simulation Lab' : 'Replay'}
+              {v === 'play' ? 'Play' : v === 'lab' ? 'Simulation Lab' : v === 'replay' ? 'Replay' : 'Results'}
             </button>
           ))}
         </nav>
@@ -87,8 +88,44 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
           <Toggle label="3-minute practice timer" value={s.practiceTimer} onChange={(v) => settingsStore.set({ practiceTimer: v })} />
         </Section>
 
-        <Section title="Strategy">
-          <div className="seg" role="radiogroup" aria-label="Strategy engine">
+        <Section title="Strategy mode">
+          <div className="seg seg--modes" role="radiogroup" aria-label="Strategy mode">
+            {(Object.keys(LIVE_STRATEGIES) as StrategyMode[]).map((mode) => {
+              const ls = LIVE_STRATEGIES[mode];
+              const model = mode === 'CLASSIC' ? null : liveModelFor(mode);
+              const available = mode === 'CLASSIC' || model !== null;
+              const sim = ls.sim;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  className={s.strategyMode === mode ? 'is-on' : ''}
+                  disabled={!available}
+                  title={ls.description}
+                  onClick={() => settingsStore.set({ strategyMode: mode })}
+                >
+                  {ls.label}
+                  {mode === DEFAULT_STRATEGY_MODE && <em className="seg__tag">default</em>}
+                  <small>
+                    {!available
+                      ? 'no model yet'
+                      : sim
+                        ? `sim avg ${Math.round(sim.mean).toLocaleString('en-US')} · ≥8k ${(sim.atLeast8k * 100).toFixed(0)}%`
+                        : model?.searchValidation
+                          ? `val avg ${Math.round(model.searchValidation.meanScore).toLocaleString('en-US')}`
+                          : model
+                            ? `model ${model.name}`
+                            : ''}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+          <p className="menu__note">{LIVE_STRATEGIES[s.strategyMode].description}. All EV numbers shown are estimates.</p>
+        </Section>
+
+        <Section title="Classic engine (V1)">
+          <div className="seg" role="radiogroup" aria-label="Classic engine">
             <button type="button" className={s.engine === 'fast' ? 'is-on' : ''} onClick={() => settingsStore.set({ engine: 'fast' })}>
               Fast
               <small>heuristic · &lt;0.1ms</small>

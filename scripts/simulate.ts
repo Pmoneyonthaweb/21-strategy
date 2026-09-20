@@ -19,6 +19,7 @@ import { execSync } from 'node:child_process';
 import {
   finalizeStats,
   mergeAccumulators,
+  RECORD_FIELDS,
   RECORD_SIZE,
   runSimulation,
   type PolicyId,
@@ -29,8 +30,11 @@ import { parseWeights, STRATEGY_WEIGHTS, type StrategyWeights } from '../src/con
 import { GAME_RULES, withRules, type GameRules, type StackingMode, type StreakRuleId, STREAK_RULES } from '../src/config/gameRules';
 import { deckSetByName } from '../src/training/seeds';
 import { formatStats } from '../src/training/report';
+import { modelByName, STRATEGY_MODELS } from '../src/strategies/index';
+import { DEFAULT_SIM_SEARCH, type SearchConfig } from '../src/engine/strategyEngineV2';
 
 interface Job {
+  kind: 'sim';
   config: Omit<SimConfig, 'weights' | 'rules'> & { weights?: StrategyWeights; rules?: GameRules };
 }
 
@@ -46,7 +50,7 @@ export async function runParallel(config: SimConfig, threads = Math.max(1, avail
     const start = (config.startIndex ?? 0) + t * per;
     const games = Math.min(per, config.games - t * per);
     if (games <= 0) break;
-    const job: Job = { config: { ...config, startIndex: start, games } };
+    const job: Job = { kind: 'sim', config: { ...config, startIndex: start, games } };
     jobs.push(
       new Promise((resolve, reject) => {
         const w = new Worker(fileURLToPath(import.meta.url), { workerData: job, execArgv: ['--import', 'tsx'] });
@@ -77,7 +81,7 @@ export function gitCommit(): string {
   }
 }
 
-if (!isMainThread && parentPort) {
+if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === 'sim') {
   const job = workerData as Job;
   parentPort.postMessage(runSimulation(job.config));
 } else if (isMainThread && process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -93,12 +97,17 @@ if (!isMainThread && parentPort) {
   const weights = wfile ? parseWeights(JSON.parse(readFileSync(wfile, 'utf8'))) : STRATEGY_WEIGHTS;
   const rules = rulesFromArgs();
   const out = arg('out');
+  const modelName = arg('model');
+  const model = modelName ? modelByName(modelName) : undefined;
+  if (policy.startsWith('value') && !model) throw new Error(`--model <name> is required for policy ${policy} (available: ${Object.keys(STRATEGY_MODELS).join(', ')})`);
+  const nodes = Number(arg('nodes', String(DEFAULT_SIM_SEARCH.nodeBudget)));
+  const search: SearchConfig = { ...DEFAULT_SIM_SEARCH, nodeBudget: nodes, endgameExactMaxCards: Number(arg('exact', String(DEFAULT_SIM_SEARCH.endgameExactMaxCards))) };
   const t0 = performance.now();
-  const acc = await runParallel({ games, policy, depth, seed, startIndex, weights, rules, keepRecords: !!arg('records') || !!out }, threads);
+  const acc = await runParallel({ games, policy, depth, seed, startIndex, weights, rules, model, search, keepRecords: !!arg('records') || !!out }, threads);
   const wall = performance.now() - t0;
   const s = finalizeStats(acc);
   console.log(
-    `\nPolicy: ${policy}${policy.startsWith('expectimax') ? ` (depth ${depth})` : ''}   set: ${setName.toUpperCase()} (seed ${seed}, decks ${startIndex}…${startIndex + games - 1})   threads: ${threads}` +
+    `\nPolicy: ${policy}${policy.startsWith('expectimax') ? ` (depth ${depth})` : ''}${model ? ` · model ${model.name}` : ''}${policy === 'value-search' ? ` · node budget ${nodes} · exact ≤${search.endgameExactMaxCards}` : ''}   set: ${setName.toUpperCase()} (seed ${seed}, decks ${startIndex}…${startIndex + games - 1})   threads: ${threads}` +
       `${rules !== GAME_RULES ? `   rules: streak=${rules.streakFormula} stacking=${rules.stacking.mode}` : ''}`,
   );
   console.log(`Wall time: ${(wall / 1000).toFixed(2)}s   (${((s.games * 1000) / wall).toFixed(0)} games/s, ${((acc.decisions * 1000) / wall).toFixed(0)} decisions/s)`);
@@ -109,11 +118,26 @@ if (!isMainThread && parentPort) {
     const payload = {
       generatedAt: new Date().toISOString(),
       commit: gitCommit(),
-      config: { policy, depth, set: setName.toUpperCase(), seed, startIndex, games, weights: wfile ?? 'built-in', streakFormula: rules.streakFormula, stacking: rules.stacking.mode },
+      config: {
+        policy,
+        depth,
+        model: modelName ?? null,
+        nodeBudget: policy === 'value-search' ? nodes : null,
+        set: setName.toUpperCase(),
+        seed,
+        startIndex,
+        games,
+        weights: wfile ?? 'built-in',
+        streakFormula: rules.streakFormula,
+        stacking: rules.stacking.mode,
+      },
       wallSeconds: wall / 1000,
       stats: s,
       /** Per-game scores (for paired comparisons and top/bottom analysis). */
       scores: acc.records ? Array.from({ length: acc.games }, (_, i) => acc.records![i * RECORD_SIZE]!) : undefined,
+      /** Full per-game records (RECORD_FIELDS) when --records is given. */
+      recordFields: arg('records') ? RECORD_FIELDS : undefined,
+      records: arg('records') && acc.records ? Array.from(acc.records.subarray(0, acc.games * RECORD_SIZE)) : undefined,
     };
     writeFileSync(out, JSON.stringify(payload));
     console.log(`\nSaved → ${out}`);

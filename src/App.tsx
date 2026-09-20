@@ -15,6 +15,7 @@ import { GameOverSheet, TimerSummarySheet } from './components/Overlays';
 import { MenuSheet, type View } from './components/MenuSheet';
 import { ReplayView } from './components/ReplayView';
 import { SimulationLab } from './components/SimulationLab';
+import { ResultsTracker } from './components/ResultsTracker';
 
 export function App() {
   const snap = useGameSnapshot();
@@ -73,6 +74,13 @@ export function App() {
     return (
       <div className="page">
         <ReplayView history={game.actionHistory} title="Current game – replay" onBack={() => setView('play')} />
+      </div>
+    );
+  }
+  if (view === 'results') {
+    return (
+      <div className="page">
+        <ResultsTracker onBack={() => setView('play')} />
       </div>
     );
   }

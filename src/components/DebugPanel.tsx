@@ -66,9 +66,20 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
       ) : (
         <>
           <div className="debug__meta">
-            Card <b>{rankLabel(rec.incomingCard)}</b> · engine <b>{rec.engine}</b>
+            Card <b>{rankLabel(rec.incomingCard)}</b> · engine <b>{rec.search ? rec.search.engineLabel : rec.engine}</b>
             {rec.engine === 'expectimax' && ` (depth ${rec.depth}${rec.fellBack ? ', fell back to fast' : ''})`} · confidence{' '}
             {(rec.confidence * 100).toFixed(0)}%
+            {rec.search && (
+              <span className="debug__search">
+                {' '}
+                · search depth <b>{rec.search.depth}</b>
+                {rec.search.exact ? ' (exact)' : ''} · nodes <b>{rec.search.nodes.toLocaleString('en-US')}</b> · cache hit{' '}
+                <b>{(rec.search.ttHitRate * 100).toFixed(0)}%</b> · leaf evals {rec.search.leafEvals.toLocaleString('en-US')} · time{' '}
+                <b>{rec.search.timeMs.toFixed(1)}ms</b>
+                {rec.search.timedOut ? ' (budget hit)' : ''} · {rec.search.valueUnits === 'score' ? 'expected final score' : 'expected utility'}{' '}
+                <b>{f0(rec.value)}</b> (est.)
+              </span>
+            )}
             <button type="button" className="debug__deep" disabled={deep.status === 'running' || !stateBefore} onClick={runDeep}>
               {deep.status === 'running' ? 'Simulating 4,000 × each…' : 'Deep check (Monte Carlo)'}
             </button>
@@ -77,7 +88,7 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
             <thead>
               <tr>
                 <th>Move</th>
-                <th>Eval</th>
+                <th>{rec.search ? (rec.search.valueUnits === 'score' ? 'EV final (est.)' : 'EU (est.)') : 'Eval'}</th>
                 <th>Δ</th>
                 <th>Now</th>
                 {deep.status === 'done' && <th>MC mean</th>}

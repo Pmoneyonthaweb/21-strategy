@@ -30,6 +30,7 @@ import type { CardMove } from '../types/game';
 import { cosmeticFace, createRng, shuffledDeck } from '../engine/cards';
 import { settingsStore } from './settingsStore';
 import { feedback } from './feedback';
+import { LIVE_STRATEGIES, liveModelFor } from '../config/liveStrategies';
 
 export interface PerfStats {
   readonly lastMs: number;
@@ -196,6 +197,12 @@ class GameStore {
 
   private recommender() {
     const st = settingsStore.get();
+    const live = LIVE_STRATEGIES[st.strategyMode];
+    const model = st.strategyMode === 'CLASSIC' ? null : liveModelFor(st.strategyMode);
+    if (model) {
+      return (state: GameState, card: Rank): Recommendation =>
+        recommendMove(state, card, { engine: 'v2', model, timeBudgetMs: live.timeBudgetMs, engineLabel: `${live.label} · ${model.name}` });
+    }
     return (state: GameState, card: Rank): Recommendation =>
       recommendMove(state, card, {
         engine: st.engine,

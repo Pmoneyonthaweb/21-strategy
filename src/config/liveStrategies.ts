@@ -1,0 +1,106 @@
+/**
+ * Which strategy powers each live mode, and the simulated score distribution
+ * each mode is expected to produce (for the real-results comparison view).
+ *
+ * The default mode is only changed here after a candidate has beaten the
+ * incumbent on IDENTICAL unseen decks with statistical significance
+ * (see sim-results/ and the README optimisation report).
+ */
+import type { ValueModelData } from '../engine/valueModel';
+import { STRATEGY_MODELS } from '../strategies/index';
+
+export type StrategyMode = 'CLASSIC' | 'SAFE' | 'SCORE' | 'HIGH_ROLL';
+
+export interface SimDistribution {
+  readonly set: string;
+  readonly games: number;
+  readonly mean: number;
+  readonly sd: number;
+  readonly median: number;
+  readonly p10: number;
+  readonly p25: number;
+  readonly p75: number;
+  readonly p90: number;
+  readonly atLeast8k: number;
+  readonly atLeast9k: number;
+  readonly atLeast10k: number;
+  readonly perfectRate: number;
+}
+
+export interface LiveStrategy {
+  readonly mode: StrategyMode;
+  readonly label: string;
+  readonly description: string;
+  /** null = the V1 expectimax engine. */
+  readonly modelName: string | null;
+  /** Live search time budget (ms). */
+  readonly timeBudgetMs: number;
+  /** Expected distribution on untouched TEST decks (null until measured). */
+  readonly sim: SimDistribution | null;
+}
+
+/** V1 Expectimax d2 – baseline-v1-expectimax-d2-live.json (100,000 TEST decks). */
+const CLASSIC_SIM: SimDistribution = {
+  set: 'TEST 0–99,999',
+  games: 100_000,
+  mean: 7174.6,
+  sd: 904.2,
+  median: 7400,
+  p10: 5800,
+  p25: 6800,
+  p75: 7800,
+  p90: 8000,
+  atLeast8k: 0.1559,
+  atLeast9k: 0,
+  atLeast10k: 0,
+  perfectRate: 0.7778,
+};
+
+export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
+  CLASSIC: {
+    mode: 'CLASSIC',
+    label: 'Classic',
+    description: 'V1 hand-tuned evaluation + Expectimax depth 2 (35 ms cap)',
+    modelName: null,
+    timeBudgetMs: 35,
+    sim: CLASSIC_SIM,
+  },
+  SCORE: {
+    mode: 'SCORE',
+    label: 'SCORE',
+    description: 'Learned value function + adaptive search; maximises expected final score',
+    modelName: 'score-v2',
+    timeBudgetMs: 45,
+    sim: null,
+  },
+  SAFE: {
+    mode: 'SAFE',
+    label: 'SAFE',
+    description: 'Learned value function trained with a lower-tail penalty; consistency first',
+    modelName: null,
+    timeBudgetMs: 45,
+    sim: null,
+  },
+  HIGH_ROLL: {
+    mode: 'HIGH_ROLL',
+    label: 'HIGH-ROLL',
+    description: 'Learned value function trained with bonuses for 9k/10k/12k finishes; accepts variance',
+    modelName: null,
+    timeBudgetMs: 45,
+    sim: null,
+  },
+};
+
+/** The recommended default mode (changed only on statistically convincing evidence). */
+export const DEFAULT_STRATEGY_MODE: StrategyMode = 'CLASSIC';
+
+export function liveModelFor(mode: StrategyMode): ValueModelData | null {
+  const name = LIVE_STRATEGIES[mode].modelName;
+  if (!name) return null;
+  return STRATEGY_MODELS[name] ?? null;
+}
+
+/** Modes that actually have a trained model behind them in this build. */
+export function availableModes(): StrategyMode[] {
+  return (Object.keys(LIVE_STRATEGIES) as StrategyMode[]).filter((m) => m === 'CLASSIC' || liveModelFor(m) !== null);
+}

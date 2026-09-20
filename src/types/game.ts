@@ -145,7 +145,23 @@ export interface CandidateEvaluation {
   readonly terms: readonly EvalTerm[];
 }
 
-export type EngineId = 'fast' | 'expectimax';
+export type EngineId = 'fast' | 'expectimax' | 'v2';
+
+/** Search telemetry of the V2 engine (all EV numbers are ESTIMATES). */
+export interface SearchInfo {
+  readonly engineLabel: string;
+  readonly depth: number;
+  readonly exact: boolean;
+  readonly nodes: number;
+  readonly chanceNodes: number;
+  readonly decisionNodes: number;
+  readonly leafEvals: number;
+  readonly ttHitRate: number;
+  readonly timeMs: number;
+  readonly timedOut: boolean;
+  /** 'score' = values are expected final scores; 'utility' = profile utility units. */
+  readonly valueUnits: 'score' | 'utility';
+}
 
 export interface Recommendation {
   readonly action: RecommendedAction;
@@ -165,4 +181,6 @@ export interface Recommendation {
   readonly decisionMs: number;
   /** True when a deeper engine ran out of time and the fast result was used. */
   readonly fellBack: boolean;
+  /** V2 engine only. */
+  readonly search?: SearchInfo;
 }

@@ -1235,6 +1235,26 @@ button:disabled {
   gap: 6px;
   margin-bottom: 6px;
 }
+.seg--modes {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 420px) {
+  .seg--modes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.seg button:disabled {
+  opacity: 0.45;
+}
+.seg__tag {
+  font-style: normal;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+.debug__search b {
+  color: var(--info);
+}
 
 .menu__section {
   margin-top: 16px;

@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "bench": "tsx scripts/bench.ts",
     "sim": "tsx scripts/simulate.ts",
-    "tune": "tsx scripts/tune.ts"
+    "tune": "tsx scripts/tune.ts",
+    "train": "tsx scripts/train.ts"
   },
   "dependencies": {
     "react": "^19.3.0",
