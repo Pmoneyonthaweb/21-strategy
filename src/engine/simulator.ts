@@ -43,6 +43,8 @@ export interface SimConfig {
   readonly depth?: number;
   /** First game index (for splitting a run across workers). */
   readonly startIndex?: number;
+  /** Keep a per-game record (RECORD_FIELDS) for top/bottom-game analysis. */
+  readonly keepRecords?: boolean;
 }
 
 export interface GameResult {
@@ -57,7 +59,31 @@ export interface GameResult {
   fiveCards: number;
   fiveCard21s: number;
   longestStreak: number;
+  /** Score composition by source (so we can see where high-scoring games get their points). */
+  pts21: number;
+  pts777: number;
+  ptsFive: number;
+  ptsFive21: number;
+  ptsStreak: number;
+  ptsPerfect: number;
 }
+
+/** Per-game record layout (Int32 per field) kept when SimConfig.keepRecords is set. */
+export const RECORD_FIELDS = [
+  'score',
+  'busts',
+  'holds',
+  'cards',
+  'n21',
+  'n777',
+  'n5',
+  'n521',
+  'longestStreak',
+  'ptsStreak',
+  'completed',
+  'perfect',
+] as const;
+export const RECORD_SIZE = RECORD_FIELDS.length;
 
 export type Chooser = (s: CompactState, r: number) => number;
 
@@ -139,7 +165,14 @@ export function simulateGame(
     fiveCards: 0,
     fiveCard21s: 0,
     longestStreak: 0,
+    pts21: 0,
+    pts777: 0,
+    ptsFive: 0,
+    ptsFive21: 0,
+    ptsStreak: 0,
+    ptsPerfect: 0,
   };
+  const rules = cr.rules;
   for (let i = 0; i < order.length; i++) {
     const r = order[i]!;
     s.deck[r]!--;
@@ -151,11 +184,25 @@ export function simulateGame(
     if (s.streak > res.longestStreak) res.longestStreak = s.streak;
     if (STEP.scored) {
       const f = STEP.flags;
-      if (f & F_T21) res.twentyOnes++;
-      if (f & F_T777) res.threeSevens++;
-      if (f & F_T5) res.fiveCards++;
-      if (f & F_T521) res.fiveCard21s++;
+      if (f & F_T21) {
+        res.twentyOnes++;
+        res.pts21 += rules.score21;
+      }
+      if (f & F_T777) {
+        res.threeSevens++;
+        res.pts777 += rules.scoreThreeSevens;
+      }
+      if (f & F_T5) {
+        res.fiveCards++;
+        res.ptsFive += rules.scoreFiveCard;
+      }
+      if (f & F_T521) {
+        res.fiveCard21s++;
+        res.ptsFive21 += rules.scoreFiveCard21;
+      }
+      res.ptsStreak += STEP.streakBonus;
     }
+    res.ptsPerfect += STEP.perfectBonus;
     if (STEP.gameOver) break;
   }
   res.score = s.score;
@@ -196,13 +243,21 @@ export interface SimAccumulator {
   sumFive: number;
   sumFive21: number;
   sumLongestStreak: number;
+  sumPts21: number;
+  sumPts777: number;
+  sumPtsFive: number;
+  sumPtsFive21: number;
+  sumPtsStreak: number;
+  sumPtsPerfect: number;
   elapsedMs: number;
   decisions: number;
   /** Exact 1-point score histogram (see SCORE_HIST_BINS). */
   hist: Int32Array;
+  /** Optional per-game records (RECORD_SIZE ints per game) for top/bottom-game analysis. */
+  records: Int32Array | null;
 }
 
-export function newAccumulator(): SimAccumulator {
+export function newAccumulator(recordCapacity = 0): SimAccumulator {
   return {
     games: 0,
     sumScore: 0,
@@ -221,13 +276,42 @@ export function newAccumulator(): SimAccumulator {
     sumFive: 0,
     sumFive21: 0,
     sumLongestStreak: 0,
+    sumPts21: 0,
+    sumPts777: 0,
+    sumPtsFive: 0,
+    sumPtsFive21: 0,
+    sumPtsStreak: 0,
+    sumPtsPerfect: 0,
     elapsedMs: 0,
     decisions: 0,
     hist: new Int32Array(SCORE_HIST_BINS),
+    records: recordCapacity > 0 ? new Int32Array(recordCapacity * RECORD_SIZE) : null,
   };
 }
 
 export function accumulate(acc: SimAccumulator, g: GameResult): void {
+  if (acc.records && (acc.games + 1) * RECORD_SIZE <= acc.records.length) {
+    const o = acc.games * RECORD_SIZE;
+    const rec = acc.records;
+    rec[o] = g.score;
+    rec[o + 1] = g.busts;
+    rec[o + 2] = g.holdsUsed;
+    rec[o + 3] = g.cardsProcessed;
+    rec[o + 4] = g.twentyOnes;
+    rec[o + 5] = g.threeSevens;
+    rec[o + 6] = g.fiveCards;
+    rec[o + 7] = g.fiveCard21s;
+    rec[o + 8] = g.longestStreak;
+    rec[o + 9] = g.ptsStreak;
+    rec[o + 10] = g.completed ? 1 : 0;
+    rec[o + 11] = g.perfect ? 1 : 0;
+  }
+  acc.sumPts21 += g.pts21;
+  acc.sumPts777 += g.pts777;
+  acc.sumPtsFive += g.ptsFive;
+  acc.sumPtsFive21 += g.ptsFive21;
+  acc.sumPtsStreak += g.ptsStreak;
+  acc.sumPtsPerfect += g.ptsPerfect;
   acc.games++;
   acc.sumScore += g.score;
   acc.sumSqScore += g.score * g.score;
@@ -250,8 +334,20 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
 }
 
 export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumulator {
-  const out = newAccumulator();
+  const allRecords = parts.length > 0 && parts.every((p) => p.records !== null);
+  const out = newAccumulator(allRecords ? parts.reduce((n, p) => n + p.games, 0) : 0);
+  let recOffset = 0;
   for (const p of parts) {
+    if (allRecords && out.records && p.records) {
+      out.records.set(p.records.subarray(0, p.games * RECORD_SIZE), recOffset);
+      recOffset += p.games * RECORD_SIZE;
+    }
+    out.sumPts21 += p.sumPts21;
+    out.sumPts777 += p.sumPts777;
+    out.sumPtsFive += p.sumPtsFive;
+    out.sumPtsFive21 += p.sumPtsFive21;
+    out.sumPtsStreak += p.sumPtsStreak;
+    out.sumPtsPerfect += p.sumPtsPerfect;
     out.games += p.games;
     out.sumScore += p.sumScore;
     out.sumSqScore += p.sumSqScore;
@@ -288,7 +384,22 @@ export interface SimStats {
   maxScore: number;
   minScore: number;
   p10Score: number;
+  p25Score: number;
+  p75Score: number;
   p90Score: number;
+  p95Score: number;
+  p99Score: number;
+  /** Fraction of games scoring at least each threshold. */
+  atLeast: readonly { threshold: number; rate: number }[];
+  /** Average points per game by source. */
+  composition: {
+    normal21: number;
+    threeSevens: number;
+    fiveCard: number;
+    fiveCard21: number;
+    streak: number;
+    perfectDeck: number;
+  };
   /** Fraction of games with at least one bust. */
   bustRate: number;
   avgBusts: number;
@@ -319,6 +430,16 @@ export function histQuantile(hist: Int32Array, n: number, p: number): number {
   return hist.length - 1;
 }
 
+export const SCORE_THRESHOLDS = [7000, 8000, 9000, 10000, 11000, 12000] as const;
+
+/** Fraction of games scoring ≥ threshold, from the histogram. */
+export function histAtLeast(hist: Int32Array, n: number, threshold: number): number {
+  if (n <= 0) return 0;
+  let c = 0;
+  for (let i = Math.max(0, Math.ceil(threshold)); i < hist.length; i++) c += hist[i]!;
+  return c / n;
+}
+
 export function finalizeStats(acc: SimAccumulator, deckSize = 52): SimStats {
   const n = Math.max(1, acc.games);
   const mean = acc.sumScore / n;
@@ -333,7 +454,20 @@ export function finalizeStats(acc: SimAccumulator, deckSize = 52): SimStats {
     maxScore: acc.games ? acc.maxScore : 0,
     minScore: acc.games ? acc.minScore : 0,
     p10Score: histQuantile(acc.hist, acc.games, 0.1),
+    p25Score: histQuantile(acc.hist, acc.games, 0.25),
+    p75Score: histQuantile(acc.hist, acc.games, 0.75),
     p90Score: histQuantile(acc.hist, acc.games, 0.9),
+    p95Score: histQuantile(acc.hist, acc.games, 0.95),
+    p99Score: histQuantile(acc.hist, acc.games, 0.99),
+    atLeast: SCORE_THRESHOLDS.map((threshold) => ({ threshold, rate: histAtLeast(acc.hist, acc.games, threshold) })),
+    composition: {
+      normal21: acc.sumPts21 / n,
+      threeSevens: acc.sumPts777 / n,
+      fiveCard: acc.sumPtsFive / n,
+      fiveCard21: acc.sumPtsFive21 / n,
+      streak: acc.sumPtsStreak / n,
+      perfectDeck: acc.sumPtsPerfect / n,
+    },
     bustRate: acc.gamesWithBust / n,
     avgBusts: acc.sumBusts / n,
     perfectRate: acc.perfect / n,
@@ -370,7 +504,7 @@ export function runSimulation(
   let policyRng: () => number = Math.random;
   const choose = makeChooser(config.policy, ctx, config.depth ?? 2, () => policyRng());
   const s = createCompactState(rules.columnCount);
-  const acc = newAccumulator();
+  const acc = newAccumulator(config.keepRecords ? config.games : 0);
   const start = now();
   const deck = new Uint8Array(ctx.cr.deckSize);
   const first = config.startIndex ?? 0;

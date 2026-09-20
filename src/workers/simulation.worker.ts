@@ -11,13 +11,13 @@ const ctx = self as unknown as { postMessage(msg: WorkerResponse): void; onmessa
 
 const rulesCache = new Map<string, GameRules>();
 function rulesFor(o?: RuleOverrides): GameRules {
-  if (!o || (!o.comboStacking && !o.streakRuleId)) return GAME_RULES;
-  const key = `${o.comboStacking ?? ''}|${o.streakRuleId ?? ''}`;
+  if (!o || (!o.stackingMode && !o.streakFormula)) return GAME_RULES;
+  const key = `${o.stackingMode ?? ''}|${o.streakFormula ?? ''}`;
   let r = rulesCache.get(key);
   if (!r) {
     r = withRules({
-      ...(o.comboStacking ? { comboStacking: o.comboStacking } : {}),
-      ...(o.streakRuleId ? { streak: { ruleId: o.streakRuleId } } : {}),
+      ...(o.stackingMode ? { stacking: { mode: o.stackingMode } } : {}),
+      ...(o.streakFormula ? { streakFormula: o.streakFormula } : {}),
     });
     rulesCache.set(key, r);
   }

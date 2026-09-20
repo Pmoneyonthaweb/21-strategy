@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ActionRecord } from '../types/game';
-import { STREAK_RULES, type ComboStacking, type StreakRuleId } from '../config/gameRules';
+import { STREAK_RULES, type StackingMode, type StreakRuleId } from '../config/gameRules';
 import { HAND_SET_WEIGHTS, STRATEGY_WEIGHTS, cloneWeights, parseWeights, type StrategyWeights } from '../config/strategyWeights';
 import { finalizeStats, playFullGame, type PolicyId, type SimStats } from '../engine/simulator';
 import { summarizeLatency, type LatencySummary } from '../engine/benchmark';
@@ -79,6 +79,11 @@ const METRICS: { label: string; get: (s: SimStats) => string }[] = [
   { label: 'Median score', get: (s) => f0(s.medianScore) },
   { label: 'Highest / lowest', get: (s) => `${f0(s.maxScore)} / ${f0(s.minScore)}` },
   { label: 'P10 / P90', get: (s) => `${f0(s.p10Score)} / ${f0(s.p90Score)}` },
+  { label: 'P95 / P99', get: (s) => `${f0(s.p95Score)} / ${f0(s.p99Score)}` },
+  { label: 'Score ≥ 8k / 9k / 10k', get: (s) => s.atLeast.slice(1, 4).map((t) => pct(t.rate)).join(' / ') },
+  { label: 'Points from 21s', get: (s) => f0(s.composition.normal21) },
+  { label: 'Points from five-card (+5c-21)', get: (s) => `${f0(s.composition.fiveCard)} (+${f0(s.composition.fiveCard21)})` },
+  { label: 'Points from streak / perfect', get: (s) => `${f0(s.composition.streak)} / ${f0(s.composition.perfectDeck)}` },
   { label: 'Perfect runs', get: (s) => pct(s.perfectRate) },
   { label: 'Games with a bust', get: (s) => pct(s.bustRate) },
   { label: 'Avg busts', get: (s) => f2(s.avgBusts) },
@@ -159,7 +164,7 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
   const [games, setGames] = useState(10_000);
   const [policy, setPolicy] = useState<PolicyChoice>('fast');
   const [seed, setSeed] = useState(20260919);
-  const [stacking, setStacking] = useState<ComboStacking>('EXCLUSIVE');
+  const [stacking, setStacking] = useState<StackingMode>('HIGHEST_ONLY');
   const [streakRule, setStreakRule] = useState<StreakRuleId>('NONE');
   const [selected, setSelected] = useState<number[]>(() => []);
   const [running, setRunning] = useState<string | null>(null);
@@ -176,7 +181,7 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
   useEffect(() => saveStrategies(strategies), [strategies]);
   useEffect(() => () => handle.current?.cancel(), []);
 
-  const rules: RuleOverrides = { comboStacking: stacking, streakRuleId: streakRule };
+  const rules: RuleOverrides = { stackingMode: stacking, streakFormula: streakRule };
   const pc = POLICY[policy];
   const threads = defaultPoolSize();
   const etaSec = games / (pc.gamesPerSecPerThread * threads);
@@ -355,8 +360,8 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
           </label>
           <label>
             Combo stacking
-            <select value={stacking} onChange={(e) => setStacking(e.target.value as ComboStacking)}>
-              <option value="EXCLUSIVE">Exclusive (default)</option>
+            <select value={stacking} onChange={(e) => setStacking(e.target.value as StackingMode)}>
+              <option value="HIGHEST_ONLY">Highest award only (default)</option>
               <option value="ADDITIVE">Additive (what-if)</option>
             </select>
           </label>

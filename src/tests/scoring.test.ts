@@ -49,13 +49,24 @@ describe('evaluateColumn – scoring & clearing', () => {
   });
 
   it('ADDITIVE stacking sums every matching combination', () => {
-    const additive = withRules({ comboStacking: 'ADDITIVE' });
+    const additive = withRules({ stacking: { mode: 'ADDITIVE' } });
     expect(evaluateColumn(h('7,7,7'), additive)).toMatchObject({ scores: ['TWENTY_ONE', 'THREE_SEVENS'], points: 1000 });
     expect(evaluateColumn(h('A,2,3,5,T'), additive)).toMatchObject({
       scores: ['TWENTY_ONE', 'FIVE_CARD', 'FIVE_CARD_21'],
       points: 400 + 800 + 1000,
     });
     expect(evaluateColumn(h('A,2,3,4,5'), additive)).toMatchObject({ scores: ['FIVE_CARD'], points: 800 });
+  });
+
+  it('CUSTOM stacking follows the per-pair flags', () => {
+    const c1 = withRules({ stacking: { mode: 'CUSTOM', threeSevensPlus21: true } });
+    expect(evaluateColumn(h('7,7,7'), c1)).toMatchObject({ scores: ['TWENTY_ONE', 'THREE_SEVENS'], points: 1000 });
+    expect(evaluateColumn(h('A,2,3,5,T'), c1)).toMatchObject({ scores: ['FIVE_CARD_21'], points: 1000 });
+    const c2 = withRules({ stacking: { mode: 'CUSTOM', fiveCard21PlusFiveCard: true, fiveCard21Plus21: true } });
+    expect(evaluateColumn(h('A,2,3,5,T'), c2)).toMatchObject({ scores: ['TWENTY_ONE', 'FIVE_CARD', 'FIVE_CARD_21'], points: 2200 });
+    expect(evaluateColumn(h('7,7,7'), c2)).toMatchObject({ scores: ['THREE_SEVENS'], points: 600 });
+    expect(evaluateColumn(h('T,A'), c2)).toMatchObject({ scores: ['TWENTY_ONE'], points: 400 });
+    expect(evaluateColumn(h('2,2,2,2,2'), c2)).toMatchObject({ scores: ['FIVE_CARD'], points: 800 });
   });
 
   it('point values come from GAME_RULES', () => {
@@ -75,7 +86,7 @@ describe('updateStreak', () => {
   });
 
   it('streak bonus formula is pluggable', () => {
-    const rules = withRules({ streak: { ruleId: 'HYPOTHETICAL_FLAT_100' } });
+    const rules = withRules({ streakFormula: 'HYPOTHETICAL_FLAT_100' });
     expect(updateStreak(0, { scored: true, busted: false, basePoints: 400, scores: ['TWENTY_ONE'] }, rules).bonus).toBe(0);
     expect(updateStreak(2, { scored: true, busted: false, basePoints: 400, scores: ['TWENTY_ONE'] }, rules).bonus).toBe(200);
   });

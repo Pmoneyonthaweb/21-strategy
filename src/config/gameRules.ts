@@ -3,24 +3,16 @@
  *  GAME RULES – the ONLY place rule values and rule assumptions live.
  * ============================================================================
  *
- * Every engine (live game, strategy search, simulator, workers) reads rules
- * from here. If a rule turns out to be different in the real game, change it
- * here and everything else – including the strategy – follows automatically.
+ * Every engine (live game, strategy search, simulator, training pipeline,
+ * workers) reads rules from here. If a rule turns out to be different in the
+ * real game, change it here and everything else follows automatically.
  *
  * Items marked `ASSUMPTION` are not confirmed; see RULE_ASSUMPTIONS below.
  */
 
 import type { ScoreType } from '../types/game';
 
-/**
- * How multiple simultaneous scoring combinations combine on one column.
- *  - 'EXCLUSIVE': only the single highest-value combination is awarded.
- *                 (7-7-7 → 600, not 600+400. Five-card 21 → 1000, not 1000+800+400.)
- *  - 'ADDITIVE' : every matching combination is awarded and summed.
- */
-export type ComboStacking = 'EXCLUSIVE' | 'ADDITIVE';
-
-/** Information handed to the pluggable streak rule when a card scores. */
+/** Information handed to the pluggable streak formula when a card scores. */
 export interface StreakContext {
   /** Streak length INCLUDING this scoring card (1 = first score after a reset). */
   readonly streak: number;
@@ -33,15 +25,15 @@ export interface StreakContext {
 export type StreakBonusRule = (ctx: StreakContext) => number;
 
 /**
- * Registry of streak formulas. The real formula is NOT known yet.
+ * Registry of streak formulas. The real ("Triumph") formula is NOT known yet.
  *
- * TODO(confirm): replace/extend with the real rule, then set
- * GAME_RULES.streak.ruleId to it. The strategy engine, simulator and UI all
- * call the selected rule automatically – nothing else needs to change.
+ * TODO(confirm): add the real rule here and set GAME_RULES.streakFormula to it,
+ * then retrain (`npm run train`). The strategy search, the simulator, the
+ * training pipeline and the UI all read the selected rule from here.
  *
- * Only 'NONE' is active by default. The HYPOTHETICAL_* entries exist purely
- * so the Simulation Lab can measure how sensitive the strategy is to a streak
- * rule; they are NOT claims about the real game.
+ * Only 'NONE' is active by default. The HYPOTHETICAL_* entries exist so the
+ * streak-research tools can measure how the optimal strategy changes under
+ * candidate formulas; they are NOT claims about the real game.
  */
 export const STREAK_RULES = {
   /** Default: streak is tracked and displayed but awards no extra points. */
@@ -51,9 +43,30 @@ export const STREAK_RULES = {
   /** HYPOTHETICAL: base points × (streak − 1) × 25 %. */
   HYPOTHETICAL_MULTIPLIER_25: (ctx: StreakContext) =>
     ctx.streak > 1 ? Math.round(ctx.basePoints * 0.25 * (ctx.streak - 1)) : 0,
+  /** HYPOTHETICAL: +200 for the 2nd consecutive score, +400 for the 3rd, +600 … (capped at +1,000). */
+  HYPOTHETICAL_ESCALATING_200: (ctx: StreakContext) => (ctx.streak > 1 ? Math.min(1000, 200 * (ctx.streak - 1)) : 0),
 } satisfies Record<string, StreakBonusRule>;
 
 export type StreakRuleId = keyof typeof STREAK_RULES;
+
+/**
+ * How simultaneous scoring combinations combine on one column.
+ *  - 'HIGHEST_ONLY': only the single highest-value combination is awarded
+ *                    (7-7-7 → 600, five-card 21 → 1,000).
+ *  - 'ADDITIVE'    : every matching combination is awarded and summed.
+ *  - 'CUSTOM'      : per-pair flags below decide.
+ */
+export type StackingMode = 'HIGHEST_ONLY' | 'ADDITIVE' | 'CUSTOM';
+
+export interface StackingRules {
+  readonly mode: StackingMode;
+  /** CUSTOM: three 7s also pays the normal-21 award (600 + 400). */
+  readonly threeSevensPlus21: boolean;
+  /** CUSTOM: a five-card 21 also pays the five-card award (1,000 + 800). */
+  readonly fiveCard21PlusFiveCard: boolean;
+  /** CUSTOM: a five-card 21 also pays the normal-21 award (1,000 + 400). */
+  readonly fiveCard21Plus21: boolean;
+}
 
 export interface GameRules {
   /** Copies of each rank: A,2,3,4,5,6,7,8,9,T(10/J/Q/K). */
@@ -66,8 +79,8 @@ export interface GameRules {
   readonly scoreFiveCard: number;
   readonly scoreFiveCard21: number;
   readonly perfectDeckBonus: number;
-  /** ASSUMPTION: see ComboStacking. */
-  readonly comboStacking: ComboStacking;
+  /** ASSUMPTION: see StackingRules. */
+  readonly stacking: StackingRules;
   /** Cards that make a "five-card" column (it scores and clears on reaching this). */
   readonly fiveCardCount: number;
 
@@ -80,9 +93,9 @@ export interface GameRules {
   readonly perfectBonusRequiresNoHolds: boolean;
 
   // ---- Streak --------------------------------------------------------------
+  /** TODO(confirm): the real streak formula (one of STREAK_RULES). */
+  readonly streakFormula: StreakRuleId;
   readonly streak: {
-    /** TODO(confirm): the real streak formula. */
-    readonly ruleId: StreakRuleId;
     /** ASSUMPTION: a card that is placed without scoring ends the streak. */
     readonly resetOnNonScoringCard: boolean;
     /** ASSUMPTION: a bust ends the streak. */
@@ -101,7 +114,12 @@ export const GAME_RULES: GameRules = {
   scoreFiveCard: 800,
   scoreFiveCard21: 1000,
   perfectDeckBonus: 1000,
-  comboStacking: 'EXCLUSIVE',
+  stacking: {
+    mode: 'HIGHEST_ONLY',
+    threeSevensPlus21: false,
+    fiveCard21PlusFiveCard: false,
+    fiveCard21Plus21: false,
+  },
   fiveCardCount: 5,
 
   maxLives: 3,
@@ -109,20 +127,26 @@ export const GAME_RULES: GameRules = {
   bustClearsColumn: true,
   perfectBonusRequiresNoHolds: false,
 
+  streakFormula: 'NONE', // TODO: confirm exact streak formula
   streak: {
-    ruleId: 'NONE', // TODO: confirm exact streak formula
     resetOnNonScoringCard: true,
     resetOnBust: true,
     resetOnHold: false,
   },
 };
 
-/** Build a rules variant (used by the Simulation Lab for sensitivity tests). */
-export function withRules(overrides: Partial<Omit<GameRules, 'streak'>> & { streak?: Partial<GameRules['streak']> }): GameRules {
+export interface RuleOverrides extends Partial<Omit<GameRules, 'streak' | 'stacking'>> {
+  readonly streak?: Partial<GameRules['streak']>;
+  readonly stacking?: Partial<StackingRules>;
+}
+
+/** Build a rules variant (Simulation Lab / streak research / sensitivity tests). */
+export function withRules(overrides: RuleOverrides): GameRules {
   return {
     ...GAME_RULES,
     ...overrides,
     streak: { ...GAME_RULES.streak, ...(overrides.streak ?? {}) },
+    stacking: { ...GAME_RULES.stacking, ...(overrides.stacking ?? {}) },
   };
 }
 
@@ -133,7 +157,7 @@ export function totalDeckSize(rules: GameRules = GAME_RULES): number {
 }
 
 export function streakRule(rules: GameRules = GAME_RULES): StreakBonusRule {
-  return STREAK_RULES[rules.streak.ruleId];
+  return STREAK_RULES[rules.streakFormula];
 }
 
 /**
@@ -144,7 +168,7 @@ export const RULE_ASSUMPTIONS: readonly { readonly id: string; readonly text: st
   {
     id: 'streak-formula',
     text: 'Streak bonus formula is unknown – streak is tracked but currently awards 0 extra points.',
-    setting: 'streak.ruleId',
+    setting: 'streakFormula',
   },
   {
     id: 'streak-definition',
@@ -153,8 +177,8 @@ export const RULE_ASSUMPTIONS: readonly { readonly id: string; readonly text: st
   },
   {
     id: 'combo-stacking',
-    text: 'Combinations do not stack: 7-7-7 scores 600 (not 600+400) and a five-card 21 scores 1,000 (not 1,000+800+400).',
-    setting: 'comboStacking',
+    text: 'Only the highest award applies: 7-7-7 scores 600 (not 600+400) and a five-card 21 scores 1,000 (not 1,000+800+400).',
+    setting: 'stacking.mode (+ per-pair flags for CUSTOM)',
   },
   {
     id: 'soft-21',

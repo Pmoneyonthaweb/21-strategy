@@ -75,12 +75,14 @@ describe('compact model ≡ game engine', () => {
   it('default rules, 400 random games', () => {
     expect(crossCheck(GAME_RULES, 400, 1)).toBeGreaterThan(5000);
   });
-  it('ADDITIVE stacking', () => {
-    crossCheck(withRules({ comboStacking: 'ADDITIVE' }), 150, 1000);
+  it('ADDITIVE and CUSTOM stacking', () => {
+    crossCheck(withRules({ stacking: { mode: 'ADDITIVE' } }), 150, 1000);
+    crossCheck(withRules({ stacking: { mode: 'CUSTOM', threeSevensPlus21: true, fiveCard21Plus21: true } }), 100, 1500);
   });
   it('hypothetical streak rules (pluggable)', () => {
-    crossCheck(withRules({ streak: { ruleId: 'HYPOTHETICAL_FLAT_100' } }), 150, 2000);
-    crossCheck(withRules({ streak: { ruleId: 'HYPOTHETICAL_MULTIPLIER_25', resetOnHold: true } }), 150, 3000);
+    crossCheck(withRules({ streakFormula: 'HYPOTHETICAL_FLAT_100' }), 150, 2000);
+    crossCheck(withRules({ streakFormula: 'HYPOTHETICAL_MULTIPLIER_25', streak: { resetOnHold: true } }), 150, 3000);
+    crossCheck(withRules({ streakFormula: 'HYPOTHETICAL_ESCALATING_200' }), 100, 3500);
   });
   it('perfect bonus requiring no holds', () => {
     crossCheck(withRules({ perfectBonusRequiresNoHolds: true }), 150, 4000);

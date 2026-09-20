@@ -56,7 +56,8 @@ describe('compact column transition table', () => {
   });
 
   it('matches under ADDITIVE stacking and non-clearing busts', () => {
-    checkTable(withRules({ comboStacking: 'ADDITIVE' }));
+    checkTable(withRules({ stacking: { mode: 'ADDITIVE' } }));
+    checkTable(withRules({ stacking: { mode: 'CUSTOM', threeSevensPlus21: true, fiveCard21PlusFiveCard: true } }));
     checkTable(withRules({ bustClearsColumn: false }));
   });
 

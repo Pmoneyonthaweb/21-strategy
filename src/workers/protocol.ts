@@ -1,12 +1,12 @@
 import type { GameState, Rank } from '../types/game';
 import type { StrategyWeights } from '../config/strategyWeights';
-import type { ComboStacking, StreakRuleId } from '../config/gameRules';
+import type { StackingMode, StreakRuleId } from '../config/gameRules';
 import type { PolicyId, RolloutResult, SimAccumulator } from '../engine/simulator';
 
-/** Serializable subset of rule overrides (the Lab's sensitivity tests). */
+/** Serializable subset of rule overrides (the Lab's sensitivity / streak-research runs). */
 export interface RuleOverrides {
-  readonly comboStacking?: ComboStacking;
-  readonly streakRuleId?: StreakRuleId;
+  readonly stackingMode?: StackingMode;
+  readonly streakFormula?: StreakRuleId;
 }
 
 export interface SimJob {

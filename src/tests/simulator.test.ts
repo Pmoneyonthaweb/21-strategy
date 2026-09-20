@@ -27,6 +27,12 @@ function fakeGame(score: number): GameResult {
     fiveCards: 0,
     fiveCard21s: 0,
     longestStreak: 0,
+    pts21: score,
+    pts777: 0,
+    ptsFive: 0,
+    ptsFive21: 0,
+    ptsStreak: 0,
+    ptsPerfect: 0,
   };
 }
 

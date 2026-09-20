@@ -56,15 +56,29 @@ export function resolveColumnSummary(s: ColumnSummary, rules: GameRules = GAME_R
   }
 
   let scores: ScoreType[];
-  if (rules.comboStacking === 'EXCLUSIVE') {
+  const mode = rules.stacking.mode;
+  if (mode === 'ADDITIVE') {
+    scores = matched;
+  } else if (mode === 'CUSTOM' && matched.length > 1) {
+    // Canonical order (same as `matched`): TWENTY_ONE, THREE_SEVENS, FIVE_CARD, FIVE_CARD_21.
+    const st = rules.stacking;
+    if (matched.includes('THREE_SEVENS')) {
+      scores = st.threeSevensPlus21 ? ['TWENTY_ONE', 'THREE_SEVENS'] : ['THREE_SEVENS'];
+    } else {
+      // A five-card 21 (matched = TWENTY_ONE, FIVE_CARD, FIVE_CARD_21).
+      scores = [];
+      if (st.fiveCard21Plus21) scores.push('TWENTY_ONE');
+      if (st.fiveCard21PlusFiveCard) scores.push('FIVE_CARD');
+      scores.push('FIVE_CARD_21');
+    }
+  } else {
+    // HIGHEST_ONLY (and CUSTOM with a single match)
     let best = matched[0]!;
     for (const t of matched) {
       const dp = pointsFor(t, rules) - pointsFor(best, rules);
       if (dp > 0 || (dp === 0 && SCORE_PRIORITY[t] > SCORE_PRIORITY[best])) best = t;
     }
     scores = [best];
-  } else {
-    scores = matched;
   }
   let points = 0;
   for (const t of scores) points += pointsFor(t, rules);
