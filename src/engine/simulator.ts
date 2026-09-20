@@ -44,7 +44,10 @@ export interface SimConfig {
   readonly seed: number;
   readonly policy: PolicyId;
   readonly weights?: StrategyWeights;
+  /** The rules the game is SCORED with. */
   readonly rules?: GameRules;
+  /** The rules the POLICY decides with (default: the same as `rules`). */
+  readonly policyRules?: GameRules;
   /** Learned value model for the value-* policies. */
   readonly model?: ValueModelData;
   /** value-search: search configuration (depth schedule / node budget). */
@@ -76,6 +79,14 @@ export interface GameResult {
   ptsFive21: number;
   ptsStreak: number;
   ptsPerfect: number;
+  /** Chain structure: scoring events, how many stood alone, and completed chains by length. */
+  scoringEvents: number;
+  isolatedScores: number;
+  chains2: number;
+  chains3: number;
+  chains4plus: number;
+  /** Σ cards remaining (incl. the incoming card) at each Hold – for "when is STAY used". */
+  holdCardsRemainingSum: number;
 }
 
 /** Per-game record layout (Int32 per field) kept when SimConfig.keepRecords is set. */
@@ -92,6 +103,11 @@ export const RECORD_FIELDS = [
   'ptsStreak',
   'completed',
   'perfect',
+  'scoringEvents',
+  'isolated',
+  'chains2',
+  'chains3',
+  'chains4plus',
 ] as const;
 export const RECORD_SIZE = RECORD_FIELDS.length;
 
@@ -203,17 +219,38 @@ export function simulateGame(
     ptsFive21: 0,
     ptsStreak: 0,
     ptsPerfect: 0,
+    scoringEvents: 0,
+    isolatedScores: 0,
+    chains2: 0,
+    chains3: 0,
+    chains4plus: 0,
+    holdCardsRemainingSum: 0,
   };
   const rules = cr.rules;
+  let chain = 0; // length of the scoring chain currently alive
+  const closeChain = () => {
+    if (chain === 1) res.isolatedScores++;
+    else if (chain === 2) res.chains2++;
+    else if (chain === 3) res.chains3++;
+    else if (chain >= 4) res.chains4plus++;
+    chain = 0;
+  };
   for (let i = 0; i < order.length; i++) {
     const r = order[i]!;
     s.deck[r]!--;
     s.n--;
     const m = choose(s, r);
+    if (moveHold(m) >= 0) res.holdCardsRemainingSum += s.n + 1;
     compactApply(s, r, moveHold(m), moveTarget(m), cr);
     if (onStep) onStep(r, m, s);
     res.cardsProcessed = i + 1;
     if (s.streak > res.longestStreak) res.longestStreak = s.streak;
+    if (STEP.scored) {
+      chain++;
+      res.scoringEvents++;
+    } else if (chain > 0 && s.streak === 0) {
+      closeChain();
+    }
     if (STEP.scored) {
       const f = STEP.flags;
       if (f & F_T21) {
@@ -237,6 +274,7 @@ export function simulateGame(
     res.ptsPerfect += STEP.perfectBonus;
     if (STEP.gameOver) break;
   }
+  closeChain();
   res.score = s.score;
   res.busts = s.busts;
   res.holdsUsed = s.holdsUsed;
@@ -281,6 +319,12 @@ export interface SimAccumulator {
   sumPtsFive21: number;
   sumPtsStreak: number;
   sumPtsPerfect: number;
+  sumScoringEvents: number;
+  sumIsolated: number;
+  sumChains2: number;
+  sumChains3: number;
+  sumChains4plus: number;
+  sumHoldCardsRemaining: number;
   elapsedMs: number;
   decisions: number;
   /** Exact 1-point score histogram (see SCORE_HIST_BINS). */
@@ -314,6 +358,12 @@ export function newAccumulator(recordCapacity = 0): SimAccumulator {
     sumPtsFive21: 0,
     sumPtsStreak: 0,
     sumPtsPerfect: 0,
+    sumScoringEvents: 0,
+    sumIsolated: 0,
+    sumChains2: 0,
+    sumChains3: 0,
+    sumChains4plus: 0,
+    sumHoldCardsRemaining: 0,
     elapsedMs: 0,
     decisions: 0,
     hist: new Int32Array(SCORE_HIST_BINS),
@@ -337,7 +387,18 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
     rec[o + 9] = g.ptsStreak;
     rec[o + 10] = g.completed ? 1 : 0;
     rec[o + 11] = g.perfect ? 1 : 0;
+    rec[o + 12] = g.scoringEvents;
+    rec[o + 13] = g.isolatedScores;
+    rec[o + 14] = g.chains2;
+    rec[o + 15] = g.chains3;
+    rec[o + 16] = g.chains4plus;
   }
+  acc.sumScoringEvents += g.scoringEvents;
+  acc.sumIsolated += g.isolatedScores;
+  acc.sumChains2 += g.chains2;
+  acc.sumChains3 += g.chains3;
+  acc.sumChains4plus += g.chains4plus;
+  acc.sumHoldCardsRemaining += g.holdCardsRemainingSum;
   acc.sumPts21 += g.pts21;
   acc.sumPts777 += g.pts777;
   acc.sumPtsFive += g.ptsFive;
@@ -380,6 +441,12 @@ export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumula
     out.sumPtsFive21 += p.sumPtsFive21;
     out.sumPtsStreak += p.sumPtsStreak;
     out.sumPtsPerfect += p.sumPtsPerfect;
+    out.sumScoringEvents += p.sumScoringEvents;
+    out.sumIsolated += p.sumIsolated;
+    out.sumChains2 += p.sumChains2;
+    out.sumChains3 += p.sumChains3;
+    out.sumChains4plus += p.sumChains4plus;
+    out.sumHoldCardsRemaining += p.sumHoldCardsRemaining;
     out.games += p.games;
     out.sumScore += p.sumScore;
     out.sumSqScore += p.sumSqScore;
@@ -446,8 +513,24 @@ export interface SimStats {
   avgFiveCard21s: number;
   avgThreeSevens: number;
   avgLongestStreak: number;
+  /** Chain quality. */
+  avgScoringEvents: number;
+  avgChains2: number;
+  avgChains3: number;
+  avgChains4plus: number;
+  /** Share of scoring events that stood alone (not part of a 2+ chain). */
+  isolatedScoringShare: number;
+  /** (base + streak points) / scoring events. */
+  pointsPerScoringEvent: number;
+  /** Average cards remaining (incl. the incoming card) when a Hold was used. */
+  avgCardsRemainingAtHold: number;
   elapsedMs: number;
   gamesPerSecond: number;
+}
+
+/** Rate of games scoring ≥ threshold (0 when the threshold was not tabulated). */
+export function rateAtLeast(stats: Pick<SimStats, 'atLeast'>, threshold: number): number {
+  return stats.atLeast.find((t) => t.threshold === threshold)?.rate ?? 0;
 }
 
 /** Nearest-rank quantile from the histogram: the smallest score s with count(≤ s) ≥ ceil(p·n). */
@@ -462,7 +545,7 @@ export function histQuantile(hist: Int32Array, n: number, p: number): number {
   return hist.length - 1;
 }
 
-export const SCORE_THRESHOLDS = [7000, 8000, 9000, 10000, 11000, 12000] as const;
+export const SCORE_THRESHOLDS = [7000, 8000, 8500, 9000, 9500, 10000, 11000, 12000] as const;
 
 /** Fraction of games scoring ≥ threshold, from the histogram. */
 export function histAtLeast(hist: Int32Array, n: number, threshold: number): number {
@@ -511,6 +594,14 @@ export function finalizeStats(acc: SimAccumulator, deckSize = 52): SimStats {
     avgFiveCard21s: acc.sumFive21 / n,
     avgThreeSevens: acc.sum777 / n,
     avgLongestStreak: acc.sumLongestStreak / n,
+    avgScoringEvents: acc.sumScoringEvents / n,
+    avgChains2: acc.sumChains2 / n,
+    avgChains3: acc.sumChains3 / n,
+    avgChains4plus: acc.sumChains4plus / n,
+    isolatedScoringShare: acc.sumScoringEvents > 0 ? acc.sumIsolated / acc.sumScoringEvents : 0,
+    pointsPerScoringEvent:
+      acc.sumScoringEvents > 0 ? (acc.sumPts21 + acc.sumPts777 + acc.sumPtsFive + acc.sumPtsFive21 + acc.sumPtsStreak) / acc.sumScoringEvents : 0,
+    avgCardsRemainingAtHold: acc.sumHolds > 0 ? acc.sumHoldCardsRemaining / acc.sumHolds : 0,
     elapsedMs: acc.elapsedMs,
     gamesPerSecond: acc.elapsedMs > 0 ? (acc.games * 1000) / acc.elapsedMs : 0,
   };
@@ -531,10 +622,13 @@ export function runSimulation(
 ): SimAccumulator {
   const rules = config.rules ?? GAME_RULES;
   const ctx = makeEvalContext(config.weights ?? STRATEGY_WEIGHTS, rules);
+  // The rules the POLICY believes may differ from the rules the game is SCORED with
+  // (e.g. the pre-discovery engine decides as if streaks paid nothing).
+  const policyCtx = config.policyRules ? makeEvalContext(config.weights ?? STRATEGY_WEIGHTS, config.policyRules) : ctx;
   // The policy's own randomness (only the 'random' baseline uses it) is also derived per game
   // index, so a run split across workers gives exactly the same result as a single-threaded one.
   let policyRng: () => number = Math.random;
-  const choose = makeChooser(config.policy, ctx, config.depth ?? 2, () => policyRng(), config.model, config.search);
+  const choose = makeChooser(config.policy, policyCtx, config.depth ?? 2, () => policyRng(), config.model, config.search);
   const s = createCompactState(rules.columnCount);
   const acc = newAccumulator(config.keepRecords ? config.games : 0);
   const start = now();

@@ -58,7 +58,9 @@ const zeroModel: ValueModelData = {
   weights: new Array<number>(NF * NUM_PHASES).fill(0),
   provenance: { trainedAt: '', trainSet: '', states: 0, rolloutsPerState: 0, rolloutPolicy: '', iteration: 0, streakFormula: 'NONE', stackingMode: 'HIGHEST_ONLY' },
 };
-const oracle = createSearchV2(loadValueModel(zeroModel), cr, { ...DEFAULT_SIM_SEARCH, endgameExactMaxCards: 99, innerHolds: 'ALL', ttSizeLog2: 20, nodeBudget: Infinity });
+// rootPruneKeep 99: no root pruning – a pruned root move only carries an estimate, and the regret of
+// the policy's move needs its EXACT value.
+const oracle = createSearchV2(loadValueModel(zeroModel), cr, { ...DEFAULT_SIM_SEARCH, endgameExactMaxCards: 99, innerHolds: 'ALL', innerHoldsMaxPly: 99, ttSizeLog2: 20, nodeBudget: Infinity, rootPruneKeep: 99 });
 const v2 = model ? createSearchV2(loadValueModel(model), cr, { ...DEFAULT_SIM_SEARCH, nodeBudget: nodes }) : null;
 
 const policyMove = (s: CompactState, r: number): number => {
@@ -191,6 +193,7 @@ if (mineDir) {
       bustsUsed: s.state.busts,
       streak: s.state.streak,
       bankedScore: s.state.score,
+      streakFormula: GAME_RULES.streakFormula,
       oracle: s.moves.map((m, i) => ({ move: label(m), encoded: m, exactExpectedFinalScore: s.qs[i]! })),
       policy: policyName,
       policyChoice: label(s.moves[s.chosen]!),

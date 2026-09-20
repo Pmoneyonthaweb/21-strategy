@@ -61,6 +61,8 @@ export type GameEvent =
       readonly scores: readonly ScoreType[];
       readonly points: number;
       readonly streakBonus: number;
+      /** Streak length after this scoring card (1 = first of a chain, 2 = "ON A ROLL", 3+ = "ON FIRE"). */
+      readonly streak: number;
       readonly cards: Column;
     }
   | { readonly type: 'BUST'; readonly column: number; readonly cards: Column; readonly livesRemaining: number }
@@ -137,12 +139,31 @@ export interface MoveOutcome {
   readonly gameOver: boolean;
 }
 
+/** Chain readiness of the board AFTER a candidate move (exact remaining-deck probabilities). */
+export interface ChainInfo {
+  /** Lanes with at least one live scoring out. */
+  readonly armedLanes: number;
+  /** Remaining cards that would score next (unique next-card outcomes – never double counted). */
+  readonly scoringOuts: number;
+  readonly scoringRanks: number;
+  readonly cardsRemaining: number;
+  /** P(next card scores), P(next two both score), P(next three all score). */
+  readonly pScoreNext: number;
+  readonly pChain2: number;
+  readonly pChain3: number;
+  /** P(the next card has no safe column) – the threat to the perfect run. */
+  readonly pNoSafeColumn: number;
+  /** Streak after this move (0 = the chain is broken / not started). */
+  readonly streakAfter: number;
+}
+
 export interface CandidateEvaluation {
   readonly move: CardMove;
   readonly label: string;
   readonly value: number;
   readonly outcome: MoveOutcome;
   readonly terms: readonly EvalTerm[];
+  readonly chain?: ChainInfo;
 }
 
 export type EngineId = 'fast' | 'expectimax' | 'v2';
@@ -159,6 +180,10 @@ export interface SearchInfo {
   readonly ttHitRate: number;
   readonly timeMs: number;
   readonly timedOut: boolean;
+  /** Horizon extensions performed because a simulated card scored at the search horizon. */
+  readonly extensions: number;
+  /** The position was tactical (live streak, 2+ armed lanes, premium candidate, late deck, lock danger) → larger budget. */
+  readonly tactical: boolean;
   /** 'score' = values are expected final scores; 'utility' = profile utility units. */
   readonly valueUnits: 'score' | 'utility';
 }

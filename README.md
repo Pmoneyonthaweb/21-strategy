@@ -5,8 +5,16 @@ A local-first, zero-latency strategy companion for the timed 4-column "21" card 
 **See card → tap it → the app instantly says `PLAY C3` (or `HOLD C3 → PLAY C3`) → place it → next card.**
 
 Every decision is computed in your browser with deterministic TypeScript. No server, no API, no LLM, no network,
-no loading spinner. The live engine decides in about **1.2 ms on average (p99 ≈ 3 ms)** on a desktop CPU and never
-takes more than a hard **35 ms** cap.
+no loading spinner.
+
+> **Current state (2026-09-20, phase 3).** The real game pays streak bonuses – 2nd consecutive scoring card
+> **ON A ROLL +250**, 3rd **ON FIRE +500** – and the default **SCORE** engine now plays for them (BUILD → ARM →
+> FIRE): streak-aware learned value + a search that pays the bonus inside the tree. On 10,000 identical, untouched
+> test decks it averages **8,582 vs 8,193** for the previous engine (+390 ± 23), median 8,750, **41 % of games
+> ≥ 9,000** (was 23.5 %), 75 % perfect runs. Live decisions: mean 21 ms, never above 50 ms. Full report:
+> [Streak upgrade report](#streak-upgrade-report-phase-3--build--arm--fire). The phase-1/2 sections below are the
+> project history and were measured **before** the streak rule was known (zero streak bonus), so their absolute
+> scores are ~1,000 lower than real play.
 
 ```bash
 npm install
@@ -23,6 +31,12 @@ npm run dev          # http://localhost:5173
 | `npm run sim -- --games 10000 --policy fast` | Multi-threaded Monte-Carlo simulation (`fast`, `expectimax`, `expectimax-live`, `greedy`, `random`) |
 | `npm run tune -- --games 20000` | Weight tuner (coordinate descent on paired decks, validated on fresh decks) |
 | `npx tsx scripts/referee.ts` | Checks the engine against Monte-Carlo rollouts on hand-picked positions |
+| `npx tsx scripts/pairedBenchmark.ts --engines old,new --set test --games 10000` | OLD vs NEW (or any ablation engine `A,B,C,C2,D,E,F`) on identical decks: full metric table, chain metrics, paired CI |
+| `npx tsx scripts/examples.ts --from sim-results/paired/final-test-10k.json` | Decks where NEW beats OLD the most, with the critical move |
+| `npx tsx scripts/timeline.ts --engine new --set test --index 17 [--all]` | Scoring-event timeline of one game (base, streak before → after, bonus, total) |
+| `npx tsx scripts/reconcile.ts` | Reconstructs the two observed real games from the scoring model |
+| `scripts\trainStreakModels.cmd` · `pwsh scripts/tuneLoop.ps1` | Retrain the value models / re-tune the V1 weights under the configured rules |
+| `pwsh scripts/detached.ps1 -Name x -Command "…" -Launch` | Run a long job detached (log + exit marker in `sim-results/logs/`) |
 
 ---
 
@@ -338,13 +352,160 @@ Holds, 13 % ran out of lives. A 10k game is not a different *kind* of game under
   realistic expected-value optimum probably captures a few hundred; +25 is available immediately from a faster
   leaf evaluation (deeper live search). The rest of the distance to 9k is the streak rule, not the strategy.
 
+---
+
+# Streak upgrade report (phase 3 – BUILD → ARM → FIRE)
+
+## 1. The discovery and the scoring model
+
+A real match showed **fewer scoring hands beating more scoring hands**: 8,100 (≈15 scoring events, streak bonus
+≈ +500) lost to 9,650 (≈14 scoring events, streak bonus ≈ +2,250). The game pays the 2nd consecutive scoring card
+**ON A ROLL +250** and the 3rd **ON FIRE +500**, so *when* a hand scores matters as much as *whether* it scores.
+
+`npx tsx scripts/reconcile.ts` enumerates every hand mix + chain layout that reproduces a final score under the
+configured rules. Both observed games reconcile **exactly**, e.g.
+
+* ours: 14 × 21 + 1 five-card 21 = 6,600 base · two 2-chains = +500 · perfect +1,000 → **8,100**
+* opponent: 12 × 21 + 2 five-card hands = 6,400 base · streak +2,250 · perfect +1,000 → **9,650**
+
+What the 4th+ consecutive score pays is **not determined** by those totals (all three hypotheses – repeat +500,
+0, restart the table – fit), so it stays a switchable assumption (`streakBeyondTable`, default `REPEAT_LAST`).
+`npx tsx scripts/timeline.ts --engine new --set test --index 17` prints the scoring-event timeline of any game
+(card #, hand, base points, streak before → after, bonus, running total); the Replay screen shows the same table
+for real games.
+
+## 2. What changed in the engine
+
+| Requirement | Implementation |
+|---|---|
+| Objective = expected FINAL score incl. streak, specials, STAY, completion, Perfect | unchanged objective, but the transition function (`compactApply`) now pays the streak bonus, so every search tree, rollout and training target includes it |
+| Streak state in search; bonuses as transition rewards, not leaf guesses | streak length is part of the search state and TT key; `STEP.streakBonus` is added at the ply where the chain fires |
+| Chain readiness from exact remaining counts, no double counting | `src/engine/chainReadiness.ts`: unique scoring-out cards, distinct ranks, placements (separate), armed / premium-armed / dead lanes, redundancy, exact P(next scores), P(next two), P(next three) with the deck updated recursively and the scoring lane cleared between steps, expected base points and expected streak bonus per chain position |
+| Adaptive depth | horizon extensions when a card scores at the search horizon (the chain is followed instead of being cut), a 1.75× budget in tactical positions (live streak, ≥ 2 armed lanes, premium candidate, ≤ 16 cards, lock danger), exact solve for the last 10 cards |
+| Strategic STAY | every STAY is searched at the root **and** at the first reply ply; deeper plies keep forced-only Holds (cost) |
+| Special hands in chains | five-card / five-card 21 / 777 outs enter the chain model with their real points and as premium-armed features |
+| Learned value retrained under the real rules | `streak-base-v1` (old features), `streak-chain-v1` (+ chain/flex features), `streak-full-v2` (+ special-in-chain); targets = rollouts under the real streak rule |
+| Centralised weights + tuner | V1 weights re-tuned with objective mean + ½ median + 600·P(≥9k) + 250·P(perfect) (`scripts/tuneLoop.ps1`): fast engine 7,664 → 7,846 on fresh decks |
+| Explanations | armed lanes, scoring outs, P(2-chain), P(3-chain), perfect-run risk, and *why an immediate 21 is delayed* ("Delays the immediate +400 …: expected final score is N higher") |
+| Chain metrics | 2/3/4+ chains per game, isolated %, points per scoring event, STAY timing, % ≥ 8k … 10k in every simulation report and the Lab |
+
+Regression: `src/tests/streakStrategy.test.ts` builds board `6 | 10 | – | –` + Ace with an actual remaining deck
+(one more Ace and one 10 → delaying is worth exactly +250; and a 6-card unknown-order deck where an exact oracle
+says delaying is worth +244 in expectation). The search derives the delayed move; nothing is hard-coded, and under
+the old belief (no streak bonus) the same search takes the immediate 21.
+
+## 3. Ablation – 3,000 identical VALIDATION decks, real rules (`sim-results/paired/ablation-validation.json`)
+
+| | A · OLD | B · streak in search | C · retrained value | C2 · + chain features | D · + adaptive depth | E · + strategic STAY | F · + specials in chains (NEW) |
+|---|---|---|---|---|---|---|---|
+| Average | 8,213 | 8,476 | 8,532 | 8,543 | 8,559 | 8,544 | 8,555 |
+| Median | 8,350 | 8,600 | 8,700 | 8,700 | 8,750 | 8,650 | 8,650 |
+| Streak points / game | 861 | 1,198 | 1,292 | 1,290 | 1,310 | 1,326 | 1,331 |
+| 3-chains / game | 0.37 | 0.67 | 0.75 | 0.74 | 0.78 | 0.79 | 0.79 |
+| Isolated scoring events | 61.2 % | 51.6 % | 48.4 % | 48.4 % | 47.7 % | 47.1 % | 46.9 % |
+| Perfect run | 75.1 % | 74.4 % | 73.5 % | 73.3 % | 73.0 % | 73.6 % | 73.9 % |
+| % ≥ 9,000 | 22.9 % | 36.6 % | 39.2 % | 39.3 % | 40.8 % | 40.0 % | 40.0 % |
+| % ≥ 10,000 | 1.9 % | 5.4 % | 7.2 % | 6.8 % | 7.5 % | 8.1 % | 8.2 % |
+| Paired vs A (SE) | — | +263 (14) | +319 (20) | +330 (20) | +346 (20) | +331 (22) | +343 (22) |
+
+Honest reading: **knowing the rule inside the search tree is worth ≈ +260, retraining the value function under
+it another ≈ +55.** Chain features, adaptive depth, strategic STAY and special-hand chain weighting are each within
+the noise of this sample on the *mean* (±20); what they move is the upper tail (≥ 10k: 5.4 % → 8.2 %) and the
+streak income (+130/game over B), paid for with slightly fewer five-card 21s and ~1 pp fewer perfect runs.
+
+Also measured on validation (paired with F, `sim-results/paired/`):
+
+* **Policy iteration with search rollouts** (`streak-pi2-v1`: value targets from the V2 search at 400 nodes instead
+  of the V1 heuristic; 34 min of data generation): 8,560 vs F 8,555 – no gain, not adopted. The piecewise-linear
+  value function looks saturated around 8,550 at this search budget.
+* **Late-game exact solver threshold 8 / 10 / 12 cards:** identical play at the 8,000-node simulation budget – the
+  full-depth iteration is always attempted last and completes only when the budget allows (83 % of positions with
+  ≤ 6 cards, 6–8 % with 7–10), so the threshold is not the binding constraint; the budget is.
+* **3 × search budget** (24,000 nodes): +65 ± 49 and +1.9 pp perfect runs over F – more search still helps a little.
+
+## 4. FINAL – OLD vs NEW on 10,000 identical, untouched TEST decks
+
+`npx tsx scripts/pairedBenchmark.ts --engines old,new --set test --games 10000` → `sim-results/paired/final-test-10k.json`
+(per-deck scores of both engines included). OLD = the previous live SCORE engine (score-v2 + search, believing
+streaks pay nothing). NEW = `streak-full-v2` + streak-aware search. Both are scored with the real rules.
+
+| | OLD ENGINE | NEW ENGINE | Δ |
+|---|---|---|---|
+| Average score | 8,193 ± 21 | **8,582 ± 23** | **+389.6** (SE 11.9, 95 % CI +366 … +413) |
+| Median score | 8,350 | **8,750** | +400 |
+| P10 / P90 | 6,750 / 9,350 | 7,050 / 9,900 | +300 / +550 |
+| Perfect % | 73.8 % | **75.2 %** | +1.4 pp |
+| Streak points / game | 858 | **1,341** | +483 |
+| 2-chains / game | 2.20 | 2.46 | +0.26 |
+| 3-chains / game | 0.36 | **0.79** | ×2.2 |
+| 4+ chains / game | 0.03 | 0.11 | ×3.7 |
+| Isolated scoring events | 61.0 % | 46.7 % | −14.3 pp |
+| Points per scoring event | 518 | 542 | +24 |
+| % ≥ 8,000 / 8,500 | 64.5 % / 46.1 % | 73.3 % / 59.2 % | |
+| **% ≥ 9,000** | 23.5 % | **41.3 %** | +17.8 pp |
+| % ≥ 9,500 / 10,000 | 7.5 % / 1.7 % | 22.5 % / 9.0 % | ×3 / ×5 |
+| Highest score | 11,000 | **11,700** | |
+| 21s / five-card / five-card 21 / 777 per game | 12.72 / 0.70 / 0.91 / 0.06 | 12.99 / 0.78 / 0.65 / 0.04 | |
+| Busts / STAY per game | 0.41 / 1.71 | 0.39 / 1.73 | |
+| Head to head | | wins 64.6 % · ties 3.0 % · loses 32.3 % | |
+
+The NEW engine does **not** score more hands (14.45 vs 14.39 scoring events per game) – it scores them *together*.
+It trades a quarter of a five-card 21 per game (−265 points) for +483 streak points and +109 from extra 21s.
+A 9,000 **average** is still not what the deck supports with this engine (8,582); 9,000+ happens in 41 % of games.
+One game in three is still lost to the OLD engine on the same deck: delaying is a bet on the cards to come.
+
+### Five decks where NEW beats OLD by the most (both engines bust-free, so the gap is pure timing)
+
+`npx tsx scripts/examples.ts --from sim-results/paired/final-test-10k.json` (output saved next to the JSON; the
+script first prints the full paired distribution – P5 −1,550 · median +400 · P95 +2,300 – so these are clearly the
+best cases, not typical ones). Replay any of them with `scripts/timeline.ts --set test --index N --engine new|old --all`.
+
+| TEST deck # | OLD → NEW | Streak bonus OLD → NEW | Critical move |
+|---|---|---|---|
+| 8350 | 7,500 → 11,300 | 500 → 3,500 | Card 49 (Ace), board 17 · 17 · 10 · 8(3 cards). Ace + 10 is an immediate 21, but only 3 cards remain and all three would then score in a row: NEW plays the Ace on the 8 instead (soft 19, 4 cards), leaving 3 armed lanes and **3 of 3** outs → cards 50–52 fire 21 → five-card hand (+250) → 21 (+500) = 2,350 instead of 400 + one isolated hand. |
+| 5364 | 6,850 → 10,550 | 250 → 2,750 | Card 43 (10), board 16 · 18 · 11 · empty. The 10 on the 11 is +400 now; NEW opens the empty lane with it instead → 4 armed lanes, 7 of the last 9 cards score; the next two cards score back to back (+250). |
+| 5607 | 7,500 → 11,050 | 500 → 3,250 | Card 27 (10), board soft 11 · 9 · 13 · empty. Ace + 10 = 21 is declined; the 10 goes on the 9 (19, waits for a 2) and the Ace stays armed for the remaining 10s (3 armed lanes, 13 of the 25 unseen cards score) → cards 28–30 score three in a row (21, +250, +500 = 1,950). |
+| 2159 | 7,500 → 10,800 | 500 → 3,000 | Card 7 (10), board 4 · 11. OLD cashes the 11 for an isolated +400 and is left with **0** armed lanes; NEW starts a third lane, keeps the 11 armed and by card 11 has four armed lanes (21 of 41 cards score) – the whole mid-game then fires in chains. |
+| 7198 | 8,500 → 11,700 | 500 → 3,500 | Card 43 (10), board 8 · 11 · 16 · 12(4 cards). Instead of 10 on 11 (+400), the 10 goes on the 8 (18): 4 armed lanes and **9 of 9** remaining cards score → cards 44–47: 21 → 21 (+250) → 21 (+500) → five-card hand (+500) = 3,250 points in four cards. |
+
+## 5. Latency
+
+Live SCORE budget is 28 ms, × 1.75 (= 49 ms) in tactical positions. Idle desktop, 30 full games
+(`scripts/probeSearch.ts --model streak-full-v2 --deadline 28`): **mean 20.7 ms · median 15.7 ms · p95 = p99 = max
+49 ms**, 8–13 k nodes per decision – the same search effort the simulations use (8,000 nodes × 1.75 tactical), so
+the simulated numbers are representative of live play. Classic (V1 Expectimax d2) after the chain-readiness
+optimisation: mean 3.8 ms, p99 12 ms.
+
+## 6. Limits and what is still assumed
+
+* The 4th+ consecutive scoring card is assumed to pay +500 again. If it pays 0 (or restarts at 0 → 250 → 500) the
+  4+ chains above (0.11/game) are over-valued by ≤ 55 points/game; switch `streakBeyondTable` and retrain.
+* **Largest measurable leak: the last 8–10 cards.** Against an exact oracle (`scripts/regret.ts`, real rules, no
+  root pruning) the 8,000-node search still loses ≈ 22 points per decision with 8–10 cards left (mistake rate
+  18–24 %, worst 660): an exact solve from 10 cards averages 2.3 s, far beyond the 50 ms ceiling, so the endgame is
+  only solved exactly from ≈ 6 cards. 21 of those mistakes are now oracle-verified fixtures in
+  `regressions/generated/` (the deployed engine is exact-optimal on 9 of them and never worse than the mined
+  mistake on the rest). A faster exact endgame (better move ordering, chance-node pruning) is the clearest next step.
+* Values are learned from rollouts of the V1 heuristic; the search corrects much of its bias but not all of it.
+  The five-card-21 trade-off in particular is decided by a linear value function and may be slightly too eager.
+* SAFE and HIGH-ROLL were retrained under the real rule (`safe-c-v1`: −2 × every point below 7,500;
+  `highroll-d-v1`: +1,000 / +3,000 / +5,000 at 9k / 10k / 11k) and measured against NEW SCORE on 2,000 paired TEST
+  decks (`sim-results/paired/modes-test-2k.json`): SAFE 8,406 (−169 ± 44, same P5/P10, fewer perfect runs) and
+  HIGH-ROLL 8,565 (−10 ± 37, ≥ 10k 8.9 % vs 9.2 %). **SCORE dominates both** – neither profile buys what its name
+  promises, so SCORE stays the default and the only recommended mode.
+
 ## Rule assumptions that need your confirmation
 
 All of them live in `src/config/gameRules.ts` (`RULE_ASSUMPTIONS`, also shown in the app menu):
 
-1. **Streak formula**: unknown. The streak is tracked, but awards 0 points (`streak.ruleId = 'NONE'`).
+1. **Streak formula** – OBSERVED in two real matches (2026-09-20) and now the default (`streakFormula: 'ON_A_ROLL'`,
+   `streakBonusTable: [0, 250, 500]`): the 2nd consecutive scoring card pays **ON A ROLL +250**, the 3rd
+   **ON FIRE +500**. Both observed finals (8,100 and 9,650) reconcile to the point (`npx tsx scripts/reconcile.ts`).
+   **Still an assumption:** what the 4th, 5th… consecutive scoring card pays. `streakBeyondTable: 'REPEAT_LAST'`
+   (+500 again) is assumed; `'ZERO'` and `'RESTART'` are switchable. Neither observed game contained a 4-chain, so
+   the totals cannot distinguish them – if you ever see a 4th consecutive score, note the bonus it shows.
 2. **Streak definition**: consecutive cards that each score/clear; a non-scoring placement or a bust resets it;
-   a Hold does not.
+   a Hold (STAY) does not.
 3. **Combo stacking**: exclusive. 7-7-7 = 600 (not 600 + 400); five-card 21 = 1,000 (not 1,000 + 800 + 400).
    Switchable to `ADDITIVE`.
 4. **Soft 21** (A+10, A+A+9 …) counts as 21 and clears immediately.
@@ -356,9 +517,13 @@ All of them live in `src/config/gameRules.ts` (`RULE_ASSUMPTIONS`, also shown in
 
 ### Plugging in the real streak rule
 
-Add a function to `STREAK_RULES` in `src/config/gameRules.ts` and set `GAME_RULES.streak.ruleId` to it. The live
-game, the strategy search (which already values streak bonuses through the same rule), the simulator and the
-workers all pick it up. Re-run `npm run tune` afterwards.
+Every scoring constant is configuration in `src/config/gameRules.ts`: hand values (`score21`, `scoreThreeSevens`,
+`scoreFiveCard`, `scoreFiveCard21`, `perfectDeckBonus`), the streak table (`streakBonusTable`, `streakBeyondTable`),
+the reset rules (`streak.resetOn…`) and the stacking mode. To change the streak rule edit the table (or add a
+function to `STREAK_RULES` and point `streakFormula` at it). The live game, the search tree (streak bonuses are
+real transition rewards inside the tree), the chain-readiness model, the simulator and the workers all read the
+same rule. Afterwards re-run `pwsh scripts/tuneLoop.ps1` (V1 weights) and `scripts\trainStreakModels.cmd` (value
+models) – learned values are only valid for the rules they were trained under.
 
 ---
 

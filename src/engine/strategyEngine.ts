@@ -37,6 +37,7 @@ import { searchExpectimax, type InnerHoldPolicy } from './strategyEngineExpectim
 import { scoreTypeLabel } from './scoringEngine';
 import { recommendMoveV2 } from './strategyEngineV2Live';
 import type { ValueModelData } from './valueModel';
+import type { SearchConfig } from './strategyEngineV2';
 
 /** Hard budget for the optional deep search (ms). */
 export const MAX_DECISION_TIME_MS = 35;
@@ -55,6 +56,8 @@ export interface RecommendOptions {
   /** Ignore the deadline and search exactly `maxDepth` (tests / analysis). */
   readonly fixedDepth?: boolean;
   readonly innerHolds?: InnerHoldPolicy;
+  /** engine 'v2': override the live search configuration (tests / analysis). */
+  readonly search?: SearchConfig;
 }
 
 const now: () => number =
@@ -120,6 +123,7 @@ const TERM_REASON: Partial<Record<number, string>> = {
   [TERM.NEXT_BEST]: 'Sets up a score for the next card',
   [TERM.HOLD_RESERVE]: 'No Hold required',
   [TERM.LOOKAHEAD]: 'Deeper search prefers this line',
+  [TERM.CHAIN]: 'Keeps more lanes armed for a scoring streak (ON A ROLL / ON FIRE)',
 };
 
 function buildReasons(
@@ -204,6 +208,7 @@ export function recommendMove(state: GameState, incomingCard: Rank, options: Rec
       rules: options.rules,
       timeBudgetMs: options.timeBudgetMs,
       engineLabel: options.engineLabel,
+      search: options.search,
     });
   }
   const t0 = now();

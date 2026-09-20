@@ -1,0 +1,39 @@
+=== final-test · 2026-09-20T13:56:19 · npx tsx scripts/pairedBenchmark.ts --engines old,new --set test --games 10000 --out sim-results/paired/final-test-10k.json ===
+
+Paired benchmark · 10,000 TEST decks (0…9999) · rules: streak ON_A_ROLL [0,250,500] beyond=REPEAT_LAST
+
+  A · OLD engine (score-v2, streak-unaware)            mean 8,193 · median 8,350 · streak pts 858 · perfect 73.8%   (432s)
+  F · NEW engine (+ special hands in chains)           mean 8,582 · median 8,750 · streak pts 1,341 · perfect 75.2%   (1192s)
+
+                                               old             new
+Average score                            8,193 ±21       8,582 ±23
+Median score                                 8,350           8,750
+P10 / P90                            6,750 / 9,350   7,050 / 9,900
+Highest / lowest                      11,000 / 400    11,700 / 400
+Perfect completion %                         73.8%           75.2%
+Deck completion %                            98.5%           98.5%
+Bust rate (games with a bust)                26.2%           24.8%
+Busts / game                                  0.41            0.39
+Normal 21s / game                            12.72           12.99
+Five-card hands / game                        0.70            0.78
+Five-card 21s / game                          0.91            0.65
+777s / game                                   0.06            0.04
+STREAK BONUS points / game                     858           1,341
+2-score chains / game                         2.20            2.46
+3-score chains / game                         0.36            0.79
+4+ score chains / game                        0.03            0.11
+Isolated scoring events %                    61.0%           46.7%
+Points per scoring event                       518             542
+STAY used / game                              1.71            1.73
+Cards remaining when STAY used                27.7            26.6
+% ≥ 8,000                                    64.5%           73.3%
+% ≥ 8,500                                    46.1%           59.2%
+% ≥ 9,000                                    23.5%           41.3%
+% ≥ 9,500                                     7.5%           22.5%
+% ≥ 10,000                                    1.7%            9.0%
+
+Paired differences vs old (same decks):
+  new          mean +389.6 (SE 11.9, 95% CI [+366.2, +413.0]) · median diff +400.0 · wins 64.6% ties 3.0% losses 32.3% · streak pts +483.4 · perfect +1.4 pp
+
+Saved → sim-results/paired/final-test-10k.json
+=== exit 0 · 2026-09-20T14:23:28 ===

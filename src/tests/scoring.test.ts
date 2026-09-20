@@ -79,10 +79,30 @@ describe('evaluateColumn – scoring & clearing', () => {
 
 describe('updateStreak', () => {
   it('increments on scoring, resets on non-scoring and bust (default assumptions)', () => {
-    expect(updateStreak(0, { scored: true, busted: false, basePoints: 400, scores: ['TWENTY_ONE'] })).toEqual({ streak: 1, bonus: 0 });
-    expect(updateStreak(3, { scored: true, busted: false, basePoints: 400, scores: ['TWENTY_ONE'] })).toEqual({ streak: 4, bonus: 0 });
+    const none = withRules({ streakFormula: 'NONE' });
+    expect(updateStreak(0, { scored: true, busted: false, basePoints: 400, scores: ['TWENTY_ONE'] }, none)).toEqual({ streak: 1, bonus: 0 });
+    expect(updateStreak(3, { scored: true, busted: false, basePoints: 400, scores: ['TWENTY_ONE'] }, none)).toEqual({ streak: 4, bonus: 0 });
     expect(updateStreak(3, { scored: false, busted: false, basePoints: 0, scores: [] }).streak).toBe(0);
     expect(updateStreak(3, { scored: false, busted: true, basePoints: 0, scores: [] }).streak).toBe(0);
+  });
+
+  it('OBSERVED formula: 1st +0, 2nd "ON A ROLL" +250, 3rd "ON FIRE" +500 (configurable table)', () => {
+    const score = { scored: true, busted: false, basePoints: 400, scores: ['TWENTY_ONE'] as const };
+    expect(GAME_RULES.streakFormula).toBe('ON_A_ROLL');
+    expect(updateStreak(0, score)).toEqual({ streak: 1, bonus: 0 });
+    expect(updateStreak(1, score)).toEqual({ streak: 2, bonus: 250 });
+    expect(updateStreak(2, score)).toEqual({ streak: 3, bonus: 500 });
+    // Three consecutive 21s = 400 + (400+250) + (400+500) = 1,950 vs 1,200 isolated.
+    expect(400 + (400 + 250) + (400 + 500)).toBe(1950);
+    // The unobserved 4th+ bonus is a switchable assumption.
+    expect(updateStreak(3, score, withRules({ streakBeyondTable: 'REPEAT_LAST' })).bonus).toBe(500);
+    expect(updateStreak(3, score, withRules({ streakBeyondTable: 'ZERO' })).bonus).toBe(0);
+    expect(updateStreak(3, score, withRules({ streakBeyondTable: 'RESTART' })).bonus).toBe(0);
+    expect(updateStreak(4, score, withRules({ streakBeyondTable: 'RESTART' })).bonus).toBe(250);
+    // Constants are configurable in one place.
+    expect(updateStreak(1, score, withRules({ streakBonusTable: [0, 300, 700] })).bonus).toBe(300);
+    // Premium hands take part in chains with the same bonus.
+    expect(updateStreak(2, { scored: true, busted: false, basePoints: 1000, scores: ['FIVE_CARD_21'] }).bonus).toBe(500);
   });
 
   it('streak bonus formula is pluggable', () => {

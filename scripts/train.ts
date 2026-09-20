@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { deriveSeed } from '../src/engine/cards';
 import { generateDataset, mergeDatasets, type Dataset, type GenerationConfig } from '../src/training/rollouts';
 import { fitValueModel } from '../src/training/fit';
-import { NF, NUM_PHASES, FEATURE_NAMES, PHASE_BOUNDS } from '../src/engine/features';
+import { NF, NUM_PHASES, FEATURE_NAMES, PHASE_BOUNDS, parseFeatureGroups } from '../src/engine/features';
 import type { ValueModelData } from '../src/engine/valueModel';
 import { profileByName } from '../src/config/strategyProfiles';
 import { GAME_RULES, withRules, type GameRules, type StackingMode, type StreakRuleId } from '../src/config/gameRules';
@@ -40,9 +40,11 @@ interface GenJob {
   readonly rolloutsPerState: number;
   readonly epsilon: number;
   readonly model: ValueModelData | null;
-  readonly rolloutPolicy: 'v1' | 'greedy' | 'd1';
+  readonly rolloutPolicy: 'v1' | 'greedy' | 'd1' | 'search';
+  readonly rolloutNodes: number;
   readonly behaviourPolicy: 'v1' | 'search' | 'same';
   readonly behaviourNodes: number;
+  readonly disabledGroups: number;
   readonly profileKey: string;
   readonly streak?: string;
   readonly stacking?: string;
@@ -66,8 +68,10 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
     epsilon: job.epsilon,
     model: job.model,
     rolloutPolicy: job.rolloutPolicy,
+    rolloutNodes: job.rolloutNodes,
     behaviourPolicy: job.behaviourPolicy,
     behaviourNodes: job.behaviourNodes,
+    disabledGroups: job.disabledGroups,
     profile: profileByName(job.profileKey),
     rules: rulesFor(job.streak, job.stacking),
   };
@@ -90,10 +94,12 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
   const streak = arg('streak');
   const stacking = arg('stacking');
   const rp = arg('rollout-policy', 'v1');
-  const rolloutPolicy: 'v1' | 'greedy' | 'd1' = rp === 'd1' ? 'd1' : rp === 'greedy' ? 'greedy' : 'v1';
+  const rolloutPolicy: 'v1' | 'greedy' | 'd1' | 'search' = rp === 'd1' ? 'd1' : rp === 'greedy' ? 'greedy' : rp === 'search' ? 'search' : 'v1';
+  const rolloutNodes = Number(arg('rollout-nodes', '400'));
   const bp = arg('behaviour', baseName ? 'search' : 'v1');
   const behaviourPolicy: 'v1' | 'search' | 'same' = bp === 'search' ? 'search' : bp === 'same' ? 'same' : 'v1';
   const behaviourNodes = Number(arg('behaviour-nodes', '2000'));
+  const disabledGroups = parseFeatureGroups(arg('disable'));
   const rules = rulesFor(streak, stacking);
   const threads = Number(arg('threads', String(Math.max(1, availableParallelism() - 1))));
   const trainSeed = Number(arg('seed', String(DECK_SETS.TRAIN.seed)));
@@ -120,8 +126,10 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
         epsilon,
         model: base ?? null,
         rolloutPolicy,
+        rolloutNodes,
         behaviourPolicy,
         behaviourNodes,
+        disabledGroups,
         profileKey,
         streak,
         stacking,
@@ -152,13 +160,14 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
     profileKey,
     featureCount: NF,
     phases: NUM_PHASES,
+    ...(disabledGroups ? { disabledGroups } : {}),
     weights: Array.from(fit.weights, (w) => Math.round(w * 1e6) / 1e6),
     provenance: {
       trainedAt: new Date().toISOString(),
       trainSet: `TRAIN seed ${trainSeed} · ${games} games · sample ${sampleRate} · ε ${epsilon}`,
       states: data.rows,
       rolloutsPerState: rollouts,
-      rolloutPolicy: `${rolloutPolicy === 'v1' || !baseName ? 'V1 fast heuristic' : `value-${rolloutPolicy}(${baseName})`} · behaviour ${baseName ? `${behaviourPolicy}${behaviourPolicy === 'search' ? ` n${behaviourNodes}` : ''}(${baseName})` : 'V1'}`,
+      rolloutPolicy: `${rolloutPolicy === 'v1' || !baseName ? 'V1 fast heuristic' : `value-${rolloutPolicy}${rolloutPolicy === 'search' ? ` n${rolloutNodes}` : ''}(${baseName})`} · behaviour ${baseName ? `${behaviourPolicy}${behaviourPolicy === 'search' ? ` n${behaviourNodes}` : ''}(${baseName})` : 'V1'}`,
       iteration,
       streakFormula: rules.streakFormula,
       stackingMode: rules.stacking.mode,

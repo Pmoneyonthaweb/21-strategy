@@ -8,7 +8,7 @@
  */
 
 import type { GameState, Rank, ScoreType } from '../types/game';
-import { GAME_RULES, STREAK_RULES, totalDeckSize, type GameRules, type StreakBonusRule } from '../config/gameRules';
+import { GAME_RULES, streakRule, totalDeckSize, type GameRules, type StreakBonusRule } from '../config/gameRules';
 import { F_BUST, F_CLEARS, NUM_RANKS, columnToCode, getColumnTable, type ColumnTable } from './columnTable';
 import { rankIndex } from './cards';
 
@@ -36,6 +36,8 @@ export interface CompactRules {
   readonly perfectRequiresNoHolds: boolean;
   readonly streakActive: boolean;
   readonly streakFn: StreakBonusRule;
+  /** Streak bonus for a scoring card that makes the streak `streakAfter`, landing on table entry `tableIndex`. */
+  readonly streakBonusAt: (streakAfter: number, tableIndex: number) => number;
   readonly resetOnNonScoring: boolean;
   readonly resetOnBust: boolean;
   readonly resetOnHold: boolean;
@@ -65,6 +67,19 @@ export function getCompactRules(rules: GameRules = GAME_RULES): CompactRules {
     }
     scoreTypes[i] = arr;
   }
+  const streakFn = streakRule(rules);
+  // Hot-path streak bonus. The observed ON_A_ROLL formula depends on the streak length only, so it
+  // becomes a table lookup (no context object allocated per call inside search / chain readiness).
+  let streakBonusAt: (streakAfter: number, tableIndex: number) => number;
+  if (rules.streakFormula === 'NONE') {
+    streakBonusAt = () => 0;
+  } else if (rules.streakFormula === 'ON_A_ROLL') {
+    const byStreak = new Float64Array(totalDeckSize(rules) + 4);
+    for (let st = 0; st < byStreak.length; st++) byStreak[st] = streakFn({ streak: st, basePoints: 0, scores: [] });
+    streakBonusAt = (streakAfter) => byStreak[streakAfter < byStreak.length ? streakAfter : byStreak.length - 1]!;
+  } else {
+    streakBonusAt = (streakAfter, i) => streakFn({ streak: streakAfter, basePoints: table.points[i]!, scores: scoreTypes[i]! });
+  }
   const c: CompactRules = {
     rules,
     table,
@@ -73,7 +88,8 @@ export function getCompactRules(rules: GameRules = GAME_RULES): CompactRules {
     perfectBonus: rules.perfectDeckBonus,
     perfectRequiresNoHolds: rules.perfectBonusRequiresNoHolds,
     streakActive: rules.streakFormula !== 'NONE',
-    streakFn: STREAK_RULES[rules.streakFormula],
+    streakFn,
+    streakBonusAt,
     resetOnNonScoring: rules.streak.resetOnNonScoringCard,
     resetOnBust: rules.streak.resetOnBust,
     resetOnHold: rules.streak.resetOnHold,
@@ -193,7 +209,7 @@ export function compactApply(s: CompactState, r: number, hold: number, target: n
       STEP.scored = true;
       s.streak++;
       if (cr.streakActive) {
-        STEP.streakBonus = cr.streakFn({ streak: s.streak, basePoints: base, scores: cr.scoreTypes[i]! });
+        STEP.streakBonus = cr.streakBonusAt(s.streak, i);
       }
     } else if (cr.resetOnNonScoring) {
       s.streak = 0;

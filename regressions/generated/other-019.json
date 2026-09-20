@@ -1,0 +1,134 @@
+{
+ "description": "other: policy v2 chose PLAY C3 (EV 7488.2), oracle prefers PLAY C1 (EV 7571.7), regret 83.5",
+ "category": "other",
+ "cardsRemainingIncludingIncoming": 10,
+ "incomingCard": "T",
+ "columnCodes": [
+  65,
+  162,
+  50,
+  154
+ ],
+ "deckAfterIncoming": [
+  0,
+  1,
+  0,
+  1,
+  0,
+  2,
+  0,
+  0,
+  0,
+  5
+ ],
+ "holdsRemaining": 2,
+ "bustsUsed": 0,
+ "streak": 0,
+ "bankedScore": 6050,
+ "streakFormula": "ON_A_ROLL",
+ "oracle": [
+  {
+   "move": "PLAY C1",
+   "encoded": 0,
+   "exactExpectedFinalScore": 7571.693121693122
+  },
+  {
+   "move": "PLAY C2",
+   "encoded": 1,
+   "exactExpectedFinalScore": 6850
+  },
+  {
+   "move": "PLAY C3",
+   "encoded": 2,
+   "exactExpectedFinalScore": 7488.227513227514
+  },
+  {
+   "move": "PLAY C4",
+   "encoded": 3,
+   "exactExpectedFinalScore": 6850
+  },
+  {
+   "move": "HOLD C1 → PLAY C1",
+   "encoded": 8,
+   "exactExpectedFinalScore": 6850
+  },
+  {
+   "move": "HOLD C1 → PLAY C2",
+   "encoded": 9,
+   "exactExpectedFinalScore": 6850
+  },
+  {
+   "move": "HOLD C1 → PLAY C3",
+   "encoded": 10,
+   "exactExpectedFinalScore": 6734.920634920635
+  },
+  {
+   "move": "HOLD C1 → PLAY C4",
+   "encoded": 11,
+   "exactExpectedFinalScore": 6850
+  },
+  {
+   "move": "HOLD C2 → PLAY C2",
+   "encoded": 17,
+   "exactExpectedFinalScore": 7571.693121693122
+  },
+  {
+   "move": "HOLD C2 → PLAY C1",
+   "encoded": 16,
+   "exactExpectedFinalScore": 7571.693121693122
+  },
+  {
+   "move": "HOLD C2 → PLAY C3",
+   "encoded": 18,
+   "exactExpectedFinalScore": 7300.925925925927
+  },
+  {
+   "move": "HOLD C2 → PLAY C4",
+   "encoded": 19,
+   "exactExpectedFinalScore": 6850
+  },
+  {
+   "move": "HOLD C3 → PLAY C3",
+   "encoded": 26,
+   "exactExpectedFinalScore": 6803.9682539682535
+  },
+  {
+   "move": "HOLD C3 → PLAY C1",
+   "encoded": 24,
+   "exactExpectedFinalScore": 6803.9682539682535
+  },
+  {
+   "move": "HOLD C3 → PLAY C2",
+   "encoded": 25,
+   "exactExpectedFinalScore": 6803.9682539682535
+  },
+  {
+   "move": "HOLD C3 → PLAY C4",
+   "encoded": 27,
+   "exactExpectedFinalScore": 6050
+  },
+  {
+   "move": "HOLD C4 → PLAY C4",
+   "encoded": 35,
+   "exactExpectedFinalScore": 7544.444444444444
+  },
+  {
+   "move": "HOLD C4 → PLAY C1",
+   "encoded": 32,
+   "exactExpectedFinalScore": 7544.444444444444
+  },
+  {
+   "move": "HOLD C4 → PLAY C2",
+   "encoded": 33,
+   "exactExpectedFinalScore": 6850
+  },
+  {
+   "move": "HOLD C4 → PLAY C3",
+   "encoded": 34,
+   "exactExpectedFinalScore": 6598.412698412697
+  }
+ ],
+ "policy": "v2",
+ "policyChoice": "PLAY C3",
+ "regret": 83.46560846560806
+}

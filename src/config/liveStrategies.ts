@@ -39,107 +39,101 @@ export interface LiveStrategy {
   readonly sim: SimDistribution | null;
 }
 
-/** V1 Expectimax d2 – baseline-v1-expectimax-d2-live.json (100,000 TEST decks). */
-const CLASSIC_SIM: SimDistribution = {
-  set: 'TEST 0–99,999',
-  games: 100_000,
-  mean: 7174.6,
-  sd: 904.2,
-  median: 7400,
-  p10: 5800,
-  p25: 6800,
-  p75: 7800,
-  p90: 8000,
-  atLeast8k: 0.1559,
-  atLeast9k: 0,
-  atLeast10k: 0,
-  perfectRate: 0.7778,
-};
-
+/*
+ * All distributions below are under the REAL scoring rules (ON A ROLL +250 / ON FIRE +500). The
+ * phase-2 numbers (means around 7,300) were measured with a zero streak bonus and no longer apply.
+ *
+ * Live time budget: 28 ms base, × 1.75 in tactical positions (live streak, 2+ armed lanes, premium
+ * candidate, ≤ 16 cards, lock danger) = 49 ms → mean 20.7 ms, median 15.7 ms, p95 = p99 = max 49 ms
+ * per decision on an idle desktop (`npx tsx scripts/probeSearch.ts --model streak-full-v2 --deadline 28`),
+ * i.e. inside the "< 25 ms typical / 50 ms ceiling" budget, and about the same nodes per decision as
+ * the 8,000-node budget the simulations use.
+ */
 export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
   CLASSIC: {
     mode: 'CLASSIC',
     label: 'Classic',
-    description: 'V1 hand-tuned evaluation + Expectimax depth 2 (35 ms cap)',
+    description: 'V1 hand-tuned evaluation (streak-aware weights) + Expectimax depth 2 (35 ms cap)',
     modelName: null,
     timeBudgetMs: 35,
-    sim: CLASSIC_SIM,
+    /** Not re-measured on TEST under the real rules (validation: 8,044 with the pre-tune weights). */
+    sim: null,
   },
   SCORE: {
     mode: 'SCORE',
     label: 'SCORE',
-    description: 'Learned value function + adaptive search; maximises expected final score',
-    modelName: 'score-v2',
-    timeBudgetMs: 40,
-    /** score-v2-search8k-100k.json: +163.8 ± 6.2 points/game vs Classic on the same 100,000 TEST decks. */
+    description: 'Streak-aware learned value + search that pays ON A ROLL / ON FIRE inside the tree; maximises expected final score',
+    modelName: 'streak-full-v2',
+    timeBudgetMs: 28,
+    /** sim-results/paired/final-test-10k.json: +389.6 ± 23 points/game vs the previous SCORE engine on the same 10,000 TEST decks. */
     sim: {
-      set: 'TEST 0–99,999',
-      games: 100_000,
-      mean: 7338.4,
-      sd: 846.5,
-      median: 7600,
-      p10: 6200,
-      p25: 6800,
-      p75: 8000,
-      p90: 8200,
-      atLeast8k: 0.287,
-      atLeast9k: 0,
-      atLeast10k: 0,
-      perfectRate: 0.7389,
+      set: 'TEST 0–9,999',
+      games: 10_000,
+      mean: 8582.4,
+      sd: 1166.0,
+      median: 8750,
+      p10: 7050,
+      p25: 7900,
+      p75: 9400,
+      p90: 9900,
+      atLeast8k: 0.7332,
+      atLeast9k: 0.4131,
+      atLeast10k: 0.0902,
+      perfectRate: 0.7518,
     },
   },
   SAFE: {
     mode: 'SAFE',
     label: 'SAFE',
-    description: 'Learned value function trained on utility = score − 2 × every point below 7,000 (lower-tail penalty); consistency first',
-    modelName: 'safe-b-v1',
-    timeBudgetMs: 40,
-    /** safe-b-v1-search8k-100k.json: +124.6 vs Classic but −39.2 ± 5.2 vs SCORE on the same 100,000 TEST decks. */
+    description: 'Learned value trained on utility = score − 2 × every point below 7,500 (lower-tail penalty); consistency first',
+    modelName: 'safe-c-v1',
+    timeBudgetMs: 28,
+    /** sim-results/paired/modes-test-2k.json: −168.8 ± 44 vs SCORE on the same 2,000 TEST decks, same P5/P10 – SCORE dominates it. */
     sim: {
-      set: 'TEST 0–99,999',
-      games: 100_000,
-      mean: 7299.2,
-      sd: 858.3,
-      median: 7600,
-      p10: 6200,
-      p25: 6600,
-      p75: 8000,
-      p90: 8200,
-      atLeast8k: 0.2745,
-      atLeast9k: 0,
-      atLeast10k: 0,
-      perfectRate: 0.72,
+      set: 'TEST 0–1,999',
+      games: 2_000,
+      mean: 8406.1,
+      sd: 1070.2,
+      median: 8550,
+      p10: 7000,
+      p25: 7750,
+      p75: 9150,
+      p90: 9600,
+      atLeast8k: 0.695,
+      atLeast9k: 0.3175,
+      atLeast10k: 0.041,
+      perfectRate: 0.7025,
     },
   },
   HIGH_ROLL: {
     mode: 'HIGH_ROLL',
     label: 'HIGH-ROLL',
-    description: 'Learned value function trained on utility = score + 1,000 at 8k, +3,000 at 9k, +5,000 at 10k; accepts variance',
-    modelName: 'highroll-b-v1',
-    timeBudgetMs: 40,
-    /** highroll-b-v1-search8k-100k.json: +157.2 vs Classic, −6.6 ± 5.1 vs SCORE on the same 100,000 TEST decks. */
+    description: 'Learned value trained on utility = score + 1,000 at 9k, +3,000 at 10k, +5,000 at 11k; accepts variance',
+    modelName: 'highroll-d-v1',
+    timeBudgetMs: 28,
+    /** sim-results/paired/modes-test-2k.json: −9.8 ± 37 vs SCORE on the same 2,000 TEST decks (not significant), no upper-tail gain. */
     sim: {
-      set: 'TEST 0–99,999',
-      games: 100_000,
-      mean: 7331.7,
-      sd: 854.7,
-      median: 7600,
-      p10: 6200,
-      p25: 6800,
-      p75: 8000,
-      p90: 8200,
-      atLeast8k: 0.2836,
-      atLeast9k: 0,
-      atLeast10k: 0,
-      perfectRate: 0.7556,
+      set: 'TEST 0–1,999',
+      games: 2_000,
+      mean: 8565.2,
+      sd: 1172.6,
+      median: 8700,
+      p10: 7000,
+      p25: 7900,
+      p75: 9350,
+      p90: 9900,
+      atLeast8k: 0.7345,
+      atLeast9k: 0.408,
+      atLeast10k: 0.0895,
+      perfectRate: 0.7335,
     },
   },
 };
 
 /**
- * The recommended default mode. Changed from CLASSIC to SCORE on 2026-09-20 after
- * score-v2 + search beat Classic by +163.8 points/game (95 % CI +157.7…+170.0,
- * wins 53.6 % / losses 33.0 %) on 100,000 paired, untouched TEST decks.
+ * The recommended default mode. SCORE became the default on 2026-09-20 (phase 2); the same day its
+ * engine was replaced by the streak-aware one after it beat the previous SCORE engine by +389.6
+ * points/game (95 % CI +366…+413, wins 64.6 % / losses 32.3 %) on 10,000 paired, untouched TEST decks.
  */
 export const DEFAULT_STRATEGY_MODE: StrategyMode = 'SCORE';
 

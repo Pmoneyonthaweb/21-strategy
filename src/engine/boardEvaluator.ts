@@ -21,6 +21,7 @@ import { STRATEGY_WEIGHTS, type StrategyWeights } from '../config/strategyWeight
 import { F_BUST, NUM_RANKS } from './columnTable';
 import { getCompactRules, type CompactRules } from './compactGame';
 import { SEVEN, TEN } from './cards';
+import { computeChainStats } from './chainReadiness';
 
 export const TERM = {
   IMMEDIATE: 0,
@@ -38,8 +39,9 @@ export const TERM = {
   FRAGILE: 12,
   BREADTH: 13,
   LOOKAHEAD: 14,
+  CHAIN: 15,
 } as const;
-export const TERM_COUNT = 15;
+export const TERM_COUNT = 16;
 
 export const TERM_KEYS: readonly string[] = [
   'immediate',
@@ -57,6 +59,7 @@ export const TERM_KEYS: readonly string[] = [
   'fragile',
   'breadth',
   'lookahead',
+  'chain',
 ];
 
 export const TERM_LABELS: readonly string[] = [
@@ -75,6 +78,7 @@ export const TERM_LABELS: readonly string[] = [
   'single-landing risk',
   'future flexibility',
   'deeper search adjustment',
+  'chain readiness (armed lanes, streak bonus ahead)',
 ];
 
 export interface EvalContext {
@@ -175,7 +179,6 @@ export function staticEval(
   const cr = ctx.cr;
   const T = cr.table;
   const invN = 1 / n;
-  const streakActive = cr.streakActive;
 
   for (let r = 0; r < NUM_RANKS; r++) {
     safeCount[r] = 0;
@@ -212,9 +215,7 @@ export function staticEval(
       safeW += c;
       const p = T.points[base + r]!;
       if (p > 0) {
-        const pb = streakActive
-          ? p + cr.streakFn({ streak: streak + 1, basePoints: p, scores: cr.scoreTypes[base + r]! })
-          : p;
+        const pb = p + cr.streakBonusAt(streak + 1, base + r);
         sumPts[r]! += pb;
         if (pb > bestPts[r]!) bestPts[r] = pb;
       }
@@ -284,6 +285,17 @@ export function staticEval(
   const stuckCost =
     holds > 0 ? -w.stuckWithHold * marginalHoldValue(holds, n, ctx) : w.stuckNoHold * bustCost(busts, n - 1, ctx);
 
+  // Chain readiness: exact P(2- and 3-card scoring chains), expected streak bonus ahead, armed / dead lanes.
+  let vChain = 0;
+  if (w.streakBonusAhead !== 0 || w.chainPoints23 !== 0 || w.armedLane !== 0 || w.deadLane !== 0) {
+    const C = computeChainStats(cols, deck, n, streak, cr, 3);
+    vChain =
+      w.streakBonusAhead * (C.eBonus2 + C.eBonus3) +
+      w.chainPoints23 * (C.ePts2 + C.ePts3) +
+      w.armedLane * Math.max(0, C.armedLanes - 1) +
+      w.deadLane * C.deadLanes;
+  }
+
   const vEmpty = empties * w.emptyColumn;
   const vReady = w.columnScoreReadiness * readiness;
   const vNext = w.nextBestScore * nextBest;
@@ -303,9 +315,10 @@ export function staticEval(
     bd[TERM.STUCK] += vStuck;
     bd[TERM.FRAGILE] += vFragile;
     bd[TERM.BREADTH] += vBreadth;
+    bd[TERM.CHAIN] += vChain;
   }
 
-  let total = reserve + vEmpty + shape + loneAce + sevens + fiveSetup + vReady + vNext + vStuck + vFragile + vBreadth;
+  let total = reserve + vEmpty + shape + loneAce + sevens + fiveSetup + vReady + vNext + vStuck + vFragile + vBreadth + vChain;
 
   // Soft floor: continuing can never be worse than busting out every remaining life.
   const floor = livesFloor(busts, n, ctx);

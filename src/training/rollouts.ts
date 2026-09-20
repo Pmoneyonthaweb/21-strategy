@@ -42,8 +42,11 @@ export interface GenerationConfig {
    *  'v1'     – V1 fast heuristic (careful, consistent, very cheap – the recommended choice)
    *  'greedy' – one-ply greedy over `model`
    *  'd1'     – depth-1 expectimax over `model`
+   *  'search' – the V2 search over `model` with a small node budget (`rolloutNodes`): targets that
+   *             follow (a cheap version of) the deployed policy – expensive, use fewer rollouts
    */
-  readonly rolloutPolicy?: 'v1' | 'greedy' | 'd1';
+  readonly rolloutPolicy?: 'v1' | 'greedy' | 'd1' | 'search';
+  readonly rolloutNodes?: number;
   /**
    * Behaviour policy that generates the source games (which states get sampled).
    *  'v1'     – V1 fast heuristic
@@ -52,6 +55,8 @@ export interface GenerationConfig {
    */
   readonly behaviourPolicy?: 'v1' | 'search' | 'same';
   readonly behaviourNodes?: number;
+  /** FEATURE_GROUP bitmask of feature groups left at zero (ablation models). */
+  readonly disabledGroups?: number;
   readonly profile: StrategyProfile;
   readonly rules: GameRules;
 }
@@ -130,7 +135,7 @@ export function rolloutFrom(root: CompactState, choose: Chooser, cr: CompactRule
 /** Generate a dataset. Deterministic for a given config. */
 export function generateDataset(cfg: GenerationConfig, onProgress?: (game: number) => void): Dataset {
   const rolloutKind = cfg.rolloutPolicy ?? 'v1';
-  const { choose, cr } = policyFor(cfg.model, cfg.rules, rolloutKind);
+  const { choose, cr } = policyFor(cfg.model, cfg.rules, rolloutKind, cfg.rolloutNodes ?? 400);
   const behaviourKind = cfg.behaviourPolicy ?? 'same';
   const behave: Chooser = behaviourKind === 'same' ? choose : policyFor(cfg.model, cfg.rules, behaviourKind, cfg.behaviourNodes ?? 2000).choose;
   const rules = cfg.rules;
@@ -162,7 +167,7 @@ export function generateDataset(cfg: GenerationConfig, onProgress?: (game: numbe
           sumSq += u * u;
         }
         const mean = sum / K;
-        extractFeatures(s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, useBanked, cr, feat);
+        extractFeatures(s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, useBanked, cr, feat, cfg.disabledGroups ?? 0);
         for (let f = 0; f < NF; f++) xs.push(feat[f]!);
         ys.push(mean);
         vars.push(Math.max(0, sumSq / K - mean * mean));

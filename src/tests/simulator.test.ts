@@ -33,6 +33,12 @@ function fakeGame(score: number): GameResult {
     ptsFive21: 0,
     ptsStreak: 0,
     ptsPerfect: 0,
+    scoringEvents: 0,
+    isolatedScores: 0,
+    chains2: 0,
+    chains3: 0,
+    chains4plus: 0,
+    holdCardsRemainingSum: 0,
   };
 }
 

@@ -21,6 +21,7 @@
 import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, NUM_RANKS } from './columnTable';
 import { SEVEN, TEN } from './cards';
 import type { CompactRules } from './compactGame';
+import { computeChainStats } from './chainReadiness';
 
 export const FEATURE_NAMES: readonly string[] = [
   // resources
@@ -115,8 +116,44 @@ export const FEATURE_NAMES: readonly string[] = [
   // chain
   'p_chain2',
   'e_points2',
+  // ---- feature set v2 (appended; models trained on the first 86 features still load) ----
+  // group CHAIN – chain readiness (BUILD → ARM → FIRE)
+  'scoringRanks',
+  'armedLanes',
+  'armed2plus',
+  'armed3plus',
+  'p_chain3',
+  'e_streakBonus1',
+  'e_streakBonus2',
+  'e_streakBonus3',
+  'e_points3',
+  'streak_is1',
+  'streak_ge2',
+  'p_score_x_n',
+  'armed_x_n',
+  // group SPECIAL – premium hands taking part in chains
+  'premiumArmed',
+  'premium_x_otherArmed',
+  // group FLEX – board flexibility
+  'outRedundancy',
+  'deadLanes',
 ];
 export const NF = FEATURE_NAMES.length;
+/** Size of the first feature set (models with this featureCount predate the chain features). */
+export const NF_V1 = 86;
+
+/** Feature groups that can be disabled (zeroed) for ablation studies. */
+export const FEATURE_GROUP = { CHAIN: 1, SPECIAL: 2, FLEX: 4 } as const;
+export function parseFeatureGroups(list: string | undefined): number {
+  if (!list) return 0;
+  let mask = 0;
+  for (const name of list.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)) {
+    const bit = (FEATURE_GROUP as Record<string, number>)[name];
+    if (!bit) throw new Error(`Unknown feature group "${name}" (CHAIN, SPECIAL, FLEX)`);
+    mask |= bit;
+  }
+  return mask;
+}
 
 const I = Object.fromEntries(FEATURE_NAMES.map((name, i) => [name, i])) as Record<string, number>;
 const HARD0 = I['hard_2']! - 2;
@@ -154,6 +191,10 @@ export function extractFeatures(
   useBanked: boolean,
   cr: CompactRules,
   out: Float64Array,
+  /** FEATURE_GROUP bitmask of groups to leave at zero (ablation). */
+  disabledGroups = 0,
+  /** Number of leading features actually needed (NF_V1 skips the chain model for old models). */
+  needed = NF,
 ): void {
   out.fill(0);
   const T = cr.table;
@@ -236,7 +277,7 @@ export function extractFeatures(
       safeW += k;
       const p = T.points[base + r]!;
       if (p > 0) {
-        const pb = cr.streakActive ? p + cr.streakFn({ streak: streak + 1, basePoints: p, scores: cr.scoreTypes[base + r]! }) : p;
+        const pb = p + cr.streakBonusAt(streak + 1, base + r);
         sumPts[r]! += pb;
         if (pb > bestPts[r]!) {
           bestPts[r] = pb;
@@ -327,7 +368,38 @@ export function extractFeatures(
   out[I['p_forcedHold']!] = holds > 0 ? stuck * invN : 0;
   out[I['p_forcedBust']!] = holds > 0 ? 0 : stuck * invN;
 
-  // Chain: score now (best column) AND the following card can score on the resulting board.
+  // ---- feature set v2: the shared chain-readiness model (also yields the two legacy chain features) ----
+  if (needed > NF_V1) {
+    const C = computeChainStats(cols, deck, n, streak, cr, 3);
+    out[I['p_chain2']!] = C.p2;
+    out[I['e_points2']!] = C.ePts1 + C.eBonus1 + C.ePts2;
+    if (!(disabledGroups & FEATURE_GROUP.CHAIN)) {
+      out[I['scoringRanks']!] = C.scoringRanks / NUM_RANKS;
+      out[I['armedLanes']!] = C.armedLanes;
+      out[I['armed2plus']!] = C.armedLanes >= 2 ? 1 : 0;
+      out[I['armed3plus']!] = C.armedLanes >= 3 ? 1 : 0;
+      out[I['p_chain3']!] = C.p3;
+      out[I['e_streakBonus1']!] = C.eBonus1;
+      out[I['e_streakBonus2']!] = C.eBonus2;
+      out[I['e_streakBonus3']!] = C.eBonus3;
+      out[I['e_points3']!] = C.ePts3;
+      out[I['streak_is1']!] = streak === 1 ? 1 : 0;
+      out[I['streak_ge2']!] = streak >= 2 ? 1 : 0;
+      out[I['p_score_x_n']!] = C.p1 * nFrac;
+      out[I['armed_x_n']!] = C.armedLanes * nFrac;
+    }
+    if (!(disabledGroups & FEATURE_GROUP.SPECIAL)) {
+      out[I['premiumArmed']!] = C.premiumArmed;
+      out[I['premium_x_otherArmed']!] = C.premiumArmed * Math.max(0, C.armedLanes - 1);
+    }
+    if (!(disabledGroups & FEATURE_GROUP.FLEX)) {
+      out[I['outRedundancy']!] = C.redundancy;
+      out[I['deadLanes']!] = C.deadLanes;
+    }
+    return;
+  }
+
+  // Legacy path (feature set v1 only): score now (best column) AND the following card can score.
   if (n >= 2) {
     let chain2 = 0;
     let pts2 = 0;

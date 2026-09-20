@@ -2,7 +2,7 @@
  * Text formatting of simulation statistics and paired comparisons (CLI + reports).
  */
 import type { SimAccumulator, SimStats } from '../engine/simulator';
-import { RECORD_SIZE } from '../engine/simulator';
+import { RECORD_SIZE, rateAtLeast } from '../engine/simulator';
 
 const f0 = (x: number) => Math.round(x).toLocaleString('en-US');
 const f1 = (x: number) => x.toFixed(1);
@@ -17,20 +17,17 @@ export function formatStats(s: SimStats): string[] {
     `P10 / P25 / P75 / P90 ${f0(s.p10Score)} / ${f0(s.p25Score)} / ${f0(s.p75Score)} / ${f0(s.p90Score)}`,
     `P95 / P99             ${f0(s.p95Score)} / ${f0(s.p99Score)}`,
     `Highest / lowest      ${f0(s.maxScore)} / ${f0(s.minScore)}`,
-    `Score ≥ 7k/8k/9k      ${s.atLeast
-      .slice(0, 3)
-      .map((t) => pct(t.rate))
-      .join(' / ')}`,
-    `Score ≥ 10k/11k/12k   ${s.atLeast
-      .slice(3)
-      .map((t) => pct(t.rate))
-      .join(' / ')}`,
+    `Score ≥ 8k / 8.5k / 9k        ${[8000, 8500, 9000].map((t) => pct(rateAtLeast(s, t))).join(' / ')}`,
+    `Score ≥ 9.5k / 10k / 11k      ${[9500, 10000, 11000].map((t) => pct(rateAtLeast(s, t))).join(' / ')}`,
     `Perfect runs          ${pct(s.perfectRate)}`,
     `Deck completed        ${pct(s.completionRate)}   (avg deck processed ${pct(s.avgDeckProcessed)})`,
     `Games with a bust     ${pct(s.bustRate)}   (busts/game ${s.avgBusts.toFixed(3)})`,
     `Holds/game            ${s.avgHoldsUsed.toFixed(3)}`,
     `21s / 5-card / 5c-21 / 777 per game   ${s.avg21s.toFixed(2)} / ${s.avgFiveCards.toFixed(2)} / ${s.avgFiveCard21s.toFixed(2)} / ${s.avgThreeSevens.toFixed(2)}`,
     `Avg longest streak    ${s.avgLongestStreak.toFixed(2)}`,
+    `Chains/game           2-chains ${s.avgChains2.toFixed(2)} · 3-chains ${s.avgChains3.toFixed(2)} · 4+ chains ${s.avgChains4plus.toFixed(2)}   (scoring events ${s.avgScoringEvents.toFixed(2)})`,
+    `Isolated scoring      ${pct(s.isolatedScoringShare)} of scoring events · ${f0(s.pointsPerScoringEvent)} points per scoring event`,
+    `STAY timing           avg ${s.avgCardsRemainingAtHold.toFixed(1)} cards remaining when used`,
     `Composition /game     21: ${f0(c.normal21)}  777: ${f0(c.threeSevens)}  5-card: ${f0(c.fiveCard)}  5c-21: ${f0(c.fiveCard21)}  streak: ${f0(c.streak)}  perfect: ${f0(c.perfectDeck)}`,
     `Speed                 ${f0(s.gamesPerSecond)} games/s`,
   ];

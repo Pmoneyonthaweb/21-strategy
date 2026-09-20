@@ -1,0 +1,39 @@
+=== train-pi2 · 2026-09-20T12:48:10 · npx tsx scripts/train.ts --name streak-pi2-v1 --profile SCORE --base streak-full-v2 --rollout-policy search --rollout-nodes 400 --behaviour search --behaviour-nodes 1000 --games 4000 --rollouts 12 --validate 10000 --notes policy-iteration-2-search-rollouts ===
+
+=== train "streak-pi2-v1" · profile SCORE · base streak-full-v2 · iteration 2
+games 4000 · sample 0.25 · rollouts/state 12 · ε 0.1 · rollout policy search · behaviour search · threads 11 · rules streak=ON_A_ROLL stacking=HIGHEST_ONLY
+dataset: 49,614 states × 103 features in 2043s  (291 rollouts/s)
+fit: hold-out R² 0.7856 · RMSE 389.3 points
+  phase 0 (≤6 cards): rows 5465  train R² 0.891  hold-out R² 0.888  RMSE 269
+  phase 1 (≤12 cards): rows 5751  train R² 0.811  hold-out R² 0.794  RMSE 372
+  phase 2 (≤20 cards): rows 7782  train R² 0.824  hold-out R² 0.820  RMSE 392
+  phase 3 (≤30 cards): rows 9817  train R² 0.834  hold-out R² 0.822  RMSE 415
+  phase 4 (≤40 cards): rows 9925  train R² 0.789  hold-out R² 0.769  RMSE 421
+  phase 5 (≤52 cards): rows 10874  train R² 0.621  hold-out R² 0.583  RMSE 392
+
+validation on 10,000 VALIDATION decks (one-ply greedy over the new model)…
+  Games                 10,000
+  Average score         7697.1  (±27.1 95% CI, sd 1381.9)
+  Median score          7,850
+  P10 / P25 / P75 / P90 6,100 / 6,800 / 8,650 / 9,300
+  P95 / P99             9,600 / 10,250
+  Highest / lowest      11,900 / 0
+  Score ≥ 8k / 8.5k / 9k        46.77% / 31.45% / 17.01%
+  Score ≥ 9.5k / 10k / 11k      6.73% / 2.11% / 0.08%
+  Perfect runs          56.06%
+  Deck completed        95.95%   (avg deck processed 99.42%)
+  Games with a bust     43.94%   (busts/game 0.706)
+  Holds/game            1.938
+  21s / 5-card / 5c-21 / 777 per game   12.40 / 0.71 / 0.50 / 0.07
+  Avg longest streak    2.55
+  Chains/game           2-chains 2.25 · 3-chains 0.56 · 4+ chains 0.06   (scoring events 13.68)
+  Isolated scoring      52.90% of scoring events · 522 points per scoring event
+  STAY timing           avg 29.8 cards remaining when used
+  Composition /game     21: 4,961  777: 39  5-card: 571  5c-21: 502  streak: 1,063  perfect: 561
+  Speed                 12,190 games/s
+
+  streak-pi2-v1 greedy vs V1 fast heuristic: -155.7 points/game (SE 16.1, 95% CI [-187.2, -124.1]) · wins 44.75% ties 2.18% losses 53.07% on 10,000 paired decks
+  streak-pi2-v1 greedy vs streak-full-v2 greedy: -147.0 points/game (SE 15.4, 95% CI [-177.1, -116.8]) · wins 44.46% ties 3.09% losses 52.45% on 10,000 paired decks
+
+Saved model → src/strategies/generated/streak-pi2-v1.ts   (registry updated: highroll-b-v1, safe-b-v1, score-streak-esc200-v1, score-v2, score-v3, score-v3-d1, score-v4, streak-base-v1, streak-chain-v1, streak-full-v1, streak-full-v2, streak-pi2-v1)
+=== exit 0 · 2026-09-20T13:22:30 ===

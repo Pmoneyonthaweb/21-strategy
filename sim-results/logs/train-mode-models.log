@@ -1,0 +1,74 @@
+=== train-mode-models · 2026-09-20T14:28:09 · scripts\trainModeModels.cmd ===
+
+=== train "safe-c-v1" · profile SAFE-C (floor 7.5k ×2) · base V1 heuristic · iteration 1
+games 5000 · sample 0.25 · rollouts/state 40 · ε 0.1 · rollout policy V1 · behaviour V1 · threads 11 · rules streak=ON_A_ROLL stacking=HIGHEST_ONLY
+dataset: 62,058 states × 103 features in 55s  (45247 rollouts/s)
+fit: hold-out R² 0.9009 · RMSE 850.7 points
+  phase 0 (≤6 cards): rows 6622  train R² 0.937  hold-out R² 0.928  RMSE 769
+  phase 1 (≤12 cards): rows 6941  train R² 0.910  hold-out R² 0.903  RMSE 938
+  phase 2 (≤20 cards): rows 9539  train R² 0.911  hold-out R² 0.909  RMSE 977
+  phase 3 (≤30 cards): rows 12541  train R² 0.907  hold-out R² 0.908  RMSE 971
+  phase 4 (≤40 cards): rows 12619  train R² 0.886  hold-out R² 0.889  RMSE 865
+  phase 5 (≤52 cards): rows 13796  train R² 0.779  hold-out R² 0.781  RMSE 565
+
+validation on 10,000 VALIDATION decks (one-ply greedy over the new model)…
+  Games                 10,000
+  Average score         7657.3  (±24.6 95% CI, sd 1257.1)
+  Median score          7,750
+  P10 / P25 / P75 / P90 6,150 / 6,850 / 8,600 / 9,100
+  P95 / P99             9,500 / 10,050
+  Highest / lowest      11,000 / 400
+  Score ≥ 8k / 8.5k / 9k        43.43% / 27.60% / 12.89%
+  Score ≥ 9.5k / 10k / 11k      5.02% / 1.32% / 0.02%
+  Perfect runs          52.68%
+  Deck completed        97.15%   (avg deck processed 99.57%)
+  Games with a bust     47.32%   (busts/game 0.691)
+  Holds/game            1.998
+  21s / 5-card / 5c-21 / 777 per game   12.41 / 0.70 / 0.56 / 0.02
+  Avg longest streak    2.52
+  Chains/game           2-chains 2.25 · 3-chains 0.53 · 4+ chains 0.05   (scoring events 13.70)
+  Isolated scoring      53.96% of scoring events · 521 points per scoring event
+  STAY timing           avg 29.7 cards remaining when used
+  Composition /game     21: 4,964  777: 13  5-card: 562  5c-21: 564  streak: 1,027  perfect: 527
+  Speed                 10,747 games/s
+
+  safe-c-v1 greedy vs V1 fast heuristic: -195.4 points/game (SE 15.2, 95% CI [-225.3, -165.6]) · wins 42.33% ties 2.02% losses 55.65% on 10,000 paired decks
+
+Saved model → src/strategies/generated/safe-c-v1.ts   (registry updated: highroll-b-v1, safe-b-v1, safe-c-v1, score-streak-esc200-v1, score-v2, score-v3, score-v3-d1, score-v4, streak-base-v1, streak-chain-v1, streak-full-v1, streak-full-v2, streak-pi2-v1)
+
+=== train "highroll-d-v1" · profile HIGH-ROLL-D · base V1 heuristic · iteration 1
+games 5000 · sample 0.25 · rollouts/state 40 · ε 0.1 · rollout policy V1 · behaviour V1 · threads 11 · rules streak=ON_A_ROLL stacking=HIGHEST_ONLY
+dataset: 62,058 states × 103 features in 55s  (45344 rollouts/s)
+fit: hold-out R² 0.9018 · RMSE 390.7 points
+  phase 0 (≤6 cards): rows 6622  train R² 0.927  hold-out R² 0.919  RMSE 384
+  phase 1 (≤12 cards): rows 6941  train R² 0.894  hold-out R² 0.876  RMSE 495
+  phase 2 (≤20 cards): rows 9539  train R² 0.909  hold-out R² 0.907  RMSE 440
+  phase 3 (≤30 cards): rows 12541  train R² 0.921  hold-out R² 0.924  RMSE 397
+  phase 4 (≤40 cards): rows 12619  train R² 0.911  hold-out R² 0.909  RMSE 366
+  phase 5 (≤52 cards): rows 13796  train R² 0.772  hold-out R² 0.774  RMSE 303
+
+validation on 10,000 VALIDATION decks (one-ply greedy over the new model)…
+  Games                 10,000
+  Average score         7856.6  (±26.3 95% CI, sd 1342.5)
+  Median score          8,100
+  P10 / P25 / P75 / P90 6,250 / 7,000 / 8,800 / 9,350
+  P95 / P99             9,650 / 10,250
+  Highest / lowest      11,450 / 400
+  Score ≥ 8k / 8.5k / 9k        53.23% / 36.22% / 19.60%
+  Score ≥ 9.5k / 10k / 11k      7.93% / 2.45% / 0.03%
+  Perfect runs          63.11%
+  Deck completed        96.78%   (avg deck processed 99.52%)
+  Games with a bust     36.89%   (busts/game 0.583)
+  Holds/game            1.697
+  21s / 5-card / 5c-21 / 777 per game   12.66 / 0.69 / 0.51 / 0.02
+  Avg longest streak    2.57
+  Chains/game           2-chains 2.30 · 3-chains 0.58 · 4+ chains 0.07   (scoring events 13.88)
+  Isolated scoring      52.44% of scoring events · 521 points per scoring event
+  STAY timing           avg 28.8 cards remaining when used
+  Composition /game     21: 5,063  777: 14  5-card: 551  5c-21: 507  streak: 1,091  perfect: 631
+  Speed                 9,738 games/s
+
+  highroll-d-v1 greedy vs V1 fast heuristic: +3.8 points/game (SE 15.4, 95% CI [-26.4, +33.9]) · wins 48.59% ties 2.87% losses 48.54% on 10,000 paired decks
+
+Saved model → src/strategies/generated/highroll-d-v1.ts   (registry updated: highroll-b-v1, highroll-d-v1, safe-b-v1, safe-c-v1, score-streak-esc200-v1, score-v2, score-v3, score-v3-d1, score-v4, streak-base-v1, streak-chain-v1, streak-full-v1, streak-full-v2, streak-pi2-v1)
+=== exit 0 · 2026-09-20T14:30:07 ===

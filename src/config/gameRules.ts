@@ -21,23 +21,47 @@ export interface StreakContext {
   readonly scores: readonly ScoreType[];
 }
 
-/** Returns EXTRA points awarded for a streak. Must be pure and deterministic. */
+/** Returns EXTRA points awarded for a streak (already bound to a rule set). Pure and deterministic. */
 export type StreakBonusRule = (ctx: StreakContext) => number;
 
+/** A streak formula: extra points for a scoring card, given the streak context and the rules. */
+export type StreakFormula = (ctx: StreakContext, rules: GameRules) => number;
+
 /**
- * Registry of streak formulas. The real ("Triumph") formula is NOT known yet.
+ * What happens to the bonus after the last entry of `streakBonusTable`:
+ *  - 'REPEAT_LAST': the last bonus keeps being paid (4th, 5th… consecutive score = "ON FIRE" again)
+ *  - 'ZERO'       : no bonus beyond the table
+ *  - 'RESTART'    : the table starts over (4th consecutive score pays the 1st entry, …)
+ */
+export type StreakBeyondTable = 'REPEAT_LAST' | 'ZERO' | 'RESTART';
+
+/** Bonus for the `streak`-th consecutive scoring card under the table rule. */
+export function streakTableBonus(streak: number, table: readonly number[], beyond: StreakBeyondTable): number {
+  if (streak <= 0 || table.length === 0) return 0;
+  if (streak <= table.length) return table[streak - 1]!;
+  if (beyond === 'REPEAT_LAST') return table[table.length - 1]!;
+  if (beyond === 'RESTART') return table[(streak - 1) % table.length]!;
+  return 0;
+}
+
+/**
+ * Registry of streak formulas.
  *
- * TODO(confirm): add the real rule here and set GAME_RULES.streakFormula to it,
- * then retrain (`npm run train`). The strategy search, the simulator, the
- * training pipeline and the UI all read the selected rule from here.
+ * 'ON_A_ROLL' is the OBSERVED real-game behaviour (2nd consecutive scoring card
+ * "ON A ROLL" +250, 3rd "ON FIRE" +500); its numbers live in
+ * GAME_RULES.streakBonusTable so they can be corrected in one place. The
+ * strategy search, the simulator, the training pipeline and the UI all read
+ * the selected rule from here – after changing it, retrain (`npm run train`).
  *
- * Only 'NONE' is active by default. The HYPOTHETICAL_* entries exist so the
- * streak-research tools can measure how the optimal strategy changes under
- * candidate formulas; they are NOT claims about the real game.
+ * The HYPOTHETICAL_* entries exist so the streak-research tools can measure
+ * how the optimal strategy changes under other formulas; they are NOT claims
+ * about the real game.
  */
 export const STREAK_RULES = {
-  /** Default: streak is tracked and displayed but awards no extra points. */
+  /** No streak points (the pre-discovery configuration; kept for comparisons). */
   NONE: () => 0,
+  /** OBSERVED: bonus by position in the chain, from GAME_RULES.streakBonusTable / streakBeyondTable. */
+  ON_A_ROLL: (ctx: StreakContext, rules: GameRules) => streakTableBonus(ctx.streak, rules.streakBonusTable, rules.streakBeyondTable),
   /** HYPOTHETICAL: +100 points per consecutive scoring card beyond the first. */
   HYPOTHETICAL_FLAT_100: (ctx: StreakContext) => (ctx.streak > 1 ? 100 * (ctx.streak - 1) : 0),
   /** HYPOTHETICAL: base points × (streak − 1) × 25 %. */
@@ -45,7 +69,7 @@ export const STREAK_RULES = {
     ctx.streak > 1 ? Math.round(ctx.basePoints * 0.25 * (ctx.streak - 1)) : 0,
   /** HYPOTHETICAL: +200 for the 2nd consecutive score, +400 for the 3rd, +600 … (capped at +1,000). */
   HYPOTHETICAL_ESCALATING_200: (ctx: StreakContext) => (ctx.streak > 1 ? Math.min(1000, 200 * (ctx.streak - 1)) : 0),
-} satisfies Record<string, StreakBonusRule>;
+} satisfies Record<string, StreakFormula>;
 
 export type StreakRuleId = keyof typeof STREAK_RULES;
 
@@ -93,8 +117,15 @@ export interface GameRules {
   readonly perfectBonusRequiresNoHolds: boolean;
 
   // ---- Streak --------------------------------------------------------------
-  /** TODO(confirm): the real streak formula (one of STREAK_RULES). */
+  /** The streak formula in force (one of STREAK_RULES). */
   readonly streakFormula: StreakRuleId;
+  /**
+   * 'ON_A_ROLL' formula: bonus for the 1st, 2nd, 3rd… consecutive scoring card.
+   * OBSERVED: 1st +0, 2nd "ON A ROLL" +250, 3rd "ON FIRE" +500.
+   */
+  readonly streakBonusTable: readonly number[];
+  /** ASSUMPTION: what the 4th, 5th… consecutive scoring card pays (not yet observed). */
+  readonly streakBeyondTable: StreakBeyondTable;
   readonly streak: {
     /** ASSUMPTION: a card that is placed without scoring ends the streak. */
     readonly resetOnNonScoringCard: boolean;
@@ -127,7 +158,9 @@ export const GAME_RULES: GameRules = {
   bustClearsColumn: true,
   perfectBonusRequiresNoHolds: false,
 
-  streakFormula: 'NONE', // TODO: confirm exact streak formula
+  streakFormula: 'ON_A_ROLL',
+  streakBonusTable: [0, 250, 500],
+  streakBeyondTable: 'REPEAT_LAST', // ASSUMPTION – confirm what a 4th consecutive score pays
   streak: {
     resetOnNonScoringCard: true,
     resetOnBust: true,
@@ -156,8 +189,17 @@ export function totalDeckSize(rules: GameRules = GAME_RULES): number {
   return n;
 }
 
+/** The streak formula bound to a rule set (what every engine calls). */
 export function streakRule(rules: GameRules = GAME_RULES): StreakBonusRule {
-  return STREAK_RULES[rules.streakFormula];
+  const formula: StreakFormula = STREAK_RULES[rules.streakFormula];
+  return (ctx) => formula(ctx, rules);
+}
+
+/** Display label for the streak bonus a card earned ("ON A ROLL" / "ON FIRE"). */
+export function streakLabel(streakAfter: number): string {
+  if (streakAfter === 2) return 'ON A ROLL';
+  if (streakAfter >= 3) return 'ON FIRE';
+  return '';
 }
 
 /**
@@ -167,12 +209,12 @@ export function streakRule(rules: GameRules = GAME_RULES): StreakBonusRule {
 export const RULE_ASSUMPTIONS: readonly { readonly id: string; readonly text: string; readonly setting: string }[] = [
   {
     id: 'streak-formula',
-    text: 'Streak bonus formula is unknown – streak is tracked but currently awards 0 extra points.',
-    setting: 'streakFormula',
+    text: 'Streak bonus (observed): 2nd consecutive scoring card "ON A ROLL" +250, 3rd "ON FIRE" +500. ASSUMED: the 4th, 5th… consecutive score also pays +500.',
+    setting: 'streakFormula / streakBonusTable / streakBeyondTable',
   },
   {
     id: 'streak-definition',
-    text: 'A streak = consecutive cards that each score/clear a column. A non-scoring placement or a bust resets it; a Hold does not.',
+    text: 'A streak = consecutive cards that each score/clear a column. A non-scoring placement or a bust resets it; a Hold (STAY) does not.',
     setting: 'streak.resetOnNonScoringCard / resetOnBust / resetOnHold',
   },
   {

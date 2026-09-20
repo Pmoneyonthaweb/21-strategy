@@ -78,6 +78,10 @@ export const PROFILE_CANDIDATES: Readonly<Record<string, StrategyProfile>> = {
   HIGH_ROLL_A: makeHighRoll({ 9000: 1500, 10000: 2500, 12000: 4000 }, 'HIGH-ROLL-A'),
   HIGH_ROLL_B: makeHighRoll({ 8000: 1000, 9000: 3000, 10000: 5000 }, 'HIGH-ROLL-B'),
   HIGH_ROLL_C: makeHighRoll({ 9000: 6000 }, 'HIGH-ROLL-C (P≥9k)'),
+  // Streak-era profiles: ON A ROLL / ON FIRE bonuses lift typical scores by ~1,000, so the floor and
+  // the milestone thresholds move up with them.
+  SAFE_C: makeSafe(7500, 2.0, 'SAFE-C (floor 7.5k ×2)'),
+  HIGH_ROLL_D: makeHighRoll({ 9000: 1000, 10000: 3000, 11000: 5000 }, 'HIGH-ROLL-D'),
 };
 
 export function profileByName(name: string): StrategyProfile {

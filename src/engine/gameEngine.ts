@@ -269,7 +269,7 @@ export function applyCard(
       else d.tally.fiveCard21s++;
     }
     d.tally.streakBonusPoints += s.bonus;
-    d.events.push({ type: 'SCORE', column: target, scores: ev.scores, points: ev.points, streakBonus: s.bonus, cards: placed });
+    d.events.push({ type: 'SCORE', column: target, scores: ev.scores, points: ev.points, streakBonus: s.bonus, streak: s.streak, cards: placed });
   } else {
     d.columns[target] = placed;
     d.streak = updateStreak(d.streak, { scored: false, busted: false, basePoints: 0, scores: [] }, rules).streak;

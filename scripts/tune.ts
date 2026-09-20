@@ -12,9 +12,10 @@
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { runParallel } from './simulate';
-import { finalizeStats, type PolicyId, type SimStats } from '../src/engine/simulator';
+import { finalizeStats, rateAtLeast, type PolicyId, type SimStats } from '../src/engine/simulator';
 import { cloneWeights, parseWeights, STRATEGY_WEIGHTS, type StrategyWeights } from '../src/config/strategyWeights';
 import { getParam, paramLabel as label, setParam as set, TUNABLE_PARAMS as PARAMS } from '../src/engine/tuning';
+import { DECK_SETS } from '../src/training/seeds';
 
 function arg(name: string, def?: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -25,7 +26,8 @@ const games = Number(arg('games', '20000'));
 const rounds = Number(arg('rounds', '3'));
 const policy = (arg('policy', 'fast') as PolicyId) ?? 'fast';
 const depth = Number(arg('depth', '1'));
-const seed = Number(arg('seed', '777001'));
+// Tuning happens on the TRAIN deck set only (validation / test decks are never touched here).
+const seed = Number(arg('seed', String(DECK_SETS.TRAIN.seed + 17)));
 const perfectWeight = Number(arg('perfect-weight', '0.25'));
 const threads = Number(arg('threads', String(Math.max(1, availableParallelism() - 1))));
 const out = arg('out', 'sim-results/tuned-weights.json')!;
@@ -33,14 +35,22 @@ const start = arg('weights');
 
 const get = getParam;
 
+/**
+ * Objective (not the single highest score): average score + a premium for perfect completion +
+ * a premium for clearing 9,000 + half the median, so strategies that occasionally spike but
+ * regularly bust lose.
+ */
+const nineKWeight = Number(arg('ninek-weight', '600'));
+const medianWeight = Number(arg('median-weight', '0.5'));
 async function evaluate(w: StrategyWeights, s = seed, n = games): Promise<{ obj: number; stats: SimStats }> {
   const acc = await runParallel({ games: n, seed: s, policy, depth, weights: w }, threads);
   const stats = finalizeStats(acc);
-  return { obj: stats.meanScore + perfectWeight * 1000 * stats.perfectRate, stats };
+  const obj = stats.meanScore + medianWeight * stats.medianScore + perfectWeight * 1000 * stats.perfectRate + nineKWeight * rateAtLeast(stats, 9000);
+  return { obj, stats };
 }
 
 const fmt = (st: SimStats) =>
-  `mean ${st.meanScore.toFixed(1)}  perfect ${(st.perfectRate * 100).toFixed(2)}%  busts ${st.avgBusts.toFixed(3)}  holds ${st.avgHoldsUsed.toFixed(2)}`;
+  `mean ${st.meanScore.toFixed(1)}  median ${st.medianScore}  ≥9k ${(rateAtLeast(st, 9000) * 100).toFixed(1)}%  perfect ${(st.perfectRate * 100).toFixed(2)}%  streak ${st.composition.streak.toFixed(0)}  busts ${st.avgBusts.toFixed(3)}  holds ${st.avgHoldsUsed.toFixed(2)}`;
 
 let best = start ? parseWeights(JSON.parse(readFileSync(start, 'utf8'))) : cloneWeights(STRATEGY_WEIGHTS);
 let bestEval = await evaluate(best);

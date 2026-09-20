@@ -4,6 +4,7 @@ import { rankLabel } from '../engine/cards';
 import { describeMove } from '../engine/gameEngine';
 import { evaluateHand } from '../engine/handEvaluator';
 import { scoreTypeLabel } from '../engine/scoringEngine';
+import { streakLabel } from '../config/gameRules';
 
 function MiniBoard({ columns }: { columns: readonly Column[] }) {
   return (
@@ -38,6 +39,83 @@ function eventsText(r: ActionRecord): string {
     .join(' · ');
 }
 
+/**
+ * Scoring-event timeline: card #, hand, base points, streak before → after, streak bonus, total.
+ * Lets a real game be checked against the scoring model event by event.
+ */
+function ScoringTimeline({ history }: { history: readonly ActionRecord[] }) {
+  const rows: { card: number; hand: string; base: number; before: number; after: number; bonus: number; label: string; perfect: number; total: number }[] = [];
+  let card = 0;
+  let running = 0; // consecutive scoring cards so far (games saved before the streak field existed have no e.streak)
+  for (const r of history) {
+    if (r.kind !== 'CARD') continue;
+    card++;
+    let perfect = 0;
+    for (const e of r.events) if (e.type === 'PERFECT_BONUS') perfect = e.points;
+    const score = r.events.find((e) => e.type === 'SCORE');
+    if (!score || score.type !== 'SCORE') {
+      running = 0;
+      continue;
+    }
+    const after: number = (score.streak as number | undefined) ?? running + 1;
+    rows.push({
+      card,
+      hand: score.scores.map(scoreTypeLabel).join(' + '),
+      base: score.points,
+      before: after - 1,
+      after,
+      bonus: score.streakBonus,
+      label: score.streakBonus > 0 ? streakLabel(after) : '',
+      perfect,
+      total: r.scoreAfter,
+    });
+    running = after;
+  }
+  if (rows.length === 0) return null;
+  const streakTotal = rows.reduce((a, x) => a + x.bonus, 0);
+  let isolated = 0;
+  rows.forEach((x, i) => {
+    const next = rows[i + 1];
+    if (x.after === 1 && (!next || next.after === 1)) isolated++;
+  });
+  return (
+    <details className="replay__timeline" open>
+      <summary>
+        Scoring timeline · {rows.length} scoring events · streak bonus +{streakTotal.toLocaleString('en-US')} · {isolated} isolated
+      </summary>
+      <table className="lab__table">
+        <thead>
+          <tr>
+            <th>Card</th>
+            <th>Hand</th>
+            <th>Base</th>
+            <th>Streak</th>
+            <th>Bonus</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((x, i) => (
+            <tr key={i}>
+              <td>#{x.card}</td>
+              <td>{x.hand}</td>
+              <td>+{x.base.toLocaleString('en-US')}</td>
+              <td>
+                {x.before}→{x.after}
+              </td>
+              <td>
+                {x.bonus > 0 ? `${x.label} +${x.bonus}` : '—'}
+                {x.perfect > 0 ? ` · PERFECT +${x.perfect.toLocaleString('en-US')}` : ''}
+              </td>
+              <td>{x.total.toLocaleString('en-US')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
 export const ReplayView = memo(function ReplayView({ history, title, onBack }: { history: readonly ActionRecord[]; title: string; onBack?: () => void }) {
   const [open, setOpen] = useState<number | null>(null);
   const followed = history.filter((r) => r.followedRecommendation === true).length;
@@ -57,6 +135,7 @@ export const ReplayView = memo(function ReplayView({ history, title, onBack }: {
           {cardRecs} cards · followed {followed}/{cardRecs} · avg decision {avg.toFixed(2)}ms
         </span>
       </div>
+      <ScoringTimeline history={history} />
       {history.length === 0 ? (
         <p className="replay__empty">No actions yet.</p>
       ) : (

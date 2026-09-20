@@ -77,6 +77,19 @@ export interface StrategyWeights {
   /** × expected share of columns (capped at 3) that could safely take the next card. */
   safeBreadth: number;
 
+  // ---- Chain readiness (BUILD → ARM → FIRE) -------------------------------------
+  /**
+   * × expected STREAK BONUS on the 2nd and 3rd upcoming cards (exact chain probabilities from
+   * chainReadiness.ts). The bonus on the very next card is already inside nextBestScore.
+   */
+  streakBonusAhead: number;
+  /** × expected BASE points of the 2nd and 3rd chained cards (P(chain) × points). */
+  chainPoints23: number;
+  /** Per armed lane beyond the first (a lane with at least one live scoring out). */
+  armedLane: number;
+  /** Per dead lane: hard total ≥ 12 with no scoring card left in the deck (negative). */
+  deadLane: number;
+
   // ---- Presentation ---------------------------------------------------------
   /** Value gap that maps to 50 % confidence. */
   confidenceScale: number;
@@ -97,10 +110,23 @@ export interface StrategyWeights {
  * The original hand-set guesses are kept in HAND_SET_WEIGHTS for comparison.
  */
 
+/*
+ * STREAK-AWARE RE-TUNE (2026-09-20, after the ON A ROLL +250 / ON FIRE +500 discovery).
+ * Same coordinate-descent tuner, TRAIN decks only, 12,000 paired games per candidate, objective =
+ * mean + 0.5 × median + 250 × perfect rate + 600 × P(score ≥ 9,000). On 12,000 FRESH decks (fast engine):
+ *
+ *   weights                      mean    median   ≥9k     perfect   streak pts   busts
+ *   pre-tune (chain terms 0.6)   7,664   7,950    13.7 %  68.4 %       860       0.446
+ *   tuned (these)                7,846   8,150    18.6 %  71.3 %     1,007       0.394
+ *
+ * What moved: a hard 11 became far more valuable (320 → 800: it is armed for sixteen 10-value
+ * cards), a lone Ace too (320 → 520), a pair of 7s much less (570 → 60: parking a lane for a 777
+ * costs chains), and the expected streak bonus two/three cards ahead is weighted 2.1×.
+ */
 const HARD_TOTALS: number[] = [
   0, 0, // 0-1 unused
   295, 293, 248, 232, 183, 120, // 2-7
-  98, 31, -70, 320, // 8-11
+  98, 31, -70, 800, // 8-11
   8, -51, -100, -130, -189, // 12-16
   -248, -308, -369, -433, // 17-20
   0, // 21 never persists (it clears)
@@ -108,8 +134,8 @@ const HARD_TOTALS: number[] = [
 
 const SOFT_TOTALS: number[] = [
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0-10 unused (a soft total is ≥ 11)
-  198, -20, 354, 360, 270, 39, // 11-16
-  192, -43, -163, -69, // 17-20
+  198, -20, 434, 360, 270, 199, // 11-16
+  112, -123, -163, -69, // 17-20
   0, // 21 clears
 ];
 
@@ -117,16 +143,53 @@ export const STRATEGY_WEIGHTS: StrategyWeights = {
   bust: -1188,
   losePerfectRun: 0,
   gameOverPerCard: -186,
-  deliberateBust: -2000,
+  deliberateBust: -1200,
   floorSoftness: 100,
 
   holdReserve: 1600,
-  lastHoldExtra: 108,
+  lastHoldExtra: 0,
   holdReserveMinFraction: 0.65,
 
   emptyColumn: 286,
   totalHard: HARD_TOTALS,
   totalSoft: SOFT_TOTALS,
+  loneAce: 520,
+  pairOfSevens: 60,
+  singleSeven: 40,
+  fourCardPotential: 900,
+  threeCardPotential: 970,
+  columnScoreReadiness: 0,
+  nextBestScore: 1,
+  stuckWithHold: 0.5,
+  stuckNoHold: 0.5,
+  fragile: -240,
+  safeBreadth: 186,
+
+  streakBonusAhead: 2.1,
+  chainPoints23: 0.45,
+  armedLane: 0,
+  deadLane: -140,
+
+  confidenceScale: 150,
+};
+
+/**
+ * FROZEN: the tuned weights from BEFORE the streak discovery (chain terms off). Together with
+ * `streakFormula: 'NONE'` as the policy's belief this reproduces the OLD engine exactly, so
+ * OLD-vs-NEW comparisons stay honest after STRATEGY_WEIGHTS is re-tuned.
+ */
+export const PRE_STREAK_WEIGHTS: StrategyWeights = {
+  bust: -1188,
+  losePerfectRun: 0,
+  gameOverPerCard: -186,
+  deliberateBust: -2000,
+  floorSoftness: 100,
+  holdReserve: 1600,
+  lastHoldExtra: 108,
+  holdReserveMinFraction: 0.65,
+  emptyColumn: 286,
+  totalHard: [0, 0, 295, 293, 248, 232, 183, 120, 98, 31, -70, 320, 8, -51, -100, -130, -189, -248, -308, -369, -433, 0],
+  totalSoft: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 198, -20, 354, 360, 270, 39, 192, -43, -163, -69, 0],
   loneAce: 320,
   pairOfSevens: 570,
   singleSeven: 40,
@@ -138,7 +201,10 @@ export const STRATEGY_WEIGHTS: StrategyWeights = {
   stuckNoHold: 0.5,
   fragile: -240,
   safeBreadth: 286,
-
+  streakBonusAhead: 0,
+  chainPoints23: 0,
+  armedLane: 0,
+  deadLane: 0,
   confidenceScale: 150,
 };
 
@@ -166,6 +232,10 @@ export const HAND_SET_WEIGHTS: StrategyWeights = {
   stuckNoHold: 1.0,
   fragile: -300,
   safeBreadth: 150,
+  streakBonusAhead: 0,
+  chainPoints23: 0,
+  armedLane: 0,
+  deadLane: 0,
   confidenceScale: 150,
 };
 

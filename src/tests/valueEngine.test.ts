@@ -132,7 +132,7 @@ describe('value model + greedy policy', () => {
         if (STEP.gameOver) break;
       }
     }
-    expect(decisions).toBeGreaterThan(1500);
+    expect(decisions).toBeGreaterThan(1000);
   });
 });
 

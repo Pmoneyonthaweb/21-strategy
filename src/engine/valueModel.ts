@@ -9,7 +9,7 @@
 import type { ProfileId } from '../config/strategyProfiles';
 import { PROFILE_CANDIDATES, type StrategyProfile } from '../config/strategyProfiles';
 import type { CompactRules, CompactState } from './compactGame';
-import { extractFeatures, NF, NUM_PHASES, phaseOf } from './features';
+import { extractFeatures, NF, NF_V1, NUM_PHASES, phaseOf } from './features';
 import { compactApply, enumerateMoves, moveHold, moveTarget, STEP } from './compactGame';
 import { NUM_RANKS } from './columnTable';
 
@@ -21,6 +21,8 @@ export interface ValueModelData {
   readonly profileKey: string;
   readonly featureCount: number;
   readonly phases: number;
+  /** FEATURE_GROUP bitmask of feature groups that were disabled in training (ablation models). */
+  readonly disabledGroups?: number;
   /** Row-major [phase][feature] weights. */
   readonly weights: readonly number[];
   readonly provenance: {
@@ -54,17 +56,24 @@ export interface ValueModelData {
 export interface ValueModel {
   readonly data: ValueModelData;
   readonly profile: StrategyProfile;
+  /** Row-major [phase][NF] weights (older, shorter models are zero-padded). */
   readonly w: Float64Array;
+  /** How many leading features this model actually uses. */
+  readonly featureCount: number;
+  readonly disabledGroups: number;
 }
 
 export function loadValueModel(data: ValueModelData): ValueModel {
-  if (data.featureCount !== NF) {
-    throw new Error(`Model "${data.name}" was trained with ${data.featureCount} features; this build has ${NF}. Retrain.`);
+  // Feature sets are append-only: a model trained on the first k features is evaluated on exactly those.
+  if (data.featureCount > NF || (data.featureCount !== NF && data.featureCount !== NF_V1)) {
+    throw new Error(`Model "${data.name}" was trained with ${data.featureCount} features; this build supports ${NF_V1} or ${NF}. Retrain.`);
   }
-  if (data.phases !== NUM_PHASES || data.weights.length !== NUM_PHASES * NF) throw new Error(`Model "${data.name}" has the wrong shape`);
+  if (data.phases !== NUM_PHASES || data.weights.length !== NUM_PHASES * data.featureCount) throw new Error(`Model "${data.name}" has the wrong shape`);
   const profile = PROFILE_CANDIDATES[data.profileKey];
   if (!profile) throw new Error(`Model "${data.name}" refers to unknown profile ${data.profileKey}`);
-  return { data, profile, w: Float64Array.from(data.weights) };
+  const w = new Float64Array(NUM_PHASES * NF);
+  for (let p = 0; p < NUM_PHASES; p++) for (let f = 0; f < data.featureCount; f++) w[p * NF + f] = data.weights[p * data.featureCount + f]!;
+  return { data, profile, w, featureCount: data.featureCount, disabledGroups: data.disabledGroups ?? 0 };
 }
 
 const feat = new Float64Array(NF);
@@ -72,11 +81,12 @@ const feat = new Float64Array(NF);
 /** Expected future utility contribution F(state) (without the banked score for linear profiles). */
 export function modelFuture(m: ValueModel, cols: Int32Array, deck: Int32Array, n: number, holds: number, busts: number, streak: number, banked: number, cr: CompactRules): number {
   if (n <= 0) return 0;
-  extractFeatures(cols, deck, n, holds, busts, streak, banked, m.profile.usesBankedScore, cr, feat);
+  extractFeatures(cols, deck, n, holds, busts, streak, banked, m.profile.usesBankedScore, cr, feat, m.disabledGroups, m.featureCount);
   const off = phaseOf(n) * NF;
   const w = m.w;
+  const count = m.featureCount;
   let v = 0;
-  for (let i = 0; i < NF; i++) v += w[off + i]! * feat[i]!;
+  for (let i = 0; i < count; i++) v += w[off + i]! * feat[i]!;
   return v;
 }
 

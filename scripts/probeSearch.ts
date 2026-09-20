@@ -49,7 +49,9 @@ for (let g = 0; g < games; g++) {
     const k = enumerateMoves(s, r, 1, cr, buf);
     let m = buf[0]!;
     if (k > 1) {
-      const res = searcher.search(s, r, buf.subarray(0, k), performance.now() + deadlineMs, nodeBudget);
+      // Same budget rule as the live engine: tactical positions get deadline × tacticalBudgetFactor.
+      const budget = searcher.isTactical(s) ? deadlineMs * cfg.tacticalBudgetFactor : deadlineMs;
+      const res = searcher.search(s, r, buf.subarray(0, k), performance.now() + budget, nodeBudget);
       let best = 0;
       for (let j = 1; j < k; j++) if (res.values[j]! > res.values[best]!) best = j;
       m = buf[best]!;

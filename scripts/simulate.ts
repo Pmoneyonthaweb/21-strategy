@@ -54,6 +54,8 @@ export async function runParallel(config: SimConfig, threads = Math.max(1, avail
     jobs.push(
       new Promise((resolve, reject) => {
         const w = new Worker(fileURLToPath(import.meta.url), { workerData: job, execArgv: ['--import', 'tsx'] });
+        // NOTE: the worker exits by itself after posting; calling w.terminate() here crashed Node on
+        // Windows (0xC0000005) when it raced the worker's own exit.
         w.once('message', (acc: SimAccumulator) => resolve(acc));
         w.once('error', reject);
       }),

@@ -21,6 +21,7 @@ import { F_BUST, NUM_RANKS } from './columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 import { TranspositionTable } from './transpositionTable';
 import { stateValue, type ValueModel } from './valueModel';
+import { computeChainStats } from './chainReadiness';
 
 export type InnerHoldPolicy = 'FORCED_ONLY' | 'ALL';
 
@@ -35,6 +36,16 @@ export interface SearchConfig {
   readonly rootPruneMargin: number;
   /** Simulation only: abort the current depth when this many nodes were searched in the decision. */
   readonly nodeBudget: number;
+  /**
+   * SCORING EXTENSIONS: when the last simulated card at the search horizon SCORED, look one more
+   * card ahead instead of evaluating a leaf in the middle of a live chain (at most this many times
+   * per line). This is what lets the search see 2- and 3-score chains without deepening everything.
+   */
+  readonly scoringExtensions: number;
+  /** STRATEGIC STAY: reply plies up to this number consider EVERY Hold, not only forced ones (0 = forced only). */
+  readonly innerHoldsMaxPly: number;
+  /** Budget multiplier (time / nodes) in tactical positions – see SearchV2.isTactical. */
+  readonly tacticalBudgetFactor: number;
 }
 
 export const DEFAULT_LIVE_SEARCH: SearchConfig = {
@@ -50,12 +61,24 @@ export const DEFAULT_LIVE_SEARCH: SearchConfig = {
   rootPruneKeep: 5,
   rootPruneMargin: 1200,
   nodeBudget: Infinity,
+  scoringExtensions: 2,
+  innerHoldsMaxPly: 1,
+  tacticalBudgetFactor: 1.75,
+};
+
+/** The pre-upgrade search (no extensions, forced-only inner Holds, flat budget) – for OLD-vs-NEW comparisons. */
+export const LEGACY_SEARCH: SearchConfig = {
+  ...DEFAULT_LIVE_SEARCH,
+  nodeBudget: 8000,
+  scoringExtensions: 0,
+  innerHoldsMaxPly: 0,
+  tacticalBudgetFactor: 1,
 };
 
 /** Deterministic budget for simulations (roughly the work the live deadline buys on a desktop). */
 export const DEFAULT_SIM_SEARCH: SearchConfig = {
   ...DEFAULT_LIVE_SEARCH,
-  nodeBudget: 25_000,
+  nodeBudget: 8000,
 };
 
 export interface SearchTelemetry {
@@ -69,6 +92,10 @@ export interface SearchTelemetry {
   ttHits: number;
   timeMs: number;
   timedOut: boolean;
+  /** Horizon (scoring) extensions performed. */
+  extensions: number;
+  /** The position was classified as tactical and got the larger budget. */
+  tactical: boolean;
 }
 
 export interface SearchResultV2 {
@@ -103,6 +130,7 @@ export class SearchV2 {
   private chanceNodes = 0;
   private decisionNodes = 0;
   private leafEvals = 0;
+  private extensions = 0;
 
   constructor(
     readonly vm: ValueModel,
@@ -146,8 +174,8 @@ export class SearchV2 {
     return ((a * 512 + b) * 512 + c) * 512 + d;
   }
 
-  /** Expected value of a position before the next card is revealed. */
-  private chance(s: CompactState, depth: number, ply: number): number {
+  /** Expected value of a position before the next card is revealed. `ext` = scoring extensions still available on this line. */
+  private chance(s: CompactState, depth: number, ply: number, ext: number): number {
     if (s.n <= 0) return this.vm.profile.utility(s.score);
     if (depth === 0) {
       this.leafEvals++;
@@ -156,8 +184,8 @@ export class SearchV2 {
     this.chanceNodes++;
     let deckKey = 0;
     for (let r = 0; r < NUM_RANKS; r++) deckKey += s.deck[r]! * POW17[r]!;
-    const misc = ((s.holdsUsed > 0 ? 1 : 0) << 8) | (s.holds << 6) | (s.busts << 4) | Math.min(depth, 15);
-    const k1 = deckKey * 512 + misc;
+    const misc = (Math.min(ext, 3) << 9) | ((s.holdsUsed > 0 ? 1 : 0) << 8) | (s.holds << 6) | (s.busts << 4) | Math.min(depth, 15);
+    const k1 = deckKey * 2048 + misc;
     let k2 = this.boardKey(s.cols) * 64 + (this.cr.streakActive ? Math.min(s.streak, 63) : 0);
     if (!this.vm.profile.linear) k2 = k2 * 512 + Math.min(511, Math.round(s.score / 50));
     const cached = this.tt.get(k1, k2);
@@ -170,7 +198,7 @@ export class SearchV2 {
       if (c === 0) continue;
       s.deck[r] = c - 1;
       s.n = n - 1;
-      const best = this.maxNode(s, r, depth, ply);
+      const best = this.maxNode(s, r, depth, ply, ext);
       s.deck[r] = c;
       s.n = n;
       sum += c * best;
@@ -180,21 +208,23 @@ export class SearchV2 {
     return v;
   }
 
-  private maxNode(s: CompactState, r: number, depth: number, ply: number): number {
+  private maxNode(s: CompactState, r: number, depth: number, ply: number, ext: number): number {
     this.decisionNodes++;
     // A decision node can cost ~50 leaf evaluations (~0.1 ms), so check the clock often.
     if ((++this.nodes & 31) === 0 && (this.nodes > this.nodeLimit || now() > this.deadline)) throw ABORT;
     const buf = this.moveBufs[ply]!;
-    const k = enumerateMoves(s, r, this.holdPolicy, this.cr, buf);
+    // Strategic STAY: shallow reply plies consider every Hold, deeper ones only forced Holds.
+    const holdPolicy = ply <= this.cfg.innerHoldsMaxPly ? 1 : this.holdPolicy;
+    const k = enumerateMoves(s, r, holdPolicy, this.cr, buf);
     let best = -Infinity;
     for (let i = 0; i < k; i++) {
-      const v = this.moveValue(s, r, buf[i]!, depth - 1, ply + 1);
+      const v = this.moveValue(s, r, buf[i]!, depth - 1, ply + 1, ext);
       if (v > best) best = v;
     }
     return best;
   }
 
-  private moveValue(s: CompactState, r: number, m: number, futureDepth: number, ply: number): number {
+  private moveValue(s: CompactState, r: number, m: number, futureDepth: number, ply: number, ext: number): number {
     const hold = moveHold(m);
     const target = moveTarget(m);
     const savedHold = hold >= 0 ? s.cols[hold]! : 0;
@@ -205,7 +235,16 @@ export class SearchV2 {
     const streak = s.streak;
     const score = s.score;
     compactApply(s, r, hold, target, this.cr);
-    const v = STEP.gameOver ? this.vm.profile.utility(s.score) : this.chance(s, futureDepth, ply);
+    let v: number;
+    if (STEP.gameOver) {
+      v = this.vm.profile.utility(s.score);
+    } else if (futureDepth === 0 && ext > 0 && STEP.scored) {
+      // Horizon extension: the chain is alive – look one more card ahead before judging the position.
+      this.extensions++;
+      v = this.chance(s, 1, ply, ext - 1);
+    } else {
+      v = this.chance(s, futureDepth, ply, ext);
+    }
     if (hold >= 0) s.cols[hold] = savedHold;
     s.cols[target] = savedTarget;
     s.holds = holds;
@@ -227,8 +266,10 @@ export class SearchV2 {
     this.chanceNodes = 0;
     this.decisionNodes = 0;
     this.leafEvals = 0;
+    this.extensions = 0;
     this.deadline = deadlineMs;
-    this.nodeLimit = nodeBudget;
+    const tactical = this.cfg.tacticalBudgetFactor !== 1 && this.isTactical(root);
+    this.nodeLimit = tactical ? nodeBudget * this.cfg.tacticalBudgetFactor : nodeBudget;
     const maxDepthCfg = this.maxDepthFor(root.n);
     const fullDepth = root.n; // chance layers to the end of the deck
     const maxDepth = Math.min(maxDepthCfg >= 60 ? fullDepth : maxDepthCfg, fullDepth);
@@ -278,7 +319,7 @@ export class SearchV2 {
       try {
         for (let i = 0; i < moves.length; i++) {
           if (keep && !keep[i]) continue;
-          vals[i] = this.moveValue(work, r, moves[i]!, depth, 1);
+          vals[i] = this.moveValue(work, r, moves[i]!, depth, 1, this.cfg.scoringExtensions);
         }
         if (keep) {
           let prevTop = -Infinity;
@@ -317,8 +358,39 @@ export class SearchV2 {
         ttHits: this.tt.hits,
         timeMs: now() - t0,
         timedOut,
+        extensions: this.extensions,
+        tactical,
       },
     };
+  }
+
+  /**
+   * Tactical positions get a larger search budget (selective deepening):
+   * a live streak, two or more armed lanes, a premium-hand candidate (four-card
+   * lane or 7-7 with a 7 left), the late deck, or a real risk of having no safe
+   * landing for the next card.
+   */
+  isTactical(s: CompactState): boolean {
+    if (s.streak > 0 || s.n <= 16) return true;
+    const T = this.cr.table;
+    for (let c = 0; c < s.cols.length; c++) {
+      const code = s.cols[c]!;
+      if (code === 0) continue;
+      if (T.count[code] === 4) return true;
+      if (T.allSevens[code] === 1 && T.count[code] === 2 && s.deck[6]! > 0) return true;
+    }
+    const C = computeChainStats(s.cols, s.deck, s.n, s.streak, this.cr, 1);
+    if (C.armedLanes >= 2) return true;
+    // Lock danger: a meaningful chance that the next card has no safe column.
+    let stuck = 0;
+    for (let r = 0; r < NUM_RANKS; r++) {
+      const k = s.deck[r]!;
+      if (k === 0) continue;
+      let safe = false;
+      for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe = true;
+      if (!safe) stuck += k;
+    }
+    return s.n > 0 && stuck / s.n >= 0.15;
   }
 
   /** Deterministic best move for simulations (node budget, no clock). Ties keep enumeration order. */

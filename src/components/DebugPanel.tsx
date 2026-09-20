@@ -76,7 +76,10 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
                 {rec.search.exact ? ' (exact)' : ''} · nodes <b>{rec.search.nodes.toLocaleString('en-US')}</b> · cache hit{' '}
                 <b>{(rec.search.ttHitRate * 100).toFixed(0)}%</b> · leaf evals {rec.search.leafEvals.toLocaleString('en-US')} · time{' '}
                 <b>{rec.search.timeMs.toFixed(1)}ms</b>
-                {rec.search.timedOut ? ' (budget hit)' : ''} · {rec.search.valueUnits === 'score' ? 'expected final score' : 'expected utility'}{' '}
+                {rec.search.timedOut ? ' (budget limit)' : ''}
+                {rec.search.tactical ? ' · tactical' : ''}
+                {rec.search.extensions > 0 ? ` · ${rec.search.extensions} chain extensions` : ''} ·{' '}
+                {rec.search.valueUnits === 'score' ? 'expected final score' : 'expected utility'}{' '}
                 <b>{f0(rec.value)}</b> (est.)
               </span>
             )}
@@ -111,6 +114,13 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
                               <span>{sign(t.value)}</span> {t.label}
                             </li>
                           ))}
+                          {a.chain && (
+                            <li className="pos">
+                              <span>chain</span> {a.chain.armedLanes} armed · {a.chain.scoringOuts}/{a.chain.cardsRemaining} outs ({a.chain.scoringRanks} ranks) · next{' '}
+                              {(a.chain.pScoreNext * 100).toFixed(0)}% · 2-chain {(a.chain.pChain2 * 100).toFixed(0)}% · 3-chain {(a.chain.pChain3 * 100).toFixed(0)}% · no safe
+                              column {(a.chain.pNoSafeColumn * 100).toFixed(1)}%
+                            </li>
+                          )}
                         </ul>
                       )}
                     </td>

@@ -36,15 +36,20 @@ interface Fixture {
   oracle: { move: string; encoded: number; exactExpectedFinalScore: number }[];
   policy: string;
   regret: number;
+  /** Streak formula the oracle values were computed under (older fixtures: 'NONE'). */
+  streakFormula?: string;
 }
 
 const DIR = join(process.cwd(), 'regressions', 'generated');
-const fixtures: { file: string; fx: Fixture }[] = existsSync(DIR)
-  ? readdirSync(DIR)
-      .filter((f) => f.endsWith('.json'))
-      .sort()
-      .map((file) => ({ file, fx: JSON.parse(readFileSync(join(DIR, file), 'utf8')) as Fixture }))
-  : [];
+// Oracle values are only valid under the rules they were solved with.
+const fixtures: { file: string; fx: Fixture }[] = (
+  existsSync(DIR)
+    ? readdirSync(DIR)
+        .filter((f) => f.endsWith('.json'))
+        .sort()
+        .map((file) => ({ file, fx: JSON.parse(readFileSync(join(DIR, file), 'utf8')) as Fixture }))
+    : []
+).filter(({ fx }) => (fx.streakFormula ?? 'NONE') === GAME_RULES.streakFormula);
 
 describe('mined regression positions (oracle-verified)', () => {
   const model = liveModelFor('SCORE');

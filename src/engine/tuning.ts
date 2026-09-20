@@ -36,6 +36,10 @@ const SCALARS: readonly TunableParam[] = [
   { key: 'stuckNoHold', step: 0.5, min: 0 },
   { key: 'fragile', step: 150 },
   { key: 'safeBreadth', step: 100 },
+  { key: 'streakBonusAhead', step: 0.25, min: 0, max: 3 },
+  { key: 'chainPoints23', step: 0.1, min: 0, max: 1.5 },
+  { key: 'armedLane', step: 40 },
+  { key: 'deadLane', step: 40, max: 0 },
 ];
 
 const ARRAYS: readonly TunableParam[] = [

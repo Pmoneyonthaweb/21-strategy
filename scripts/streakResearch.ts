@@ -12,7 +12,7 @@
  */
 import { availableParallelism } from 'node:os';
 import { STREAK_RULES, withRules, type StreakRuleId } from '../src/config/gameRules';
-import { finalizeStats, type PolicyId } from '../src/engine/simulator';
+import { finalizeStats, rateAtLeast, type PolicyId } from '../src/engine/simulator';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 import { deckSetByName } from '../src/training/seeds';
 import { DEFAULT_SIM_SEARCH } from '../src/engine/strategyEngineV2';
@@ -35,7 +35,7 @@ for (const formula of Object.keys(STREAK_RULES) as StreakRuleId[]) {
     const acc = await runParallel({ games, seed: set.seed, policy, depth: 2, rules, model, search: DEFAULT_SIM_SEARCH }, threads);
     const s = finalizeStats(acc);
     console.log(
-      `${formula.padEnd(30)} ${policy.padEnd(16)} ${f0(s.meanScore).padStart(7)} ${f0(s.medianScore).padStart(8)}  ${pct(s.atLeast[1]!.rate).padStart(6)}  ${pct(s.atLeast[2]!.rate).padStart(6)}  ${pct(s.atLeast[3]!.rate).padStart(6)}  ${f0(s.composition.streak).padStart(10)}  ${pct(s.perfectRate).padStart(7)}`,
+      `${formula.padEnd(30)} ${policy.padEnd(16)} ${f0(s.meanScore).padStart(7)} ${f0(s.medianScore).padStart(8)}  ${pct(rateAtLeast(s, 8000)).padStart(6)}  ${pct(rateAtLeast(s, 9000)).padStart(6)}  ${pct(rateAtLeast(s, 10000)).padStart(6)}  ${f0(s.composition.streak).padStart(10)}  ${pct(s.perfectRate).padStart(7)}`,
     );
   }
 }

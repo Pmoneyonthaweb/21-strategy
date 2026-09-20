@@ -114,7 +114,10 @@ describe('placing, scoring and clearing', () => {
     s = must(s, 'A', play(0));
     s = must(s, 'A', play(1));
     s = must(s, '7', play(2));
-    expect(s.currentScore).toBe(400 + 400 + 600);
+    // Three consecutive scoring cards: the 2nd is "ON A ROLL", the 3rd "ON FIRE" (GAME_RULES.streakBonusTable).
+    const [b1, b2, b3] = GAME_RULES.streakBonusTable;
+    expect(s.currentScore).toBe(400 + 400 + 600 + b1! + b2! + b3!);
+    expect(s.tally.streakBonusPoints).toBe(b1! + b2! + b3!);
     expect(s.currentStreak).toBe(3);
     s = must(s, '2', play(3));
     expect(s.currentStreak).toBe(0);

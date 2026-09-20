@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ActionRecord } from '../types/game';
 import { STREAK_RULES, type StackingMode, type StreakRuleId } from '../config/gameRules';
 import { HAND_SET_WEIGHTS, STRATEGY_WEIGHTS, cloneWeights, parseWeights, type StrategyWeights } from '../config/strategyWeights';
-import { finalizeStats, playFullGame, type PolicyId, type SimStats } from '../engine/simulator';
+import { finalizeStats, playFullGame, rateAtLeast, type PolicyId, type SimStats } from '../engine/simulator';
 import { summarizeLatency, type LatencySummary } from '../engine/benchmark';
 import { createRng } from '../engine/cards';
 import { mutateWeights } from '../engine/tuning';
@@ -80,7 +80,10 @@ const METRICS: { label: string; get: (s: SimStats) => string }[] = [
   { label: 'Highest / lowest', get: (s) => `${f0(s.maxScore)} / ${f0(s.minScore)}` },
   { label: 'P10 / P90', get: (s) => `${f0(s.p10Score)} / ${f0(s.p90Score)}` },
   { label: 'P95 / P99', get: (s) => `${f0(s.p95Score)} / ${f0(s.p99Score)}` },
-  { label: 'Score ≥ 8k / 9k / 10k', get: (s) => s.atLeast.slice(1, 4).map((t) => pct(t.rate)).join(' / ') },
+  { label: 'Score ≥ 8k / 9k / 10k', get: (s) => [8000, 9000, 10000].map((t) => pct(rateAtLeast(s, t))).join(' / ') },
+  { label: 'Chains/game (2 / 3 / 4+)', get: (s) => `${f2(s.avgChains2)} / ${f2(s.avgChains3)} / ${f2(s.avgChains4plus)}` },
+  { label: 'Isolated scoring events', get: (s) => pct(s.isolatedScoringShare) },
+  { label: 'Points per scoring event', get: (s) => f0(s.pointsPerScoringEvent) },
   { label: 'Points from 21s', get: (s) => f0(s.composition.normal21) },
   { label: 'Points from five-card (+5c-21)', get: (s) => `${f0(s.composition.fiveCard)} (+${f0(s.composition.fiveCard21)})` },
   { label: 'Points from streak / perfect', get: (s) => `${f0(s.composition.streak)} / ${f0(s.composition.perfectDeck)}` },

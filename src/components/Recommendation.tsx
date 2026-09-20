@@ -2,6 +2,7 @@ import { memo, type ReactNode } from 'react';
 import type { ActionRecord, GameState, Recommendation as Rec } from '../types/game';
 import { rankLabel } from '../engine/cards';
 import { scoreTypeLabel } from '../engine/scoringEngine';
+import { streakLabel } from '../config/gameRules';
 import { gameStore } from '../hooks/gameStore';
 import { press } from './press';
 
@@ -21,7 +22,9 @@ function eventLine(r: ActionRecord): { text: string; tone: 'gold' | 'danger' | '
   let tone: 'gold' | 'danger' | 'hold' | '' = '';
   for (const e of r.events) {
     if (e.type === 'SCORE') {
-      parts.push(`${e.scores.map(scoreTypeLabel).join(' + ')}  +${(e.points + e.streakBonus).toLocaleString('en-US')}`);
+      parts.push(
+        `${e.scores.map(scoreTypeLabel).join(' + ')}  +${e.points.toLocaleString('en-US')}${e.streakBonus > 0 ? `  ${streakLabel(e.streak)} +${e.streakBonus.toLocaleString('en-US')}` : ''}`,
+      );
       tone = 'gold';
     } else if (e.type === 'BUST') {
       parts.push(`BUST · −1 ♥ (${e.livesRemaining} left)`);

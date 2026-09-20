@@ -1,0 +1,37 @@
+=== pi2-check · 2026-09-20T13:23:14 · npx tsx scripts/pairedBenchmark.ts --engines G --set validation --games 3000 --out sim-results/paired/pi2-validation.json ===
+
+Paired benchmark · 3,000 VALIDATION decks (0…2999) · rules: streak ON_A_ROLL [0,250,500] beyond=REPEAT_LAST
+
+  G · F with policy-iteration-2 values (search rollouts) mean 8,560 · median 8,700 · streak pts 1,341 · perfect 73.3%   (366s)
+
+                                                 G
+Average score                            8,560 ±42
+Median score                                 8,700
+P10 / P90                            7,000 / 9,900
+Highest / lowest                      11,900 / 400
+Perfect completion %                         73.3%
+Deck completion %                            98.4%
+Bust rate (games with a bust)                26.7%
+Busts / game                                  0.42
+Normal 21s / game                            12.94
+Five-card hands / game                        0.81
+Five-card 21s / game                          0.61
+777s / game                                   0.09
+STREAK BONUS points / game                   1,341
+2-score chains / game                         2.44
+3-score chains / game                         0.78
+4+ score chains / game                        0.12
+Isolated scoring events %                    46.8%
+Points per scoring event                       542
+STAY used / game                              1.80
+Cards remaining when STAY used                27.6
+% ≥ 8,000                                    72.0%
+% ≥ 8,500                                    58.3%
+% ≥ 9,000                                    41.1%
+% ≥ 9,500                                    22.5%
+% ≥ 10,000                                    8.6%
+
+Paired differences vs G (same decks):
+
+Saved → sim-results/paired/pi2-validation.json
+=== exit 0 · 2026-09-20T13:29:22 ===

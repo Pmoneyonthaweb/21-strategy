@@ -1,0 +1,17 @@
+=== mine-fixtures · 2026-09-20T14:42:46 · npx tsx scripts/regret.ts --policy v2 --model score-v2 --cards 8,10 --states 120 --mine regressions/generated ===
+
+Oracle regret · policy v2 (score-v2, node budget 8000) · 240 states · exact solves 343 (103 skipped over the 20000 ms cap) avg 2323 ms · total 802s
+   8 cards left: n=120  avg regret 21.7  median 0.0  p90 71.4  worst 356.4  mistakes (>0.5) 24%
+  10 cards left: n=120  avg regret 21.8  median 0.0  p90 46.7  worst 660.4  mistakes (>0.5) 18%
+
+  mistakes by type (regret > 0.5):
+    other          count   27  total regret   2523.9  avg   93.5  worst 410.5
+    fiveCardSetup  count    3  total regret    946.3  avg  315.4  worst 660.4
+    sevens         count    7  total regret    598.4  avg   85.5  worst 289.3
+    ace            count    6  total regret    511.7  avg   85.3  worst 220.4
+    lifeUsage      count    3  total regret    320.3  avg  106.8  worst 188.8
+    holdTiming     count    4  total regret    226.9  avg   56.7  worst 141.9
+    boardLock      count    1  total regret     90.5  avg   90.5  worst 90.5
+
+  wrote 21 regression fixtures (regret ≥ 60) to regressions/generated
+=== exit 0 · 2026-09-20T14:56:09 ===

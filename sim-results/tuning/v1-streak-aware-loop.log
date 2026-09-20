@@ -1,0 +1,31 @@
+=== tuner launch 1  2026-09-20T11:33:39 ===
+[start] obj 12223.4  mean 7854.8  median 8150  ΓëÑ9k 19.0%  perfect 71.88%  streak 972  busts 0.394  holds 1.47
+[r1] deliberateBust -2000 ΓåÆ -1200   obj 12226.4  mean 7858.2  median 8150  ΓëÑ9k 19.0%  perfect 71.69%  streak 974  busts 0.396  holds 1.47
+[r1] lastHoldExtra 108 ΓåÆ 0   obj 12233.8  mean 7865.2  median 8150  ΓëÑ9k 19.0%  perfect 71.79%  streak 976  busts 0.393  holds 1.50
+[r1] pairOfSevens 420 ΓåÆ 270   obj 12235.3  mean 7866.4  median 8150  ΓëÑ9k 19.0%  perfect 71.88%  streak 977  busts 0.391  holds 1.50
+[r1]   pairOfSevens ΓåÆ 120   obj 12240.0  mean 7870.5  median 8150  ΓëÑ9k 19.0%  perfect 72.25%  streak 981  busts 0.383  holds 1.49
+[r1]   pairOfSevens ΓåÆ -30   obj 12243.5  mean 7872.8  median 8150  ΓëÑ9k 18.9%  perfect 72.93%  streak 986  busts 0.373  holds 1.48
+=== exited with code -1073741819 - resuming ===
+=== tuner launch 2  2026-09-20T11:35:15 ===
+[start] obj 12243.5  mean 7872.8  median 8150  ΓëÑ9k 18.9%  perfect 72.93%  streak 986  busts 0.373  holds 1.48
+=== exited with code -1073741819 - resuming ===
+=== tuner launch 3  2026-09-20T11:36:39 ===
+[start] obj 12243.5  mean 7872.8  median 8150  ΓëÑ9k 18.9%  perfect 72.93%  streak 986  busts 0.373  holds 1.48
+[r1] totalHard[11] 720 ΓåÆ 800   obj 12263.6  mean 7888.2  median 8150  ΓëÑ9k 19.9%  perfect 72.30%  streak 1020  busts 0.383  holds 1.50
+[r1] totalSoft[13] 354 ΓåÆ 434   obj 12265.0  mean 7889.1  median 8150  ΓëÑ9k 20.0%  perfect 72.32%  streak 1021  busts 0.383  holds 1.50
+[r1] totalSoft[16] 39 ΓåÆ 119   obj 12266.2  mean 7890.4  median 8150  ΓëÑ9k 20.0%  perfect 72.35%  streak 1021  busts 0.382  holds 1.50
+[r1]   totalSoft[16] ΓåÆ 199   obj 12270.0  mean 7894.0  median 8150  ΓëÑ9k 20.0%  perfect 72.47%  streak 1022  busts 0.381  holds 1.50
+[r1] totalSoft[17] 192 ΓåÆ 112   obj 12270.9  mean 7894.5  median 8150  ΓëÑ9k 20.0%  perfect 72.47%  streak 1022  busts 0.381  holds 1.50
+[r1] totalSoft[18] -43 ΓåÆ -123   obj 12271.5  mean 7894.8  median 8150  ΓëÑ9k 20.1%  perfect 72.47%  streak 1023  busts 0.381  holds 1.50
+[round 1 done] improvements 5   obj 12271.5  mean 7894.8  median 8150  ΓëÑ9k 20.1%  perfect 72.47%  streak 1023  busts 0.381  holds 1.50
+[r2] pairOfSevens -30 ΓåÆ 60   obj 12274.8  mean 7897.8  median 8150  ΓëÑ9k 20.2%  perfect 72.28%  streak 1021  busts 0.384  holds 1.50
+=== exited with code -1073741819 - resuming ===
+=== tuner launch 4  2026-09-20T11:43:40 ===
+[start] obj 12274.8  mean 7897.8  median 8150  ΓëÑ9k 20.2%  perfect 72.28%  streak 1021  busts 0.384  holds 1.50
+[round 1 done] improvements 0   obj 12274.8  mean 7897.8  median 8150  ΓëÑ9k 20.2%  perfect 72.28%  streak 1021  busts 0.384  holds 1.50
+
+[validation on fresh decks] default: obj 11891.8  mean 7663.8  median 7950  ΓëÑ9k 13.7%  perfect 68.40%  streak 860  busts 0.446  holds 1.48
+[validation on fresh decks] tuned:   obj 12211.4  mean 7846.4  median 8150  ΓëÑ9k 18.6%  perfect 71.33%  streak 1007  busts 0.394  holds 1.51
+
+Saved ΓåÆ sim-results/tuning/v1-streak-aware.json
+=== finished cleanly ===

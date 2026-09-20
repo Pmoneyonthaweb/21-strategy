@@ -4,8 +4,9 @@
  * first; the deeper search then refines it under the hard time budget and the
  * deepest fully completed depth wins. The UI never waits longer than the budget.
  */
-import type { CandidateEvaluation, CardMove, GameState, MoveOutcome, Rank, Recommendation, RecommendedAction } from '../types/game';
-import { GAME_RULES, type GameRules } from '../config/gameRules';
+import type { CandidateEvaluation, CardMove, ChainInfo, GameState, MoveOutcome, Rank, Recommendation, RecommendedAction } from '../types/game';
+import { GAME_RULES, streakLabel, type GameRules } from '../config/gameRules';
+import { computeChainStats } from './chainReadiness';
 import { rankIndex, rankLabel } from './cards';
 import { F_BUST, F_CLEARS, NUM_RANKS } from './columnTable';
 import { compactApply, compactFromGame, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
@@ -17,9 +18,21 @@ const now: () => number =
   typeof performance !== 'undefined' && typeof performance.now === 'function' ? () => performance.now() : () => Date.now();
 
 const searchers = new Map<string, { vm: ValueModel; search: SearchV2 }>();
+const signatures = new WeakMap<object, string>();
+
+/** JSON signature of an (immutable) config object, computed once per object. */
+function signature(o: object): string {
+  let sig = signatures.get(o);
+  if (sig === undefined) {
+    sig = JSON.stringify(o);
+    signatures.set(o, sig);
+  }
+  return sig;
+}
 
 function searcherFor(model: ValueModelData, rules: GameRules, cfg: SearchConfig): { vm: ValueModel; search: SearchV2 } {
-  const key = `${model.name}|${rules.streakFormula}|${rules.stacking.mode}|${cfg.endgameExactMaxCards}|${cfg.innerHolds}`;
+  // The key covers everything that changes search results: model, every scoring constant and the full search config.
+  const key = `${model.name}|${model.version}|${signature(rules)}|${signature(cfg)}`;
   let hit = searchers.get(key);
   if (!hit) {
     const vm = loadValueModel(model);
@@ -48,6 +61,32 @@ interface Imm {
   gameOver: boolean;
   clears: boolean;
   usesHold: boolean;
+  chain: ChainInfo;
+}
+
+/** Chain readiness of the board currently in `s` (after a move has been applied). */
+function chainInfoOf(s: CompactState, cr: ReturnType<typeof getCompactRules>): ChainInfo {
+  const C = computeChainStats(s.cols, s.deck, s.n, s.streak, cr, 3);
+  const T = cr.table;
+  let stuck = 0;
+  for (let r = 0; r < NUM_RANKS; r++) {
+    const k = s.deck[r]!;
+    if (k === 0) continue;
+    let safe = false;
+    for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe = true;
+    if (!safe) stuck += k;
+  }
+  return {
+    armedLanes: C.armedLanes,
+    scoringOuts: C.scoringOutCards,
+    scoringRanks: C.scoringRanks,
+    cardsRemaining: s.n,
+    pScoreNext: C.p1,
+    pChain2: C.p2,
+    pChain3: C.p3,
+    pNoSafeColumn: s.n > 0 ? stuck / s.n : 0,
+    streakAfter: s.streak,
+  };
 }
 
 function immediateOutcome(s: CompactState, r: number, m: number, cr: ReturnType<typeof getCompactRules>): Imm {
@@ -61,15 +100,19 @@ function immediateOutcome(s: CompactState, r: number, m: number, cr: ReturnType<
   const streak = s.streak;
   const score = s.score;
   compactApply(s, r, hold, target, cr);
-  const imm: Imm = {
+  const step = {
     points: STEP.points,
     streakBonus: STEP.streakBonus,
     tableIndex: STEP.tableIndex,
     bust: STEP.bust,
     scored: STEP.scored,
     gameOver: STEP.gameOver,
-    clears: (cr.table.flags[STEP.tableIndex]! & F_CLEARS) !== 0,
+  };
+  const imm: Imm = {
+    ...step,
+    clears: (cr.table.flags[step.tableIndex]! & F_CLEARS) !== 0,
     usesHold: hold >= 0,
+    chain: chainInfoOf(s, cr),
   };
   if (hold >= 0) s.cols[hold] = savedHold;
   s.cols[target] = savedTarget;
@@ -115,9 +158,12 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   let values: Float64Array<ArrayBufferLike> = instant;
   let depth = 0;
   let exact = false;
-  let telemetry = { nodes: 0, chanceNodes: 0, decisionNodes: 0, leafEvals: k, ttLookups: 0, ttHits: 0, timeMs: 0, timedOut: false };
+  let telemetry = { nodes: 0, chanceNodes: 0, decisionNodes: 0, leafEvals: k, ttLookups: 0, ttHits: 0, timeMs: 0, timedOut: false, extensions: 0, tactical: false };
   if (k > 1) {
-    const budget = options.timeBudgetMs ?? 45;
+    // Selective deepening: tactical positions (live streak, 2+ armed lanes, premium candidates,
+    // late deck, lock danger) get a larger time budget; quiet positions stay fast.
+    const baseBudget = options.timeBudgetMs ?? 40;
+    const budget = search.isTactical(s) ? baseBudget * cfg.tacticalBudgetFactor : baseBudget;
     const res = search.search(s, r, moves, t0 + budget, Infinity);
     telemetry = res.telemetry;
     if (res.telemetry.depth >= 1) {
@@ -152,6 +198,7 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       label: moveLabel(mv),
       value: v,
       outcome: outcomeOf(imm),
+      chain: imm.chain,
       terms: [
         { key: 'immediate', label: 'immediate points', value: imm.points },
         { key: 'future', label: linear ? 'expected future points (est.)' : 'expected future utility (est.)', value: v - (linear ? state.currentScore + imm.points : 0) },
@@ -179,8 +226,30 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
         : `Every column busts on this ${rankLabel(incomingCard)} – Hold C${bestMove.holdColumn + 1} saves a life`,
     );
   }
+  const pc = (x: number) => `${Math.round(x * 100)}%`;
   if (bestImm.scored) {
-    reasons.push(`Completes ${cr.scoreTypes[bestImm.tableIndex]!.map(scoreTypeLabel).join(' + ')} (+${Math.round(bestImm.points).toLocaleString('en-US')})`);
+    const base = bestImm.points - bestImm.streakBonus;
+    reasons.push(
+      `Completes ${cr.scoreTypes[bestImm.tableIndex]!.map(scoreTypeLabel).join(' + ')} (+${Math.round(base).toLocaleString('en-US')})` +
+        (bestImm.streakBonus > 0 ? ` · ${streakLabel(bestImm.chain.streakAfter)} +${bestImm.streakBonus}` : ''),
+    );
+  } else {
+    // BUILD / ARM: was an immediate score available and declined?
+    let declined = -1;
+    for (let i = 0; i < k; i++) if (imms[i]!.scored && (declined < 0 || imms[i]!.points > imms[declined]!.points)) declined = i;
+    if (declined >= 0) {
+      const d = imms[declined]!;
+      reasons.push(
+        `Delays the immediate +${Math.round(d.points).toLocaleString('en-US')} (${moveLabel(toCardMove(moves[declined]!))}): expected final score is ${Math.round(values[bestI]! - values[declined]!)} higher – that line leaves ${d.chain.armedLanes} armed lane${d.chain.armedLanes === 1 ? '' : 's'} / ${d.chain.scoringOuts} outs, P(2-chain) ${pc(d.chain.pChain2)}`,
+      );
+    }
+  }
+  const ch = bestImm.chain;
+  if (!bestImm.gameOver && ch.cardsRemaining > 0) {
+    reasons.push(
+      `${ch.armedLanes} armed lane${ch.armedLanes === 1 ? '' : 's'} · ${ch.scoringOuts} of ${ch.cardsRemaining} cards score next (${pc(ch.pScoreNext)}) · 2-card chain ${pc(ch.pChain2)} · 3-card chain ${pc(ch.pChain3)}`,
+    );
+    if (ch.pNoSafeColumn >= 0.02) reasons.push(`Perfect-run risk: ${(ch.pNoSafeColumn * 100).toFixed(1)}% the next card has no safe column`);
   }
   const runner = order[1];
   if (runner !== undefined) {
@@ -225,6 +294,8 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       ttHitRate: telemetry.ttLookups > 0 ? telemetry.ttHits / telemetry.ttLookups : 0,
       timeMs: telemetry.timeMs,
       timedOut: telemetry.timedOut,
+      extensions: telemetry.extensions,
+      tactical: telemetry.tactical,
       valueUnits: linear ? 'score' : 'utility',
     },
   };

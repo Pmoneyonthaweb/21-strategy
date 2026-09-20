@@ -25,9 +25,10 @@ const label = (r: { data: Saved }) =>
   `${r.data.config.policy}${r.data.config.model ? `(${r.data.config.model})` : ''}${r.data.config.policy.startsWith('expectimax') ? ` d${r.data.config.depth}` : ''}${r.data.config.nodeBudget ? ` n${r.data.config.nodeBudget}` : ''}`;
 const f1 = (x: number) => x.toFixed(1);
 const sign = (x: number) => (x >= 0 ? `+${f1(x)}` : f1(x));
+const rate = (st: Saved['stats'], threshold: number) => st.atLeast.find((t) => t.threshold === threshold)?.rate ?? 0;
 
 console.log(`Reference: ${label(ref)} · ${ref.data.config.set} seed ${ref.data.config.seed} decks ${ref.data.config.startIndex}…${ref.data.config.startIndex + ref.data.config.games - 1}`);
-console.log(`  mean ${f1(ref.data.stats.meanScore)} · median ${ref.data.stats.medianScore} · perfect ${(100 * ref.data.stats.perfectRate).toFixed(1)}% · ≥8k ${(100 * (ref.data.stats.atLeast[1]?.rate ?? 0)).toFixed(2)}% · ≥9k ${(100 * (ref.data.stats.atLeast[2]?.rate ?? 0)).toFixed(2)}%`);
+console.log(`  mean ${f1(ref.data.stats.meanScore)} · median ${ref.data.stats.medianScore} · perfect ${(100 * ref.data.stats.perfectRate).toFixed(1)}% · ≥8k ${(100 * rate(ref.data.stats, 8000)).toFixed(2)}% · ≥9k ${(100 * rate(ref.data.stats, 9000)).toFixed(2)}%`);
 for (const r of runs.slice(1)) {
   const a = ref.data.scores;
   const b = r.data.scores;
@@ -52,6 +53,6 @@ for (const r of runs.slice(1)) {
   const mean = sum / n;
   const se = Math.sqrt(Math.max(0, sumSq / n - mean * mean) / n);
   console.log(`\n${label(r)}:`);
-  console.log(`  mean ${f1(r.data.stats.meanScore)} · median ${r.data.stats.medianScore} · perfect ${(100 * r.data.stats.perfectRate).toFixed(1)}% · ≥8k ${(100 * (r.data.stats.atLeast[1]?.rate ?? 0)).toFixed(2)}% · ≥9k ${(100 * (r.data.stats.atLeast[2]?.rate ?? 0)).toFixed(2)}%`);
+  console.log(`  mean ${f1(r.data.stats.meanScore)} · median ${r.data.stats.medianScore} · perfect ${(100 * r.data.stats.perfectRate).toFixed(1)}% · ≥8k ${(100 * rate(r.data.stats, 8000)).toFixed(2)}% · ≥9k ${(100 * rate(r.data.stats, 9000)).toFixed(2)}%`);
   console.log(`  vs reference: ${sign(mean)} points/game  (SE ${f1(se)}, 95% CI [${sign(mean - 1.96 * se)}, ${sign(mean + 1.96 * se)}])  wins ${((100 * wins) / n).toFixed(1)}%  ties ${((100 * ties) / n).toFixed(1)}%  losses ${((100 * (n - wins - ties)) / n).toFixed(1)}%  ·  ${mean - 1.96 * se > 0 ? 'SIGNIFICANTLY BETTER' : mean + 1.96 * se < 0 ? 'SIGNIFICANTLY WORSE' : 'not significant'}`);
 }

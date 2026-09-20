@@ -1,0 +1,53 @@
+{
+ "description": "other: policy v1 chose PLAY C1 (EV 5379.2), oracle prefers PLAY C4 (EV 5480.1), regret 100.9",
+ "category": "other",
+ "cardsRemainingIncludingIncoming": 10,
+ "incomingCard": "T",
+ "columnCodes": [
+  25,
+  73,
+  162,
+  0
+ ],
+ "deckAfterIncoming": [
+  3,
+  0,
+  0,
+  1,
+  1,
+  1,
+  0,
+  1,
+  0,
+  2
+ ],
+ "holdsRemaining": 0,
+ "bustsUsed": 2,
+ "streak": 0,
+ "bankedScore": 3600,
+ "oracle": [
+  {
+   "move": "PLAY C1",
+   "encoded": 0,
+   "exactExpectedFinalScore": 5379.20634920635
+  },
+  {
+   "move": "PLAY C2",
+   "encoded": 1,
+   "exactExpectedFinalScore": 5349.728835978836
+  },
+  {
+   "move": "PLAY C3",
+   "encoded": 2,
+   "exactExpectedFinalScore": 3600
+  },
+  {
+   "move": "PLAY C4",
+   "encoded": 3,
+   "exactExpectedFinalScore": 5480.085978835979
+  }
+ ],
+ "policy": "v1",
+ "policyChoice": "PLAY C1",
+ "regret": 100.87962962962956
+}
