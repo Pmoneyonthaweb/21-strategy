@@ -1,0 +1,493 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ActionRecord } from '../types/game';
+import { STREAK_RULES, type ComboStacking, type StreakRuleId } from '../config/gameRules';
+import { HAND_SET_WEIGHTS, STRATEGY_WEIGHTS, cloneWeights, parseWeights, type StrategyWeights } from '../config/strategyWeights';
+import { finalizeStats, playFullGame, type PolicyId, type SimStats } from '../engine/simulator';
+import { summarizeLatency, type LatencySummary } from '../engine/benchmark';
+import { createRng } from '../engine/cards';
+import { mutateWeights } from '../engine/tuning';
+import { runPooledSimulation, runWorkerBenchmark, defaultPoolSize, type RunHandle } from '../workers/workerPool';
+import type { RuleOverrides } from '../workers/protocol';
+import { settingsStore, useSettings } from '../hooks/settingsStore';
+import { ReplayView } from './ReplayView';
+
+interface Strategy {
+  readonly id: number;
+  readonly name: string;
+  readonly weights: StrategyWeights;
+  /** Built-ins are always present and cannot be deleted. */
+  readonly builtIn: boolean;
+}
+
+interface ResultRow {
+  readonly name: string;
+  readonly stats: SimStats;
+}
+
+type PolicyChoice = 'fast' | 'exp1' | 'exp2' | 'greedy' | 'random';
+const POLICY: Record<PolicyChoice, { policy: PolicyId; depth: number; label: string; gamesPerSecPerThread: number }> = {
+  fast: { policy: 'fast', depth: 0, label: 'Fast heuristic', gamesPerSecPerThread: 1800 },
+  exp1: { policy: 'expectimax', depth: 1, label: 'Expectimax depth 1', gamesPerSecPerThread: 120 },
+  exp2: { policy: 'expectimax-live', depth: 2, label: 'Expectimax depth 2 (live search)', gamesPerSecPerThread: 9 },
+  greedy: { policy: 'greedy', depth: 0, label: 'Naive: closest to 21', gamesPerSecPerThread: 3000 },
+  random: { policy: 'random', depth: 0, label: 'Random plays', gamesPerSecPerThread: 3000 },
+};
+
+const STORE_KEY = 'twentyone.lab.strategies.v1';
+let sid = 1;
+
+function loadStrategies(): Strategy[] {
+  const base: Strategy[] = [
+    { id: sid++, name: 'Tuned defaults', weights: cloneWeights(STRATEGY_WEIGHTS), builtIn: true },
+    { id: sid++, name: 'Hand-set guesses', weights: cloneWeights(HAND_SET_WEIGHTS), builtIn: true },
+  ];
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return base;
+    const saved = JSON.parse(raw) as { name: string; weights: unknown }[];
+    return [...base, ...saved.map((s) => ({ id: sid++, name: s.name, weights: parseWeights(s.weights), builtIn: false }))];
+  } catch {
+    return base;
+  }
+}
+
+function saveStrategies(list: Strategy[]) {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(list.filter((s) => !s.builtIn).map((s) => ({ name: s.name, weights: s.weights }))));
+  } catch {
+    /* ignore */
+  }
+}
+
+function download(name: string, data: unknown) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const f0 = (x: number) => Math.round(x).toLocaleString('en-US');
+const f2 = (x: number) => x.toFixed(2);
+
+const METRICS: { label: string; get: (s: SimStats) => string }[] = [
+  { label: 'Games', get: (s) => f0(s.games) },
+  { label: 'Average score', get: (s) => `${f0(s.meanScore)} ±${f0(s.meanCi95)}` },
+  { label: 'Median score', get: (s) => f0(s.medianScore) },
+  { label: 'Highest / lowest', get: (s) => `${f0(s.maxScore)} / ${f0(s.minScore)}` },
+  { label: 'P10 / P90', get: (s) => `${f0(s.p10Score)} / ${f0(s.p90Score)}` },
+  { label: 'Perfect runs', get: (s) => pct(s.perfectRate) },
+  { label: 'Games with a bust', get: (s) => pct(s.bustRate) },
+  { label: 'Avg busts', get: (s) => f2(s.avgBusts) },
+  { label: 'Deck completed', get: (s) => pct(s.completionRate) },
+  { label: 'Avg deck processed', get: (s) => pct(s.avgDeckProcessed) },
+  { label: 'Avg Holds used', get: (s) => f2(s.avgHoldsUsed) },
+  { label: 'Avg 21s', get: (s) => f2(s.avg21s) },
+  { label: 'Avg five-card', get: (s) => f2(s.avgFiveCards) },
+  { label: 'Avg five-card 21', get: (s) => f2(s.avgFiveCard21s) },
+  { label: 'Avg three-7s', get: (s) => f2(s.avgThreeSevens) },
+  { label: 'Avg longest streak', get: (s) => f2(s.avgLongestStreak) },
+  { label: 'Speed', get: (s) => `${f0(s.gamesPerSecond)} games/s` },
+];
+
+function StatsTable({ rows }: { rows: readonly ResultRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <div className="lab__tablewrap">
+      <table className="lab__table">
+        <thead>
+          <tr>
+            <th />
+            {rows.map((r) => (
+              <th key={r.name}>{r.name}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {METRICS.map((m) => (
+            <tr key={m.label}>
+              <td>{m.label}</td>
+              {rows.map((r) => (
+                <td key={r.name}>{m.get(r.stats)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function LatencyTable({ rows }: { rows: readonly { name: string; s: LatencySummary }[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <table className="lab__table">
+      <thead>
+        <tr>
+          <th>Engine</th>
+          <th>n</th>
+          <th>mean</th>
+          <th>median</th>
+          <th>p95</th>
+          <th>p99</th>
+          <th>max</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.name}>
+            <td>{r.name}</td>
+            <td>{f0(r.s.samples)}</td>
+            <td>{r.s.mean.toFixed(3)}ms</td>
+            <td>{r.s.median.toFixed(3)}ms</td>
+            <td>{r.s.p95.toFixed(3)}ms</td>
+            <td>{r.s.p99.toFixed(3)}ms</td>
+            <td>{r.s.max.toFixed(3)}ms</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function SimulationLab({ onBack }: { onBack: () => void }) {
+  const settings = useSettings();
+  const [strategies, setStrategies] = useState<Strategy[]>(loadStrategies);
+  const [games, setGames] = useState(10_000);
+  const [policy, setPolicy] = useState<PolicyChoice>('fast');
+  const [seed, setSeed] = useState(20260919);
+  const [stacking, setStacking] = useState<ComboStacking>('EXCLUSIVE');
+  const [streakRule, setStreakRule] = useState<StreakRuleId>('NONE');
+  const [selected, setSelected] = useState<number[]>(() => []);
+  const [running, setRunning] = useState<string | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number; startedAt: number } | null>(null);
+  const [results, setResults] = useState<ResultRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [importText, setImportText] = useState('');
+  const [tuneLog, setTuneLog] = useState<string[]>([]);
+  const [autoGame, setAutoGame] = useState<{ history: readonly ActionRecord[]; title: string } | null>(null);
+  const [latency, setLatency] = useState<{ name: string; s: LatencySummary }[]>([]);
+  const handle = useRef<RunHandle<unknown> | null>(null);
+  const cancelled = useRef(false);
+
+  useEffect(() => saveStrategies(strategies), [strategies]);
+  useEffect(() => () => handle.current?.cancel(), []);
+
+  const rules: RuleOverrides = { comboStacking: stacking, streakRuleId: streakRule };
+  const pc = POLICY[policy];
+  const threads = defaultPoolSize();
+  const etaSec = games / (pc.gamesPerSecPerThread * threads);
+  const liveWeights = settings.customWeights ?? STRATEGY_WEIGHTS;
+
+  /** Run `n` games with `weights` on the decks of `s` (same seed ⇒ same decks for every strategy). */
+  async function simulate(weights: StrategyWeights, n = games, s = seed): Promise<SimStats> {
+    const h = runPooledSimulation({ games: n, seed: s, policy: pc.policy, depth: pc.depth, weights, rules }, (done, total) =>
+      setProgress((p) => ({ done, total, startedAt: p?.startedAt ?? performance.now() })),
+    );
+    handle.current = h as RunHandle<unknown>;
+    setProgress({ done: 0, total: n, startedAt: performance.now() });
+    const acc = await h.promise;
+    return finalizeStats(acc);
+  }
+
+  async function guarded(label: string, fn: () => Promise<void>) {
+    setError(null);
+    setRunning(label);
+    cancelled.current = false;
+    try {
+      await fn();
+    } catch (e) {
+      if (!(e instanceof Error && e.message === 'Cancelled')) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setRunning(null);
+      setProgress(null);
+      handle.current = null;
+    }
+  }
+
+  const runOne = () =>
+    guarded('Monte Carlo', async () => {
+      const stats = await simulate(liveWeights);
+      const weightsLabel = policy === 'fast' || policy.startsWith('exp') ? (settings.customWeights ? ' · live custom' : ' · tuned') : '';
+      setResults([{ name: `${pc.label}${weightsLabel}`, stats }]);
+    });
+
+  const compare = () =>
+    guarded('Compare', async () => {
+      const list = strategies.filter((s) => selected.includes(s.id));
+      if (list.length === 0) throw new Error('Select at least one strategy to compare');
+      const rows: ResultRow[] = [];
+      for (const s of list) {
+        if (cancelled.current) break;
+        rows.push({ name: s.name, stats: await simulate(s.weights) });
+        setResults([...rows]);
+      }
+    });
+
+  const autoTune = () =>
+    guarded('Auto-tune', async () => {
+      const start = strategies.find((s) => selected.includes(s.id)) ?? strategies[0]!;
+      const obj = (st: SimStats) => st.meanScore + 250 * st.perfectRate;
+      const rng = createRng(seed ^ 0x9e3779b9);
+      let best = cloneWeights(start.weights);
+      let bestStats = await simulate(best);
+      const log = [`search decks (seed ${seed}) · start "${start.name}": mean ${f0(bestStats.meanScore)} · perfect ${pct(bestStats.perfectRate)}`];
+      setTuneLog([...log]);
+      for (let it = 1; it <= 30 && !cancelled.current; it++) {
+        const { weights: cand, changes } = mutateWeights(best, rng, 3);
+        if (changes.length === 0) continue;
+        const st = await simulate(cand);
+        const better = obj(st) > obj(bestStats) + 2;
+        log.push(`#${it} ${changes.join(', ')} → mean ${f0(st.meanScore)} · perfect ${pct(st.perfectRate)} ${better ? '✓ kept' : ''}`);
+        if (better) {
+          best = cand;
+          bestStats = st;
+        }
+        setTuneLog([...log]);
+      }
+      const s: Strategy = { id: sid++, name: `Auto-tuned from ${start.name}`, weights: best, builtIn: false };
+      setStrategies((l) => [...l, s]);
+      // The search picked the best of many noisy estimates on ONE deck sample (winner's curse):
+      // report both weight sets on fresh decks the search never saw.
+      const vSeed = (seed + 99991) >>> 0;
+      log.push(`validation on fresh decks (seed ${vSeed})…`);
+      setTuneLog([...log]);
+      const startV = await simulate(start.weights, games, vSeed);
+      const tunedV = await simulate(best, games, vSeed);
+      log.push(`fresh decks · ${start.name}: mean ${f0(startV.meanScore)} · perfect ${pct(startV.perfectRate)}   →   tuned: mean ${f0(tunedV.meanScore)} · perfect ${pct(tunedV.perfectRate)}`);
+      setTuneLog([...log]);
+      setResults([
+        { name: `${start.name} · fresh decks`, stats: startV },
+        { name: `${s.name} · fresh decks`, stats: tunedV },
+      ]);
+    });
+
+  const cancel = () => {
+    cancelled.current = true;
+    handle.current?.cancel();
+  };
+
+  const importStrategy = (text: string, name: string) => {
+    try {
+      const w = parseWeights(JSON.parse(text));
+      setStrategies((l) => [...l, { id: sid++, name, weights: w, builtIn: false }]);
+      setImportText('');
+      setError(null);
+    } catch (e) {
+      setError(`Import failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+
+  const autoPlay = () => {
+    const t0 = performance.now();
+    const res = playFullGame(seed, {
+      engine: settings.engine,
+      maxDepth: settings.maxDepth,
+      timeBudgetMs: settings.timeBudgetMs,
+      weights: liveWeights,
+    });
+    const g = res.final;
+    const ms = performance.now() - t0;
+    setAutoGame({
+      history: g.actionHistory,
+      title: `Auto game #${seed}: ${f0(g.currentScore)} pts · busts ${g.bustsUsed} · holds ${g.holdsUsed} · 21s ${g.tally.twentyOnes} · five-card ${g.tally.fiveCards} · five-card 21 ${g.tally.fiveCard21s} · three-7s ${g.tally.threeSevens} · ${ms.toFixed(0)}ms`,
+    });
+  };
+
+  const benchmark = () =>
+    guarded('Benchmark', async () => {
+      // Both halves run in a worker: the Lab stays responsive and Cancel works throughout.
+      const h0 = runWorkerBenchmark({ decisions: 10_000, seed, engine: 'fast', depth: 0, budgetMs: settings.timeBudgetMs, weights: liveWeights });
+      handle.current = h0 as RunHandle<unknown>;
+      const rows = [{ name: 'Fast (worker, 10,000)', s: summarizeLatency(await h0.promise) }];
+      setLatency([...rows]);
+      const h1 = runWorkerBenchmark({ decisions: 2000, seed, engine: 'expectimax', depth: settings.maxDepth, budgetMs: settings.timeBudgetMs, weights: liveWeights });
+      handle.current = h1 as RunHandle<unknown>;
+      rows.push({ name: `Expectimax d${settings.maxDepth}, ${settings.timeBudgetMs}ms cap (worker, 2,000)`, s: summarizeLatency(await h1.promise) });
+      setLatency([...rows]);
+    });
+
+  if (autoGame) return <ReplayView history={autoGame.history} title={autoGame.title} onBack={() => setAutoGame(null)} />;
+
+  const elapsed = progress ? (performance.now() - progress.startedAt) / 1000 : 0;
+  const rate = progress && elapsed > 0 ? progress.done / elapsed : 0;
+  return (
+    <div className="lab">
+      <div className="lab__head">
+        <button type="button" className="btn btn--sm" onClick={onBack}>
+          ← Play
+        </button>
+        <h2>Simulation Lab</h2>
+        <span className="lab__sub">
+          Runs in {threads} Web Worker{threads === 1 ? '' : 's'} · the game screen never waits for this
+        </span>
+      </div>
+
+      <section className="lab__card">
+        <h3>Monte Carlo</h3>
+        <div className="lab__form">
+          <label>
+            Games
+            <select value={games} onChange={(e) => setGames(Number(e.target.value))}>
+              {[1000, 10_000, 100_000, 1_000_000].map((g) => (
+                <option key={g} value={g}>
+                  {f0(g)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Policy
+            <select value={policy} onChange={(e) => setPolicy(e.target.value as PolicyChoice)}>
+              {(Object.keys(POLICY) as PolicyChoice[]).map((k) => (
+                <option key={k} value={k}>
+                  {POLICY[k].label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Seed
+            <input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) >>> 0)} />
+          </label>
+          <label>
+            Combo stacking
+            <select value={stacking} onChange={(e) => setStacking(e.target.value as ComboStacking)}>
+              <option value="EXCLUSIVE">Exclusive (default)</option>
+              <option value="ADDITIVE">Additive (what-if)</option>
+            </select>
+          </label>
+          <label>
+            Streak rule
+            <select value={streakRule} onChange={(e) => setStreakRule(e.target.value as StreakRuleId)}>
+              {(Object.keys(STREAK_RULES) as StreakRuleId[]).map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p className="lab__hint">
+          Estimated time ≈ {etaSec < 60 ? `${Math.max(1, Math.round(etaSec))}s` : `${(etaSec / 60).toFixed(1)} min`} · identical seeds give
+          identical decks, so strategies are compared on exactly the same shuffles.
+        </p>
+        <div className="lab__actions">
+          <button type="button" className="btn btn--primary" disabled={!!running} onClick={runOne}>
+            Run {f0(games)} games (live weights)
+          </button>
+          {running && (
+            <button type="button" className="btn" onClick={cancel}>
+              Cancel {running}
+            </button>
+          )}
+        </div>
+        {progress && (
+          <div className="lab__progress">
+            <div className="lab__bar" style={{ transform: `scaleX(${progress.done / progress.total})` }} />
+            <span>
+              {running}: {f0(progress.done)} / {f0(progress.total)} · {f0(rate)} games/s
+            </span>
+          </div>
+        )}
+        {error && <p className="lab__error">{error}</p>}
+        <StatsTable rows={results} />
+      </section>
+
+      <section className="lab__card">
+        <h3>Strategy tuner</h3>
+        <p className="lab__hint">Select strategies to compare on the same decks. No single metric decides – read the whole table.</p>
+        <ul className="lab__strategies">
+          {strategies.map((s) => (
+            <li key={s.id}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(s.id)}
+                  onChange={(e) => setSelected((sel) => (e.target.checked ? [...sel, s.id] : sel.filter((x) => x !== s.id)))}
+                />
+                {s.name}
+              </label>
+              <span className="lab__sactions">
+                <button type="button" className="btn btn--sm" onClick={() => download(`${s.name.replace(/\W+/g, '-').toLowerCase()}.json`, s.weights)}>
+                  Export
+                </button>
+                <button type="button" className="btn btn--sm" onClick={() => settingsStore.set({ customWeights: cloneWeights(s.weights), customWeightsName: s.name })}>
+                  Use live
+                </button>
+                {!s.builtIn && (
+                  <button type="button" className="btn btn--sm" onClick={() => setStrategies((l) => l.filter((x) => x.id !== s.id))}>
+                    Delete
+                  </button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="lab__actions">
+          <button type="button" className="btn btn--primary" disabled={!!running} onClick={compare}>
+            Compare selected ({f0(games)} games each)
+          </button>
+          <button type="button" className="btn" disabled={!!running} onClick={autoTune}>
+            Auto-tune from first selected (30 iterations + fresh-deck validation)
+          </button>
+        </div>
+        <details className="lab__import">
+          <summary>Import strategy weights (JSON)</summary>
+          <textarea value={importText} onChange={(e) => setImportText(e.target.value)} placeholder='{"emptyColumn": 250, …}' rows={5} />
+          <div className="lab__actions">
+            <button type="button" className="btn btn--sm" disabled={!importText.trim()} onClick={() => importStrategy(importText, `Imported ${new Date().toLocaleTimeString()}`)}>
+              Import pasted JSON
+            </button>
+            <label className="btn btn--sm">
+              Import file…
+              <input
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) importStrategy(await file.text(), file.name.replace(/\.json$/i, ''));
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+        </details>
+        {tuneLog.length > 0 && <pre className="lab__log">{tuneLog.join('\n')}</pre>}
+      </section>
+
+      <section className="lab__card">
+        <h3>Auto-simulation (one full game)</h3>
+        <p className="lab__hint">The computer plays deck #{seed} with the live engine settings through the real game engine, then shows the full move log.</p>
+        <div className="lab__actions">
+          <button type="button" className="btn btn--primary" onClick={autoPlay}>
+            Play game #{seed}
+          </button>
+          <button type="button" className="btn" onClick={() => setSeed((s) => (s + 1) >>> 0)}>
+            Next seed
+          </button>
+        </div>
+      </section>
+
+      <section className="lab__card">
+        <h3>Decision latency benchmark</h3>
+        <p className="lab__hint">Times the exact recommendMove() call the game screen makes, on 10,000 realistic positions (in a worker).</p>
+        <div className="lab__actions">
+          <button type="button" className="btn btn--primary" disabled={!!running} onClick={benchmark}>
+            Run benchmark
+          </button>
+          {running === 'Benchmark' && (
+            <button type="button" className="btn" onClick={cancel}>
+              Cancel
+            </button>
+          )}
+        </div>
+        <LatencyTable rows={latency} />
+      </section>
+    </div>
+  );
+}

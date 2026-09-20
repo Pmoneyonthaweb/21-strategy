@@ -1,0 +1,14 @@
+{
+  "name": "21 Strategy",
+  "short_name": "21 Strategy",
+  "description": "Instant local strategy for the 4-column 21 card game.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07090d",
+  "theme_color": "#07090d",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

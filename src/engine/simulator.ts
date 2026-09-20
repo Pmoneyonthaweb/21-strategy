@@ -1,0 +1,492 @@
+/**
+ * Monte-Carlo simulator. Plays complete shuffled 52-card games with a policy
+ * and aggregates statistics. Uses the allocation-free compact model, which
+ * tests/compactGame.test.ts proves equivalent to the real game engine.
+ *
+ * Runs in Node (npm run sim / tune / bench), in tests, and inside Web Workers
+ * for the in-app Simulation Lab.
+ */
+
+import type { GameState, Rank } from '../types/game';
+import { GAME_RULES, type GameRules } from '../config/gameRules';
+import { STRATEGY_WEIGHTS, type StrategyWeights } from '../config/strategyWeights';
+import { createRng, deriveSeed, rankAt, rankIndex, shuffledDeckIndices } from './cards';
+import { F_BUST, F_T21, F_T5, F_T521, F_T777, NUM_RANKS } from './columnTable';
+import { makeEvalContext, type EvalContext } from './boardEvaluator';
+import {
+  compactApply,
+  compactFromGame,
+  copyCompact,
+  createCompactState,
+  encodeMove,
+  enumerateMoves,
+  moveHold,
+  moveTarget,
+  STEP,
+  type CompactState,
+} from './compactGame';
+import { chooseMoveFast } from './strategyEngineFast';
+import { chooseMoveExpectimax } from './strategyEngineExpectimax';
+import { applyCard, createInitialState } from './gameEngine';
+import { recommendMove, type RecommendOptions } from './strategyEngine';
+
+/** 'expectimax-live' = iterative deepening + root pruning exactly as the live UI (minus the time cap). */
+export type PolicyId = 'fast' | 'expectimax' | 'expectimax-live' | 'greedy' | 'random';
+
+export interface SimConfig {
+  readonly games: number;
+  readonly seed: number;
+  readonly policy: PolicyId;
+  readonly weights?: StrategyWeights;
+  readonly rules?: GameRules;
+  /** Expectimax depth (fixed, no time limit – reproducible). */
+  readonly depth?: number;
+  /** First game index (for splitting a run across workers). */
+  readonly startIndex?: number;
+}
+
+export interface GameResult {
+  score: number;
+  busts: number;
+  holdsUsed: number;
+  cardsProcessed: number;
+  completed: boolean;
+  perfect: boolean;
+  twentyOnes: number;
+  threeSevens: number;
+  fiveCards: number;
+  fiveCard21s: number;
+  longestStreak: number;
+}
+
+export type Chooser = (s: CompactState, r: number) => number;
+
+const RANDOM_BUF = new Int32Array(64);
+
+export function makeChooser(policy: PolicyId, ctx: EvalContext, depth = 2, rng: () => number = Math.random): Chooser {
+  switch (policy) {
+    case 'fast':
+      return (s, r) => chooseMoveFast(s, r, ctx);
+    case 'expectimax':
+      return (s, r) => chooseMoveExpectimax(s, r, ctx, depth);
+    case 'expectimax-live':
+      return (s, r) => chooseMoveExpectimax(s, r, ctx, depth, true);
+    case 'random':
+      // Uniformly random plain play (never Holds) – a floor baseline.
+      return (s, r) => {
+        const k = enumerateMoves(s, r, 0, ctx.cr, RANDOM_BUF);
+        return RANDOM_BUF[Math.floor(rng() * k)]!;
+      };
+    case 'greedy':
+      // Naive baseline: the column whose total gets closest to 21 without busting; Hold only if forced.
+      return (s, r) => {
+        const T = ctx.cr.table;
+        let best = -1;
+        let bestTotal = -1;
+        for (let c = 0; c < s.cols.length; c++) {
+          const i = s.cols[c]! * NUM_RANKS + r;
+          if (T.flags[i]! & F_BUST) continue;
+          const nc = T.next[i]!;
+          const total = nc === 0 ? 21 : T.total[nc]!;
+          if (total > bestTotal) {
+            bestTotal = total;
+            best = c;
+          }
+        }
+        if (best >= 0) return encodeMove(-1, best);
+        // Forced: every column busts. Hold (or bust) the highest column.
+        let h = 0;
+        for (let c = 1; c < s.cols.length; c++) if (T.total[s.cols[c]!]! > T.total[s.cols[h]!]!) h = c;
+        return s.holds > 0 ? encodeMove(h, h) : encodeMove(-1, h);
+      };
+  }
+}
+
+export function resetCompactForNewGame(s: CompactState, rules: GameRules): void {
+  s.cols.fill(0);
+  let n = 0;
+  for (let r = 0; r < NUM_RANKS; r++) {
+    s.deck[r] = rules.deckComposition[r]!;
+    n += s.deck[r]!;
+  }
+  s.n = n;
+  s.holds = rules.maxHolds;
+  s.holdsUsed = 0;
+  s.busts = 0;
+  s.streak = 0;
+  s.score = 0;
+}
+
+/** Play one game on a given deck order with a chooser. `onStep` sees each decision (optional). */
+export function simulateGame(
+  order: Uint8Array,
+  choose: Chooser,
+  ctx: EvalContext,
+  s: CompactState = createCompactState(ctx.cr.rules.columnCount),
+  onStep?: (r: number, move: number, s: CompactState) => void,
+): GameResult {
+  const cr = ctx.cr;
+  resetCompactForNewGame(s, cr.rules);
+  const res: GameResult = {
+    score: 0,
+    busts: 0,
+    holdsUsed: 0,
+    cardsProcessed: 0,
+    completed: false,
+    perfect: false,
+    twentyOnes: 0,
+    threeSevens: 0,
+    fiveCards: 0,
+    fiveCard21s: 0,
+    longestStreak: 0,
+  };
+  for (let i = 0; i < order.length; i++) {
+    const r = order[i]!;
+    s.deck[r]!--;
+    s.n--;
+    const m = choose(s, r);
+    compactApply(s, r, moveHold(m), moveTarget(m), cr);
+    if (onStep) onStep(r, m, s);
+    res.cardsProcessed = i + 1;
+    if (s.streak > res.longestStreak) res.longestStreak = s.streak;
+    if (STEP.scored) {
+      const f = STEP.flags;
+      if (f & F_T21) res.twentyOnes++;
+      if (f & F_T777) res.threeSevens++;
+      if (f & F_T5) res.fiveCards++;
+      if (f & F_T521) res.fiveCard21s++;
+    }
+    if (STEP.gameOver) break;
+  }
+  res.score = s.score;
+  res.busts = s.busts;
+  res.holdsUsed = s.holdsUsed;
+  res.completed = res.cardsProcessed === order.length && s.busts < cr.maxLives;
+  res.perfect = res.completed && s.busts === 0;
+  return res;
+}
+
+// ---------------------------------------------------------------------------
+// Aggregation (mergeable across workers)
+// ---------------------------------------------------------------------------
+
+/**
+ * Score histogram resolution: exact 1-point bins. Scores at or above this are
+ * counted in the last bin (real games score well under 15,000). Constant-size,
+ * so a 1,000,000-game run costs the same memory as a 10-game run and the
+ * worker → main-thread message stays small.
+ */
+export const SCORE_HIST_BINS = 32768;
+
+export interface SimAccumulator {
+  games: number;
+  sumScore: number;
+  sumSqScore: number;
+  minScore: number;
+  maxScore: number;
+  gamesWithBust: number;
+  sumBusts: number;
+  perfect: number;
+  completed: number;
+  outOfLives: number;
+  sumCards: number;
+  sumHolds: number;
+  sum21: number;
+  sum777: number;
+  sumFive: number;
+  sumFive21: number;
+  sumLongestStreak: number;
+  elapsedMs: number;
+  decisions: number;
+  /** Exact 1-point score histogram (see SCORE_HIST_BINS). */
+  hist: Int32Array;
+}
+
+export function newAccumulator(): SimAccumulator {
+  return {
+    games: 0,
+    sumScore: 0,
+    sumSqScore: 0,
+    minScore: Infinity,
+    maxScore: -Infinity,
+    gamesWithBust: 0,
+    sumBusts: 0,
+    perfect: 0,
+    completed: 0,
+    outOfLives: 0,
+    sumCards: 0,
+    sumHolds: 0,
+    sum21: 0,
+    sum777: 0,
+    sumFive: 0,
+    sumFive21: 0,
+    sumLongestStreak: 0,
+    elapsedMs: 0,
+    decisions: 0,
+    hist: new Int32Array(SCORE_HIST_BINS),
+  };
+}
+
+export function accumulate(acc: SimAccumulator, g: GameResult): void {
+  acc.games++;
+  acc.sumScore += g.score;
+  acc.sumSqScore += g.score * g.score;
+  if (g.score < acc.minScore) acc.minScore = g.score;
+  if (g.score > acc.maxScore) acc.maxScore = g.score;
+  if (g.busts > 0) acc.gamesWithBust++;
+  acc.sumBusts += g.busts;
+  if (g.perfect) acc.perfect++;
+  if (g.completed) acc.completed++;
+  else acc.outOfLives++;
+  acc.sumCards += g.cardsProcessed;
+  acc.sumHolds += g.holdsUsed;
+  acc.sum21 += g.twentyOnes;
+  acc.sum777 += g.threeSevens;
+  acc.sumFive += g.fiveCards;
+  acc.sumFive21 += g.fiveCard21s;
+  acc.sumLongestStreak += g.longestStreak;
+  acc.decisions += g.cardsProcessed;
+  acc.hist[Math.min(SCORE_HIST_BINS - 1, Math.max(0, Math.round(g.score)))]!++;
+}
+
+export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumulator {
+  const out = newAccumulator();
+  for (const p of parts) {
+    out.games += p.games;
+    out.sumScore += p.sumScore;
+    out.sumSqScore += p.sumSqScore;
+    out.minScore = Math.min(out.minScore, p.minScore);
+    out.maxScore = Math.max(out.maxScore, p.maxScore);
+    out.gamesWithBust += p.gamesWithBust;
+    out.sumBusts += p.sumBusts;
+    out.perfect += p.perfect;
+    out.completed += p.completed;
+    out.outOfLives += p.outOfLives;
+    out.sumCards += p.sumCards;
+    out.sumHolds += p.sumHolds;
+    out.sum21 += p.sum21;
+    out.sum777 += p.sum777;
+    out.sumFive += p.sumFive;
+    out.sumFive21 += p.sumFive21;
+    out.sumLongestStreak += p.sumLongestStreak;
+    out.elapsedMs = Math.max(out.elapsedMs, p.elapsedMs);
+    out.decisions += p.decisions;
+    const h = out.hist;
+    const ph = p.hist;
+    for (let i = 0; i < h.length; i++) h[i]! += ph[i]!;
+  }
+  return out;
+}
+
+export interface SimStats {
+  games: number;
+  meanScore: number;
+  medianScore: number;
+  stdDevScore: number;
+  /** 95 % confidence half-width of the mean. */
+  meanCi95: number;
+  maxScore: number;
+  minScore: number;
+  p10Score: number;
+  p90Score: number;
+  /** Fraction of games with at least one bust. */
+  bustRate: number;
+  avgBusts: number;
+  perfectRate: number;
+  /** Fraction of games that reached the end of the deck (did not run out of lives). */
+  completionRate: number;
+  /** Average fraction of the deck processed. */
+  avgDeckProcessed: number;
+  avgHoldsUsed: number;
+  avg21s: number;
+  avgFiveCards: number;
+  avgFiveCard21s: number;
+  avgThreeSevens: number;
+  avgLongestStreak: number;
+  elapsedMs: number;
+  gamesPerSecond: number;
+}
+
+/** Nearest-rank quantile from the histogram: the smallest score s with count(≤ s) ≥ ceil(p·n). */
+export function histQuantile(hist: Int32Array, n: number, p: number): number {
+  if (n <= 0) return 0;
+  const target = Math.max(1, Math.ceil(p * n));
+  let cum = 0;
+  for (let i = 0; i < hist.length; i++) {
+    cum += hist[i]!;
+    if (cum >= target) return i;
+  }
+  return hist.length - 1;
+}
+
+export function finalizeStats(acc: SimAccumulator, deckSize = 52): SimStats {
+  const n = Math.max(1, acc.games);
+  const mean = acc.sumScore / n;
+  const variance = Math.max(0, acc.sumSqScore / n - mean * mean);
+  const sd = Math.sqrt(variance);
+  return {
+    games: acc.games,
+    meanScore: mean,
+    medianScore: histQuantile(acc.hist, acc.games, 0.5),
+    stdDevScore: sd,
+    meanCi95: (1.96 * sd) / Math.sqrt(n),
+    maxScore: acc.games ? acc.maxScore : 0,
+    minScore: acc.games ? acc.minScore : 0,
+    p10Score: histQuantile(acc.hist, acc.games, 0.1),
+    p90Score: histQuantile(acc.hist, acc.games, 0.9),
+    bustRate: acc.gamesWithBust / n,
+    avgBusts: acc.sumBusts / n,
+    perfectRate: acc.perfect / n,
+    completionRate: acc.completed / n,
+    avgDeckProcessed: acc.sumCards / n / deckSize,
+    avgHoldsUsed: acc.sumHolds / n,
+    avg21s: acc.sum21 / n,
+    avgFiveCards: acc.sumFive / n,
+    avgFiveCard21s: acc.sumFive21 / n,
+    avgThreeSevens: acc.sum777 / n,
+    avgLongestStreak: acc.sumLongestStreak / n,
+    elapsedMs: acc.elapsedMs,
+    gamesPerSecond: acc.elapsedMs > 0 ? (acc.games * 1000) / acc.elapsedMs : 0,
+  };
+}
+
+const now: () => number =
+  typeof performance !== 'undefined' && typeof performance.now === 'function' ? () => performance.now() : () => Date.now();
+
+/**
+ * Run `config.games` games (deck i uses deriveSeed(seed, startIndex + i), so
+ * results are independent of how a run is split across workers, and two
+ * strategies run with the same seed face exactly the same decks).
+ */
+export function runSimulation(
+  config: SimConfig,
+  onProgress?: (done: number, acc: SimAccumulator) => void,
+  progressEvery = 1000,
+): SimAccumulator {
+  const rules = config.rules ?? GAME_RULES;
+  const ctx = makeEvalContext(config.weights ?? STRATEGY_WEIGHTS, rules);
+  // The policy's own randomness (only the 'random' baseline uses it) is also derived per game
+  // index, so a run split across workers gives exactly the same result as a single-threaded one.
+  let policyRng: () => number = Math.random;
+  const choose = makeChooser(config.policy, ctx, config.depth ?? 2, () => policyRng());
+  const s = createCompactState(rules.columnCount);
+  const acc = newAccumulator();
+  const start = now();
+  const deck = new Uint8Array(ctx.cr.deckSize);
+  const first = config.startIndex ?? 0;
+  for (let g = 0; g < config.games; g++) {
+    const deckRng = createRng(deriveSeed(config.seed, first + g));
+    policyRng = createRng(deriveSeed(config.seed ^ 0x5bd1e995, first + g));
+    shuffledDeckIndices(deckRng, rules, deck);
+    accumulate(acc, simulateGame(deck, choose, ctx, s));
+    if (onProgress && (g + 1) % progressEvery === 0) {
+      acc.elapsedMs = now() - start;
+      onProgress(g + 1, acc);
+    }
+  }
+  acc.elapsedMs = now() - start;
+  return acc;
+}
+
+export interface RolloutResult {
+  readonly move: number;
+  readonly meanScore: number;
+  /** Mean final score minus the score already banked before this card. */
+  readonly meanGain: number;
+  readonly ci95: number;
+  readonly perfectRate: number;
+  readonly bustRate: number;
+  readonly samples: number;
+}
+
+/**
+ * Policy-evaluation referee: for each candidate move with `card`, finish the
+ * game `samples` times (remaining cards reshuffled; the SAME shuffles for every
+ * candidate) with the given policy, and report the real final score.
+ * Independent of the heuristic's own opinion of the position after the move.
+ */
+export function rolloutEvaluate(
+  state: GameState,
+  card: Rank,
+  moves: readonly number[],
+  samples: number,
+  config: { policy?: PolicyId; weights?: StrategyWeights; rules?: GameRules; seed?: number; depth?: number } = {},
+): RolloutResult[] {
+  const rules = config.rules ?? GAME_RULES;
+  const ctx = makeEvalContext(config.weights ?? STRATEGY_WEIGHTS, rules);
+  const choose = makeChooser(config.policy ?? 'fast', ctx, config.depth ?? 2);
+  const root = compactFromGame(state, card, rules);
+  const r = rankIndex(card);
+  const rest: number[] = [];
+  for (let k = 0; k < NUM_RANKS; k++) for (let i = 0; i < root.deck[k]!; i++) rest.push(k);
+  const order = new Uint8Array(rest.length);
+  const s = createCompactState(rules.columnCount);
+  const out: RolloutResult[] = [];
+  for (const m of moves) {
+    let sum = 0;
+    let sumSq = 0;
+    let perfect = 0;
+    let busted = 0;
+    for (let i = 0; i < samples; i++) {
+      const rng = createRng(deriveSeed(config.seed ?? 12345, i));
+      for (let j = 0; j < rest.length; j++) order[j] = rest[j]!;
+      for (let j = order.length - 1; j > 0; j--) {
+        const x = Math.floor(rng() * (j + 1));
+        const t = order[j]!;
+        order[j] = order[x]!;
+        order[x] = t;
+      }
+      copyCompact(root, s);
+      compactApply(s, r, moveHold(m), moveTarget(m), ctx.cr);
+      let over = STEP.gameOver;
+      for (let j = 0; j < order.length && !over; j++) {
+        const c = order[j]!;
+        s.deck[c]!--;
+        s.n--;
+        const mv = choose(s, c);
+        compactApply(s, c, moveHold(mv), moveTarget(mv), ctx.cr);
+        over = STEP.gameOver;
+      }
+      sum += s.score;
+      sumSq += s.score * s.score;
+      if (s.busts === 0) perfect++;
+      if (s.busts > state.bustsUsed) busted++;
+    }
+    const mean = sum / samples;
+    const sd = Math.sqrt(Math.max(0, sumSq / samples - mean * mean));
+    out.push({
+      move: m,
+      meanScore: mean,
+      meanGain: mean - state.currentScore,
+      ci95: (1.96 * sd) / Math.sqrt(samples),
+      perfectRate: perfect / samples,
+      bustRate: busted / samples,
+      samples,
+    });
+  }
+  return out;
+}
+
+/**
+ * Auto-simulation of ONE game through the real engine (full GameState with
+ * complete action history) – used by the in-app Auto-Sim / replay view.
+ */
+export function playFullGame(
+  seed: number,
+  options: RecommendOptions = {},
+): { final: GameState; order: Rank[]; decisionMs: number[] } {
+  const rules = options.rules ?? GAME_RULES;
+  const rng = createRng(seed);
+  const order = Array.from(shuffledDeckIndices(rng, rules), (i) => rankAt(i));
+  let state = createInitialState(rules);
+  const decisionMs: number[] = [];
+  for (const card of order) {
+    if (state.gameOver) break;
+    const rec = recommendMove(state, card, options);
+    decisionMs.push(rec.decisionMs);
+    const res = applyCard(state, card, rec.move, { recommendedMove: rec.move, reason: rec.reasons[0], decisionTimeMs: rec.decisionMs }, rules);
+    if (!res.ok) throw new Error(`Engine produced an illegal move: ${res.error.message}`);
+    state = res.state;
+  }
+  return { final: state, order, decisionMs };
+}

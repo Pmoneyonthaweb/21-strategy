@@ -1,0 +1,55 @@
+/**
+ * Heavy computation off the UI thread: Monte-Carlo batches, position
+ * rollouts ("deep check") and latency benchmarks.
+ */
+import { GAME_RULES, withRules, type GameRules } from '../config/gameRules';
+import { rolloutEvaluate, runSimulation } from '../engine/simulator';
+import { generateBenchPositions, runDecisionBenchmark } from '../engine/benchmark';
+import type { RuleOverrides, WorkerRequest, WorkerResponse } from './protocol';
+
+const ctx = self as unknown as { postMessage(msg: WorkerResponse): void; onmessage: ((e: MessageEvent<WorkerRequest>) => void) | null };
+
+const rulesCache = new Map<string, GameRules>();
+function rulesFor(o?: RuleOverrides): GameRules {
+  if (!o || (!o.comboStacking && !o.streakRuleId)) return GAME_RULES;
+  const key = `${o.comboStacking ?? ''}|${o.streakRuleId ?? ''}`;
+  let r = rulesCache.get(key);
+  if (!r) {
+    r = withRules({
+      ...(o.comboStacking ? { comboStacking: o.comboStacking } : {}),
+      ...(o.streakRuleId ? { streak: { ruleId: o.streakRuleId } } : {}),
+    });
+    rulesCache.set(key, r);
+  }
+  return r;
+}
+
+ctx.onmessage = (e: MessageEvent<WorkerRequest>) => {
+  const msg = e.data;
+  try {
+    if (msg.type === 'sim') {
+      const { job } = msg;
+      const acc = runSimulation(
+        { games: job.games, seed: job.seed, startIndex: job.startIndex, policy: job.policy, depth: job.depth, weights: job.weights, rules: rulesFor(job.rules) },
+        (done) => ctx.postMessage({ type: 'progress', id: msg.id, done }),
+        msg.progressEvery,
+      );
+      ctx.postMessage({ type: 'sim-done', id: msg.id, acc });
+    } else if (msg.type === 'rollout') {
+      const results = rolloutEvaluate(msg.state, msg.card, msg.moves, msg.samples, { policy: msg.policy, weights: msg.weights });
+      ctx.postMessage({ type: 'rollout-done', id: msg.id, results });
+    } else if (msg.type === 'bench') {
+      const { job } = msg;
+      const positions = generateBenchPositions(job.decisions, job.seed);
+      const samples = runDecisionBenchmark(positions, {
+        engine: job.engine,
+        maxDepth: job.depth,
+        timeBudgetMs: job.budgetMs,
+        weights: job.weights,
+      });
+      ctx.postMessage({ type: 'bench-done', id: msg.id, result: { samples } });
+    }
+  } catch (err) {
+    ctx.postMessage({ type: 'error', id: msg.id, message: err instanceof Error ? err.message : String(err) });
+  }
+};

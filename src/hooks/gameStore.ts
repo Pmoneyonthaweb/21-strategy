@@ -1,0 +1,451 @@
+/**
+ * The app's single game store. Handlers call these methods SYNCHRONOUSLY on
+ * input (pointerdown / keydown): the strategy runs, the move is applied and
+ * the new snapshot is published in the same event – no effects, no async,
+ * no stale closures, so two very fast inputs can never see the same state.
+ *
+ * React subscribes via useSyncExternalStore; the store holds no strategy logic
+ * (it calls recommendMove) and no rule logic (it calls the session functions).
+ */
+import { useSyncExternalStore } from 'react';
+import type { GameEvent, GameState, Rank, Recommendation } from '../types/game';
+import { GAME_RULES } from '../config/gameRules';
+import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
+import { recommendMove } from '../engine/strategyEngine';
+import {
+  clearError,
+  correctLastCard,
+  correctionForTap,
+  createSession,
+  deserializeSession,
+  enterCard,
+  holdColumn,
+  lastCardAction,
+  newGame,
+  serializeSession,
+  undo,
+  type SessionState,
+} from '../engine/session';
+import type { CardMove } from '../types/game';
+import { cosmeticFace, createRng, shuffledDeck } from '../engine/cards';
+import { settingsStore } from './settingsStore';
+import { feedback } from './feedback';
+
+export interface PerfStats {
+  readonly lastMs: number;
+  readonly avgMs: number;
+  readonly worstMs: number;
+  readonly count: number;
+  readonly totalMs: number;
+  readonly lastDepth: number;
+  readonly fellBackCount: number;
+  /** Input event → next painted frame (ms), measured with rAF. */
+  readonly lastFrameMs: number;
+}
+
+export interface PracticeState {
+  readonly order: readonly Rank[];
+  readonly faces: readonly { face: string; suit: string; red: boolean }[];
+  readonly seed: number;
+  readonly mode: 'tap' | 'auto';
+  readonly autoMs: number;
+}
+
+export interface TimerState {
+  readonly running: boolean;
+  readonly startedAt: number;
+  readonly durationMs: number;
+  readonly startCards: number;
+  readonly startHistoryLen: number;
+}
+
+export interface TimerSummary {
+  readonly cardsProcessed: number;
+  readonly avgInputIntervalMs: number | null;
+  readonly avgDecisionMs: number | null;
+  readonly finalScore: number;
+  readonly durationMs: number;
+}
+
+export interface Flash {
+  readonly kind: 'score' | 'bust' | 'hold' | 'perfect';
+  readonly column: number | null;
+  readonly text: string;
+  readonly key: number;
+}
+
+export interface AppSnapshot {
+  readonly session: SessionState;
+  readonly perf: PerfStats;
+  readonly holdMode: boolean;
+  readonly practice: PracticeState | null;
+  readonly timer: TimerState | null;
+  readonly timerSummary: TimerSummary | null;
+  readonly flashes: readonly Flash[];
+  readonly error: { readonly message: string; readonly key: number } | null;
+}
+
+const EMPTY_PERF: PerfStats = {
+  lastMs: 0,
+  avgMs: 0,
+  worstMs: 0,
+  count: 0,
+  totalMs: 0,
+  lastDepth: 0,
+  fellBackCount: 0,
+  lastFrameMs: 0,
+};
+
+const SESSION_KEY = 'twentyone.session.v1';
+const POINTER_GUARD_MS = 35;
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+function restoreSession(): SessionState | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const session = deserializeSession(JSON.parse(raw), GAME_RULES);
+    if (!session) console.warn('[21] discarded saved game: failed consistency check');
+    return session;
+  } catch {
+    return null;
+  }
+}
+
+function eventsToFlashes(events: readonly GameEvent[], key: number): Flash[] {
+  const out: Flash[] = [];
+  for (const e of events) {
+    if (e.type === 'SCORE') {
+      out.push({ kind: 'score', column: e.column, text: `+${(e.points + e.streakBonus).toLocaleString('en-US')}`, key });
+    } else if (e.type === 'BUST') {
+      out.push({ kind: 'bust', column: e.column, text: 'BUST', key });
+    } else if (e.type === 'HOLD') {
+      out.push({ kind: 'hold', column: e.column, text: 'HELD', key });
+    } else if (e.type === 'PERFECT_BONUS') {
+      out.push({ kind: 'perfect', column: null, text: `PERFECT +${e.points.toLocaleString('en-US')}`, key });
+    }
+  }
+  return out;
+}
+
+class GameStore {
+  private snap: AppSnapshot;
+  private readonly listeners = new Set<() => void>();
+  private lastPointerAt = -Infinity;
+  private persistPending = false;
+  private persistWarned = false;
+
+  constructor() {
+    const restored = typeof localStorage !== 'undefined' ? restoreSession() : null;
+    this.snap = {
+      session: restored ?? createSession(),
+      perf: EMPTY_PERF,
+      holdMode: false,
+      practice: null,
+      timer: null,
+      timerSummary: null,
+      flashes: [],
+      error: null,
+    };
+    // Phones: an app switch can kill the tab before the idle save runs – flush first.
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') this.flushPersist();
+      });
+    }
+  }
+
+  readonly getSnapshot = (): AppSnapshot => this.snap;
+  readonly subscribe = (l: () => void): (() => void) => {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  };
+
+  private publish(next: AppSnapshot): void {
+    this.snap = next;
+    this.listeners.forEach((l) => l());
+    this.schedulePersist();
+  }
+
+  /** Save for reload recovery. Compact (~50 KB for a full game) and off the input path: runs when the browser is idle. */
+  private schedulePersist(): void {
+    if (this.persistPending || typeof localStorage === 'undefined') return;
+    this.persistPending = true;
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => this.flushPersist(), { timeout: 1000 });
+    else window.setTimeout(() => this.flushPersist(), 250);
+  }
+
+  private flushPersist(): void {
+    if (!this.persistPending || typeof localStorage === 'undefined') return;
+    this.persistPending = false;
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(serializeSession(this.snap.session)));
+    } catch {
+      if (!this.persistWarned) {
+        this.persistWarned = true;
+        console.warn('[21] could not save the game for reload recovery (storage unavailable or full)');
+      }
+    }
+  }
+
+  private setError(message: string): void {
+    const key = (this.snap.error?.key ?? 0) + 1;
+    this.publish({ ...this.snap, error: { message, key } });
+    if (settingsStore.get().feedback) feedback('error');
+  }
+
+  private recommender() {
+    const st = settingsStore.get();
+    return (state: GameState, card: Rank): Recommendation =>
+      recommendMove(state, card, {
+        engine: st.engine,
+        weights: st.customWeights ?? STRATEGY_WEIGHTS,
+        timeBudgetMs: st.timeBudgetMs,
+        maxDepth: st.maxDepth,
+      });
+  }
+
+  private measureFrame(t0: number): void {
+    if (typeof requestAnimationFrame === 'undefined') return;
+    requestAnimationFrame(() => {
+      const frameMs = now() - t0;
+      this.snap = { ...this.snap, perf: { ...this.snap.perf, lastFrameMs: frameMs } };
+      this.listeners.forEach((l) => l());
+    });
+  }
+
+  /** A card was seen. `source` distinguishes pointer taps (double-tap guard) from keys. */
+  enterCard(rank: Rank, source: 'pointer' | 'key' | 'auto' = 'key'): void {
+    const t0 = now();
+    if (source === 'pointer') {
+      if (t0 - this.lastPointerAt < POINTER_GUARD_MS) return;
+      this.lastPointerAt = t0;
+    }
+    const { session, practice } = this.snap;
+    if (practice && !session.game.gameOver) {
+      const expected = practice.order[session.game.cardsProcessed];
+      if (expected && expected !== rank) {
+        this.setError(`PRACTICE: THE CARD IS ${expected === 'T' ? '10' : expected}`);
+        return;
+      }
+    }
+    // Invariant check after every move (a few µs): an impossible state stops the move with an explanation.
+    const next = enterCard(session, rank, this.recommender(), { verify: true });
+    if (next.lastError) {
+      this.publish({ ...this.snap, session: clearError(next), error: { message: next.lastError.message, key: (this.snap.error?.key ?? 0) + 1 }, holdMode: false });
+      if (settingsStore.get().feedback) feedback('error');
+      return;
+    }
+    const rec = next.lastRecommendation!;
+    const p = this.snap.perf;
+    const count = p.count + 1;
+    const totalMs = p.totalMs + rec.decisionMs;
+    const perf: PerfStats = {
+      lastMs: rec.decisionMs,
+      avgMs: totalMs / count,
+      worstMs: Math.max(p.worstMs, rec.decisionMs),
+      count,
+      totalMs,
+      lastDepth: rec.depth,
+      fellBackCount: p.fellBackCount + (rec.fellBack ? 1 : 0),
+      lastFrameMs: p.lastFrameMs,
+    };
+    const events = next.game.actionHistory[next.game.actionHistory.length - 1]!.events;
+    this.publish({
+      ...this.snap,
+      session: next,
+      perf,
+      holdMode: false,
+      error: null,
+      flashes: eventsToFlashes(events, next.revision),
+    });
+    this.measureFrame(t0);
+    if (settingsStore.get().feedback) {
+      if (events.some((e) => e.type === 'BUST')) feedback('bust');
+      else if (events.some((e) => e.type === 'HOLD')) feedback('hold');
+      else if (events.some((e) => e.type === 'SCORE')) feedback('score');
+      else feedback('place');
+    }
+    if (next.game.gameOver) this.endTimerIfRunning();
+  }
+
+  /** Enter the current practice card (NEXT button / auto-advance). */
+  enterPracticeCard(): void {
+    const { practice, session } = this.snap;
+    if (!practice || session.game.gameOver) return;
+    const card = practice.order[session.game.cardsProcessed];
+    if (card) this.enterCard(card, 'auto');
+  }
+
+  /** Tap on a column: Hold (in hold mode) or move the most recent card there. */
+  tapColumn(column: number, source: 'pointer' | 'key' = 'key'): void {
+    const t0 = now();
+    if (source === 'pointer') {
+      if (t0 - this.lastPointerAt < POINTER_GUARD_MS) return;
+      this.lastPointerAt = t0;
+    }
+    const { session, holdMode } = this.snap;
+    if (holdMode) {
+      const next = holdColumn(session, column);
+      if (next.lastError) {
+        this.publish({ ...this.snap, holdMode: false, error: { message: next.lastError.message, key: (this.snap.error?.key ?? 0) + 1 } });
+        return;
+      }
+      const events = next.game.actionHistory[next.game.actionHistory.length - 1]!.events;
+      this.publish({ ...this.snap, session: next, holdMode: false, error: null, flashes: eventsToFlashes(events, next.revision) });
+      if (settingsStore.get().feedback) feedback('hold');
+      return;
+    }
+    if (!lastCardAction(session)) {
+      this.setError(session.game.cardsProcessed === 0 ? 'ENTER A CARD FIRST' : 'NOTHING TO MOVE');
+      return;
+    }
+    const move = correctionForTap(session, column);
+    if (move) this.applyCorrection(move);
+  }
+
+  /** "I played the card in the recommended column but did NOT use the Hold." */
+  playedWithoutHold(): void {
+    const last = lastCardAction(this.snap.session);
+    if (!last || last.record.actualMove.type !== 'HOLD_AND_PLAY') return;
+    this.applyCorrection({ type: 'PLAY', column: last.record.actualMove.column });
+  }
+
+  private applyCorrection(move: CardMove): void {
+    const next = correctLastCard(this.snap.session, move, { verify: true });
+    if (next.lastError) {
+      this.setError(next.lastError.message);
+      return;
+    }
+    const events = next.game.actionHistory[next.game.actionHistory.length - 1]!.events;
+    this.publish({ ...this.snap, session: next, holdMode: false, error: null, flashes: eventsToFlashes(events, next.revision) });
+    if (settingsStore.get().feedback) feedback('place');
+  }
+
+  toggleHoldMode(): void {
+    const { session, holdMode } = this.snap;
+    if (!holdMode) {
+      if (session.game.gameOver) return this.setError('GAME OVER');
+      if (session.game.holdsRemaining <= 0) return this.setError('NO HOLDS REMAINING');
+      if (session.game.columns.every((c) => c.length === 0)) return this.setError('NOTHING TO HOLD');
+    }
+    this.publish({ ...this.snap, holdMode: !holdMode, error: null });
+  }
+
+  cancelModes(): void {
+    if (this.snap.holdMode || this.snap.error) this.publish({ ...this.snap, holdMode: false, error: null });
+  }
+
+  undo(): void {
+    const next = undo(this.snap.session);
+    if (next.lastError) return this.setError(next.lastError.message);
+    this.publish({ ...this.snap, session: next, holdMode: false, error: null, flashes: [] });
+  }
+
+  newGame(): void {
+    this.publish({
+      ...this.snap,
+      session: newGame(this.snap.session),
+      holdMode: false,
+      error: null,
+      flashes: [],
+      practice: this.snap.practice ? makePractice(this.snap.practice.mode, this.snap.practice.autoMs) : null,
+      timer: null,
+      timerSummary: null,
+    });
+  }
+
+  dismissError(): void {
+    if (this.snap.error) this.publish({ ...this.snap, error: null });
+  }
+
+  resetPerf(): void {
+    this.publish({ ...this.snap, perf: EMPTY_PERF });
+  }
+
+  // ---- Practice ------------------------------------------------------------
+  startPractice(mode: 'tap' | 'auto', autoMs = 2500): void {
+    this.publish({
+      ...this.snap,
+      session: newGame(this.snap.session),
+      practice: makePractice(mode, autoMs),
+      holdMode: false,
+      error: null,
+      flashes: [],
+      // A running practice timer restarts with the new deck (its history baseline would be stale otherwise).
+      timer: this.snap.timer ? { ...this.snap.timer, startedAt: Date.now(), startCards: 0, startHistoryLen: 0 } : null,
+      timerSummary: null,
+    });
+  }
+
+  setPracticeMode(mode: 'tap' | 'auto', autoMs?: number): void {
+    const p = this.snap.practice;
+    if (!p) return;
+    this.publish({ ...this.snap, practice: { ...p, mode, autoMs: autoMs ?? p.autoMs } });
+  }
+
+  stopPractice(): void {
+    this.publish({ ...this.snap, practice: null });
+  }
+
+  // ---- Timer ---------------------------------------------------------------
+  startTimer(durationMs = 180_000): void {
+    const g = this.snap.session.game;
+    this.publish({
+      ...this.snap,
+      timer: { running: true, startedAt: Date.now(), durationMs, startCards: g.cardsProcessed, startHistoryLen: g.actionHistory.length },
+      timerSummary: null,
+    });
+  }
+
+  stopTimer(): void {
+    this.publish({ ...this.snap, timer: null });
+  }
+
+  endTimerIfRunning(): void {
+    const t = this.snap.timer;
+    if (!t || !t.running) return;
+    const g = this.snap.session.game;
+    const base = Math.min(t.startHistoryLen, g.actionHistory.length);
+    const records = g.actionHistory.slice(base).filter((r) => r.kind === 'CARD' && r.timestamp >= t.startedAt);
+    // Average gap between consecutive inputs (the lead-in before the first card is not an input interval).
+    let intervals = 0;
+    let intervalSum = 0;
+    let prev: number | null = null;
+    for (const r of records) {
+      if (prev !== null) {
+        intervalSum += r.timestamp - prev;
+        intervals++;
+      }
+      prev = r.timestamp;
+    }
+    const decisions = records.map((r) => r.decisionTimeMs).filter((x): x is number => typeof x === 'number');
+    const summary: TimerSummary = {
+      cardsProcessed: records.length,
+      avgInputIntervalMs: intervals ? intervalSum / intervals : null,
+      avgDecisionMs: decisions.length ? decisions.reduce((a, b) => a + b, 0) / decisions.length : null,
+      finalScore: g.currentScore,
+      durationMs: Math.min(t.durationMs, Date.now() - t.startedAt),
+    };
+    this.publish({ ...this.snap, timer: null, timerSummary: summary });
+    if (settingsStore.get().feedback) feedback('hold');
+  }
+
+  dismissTimerSummary(): void {
+    this.publish({ ...this.snap, timerSummary: null });
+  }
+}
+
+function makePractice(mode: 'tap' | 'auto', autoMs: number): PracticeState {
+  const seed = (Math.random() * 2 ** 31) >>> 0;
+  const rng = createRng(seed);
+  const order = shuffledDeck(rng);
+  const faceRng = createRng(seed ^ 0xa5a5a5);
+  return { order, faces: order.map((r) => cosmeticFace(r, faceRng)), seed, mode, autoMs };
+}
+
+export const gameStore = new GameStore();
+
+export function useGameSnapshot(): AppSnapshot {
+  return useSyncExternalStore(gameStore.subscribe, gameStore.getSnapshot, gameStore.getSnapshot);
+}

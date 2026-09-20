@@ -1,0 +1,168 @@
+/**
+ * Core domain types. Suits never matter, and J/Q/K/10 are merged into one
+ * ten-value rank "T". Everything else in the app builds on these types.
+ */
+
+export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T'] as const;
+export type Rank = (typeof RANKS)[number];
+
+/** Index of a rank inside RANKS / deck-count arrays: A=0, 2=1 … 9=8, T=9. */
+export type RankIndex = number;
+
+/** Remaining copies per rank, indexed by RankIndex (length 10). */
+export type DeckCounts = readonly number[];
+
+/** A column holds the ACTUAL cards in play order. Totals are always derived. */
+export type Column = readonly Rank[];
+
+export type ScoreType = 'TWENTY_ONE' | 'THREE_SEVENS' | 'FIVE_CARD' | 'FIVE_CARD_21';
+
+export type GameOverReason = 'DECK_COMPLETE' | 'OUT_OF_LIVES';
+
+/** Put the incoming card into `column`. */
+export interface PlayMove {
+  readonly type: 'PLAY';
+  readonly column: number;
+}
+
+/** Spend a Hold on `holdColumn` (clearing it, no life lost), then put the card into `column`. */
+export interface HoldAndPlayMove {
+  readonly type: 'HOLD_AND_PLAY';
+  readonly holdColumn: number;
+  readonly column: number;
+}
+
+export type CardMove = PlayMove | HoldAndPlayMove;
+
+/** Standalone Hold (not tied to a card) – used for manual corrections. */
+export interface StandaloneHoldMove {
+  readonly type: 'HOLD';
+  readonly column: number;
+}
+
+export type AnyMove = CardMove | StandaloneHoldMove;
+
+/** Explicit, inspectable result of evaluating a single column. */
+export interface ColumnEvaluation {
+  readonly total: number;
+  readonly hardTotal: number;
+  readonly soft: boolean;
+  readonly cardCount: number;
+  readonly busted: boolean;
+  readonly scores: readonly ScoreType[];
+  readonly points: number;
+  readonly clears: boolean;
+}
+
+export type GameEvent =
+  | {
+      readonly type: 'SCORE';
+      readonly column: number;
+      readonly scores: readonly ScoreType[];
+      readonly points: number;
+      readonly streakBonus: number;
+      readonly cards: Column;
+    }
+  | { readonly type: 'BUST'; readonly column: number; readonly cards: Column; readonly livesRemaining: number }
+  | { readonly type: 'HOLD'; readonly column: number; readonly cleared: Column }
+  | { readonly type: 'PERFECT_BONUS'; readonly points: number }
+  | { readonly type: 'GAME_OVER'; readonly reason: GameOverReason };
+
+/** Per-game counters of what happened (derived only in the single transition function). */
+export interface ScoreTally {
+  readonly twentyOnes: number;
+  readonly threeSevens: number;
+  readonly fiveCards: number;
+  readonly fiveCard21s: number;
+  readonly busts: number;
+  readonly holdsUsed: number;
+  readonly streakBonusPoints: number;
+  readonly longestStreak: number;
+}
+
+/** One entry of the replay log. */
+export interface ActionRecord {
+  readonly kind: 'CARD' | 'HOLD';
+  readonly incomingCard: Rank | null;
+  readonly recommendedMove: CardMove | null;
+  readonly actualMove: AnyMove;
+  readonly followedRecommendation: boolean | null;
+  readonly scoreBefore: number;
+  readonly scoreAfter: number;
+  readonly columnsBefore: readonly Column[];
+  readonly columnsAfter: readonly Column[];
+  readonly events: readonly GameEvent[];
+  readonly reason: string;
+  readonly decisionTimeMs: number | null;
+  /** wall-clock ms (Date.now) when the action was entered – used for input-interval stats */
+  readonly timestamp: number;
+}
+
+export interface GameState {
+  readonly columns: readonly Column[];
+  readonly remainingDeck: DeckCounts;
+  readonly cardsSeen: readonly Rank[];
+  readonly cardsProcessed: number;
+  readonly currentScore: number;
+  readonly currentStreak: number;
+  readonly livesRemaining: number;
+  readonly bustsUsed: number;
+  readonly holdsRemaining: number;
+  readonly holdsUsed: number;
+  readonly gameOver: boolean;
+  readonly gameOverReason: GameOverReason | null;
+  readonly perfectRunStillPossible: boolean;
+  readonly perfectBonusAwarded: boolean;
+  readonly tally: ScoreTally;
+  readonly actionHistory: readonly ActionRecord[];
+}
+
+export type RecommendedAction = 'PLAY' | 'HOLD_AND_PLAY' | 'BUST_ACCEPTED';
+
+/** One named contribution to a candidate's evaluation (for the debug panel / reasons). */
+export interface EvalTerm {
+  readonly key: string;
+  readonly label: string;
+  readonly value: number;
+}
+
+/** Predicted immediate outcome of a candidate move. */
+export interface MoveOutcome {
+  readonly points: number;
+  readonly streakBonus: number;
+  readonly scores: readonly ScoreType[];
+  readonly busts: boolean;
+  readonly usesHold: boolean;
+  readonly clearsColumn: boolean;
+  readonly gameOver: boolean;
+}
+
+export interface CandidateEvaluation {
+  readonly move: CardMove;
+  readonly label: string;
+  readonly value: number;
+  readonly outcome: MoveOutcome;
+  readonly terms: readonly EvalTerm[];
+}
+
+export type EngineId = 'fast' | 'expectimax';
+
+export interface Recommendation {
+  readonly action: RecommendedAction;
+  readonly move: CardMove;
+  readonly columnIndex: number;
+  readonly holdColumnIndex: number | null;
+  readonly incomingCard: Rank;
+  readonly value: number;
+  /** 0..1 – how clearly the best move beats the runner-up. */
+  readonly confidence: number;
+  readonly alternatives: readonly CandidateEvaluation[];
+  readonly reasons: readonly string[];
+  readonly outcome: MoveOutcome;
+  readonly engine: EngineId;
+  /** Search depth actually completed (0 = fast static evaluation). */
+  readonly depth: number;
+  readonly decisionMs: number;
+  /** True when a deeper engine ran out of time and the fast result was used. */
+  readonly fellBack: boolean;
+}
