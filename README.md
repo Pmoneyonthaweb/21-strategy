@@ -297,26 +297,25 @@ keydown → decision applied (`src/hooks/gameStore.ts` perf counters).
 
 | | OLD (Classic, V1 d2) | **NEW SCORE** (score-v2 + search) | NEW SAFE (safe-b-v1) | NEW HIGH-ROLL (highroll-b-v1) |
 |---|---|---|---|---|
-| Average | 7,174.6 ± 5.6 | **7,338.4 ± 5.2** | 7,299.2 ± 5.3 | _run `npm run sim` – see below_ |
-| Median | 7,400 | **7,600** | 7,600 | |
-| P10 | 5,800 | 6,200 | 6,200 | |
-| P90 | 8,000 | 8,200 | 8,200 | |
-| % ≥ 8k | 15.59 % | **28.70 %** | 27.45 % | |
-| % ≥ 9k | 0.00 % | 0.00 % | 0.00 % | |
-| % ≥ 10k | 0.00 % | 0.00 % | 0.00 % | |
-| Perfect run | 77.78 % | 73.89 % | 72.00 % | |
-| Completion | 99.05 % | 98.65 % | 98.66 % | |
-| Busts / Holds per game | 0.290 / 1.30 | 0.405 / 1.71 | 0.422 / 1.97 | |
-| Composition (21 / 5c / 5c-21 / 777 / perfect) | 5,067 / 685 / 508 / 137 / 778 | 5,091 / 555 / 914 / 39 / 739 | 5,134 / 553 / 851 / 42 / 720 | |
-| Paired vs OLD | — | **+163.8 (SE 3.1, CI +157.7…+170.0)**, wins 53.6 % / losses 33.0 % | +124.6 (CI +118.3…+130.9) | |
-| Paired vs NEW SCORE | — | — | **−39.2 (CI −44.4…−34.0)** – SCORE dominates | |
+| Average | 7,174.6 ± 5.6 | **7,338.4 ± 5.2** | 7,299.2 ± 5.3 | 7,331.7 ± 5.3 |
+| Median | 7,400 | **7,600** | 7,600 | 7,600 |
+| P10 | 5,800 | 6,200 | 6,200 | 6,200 |
+| P90 | 8,000 | 8,200 | 8,200 | 8,200 |
+| % ≥ 8k | 15.59 % | **28.70 %** | 27.45 % | 28.36 % |
+| % ≥ 9k | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
+| % ≥ 10k | 0.00 % | 0.00 % | 0.00 % | 0.00 % |
+| Perfect run | 77.78 % | 73.89 % | 72.00 % | 75.56 % |
+| Completion | 99.05 % | 98.65 % | 98.66 % | 98.52 % |
+| Busts / Holds per game | 0.290 / 1.30 | 0.405 / 1.71 | 0.422 / 1.97 | 0.383 / 1.59 |
+| Composition (21 / 5c / 5c-21 / 777 / perfect) | 5,067 / 685 / 508 / 137 / 778 | 5,091 / 555 / 914 / 39 / 739 | 5,134 / 553 / 851 / 42 / 720 | 5,120 / 529 / 862 / 65 / 756 |
+| Paired vs OLD | — | **+163.8 (SE 3.1, CI +157.7…+170.0)**, wins 53.6 % / losses 33.0 % | +124.6 (CI +118.3…+130.9) | +157.2 (CI +151.0…+163.4) |
+| Paired vs NEW SCORE | — | — | **−39.2 (CI −44.4…−34.0)** – SCORE dominates | −6.6 (CI −11.8…−1.5) |
 
-HIGH-ROLL (highroll-b-v1) on VALIDATION: 7,318 on 2,000 paired decks, −33 ± 36 vs SCORE (not significant); its
-100k TEST run is `npm run sim -- --set test --games 100000 --policy value-search --model highroll-b-v1 --nodes 8000
---records --out sim-results/test/highroll-b-v1-search8k-100k.json`. Under a zero streak bonus neither SAFE nor
-HIGH-ROLL offers anything SCORE does not: SAFE has the same P10 and fewer perfect runs, and HIGH-ROLL's 9k+/10k+
-targets do not exist.
-| Live latency (keydown → applied) | mean 2.5 ms, p99 7 ms | mean ≈ 20 ms, p90 27 ms, max ≈ 50 ms | same | same |
+Under a zero streak bonus neither SAFE nor HIGH-ROLL offers anything SCORE does not: SAFE has the same P10 and
+fewer perfect runs, and HIGH-ROLL's 9k+/10k+ targets do not exist, so its utility collapses to (almost) the same
+policy – a marginally lower mean with no upper-tail gain (28.4 % vs 28.7 % ≥ 8k). Both profiles become meaningful
+once a real streak formula makes 9k+ reachable; retrain them under it (`npm run train -- --profile … --streak …`).
+| Live decision latency | mean 1.3 ms, p99 3.7 ms | search: mean 14.3 ms, median 7.3 ms, p95/p99 40.1 ms, max 40.2 ms (hard 40 ms cap; idle desktop, `scripts/probeSearch.ts`). In the browser, keydown → applied ≈ 20 ms mean, ≈ 50 ms max | same | same |
 
 **Score composition of the top games (SCORE, TEST):** top 1 % = 8,417 average, made of 15.5 twenty-ones (6,205),
 1.08 five-card 21s (1,081), the perfect bonus and essentially **no plain five-card hands**; the median band has 12.9

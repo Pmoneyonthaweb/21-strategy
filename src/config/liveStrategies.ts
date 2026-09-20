@@ -117,7 +117,22 @@ export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
     description: 'Learned value function trained on utility = score + 1,000 at 8k, +3,000 at 9k, +5,000 at 10k; accepts variance',
     modelName: 'highroll-b-v1',
     timeBudgetMs: 40,
-    sim: null,
+    /** highroll-b-v1-search8k-100k.json: +157.2 vs Classic, −6.6 ± 5.1 vs SCORE on the same 100,000 TEST decks. */
+    sim: {
+      set: 'TEST 0–99,999',
+      games: 100_000,
+      mean: 7331.7,
+      sd: 854.7,
+      median: 7600,
+      p10: 6200,
+      p25: 6800,
+      p75: 8000,
+      p90: 8200,
+      atLeast8k: 0.2836,
+      atLeast9k: 0,
+      atLeast10k: 0,
+      perfectRate: 0.7556,
+    },
   },
 };
 
