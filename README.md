@@ -297,18 +297,25 @@ keydown → decision applied (`src/hooks/gameStore.ts` perf counters).
 
 | | OLD (Classic, V1 d2) | **NEW SCORE** (score-v2 + search) | NEW SAFE (safe-b-v1) | NEW HIGH-ROLL (highroll-b-v1) |
 |---|---|---|---|---|
-| Average | 7,174.6 ± 5.6 | **7,338.4 ± 5.2** | _pending_ | _pending_ |
-| Median | 7,400 | **7,600** | | |
-| P10 | 5,800 | 6,200 | | |
-| P90 | 8,000 | 8,200 | | |
-| % ≥ 8k | 15.59 % | **28.70 %** | | |
-| % ≥ 9k | 0.00 % | 0.00 % | | |
-| % ≥ 10k | 0.00 % | 0.00 % | | |
-| Perfect run | 77.78 % | 73.89 % | | |
-| Completion | 99.05 % | 98.65 % | | |
-| Busts / Holds per game | 0.290 / 1.30 | 0.405 / 1.71 | | |
-| Composition (21 / 5c / 5c-21 / 777 / perfect) | 5,067 / 685 / 508 / 137 / 778 | 5,091 / 555 / 914 / 39 / 739 | | |
-| Paired vs OLD | — | **+163.8 (SE 3.1, CI +157.7…+170.0)**, wins 53.6 % / losses 33.0 % | | |
+| Average | 7,174.6 ± 5.6 | **7,338.4 ± 5.2** | 7,299.2 ± 5.3 | _run `npm run sim` – see below_ |
+| Median | 7,400 | **7,600** | 7,600 | |
+| P10 | 5,800 | 6,200 | 6,200 | |
+| P90 | 8,000 | 8,200 | 8,200 | |
+| % ≥ 8k | 15.59 % | **28.70 %** | 27.45 % | |
+| % ≥ 9k | 0.00 % | 0.00 % | 0.00 % | |
+| % ≥ 10k | 0.00 % | 0.00 % | 0.00 % | |
+| Perfect run | 77.78 % | 73.89 % | 72.00 % | |
+| Completion | 99.05 % | 98.65 % | 98.66 % | |
+| Busts / Holds per game | 0.290 / 1.30 | 0.405 / 1.71 | 0.422 / 1.97 | |
+| Composition (21 / 5c / 5c-21 / 777 / perfect) | 5,067 / 685 / 508 / 137 / 778 | 5,091 / 555 / 914 / 39 / 739 | 5,134 / 553 / 851 / 42 / 720 | |
+| Paired vs OLD | — | **+163.8 (SE 3.1, CI +157.7…+170.0)**, wins 53.6 % / losses 33.0 % | +124.6 (CI +118.3…+130.9) | |
+| Paired vs NEW SCORE | — | — | **−39.2 (CI −44.4…−34.0)** – SCORE dominates | |
+
+HIGH-ROLL (highroll-b-v1) on VALIDATION: 7,318 on 2,000 paired decks, −33 ± 36 vs SCORE (not significant); its
+100k TEST run is `npm run sim -- --set test --games 100000 --policy value-search --model highroll-b-v1 --nodes 8000
+--records --out sim-results/test/highroll-b-v1-search8k-100k.json`. Under a zero streak bonus neither SAFE nor
+HIGH-ROLL offers anything SCORE does not: SAFE has the same P10 and fewer perfect runs, and HIGH-ROLL's 9k+/10k+
+targets do not exist.
 | Live latency (keydown → applied) | mean 2.5 ms, p99 7 ms | mean ≈ 20 ms, p90 27 ms, max ≈ 50 ms | same | same |
 
 **Score composition of the top games (SCORE, TEST):** top 1 % = 8,417 average, made of 15.5 twenty-ones (6,205),

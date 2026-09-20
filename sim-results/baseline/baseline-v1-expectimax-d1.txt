@@ -1,0 +1,22 @@
+
+Policy: expectimax (depth 1)   set: TEST (seed 3000001, decks 0…99999)   threads: 5
+Wall time: 284.42s   (352 games/s, 18225 decisions/s)
+----------------------------------------------------------
+Games                 100,000
+Average score         7081.1  (±6.0 95% CI, sd 968.3)
+Median score          7,400
+P10 / P25 / P75 / P90 5,800 / 6,600 / 7,800 / 8,000
+P95 / P99             8,200 / 8,400
+Highest / lowest      8,600 / 0
+Score ≥ 7k/8k/9k      71.90% / 13.35% / 0.00%
+Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+Perfect runs          75.80%
+Deck completed        98.71%   (avg deck processed 99.69%)
+Games with a bust     24.20%   (busts/game 0.322)
+Holds/game            1.325
+21s / 5-card / 5c-21 / 777 per game   12.61 / 0.85 / 0.46 / 0.23
+Avg longest streak    2.35
+Composition /game     21: 5,044  777: 141  5-card: 681  5c-21: 458  streak: 0  perfect: 758
+Speed                 352 games/s
+
+Saved → sim-results/baseline/baseline-v1-expectimax-d1.json

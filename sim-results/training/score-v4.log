@@ -1,0 +1,54 @@
+
+=== train "score-v4" · profile SCORE · base score-v2 · iteration 2
+games 8000 · sample 0.25 · rollouts/state 48 · ε 0.1 · rollout policy v1 · behaviour search · threads 11 · rules streak=NONE stacking=HIGHEST_ONLY
+dataset: 99,595 states × 86 features in 202s  (23692 rollouts/s)
+fit: hold-out R² 0.8598 · RMSE 254.0 points
+  phase 0 (≤6 cards): rows 10824  train R² 0.869  hold-out R² 0.848  RMSE 250
+  phase 1 (≤12 cards): rows 11315  train R² 0.809  hold-out R² 0.809  RMSE 295
+  phase 2 (≤20 cards): rows 15645  train R² 0.831  hold-out R² 0.823  RMSE 302
+  phase 3 (≤30 cards): rows 19840  train R² 0.875  hold-out R² 0.876  RMSE 273
+  phase 4 (≤40 cards): rows 19900  train R² 0.895  hold-out R² 0.899  RMSE 234
+  phase 5 (≤52 cards): rows 22071  train R² 0.856  hold-out R² 0.857  RMSE 188
+
+validation on 20,000 VALIDATION decks (one-ply greedy over the new model)…
+  Games                 20,000
+  Average score         6729.6  (±15.0 95% CI, sd 1080.4)
+  Median score          7,000
+  P10 / P25 / P75 / P90 5,400 / 6,000 / 7,600 / 7,800
+  P95 / P99             8,000 / 8,200
+  Highest / lowest      8,600 / 0
+  Score ≥ 7k/8k/9k      56.05% / 7.82% / 0.00%
+  Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+  Perfect runs          60.91%
+  Deck completed        95.20%   (avg deck processed 99.46%)
+  Games with a bust     39.09%   (busts/game 0.641)
+  Holds/game            1.925
+  21s / 5-card / 5c-21 / 777 per game   12.53 / 0.66 / 0.55 / 0.05
+  Avg longest streak    2.33
+  Composition /game     21: 5,012  777: 29  5-card: 529  5c-21: 551  streak: 0  perfect: 609
+  Speed                 15,711 games/s
+
+  score-v4 greedy vs V1 fast heuristic: -5.2 points/game (SE 9.2, 95% CI [-23.1, +12.8]) · wins 44.73% ties 10.12% losses 45.16% on 20,000 paired decks
+  score-v4 greedy vs score-v2 greedy: -52.4 points/game (SE 8.1, 95% CI [-68.2, -36.5]) · wins 40.05% ties 14.87% losses 45.07% on 20,000 paired decks
+
+search validation on 3,000 VALIDATION decks (value-search, node budget 8000)…
+  Games                 3,000
+  Average score         7340.7  (±30.6 95% CI, sd 854.9)
+  Median score          7,600
+  P10 / P25 / P75 / P90 6,200 / 6,800 / 8,000 / 8,200
+  P95 / P99             8,200 / 8,400
+  Highest / lowest      8,600 / 800
+  Score ≥ 7k/8k/9k      74.77% / 28.93% / 0.00%
+  Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+  Perfect runs          75.07%
+  Deck completed        98.63%   (avg deck processed 99.81%)
+  Games with a bust     24.93%   (busts/game 0.387)
+  Holds/game            1.742
+  21s / 5-card / 5c-21 / 777 per game   12.93 / 0.69 / 0.83 / 0.06
+  Avg longest streak    2.36
+  Composition /game     21: 5,171  777: 35  5-card: 554  5c-21: 829  streak: 0  perfect: 751
+  Speed                 22 games/s
+  score-v4 search vs V1 expectimax d2 (old live): +161.7 points/game (SE 18.0, 95% CI [+126.3, +197.0]) · wins 54.40% ties 12.60% losses 33.00% on 3,000 paired decks
+  score-v4 search vs score-v2 search: -11.4 points/game (SE 14.4, 95% CI [-39.5, +16.7]) · wins 35.60% ties 27.70% losses 36.70% on 3,000 paired decks
+
+Saved model → src/strategies/generated/score-v4.ts   (registry updated: score-v2, score-v3, score-v3-d1, score-v4)

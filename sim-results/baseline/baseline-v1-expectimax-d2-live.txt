@@ -1,0 +1,22 @@
+
+Policy: expectimax-live (depth 2)   set: TEST (seed 3000001, decks 0…99999)   threads: 11
+Wall time: 1211.00s   (83 games/s, 4284 decisions/s)
+----------------------------------------------------------
+Games                 100,000
+Average score         7174.6  (±5.6 95% CI, sd 904.2)
+Median score          7,400
+P10 / P25 / P75 / P90 5,800 / 6,800 / 7,800 / 8,000
+P95 / P99             8,200 / 8,400
+Highest / lowest      8,600 / 0
+Score ≥ 7k/8k/9k      74.87% / 15.59% / 0.00%
+Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+Perfect runs          77.78%
+Deck completed        99.05%   (avg deck processed 99.76%)
+Games with a bust     22.22%   (busts/game 0.290)
+Holds/game            1.297
+21s / 5-card / 5c-21 / 777 per game   12.67 / 0.86 / 0.51 / 0.23
+Avg longest streak    2.36
+Composition /game     21: 5,067  777: 137  5-card: 685  5c-21: 508  streak: 0  perfect: 778
+Speed                 83 games/s
+
+Saved → sim-results/baseline/baseline-v1-expectimax-d2-live.json

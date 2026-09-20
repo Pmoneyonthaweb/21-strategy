@@ -94,7 +94,22 @@ export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
     description: 'Learned value function trained on utility = score − 2 × every point below 7,000 (lower-tail penalty); consistency first',
     modelName: 'safe-b-v1',
     timeBudgetMs: 40,
-    sim: null,
+    /** safe-b-v1-search8k-100k.json: +124.6 vs Classic but −39.2 ± 5.2 vs SCORE on the same 100,000 TEST decks. */
+    sim: {
+      set: 'TEST 0–99,999',
+      games: 100_000,
+      mean: 7299.2,
+      sd: 858.3,
+      median: 7600,
+      p10: 6200,
+      p25: 6600,
+      p75: 8000,
+      p90: 8200,
+      atLeast8k: 0.2745,
+      atLeast9k: 0,
+      atLeast10k: 0,
+      perfectRate: 0.72,
+    },
   },
   HIGH_ROLL: {
     mode: 'HIGH_ROLL',

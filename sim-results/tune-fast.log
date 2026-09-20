@@ -1,0 +1,161 @@
+[start] obj 4804.2  mean 4780.9  perfect 9.34%  busts 1.797  holds 2.00
+[r1] bust -2500 → -1700   obj 4807.7  mean 4784.3  perfect 9.34%  busts 1.795  holds 2.00
+[r1]   bust → -900   obj 4820.3  mean 4797.0  perfect 9.33%  busts 1.790  holds 2.00
+[r1]   bust → -100   obj 4839.2  mean 4815.9  perfect 9.33%  busts 1.792  holds 2.00
+[r1] losePerfectRun -6000 → -4000   obj 4839.9  mean 4816.6  perfect 9.34%  busts 1.792  holds 2.00
+[r1]   losePerfectRun → -2000   obj 4843.1  mean 4819.6  perfect 9.37%  busts 1.791  holds 2.00
+[r1]   losePerfectRun → 0   obj 4919.4  mean 4894.7  perfect 9.88%  busts 1.740  holds 2.00
+[r1] holdReserve 1200 → 1600   obj 5050.7  mean 5019.7  perfect 12.39%  busts 1.639  holds 2.00
+[r1]   holdReserve → 2000   obj 5104.6  mean 5070.3  perfect 13.73%  busts 1.595  holds 2.00
+[r1] holdReserveMinFraction 0.15 → 0.25   obj 5108.4  mean 5073.6  perfect 13.89%  busts 1.593  holds 1.99
+[r1]   holdReserveMinFraction → 0.35   obj 5123.1  mean 5087.0  perfect 14.45%  busts 1.584  holds 1.99
+[r1]   holdReserveMinFraction → 0.45   obj 5146.6  mean 5108.0  perfect 15.43%  busts 1.567  holds 1.98
+[r1]   holdReserveMinFraction → 0.55   obj 5169.4  mean 5128.7  perfect 16.30%  busts 1.549  holds 1.97
+[r1]   holdReserveMinFraction → 0.65   obj 5181.5  mean 5139.2  perfect 16.93%  busts 1.536  holds 1.96
+[r1] emptyColumn 250 → 150   obj 5265.1  mean 5217.6  perfect 19.00%  busts 1.479  holds 1.96
+[r1] pairOfSevens 300 → 450   obj 5267.2  mean 5219.6  perfect 19.04%  busts 1.479  holds 1.96
+[r1]   pairOfSevens → 600   obj 5269.6  mean 5222.0  perfect 19.05%  busts 1.478  holds 1.96
+[r1]   pairOfSevens → 750   obj 5271.6  mean 5224.0  perfect 19.05%  busts 1.477  holds 1.96
+[r1]   pairOfSevens → 900   obj 5272.6  mean 5224.9  perfect 19.06%  busts 1.477  holds 1.96
+[r1] singleSeven 40 → 80   obj 5294.1  mean 5245.9  perfect 19.26%  busts 1.466  holds 1.95
+[r1] fourCardPotential 450 → 600   obj 5301.9  mean 5254.6  perfect 18.90%  busts 1.474  holds 1.95
+[r1]   fourCardPotential → 750   obj 5306.2  mean 5259.7  perfect 18.63%  busts 1.481  holds 1.96
+[r1]   fourCardPotential → 900   obj 5310.9  mean 5264.6  perfect 18.53%  busts 1.489  holds 1.96
+[r1]   fourCardPotential → 1050   obj 5316.8  mean 5270.9  perfect 18.35%  busts 1.494  holds 1.96
+[r1]   fourCardPotential → 1200   obj 5322.2  mean 5276.7  perfect 18.19%  busts 1.497  holds 1.96
+[r1] threeCardPotential 250 → 370   obj 5337.9  mean 5292.0  perfect 18.34%  busts 1.492  holds 1.96
+[r1]   threeCardPotential → 490   obj 5347.7  mean 5301.3  perfect 18.57%  busts 1.487  holds 1.96
+[r1]   threeCardPotential → 610   obj 5358.1  mean 5311.6  perfect 18.63%  busts 1.480  holds 1.96
+[r1]   threeCardPotential → 730   obj 5364.4  mean 5317.8  perfect 18.65%  busts 1.479  holds 1.96
+[r1]   threeCardPotential → 850   obj 5375.4  mean 5328.4  perfect 18.79%  busts 1.475  holds 1.95
+[r1] columnScoreReadiness 0.3 → 0.45   obj 5402.0  mean 5354.2  perfect 19.14%  busts 1.459  holds 1.95
+[r1]   columnScoreReadiness → 0.6   obj 5429.7  mean 5380.6  perfect 19.66%  busts 1.444  holds 1.95
+[r1]   columnScoreReadiness → 0.75   obj 5450.4  mean 5400.7  perfect 19.88%  busts 1.434  holds 1.95
+[r1]   columnScoreReadiness → 0.9   obj 5474.5  mean 5423.7  perfect 20.30%  busts 1.418  holds 1.95
+[r1]   columnScoreReadiness → 1.05   obj 5491.8  mean 5440.6  perfect 20.49%  busts 1.408  holds 1.95
+[r1] nextBestScore 0.35 → 0.5   obj 5500.7  mean 5449.0  perfect 20.71%  busts 1.409  holds 1.95
+[r1]   nextBestScore → 0.65   obj 5521.2  mean 5468.4  perfect 21.12%  busts 1.398  holds 1.95
+[r1]   nextBestScore → 0.8   obj 5542.0  mean 5487.9  perfect 21.63%  busts 1.387  holds 1.94
+[r1]   nextBestScore → 0.95   obj 5562.4  mean 5507.3  perfect 22.05%  busts 1.377  holds 1.94
+[r1]   nextBestScore → 1.1   obj 5577.6  mean 5521.4  perfect 22.48%  busts 1.363  holds 1.94
+[r1] stuckWithHold 1 → 0.5   obj 5712.8  mean 5645.6  perfect 26.87%  busts 1.260  holds 1.89
+[r1]   stuckWithHold → 0   obj 5809.4  mean 5735.5  perfect 29.54%  busts 1.200  holds 1.87
+[r1] stuckNoHold 1 → 1.5   obj 5811.2  mean 5737.2  perfect 29.58%  busts 1.199  holds 1.87
+[r1]   stuckNoHold → 2   obj 5812.5  mean 5738.3  perfect 29.68%  busts 1.195  holds 1.87
+[r1]   stuckNoHold → 2.5   obj 5814.0  mean 5739.6  perfect 29.75%  busts 1.192  holds 1.87
+[r1]   stuckNoHold → 3   obj 5815.6  mean 5740.9  perfect 29.89%  busts 1.190  holds 1.87
+[r1] fragile -300 → -150   obj 5854.1  mean 5776.9  perfect 30.88%  busts 1.167  holds 1.86
+[r1] safeBreadth 150 → 50   obj 5864.4  mean 5786.8  perfect 31.03%  busts 1.166  holds 1.85
+[r1]   safeBreadth → -50   obj 5865.4  mean 5788.3  perfect 30.84%  busts 1.169  holds 1.86
+[r1]   safeBreadth → -150   obj 5866.9  mean 5790.1  perfect 30.73%  busts 1.172  holds 1.85
+[r1]   safeBreadth → -250   obj 5869.3  mean 5792.3  perfect 30.81%  busts 1.172  holds 1.85
+[r1] totalHard[2] 40 → 120   obj 5871.2  mean 5794.6  perfect 30.66%  busts 1.172  holds 1.86
+[r1]   totalHard[2] → 200   obj 5931.7  mean 5847.4  perfect 33.71%  busts 1.106  holds 1.83
+[r1]   totalHard[2] → 280   obj 5978.2  mean 5888.7  perfect 35.80%  busts 1.066  holds 1.81
+[r1]   totalHard[2] → 360   obj 5987.8  mean 5896.5  perfect 36.50%  busts 1.054  holds 1.80
+[r1] totalHard[3] 40 → 120   obj 5995.4  mean 5903.4  perfect 36.82%  busts 1.047  holds 1.80
+[r1]   totalHard[3] → 200   obj 6069.0  mean 5969.4  perfect 39.83%  busts 0.984  holds 1.76
+[r1]   totalHard[3] → 280   obj 6089.4  mean 5986.8  perfect 41.05%  busts 0.965  holds 1.75
+[r1]   totalHard[3] → 360   obj 6093.6  mean 5990.2  perfect 41.39%  busts 0.959  holds 1.74
+[r1] totalHard[4] 40 → 120   obj 6099.5  mean 5995.0  perfect 41.82%  busts 0.952  holds 1.73
+[r1]   totalHard[4] → 200   obj 6126.5  mean 6019.5  perfect 42.80%  busts 0.927  holds 1.72
+[r1]   totalHard[4] → 280   obj 6173.3  mean 6062.1  perfect 44.46%  busts 0.899  holds 1.70
+[r1]   totalHard[4] → 360   obj 6175.8  mean 6064.8  perfect 44.40%  busts 0.897  holds 1.70
+[r1] totalHard[5] 40 → 120   obj 6196.0  mean 6084.0  perfect 44.81%  busts 0.886  holds 1.69
+[r1]   totalHard[5] → 200   obj 6226.0  mean 6111.1  perfect 45.98%  busts 0.867  holds 1.67
+[r1]   totalHard[5] → 280   obj 6244.6  mean 6129.0  perfect 46.24%  busts 0.861  holds 1.67
+[r1]   totalHard[5] → 360   obj 6249.1  mean 6133.1  perfect 46.41%  busts 0.861  holds 1.67
+[r1] totalHard[6] 40 → 120   obj 6264.3  mean 6147.4  perfect 46.77%  busts 0.857  holds 1.67
+[r1] totalHard[7] 40 → 120   obj 6275.4  mean 6158.4  perfect 46.82%  busts 0.856  holds 1.67
+[r1] totalHard[10] 90 → 10   obj 6465.5  mean 6334.6  perfect 52.36%  busts 0.759  holds 1.57
+[r1]   totalHard[10] → -70   obj 6481.0  mean 6346.5  perfect 53.82%  busts 0.733  holds 1.53
+[r1] totalHard[11] 160 → 240   obj 6508.6  mean 6371.8  perfect 54.74%  busts 0.716  holds 1.51
+[r1]   totalHard[11] → 320   obj 6522.1  mean 6383.8  perfect 55.32%  busts 0.706  holds 1.49
+[r1] totalHard[19] -340 → -420   obj 6525.2  mean 6386.7  perfect 55.43%  busts 0.701  holds 1.50
+[r1] totalHard[20] -450 → -530   obj 6545.8  mean 6407.1  perfect 55.48%  busts 0.701  holds 1.50
+[r1] totalSoft[11] 150 → 70   obj 6548.4  mean 6409.5  perfect 55.55%  busts 0.699  holds 1.50
+[r1]   totalSoft[11] → -10   obj 6549.5  mean 6410.6  perfect 55.55%  busts 0.700  holds 1.50
+[r1] totalSoft[12] 60 → -20   obj 6550.2  mean 6411.3  perfect 55.58%  busts 0.700  holds 1.50
+[r1] totalSoft[13] 50 → 130   obj 6551.5  mean 6412.5  perfect 55.60%  busts 0.699  holds 1.50
+[r1] totalSoft[14] 40 → 120   obj 6552.4  mean 6413.3  perfect 55.63%  busts 0.698  holds 1.50
+[r1] totalSoft[15] 30 → 110   obj 6553.0  mean 6414.0  perfect 55.62%  busts 0.699  holds 1.50
+[r1] totalSoft[17] 0 → 80   obj 6553.9  mean 6414.8  perfect 55.62%  busts 0.699  holds 1.50
+[r1] totalSoft[18] -40 → 40   obj 6554.9  mean 6415.8  perfect 55.66%  busts 0.698  holds 1.50
+[r1] totalSoft[19] -100 → -180   obj 6555.7  mean 6416.4  perfect 55.72%  busts 0.698  holds 1.50
+[r1] totalSoft[20] -180 → -100   obj 6556.3  mean 6417.1  perfect 55.72%  busts 0.698  holds 1.50
+[round 1 done] improvements 34   obj 6556.3  mean 6417.1  perfect 55.72%  busts 0.698  holds 1.50
+[r2] bust -100 → -900   obj 6558.0  mean 6415.2  perfect 57.15%  busts 0.672  holds 1.50
+[r2] gameOverPerCard -150 → -186   obj 6558.7  mean 6415.9  perfect 57.15%  busts 0.672  holds 1.50
+[r2] deliberateBust -2000 → -1520   obj 6560.5  mean 6419.9  perfect 56.27%  busts 0.681  holds 1.50
+[r2] holdReserve 2000 → 1600   obj 6592.2  mean 6449.5  perfect 57.08%  busts 0.664  holds 1.51
+[r2]   holdReserve → 1200   obj 6632.9  mean 6488.5  perfect 57.76%  busts 0.648  holds 1.55
+[r2] lastHoldExtra 600 → 420   obj 6639.5  mean 6494.6  perfect 57.96%  busts 0.645  holds 1.56
+[r2]   lastHoldExtra → 240   obj 6653.0  mean 6507.3  perfect 58.30%  busts 0.637  holds 1.57
+[r2]   lastHoldExtra → 60   obj 6657.8  mean 6512.4  perfect 58.17%  busts 0.635  holds 1.60
+[r2]   lastHoldExtra → 0   obj 6660.6  mean 6515.2  perfect 58.15%  busts 0.634  holds 1.61
+[r2] emptyColumn 150 → 250   obj 6668.8  mean 6523.3  perfect 58.23%  busts 0.631  holds 1.62
+[r2] loneAce 200 → 260   obj 6678.0  mean 6532.1  perfect 58.38%  busts 0.629  holds 1.62
+[r2]   loneAce → 320   obj 6683.2  mean 6537.3  perfect 58.39%  busts 0.627  holds 1.63
+[r2] singleSeven 80 → 120   obj 6685.4  mean 6539.7  perfect 58.25%  busts 0.629  holds 1.63
+[r2]   singleSeven → 160   obj 6689.1  mean 6543.5  perfect 58.23%  busts 0.630  holds 1.63
+[r2] fourCardPotential 1200 → 1050   obj 6697.0  mean 6550.1  perfect 58.74%  busts 0.621  holds 1.63
+[r2]   fourCardPotential → 900   obj 6703.8  mean 6555.8  perfect 59.21%  busts 0.612  holds 1.62
+[r2]   fourCardPotential → 750   obj 6711.3  mean 6561.9  perfect 59.76%  busts 0.603  holds 1.62
+[r2] threeCardPotential 850 → 970   obj 6715.0  mean 6565.7  perfect 59.73%  busts 0.604  holds 1.62
+[r2] nextBestScore 1.1 → 1.25   obj 6722.2  mean 6573.0  perfect 59.69%  busts 0.600  holds 1.62
+[r2]   nextBestScore → 1.4   obj 6731.3  mean 6582.1  perfect 59.69%  busts 0.599  holds 1.62
+[r2]   nextBestScore → 1.55   obj 6732.6  mean 6583.9  perfect 59.48%  busts 0.601  holds 1.62
+[r2]   nextBestScore → 1.7   obj 6742.5  mean 6593.4  perfect 59.63%  busts 0.599  holds 1.63
+[r2]   nextBestScore → 1.85   obj 6743.4  mean 6594.3  perfect 59.64%  busts 0.602  holds 1.63
+[r2] stuckWithHold 0 → 0.5   obj 6773.1  mean 6622.4  perfect 60.27%  busts 0.588  holds 1.64
+[r2] stuckNoHold 3 → 2.5   obj 6779.8  mean 6627.8  perfect 60.80%  busts 0.580  holds 1.64
+[r2]   stuckNoHold → 2   obj 6780.6  mean 6628.0  perfect 61.01%  busts 0.578  holds 1.64
+[r2]   stuckNoHold → 1.5   obj 6782.8  mean 6630.5  perfect 60.91%  busts 0.578  holds 1.64
+[r2]   stuckNoHold → 1   obj 6791.6  mean 6639.1  perfect 60.97%  busts 0.577  holds 1.64
+[r2] totalHard[4] 360 → 280   obj 6813.8  mean 6660.0  perfect 61.55%  busts 0.564  holds 1.63
+[r2] totalHard[5] 360 → 280   obj 6831.1  mean 6675.4  perfect 62.28%  busts 0.553  holds 1.60
+[r2] totalHard[6] 120 → 200   obj 6858.3  mean 6700.6  perfect 63.09%  busts 0.544  holds 1.59
+[r2] totalHard[8] 50 → 98   obj 6874.2  mean 6715.7  perfect 63.40%  busts 0.537  holds 1.58
+[r2] totalHard[11] 320 → 240   obj 6875.6  mean 6717.3  perfect 63.35%  busts 0.539  holds 1.58
+[r2] totalHard[12] -40 → 8   obj 6877.9  mean 6719.6  perfect 63.30%  busts 0.533  holds 1.58
+[r2] totalHard[13] -70 → -22   obj 6880.5  mean 6722.1  perfect 63.34%  busts 0.533  holds 1.59
+[r2] totalHard[17] -200 → -248   obj 6884.6  mean 6726.6  perfect 63.19%  busts 0.534  holds 1.59
+[r2] totalHard[18] -260 → -308   obj 6889.4  mean 6732.0  perfect 62.94%  busts 0.536  holds 1.60
+[r2] totalHard[19] -420 → -340   obj 6905.1  mean 6745.4  perfect 63.90%  busts 0.521  holds 1.58
+[r2] totalHard[20] -530 → -450   obj 6923.0  mean 6761.4  perfect 64.64%  busts 0.507  holds 1.55
+[round 2 done] improvements 24   obj 6923.0  mean 6761.4  perfect 64.64%  busts 0.507  holds 1.55
+[r3] deliberateBust -1520 → -2000   obj 6926.4  mean 6764.2  perfect 64.91%  busts 0.503  holds 1.55
+[r3] lastHoldExtra 0 → 180   obj 6929.1  mean 6765.5  perfect 65.42%  busts 0.500  holds 1.51
+[r3] pairOfSevens 900 → 810   obj 6930.1  mean 6766.4  perfect 65.48%  busts 0.499  holds 1.51
+[r3]   pairOfSevens → 720   obj 6930.6  mean 6766.9  perfect 65.49%  busts 0.498  holds 1.51
+[r3] singleSeven 160 → 120   obj 6934.0  mean 6769.9  perfect 65.64%  busts 0.495  holds 1.51
+[r3]   singleSeven → 80   obj 6938.0  mean 6773.4  perfect 65.87%  busts 0.491  holds 1.50
+[r3] fourCardPotential 750 → 600   obj 6948.7  mean 6782.4  perfect 66.50%  busts 0.479  holds 1.50
+[r3]   fourCardPotential → 450   obj 6956.3  mean 6788.9  perfect 66.96%  busts 0.471  holds 1.49
+[r3]   fourCardPotential → 300   obj 6963.4  mean 6794.9  perfect 67.41%  busts 0.463  holds 1.48
+[r3]   fourCardPotential → 150   obj 6966.8  mean 6797.4  perfect 67.74%  busts 0.456  holds 1.48
+[r3]   fourCardPotential → 0   obj 6967.4  mean 6797.5  perfect 67.97%  busts 0.450  holds 1.47
+[r3] threeCardPotential 970 → 1090   obj 6971.2  mean 6801.4  perfect 67.94%  busts 0.450  holds 1.47
+[r3] columnScoreReadiness 1.05 → 1.14   obj 6975.1  mean 6805.0  perfect 68.04%  busts 0.449  holds 1.48
+[r3] nextBestScore 1.85 → 2   obj 6976.4  mean 6806.3  perfect 68.06%  busts 0.450  holds 1.48
+[r3]   nextBestScore → 2.15   obj 6980.7  mean 6810.2  perfect 68.19%  busts 0.447  holds 1.49
+[r3] stuckNoHold 1 → 0.5   obj 6981.5  mean 6812.5  perfect 67.61%  busts 0.454  holds 1.49
+[r3] safeBreadth -250 → -190   obj 6990.2  mean 6820.7  perfect 67.81%  busts 0.451  holds 1.50
+[r3]   safeBreadth → -130   obj 6992.5  mean 6823.1  perfect 67.75%  busts 0.451  holds 1.51
+[r3]   safeBreadth → -70   obj 6993.1  mean 6823.9  perfect 67.67%  busts 0.450  holds 1.52
+[r3]   safeBreadth → -10   obj 7000.8  mean 6831.1  perfect 67.90%  busts 0.444  holds 1.53
+[r3]   safeBreadth → 50   obj 7004.7  mean 6834.8  perfect 67.96%  busts 0.443  holds 1.54
+[r3] totalHard[2] 360 → 312   obj 7015.3  mean 6845.4  perfect 67.93%  busts 0.444  holds 1.53
+[r3] totalHard[3] 360 → 312   obj 7027.3  mean 6857.3  perfect 68.01%  busts 0.443  holds 1.53
+[r3]   totalHard[3] → 264   obj 7031.1  mean 6860.7  perfect 68.16%  busts 0.443  holds 1.53
+[r3] totalHard[16] -160 → -188.8   obj 7033.5  mean 6862.7  perfect 68.34%  busts 0.439  holds 1.53
+[r3] totalSoft[13] 130 → 178   obj 7034.7  mean 6863.9  perfect 68.34%  busts 0.438  holds 1.53
+[r3] totalSoft[17] 80 → 32   obj 7035.6  mean 6864.8  perfect 68.36%  busts 0.438  holds 1.53
+[r3] totalSoft[18] 40 → -8   obj 7036.8  mean 6865.9  perfect 68.36%  busts 0.437  holds 1.53
+[r3] totalSoft[20] -100 → -52   obj 7038.3  mean 6867.3  perfect 68.42%  busts 0.436  holds 1.53
+[round 3 done] improvements 17   obj 7038.3  mean 6867.3  perfect 68.42%  busts 0.436  holds 1.53
+
+[validation on fresh decks] default: obj 4791.8  mean 4768.4  perfect 9.33%  busts 1.804  holds 2.00
+[validation on fresh decks] tuned:   obj 7019.0  mean 6849.4  perfect 67.85%  busts 0.446  holds 1.53
+
+Saved → sim-results/tuned-fast.json
