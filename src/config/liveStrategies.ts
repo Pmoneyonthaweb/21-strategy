@@ -71,7 +71,22 @@ export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
     description: 'Learned value function + adaptive search; maximises expected final score',
     modelName: 'score-v2',
     timeBudgetMs: 40,
-    sim: null,
+    /** score-v2-search8k-100k.json: +163.8 ± 6.2 points/game vs Classic on the same 100,000 TEST decks. */
+    sim: {
+      set: 'TEST 0–99,999',
+      games: 100_000,
+      mean: 7338.4,
+      sd: 846.5,
+      median: 7600,
+      p10: 6200,
+      p25: 6800,
+      p75: 8000,
+      p90: 8200,
+      atLeast8k: 0.287,
+      atLeast9k: 0,
+      atLeast10k: 0,
+      perfectRate: 0.7389,
+    },
   },
   SAFE: {
     mode: 'SAFE',
@@ -91,8 +106,12 @@ export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
   },
 };
 
-/** The recommended default mode (changed only on statistically convincing evidence). */
-export const DEFAULT_STRATEGY_MODE: StrategyMode = 'CLASSIC';
+/**
+ * The recommended default mode. Changed from CLASSIC to SCORE on 2026-09-20 after
+ * score-v2 + search beat Classic by +163.8 points/game (95 % CI +157.7…+170.0,
+ * wins 53.6 % / losses 33.0 %) on 100,000 paired, untouched TEST decks.
+ */
+export const DEFAULT_STRATEGY_MODE: StrategyMode = 'SCORE';
 
 export function liveModelFor(mode: StrategyMode): ValueModelData | null {
   const name = LIVE_STRATEGIES[mode].modelName;

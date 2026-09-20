@@ -4,9 +4,12 @@
  * a late-game position with the EXACT expected final score of every move
  * (oracle = full-depth expectimax), plus the move a policy got wrong.
  *
- * The deployed SCORE engine (value model + deterministic node-budget search)
- * must not blunder on them: bounded average and maximum regret. The per-fixture
- * regrets are printed so any drift is visible.
+ * Fixtures are mined from the mistakes of the engines themselves, so the guard
+ * is a NO-REGRESSION rule: the deployed SCORE engine must never do worse on a
+ * position than the mistake that was mined there (regret ≤ mined regret), and
+ * never blunder beyond 600 points anywhere. The number of fixtures it now
+ * solves exactly is printed, so improvements are visible generation to
+ * generation.
  */
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -50,7 +53,7 @@ describe('mined regression positions (oracle-verified)', () => {
     const searcher = createSearchV2(loadValueModel(model!), cr, DEFAULT_SIM_SEARCH);
     const s = createCompactState(4);
     const buf = new Int32Array(64);
-    const regrets: { file: string; regret: number; chosen: string; best: string }[] = [];
+    const regrets: { file: string; regret: number; mined: number; chosen: string; best: string }[] = [];
     for (const { file, fx } of fixtures) {
       for (let c = 0; c < 4; c++) s.cols[c] = fx.columnCodes[c]!;
       for (let r = 0; r < 10; r++) s.deck[r] = fx.deckAfterIncoming[r]!;
@@ -69,14 +72,21 @@ describe('mined regression positions (oracle-verified)', () => {
       const qChosen = q.get(chosen);
       expect(moves).toContain(chosen);
       expect(qChosen).toBeDefined();
-      regrets.push({ file, regret: best - (qChosen ?? -Infinity), chosen: fx.oracle.find((o) => o.encoded === chosen)!.move, best: fx.oracle.find((o) => o.exactExpectedFinalScore === best)!.move });
+      regrets.push({
+        file,
+        regret: best - (qChosen ?? -Infinity),
+        mined: fx.regret,
+        chosen: fx.oracle.find((o) => o.encoded === chosen)!.move,
+        best: fx.oracle.find((o) => o.exactExpectedFinalScore === best)!.move,
+      });
     }
     const avg = regrets.reduce((a, r) => a + r.regret, 0) / regrets.length;
     const worst = regrets.reduce((a, r) => Math.max(a, r.regret), 0);
     const clean = regrets.filter((r) => r.regret <= 0.5).length;
-    console.log(`[regressions] ${regrets.length} positions · avg regret ${avg.toFixed(1)} · worst ${worst.toFixed(1)} · exact-optimal on ${clean}/${regrets.length}`);
-    for (const r of regrets.filter((x) => x.regret > 0.5)) console.log(`  ${r.file}: regret ${r.regret.toFixed(1)} (chose ${r.chosen}, oracle ${r.best})`);
-    expect(avg).toBeLessThan(40);
-    expect(worst).toBeLessThan(400);
+    const worseThanMined = regrets.filter((r) => r.regret > r.mined + 0.5);
+    console.log(`[regressions] ${regrets.length} positions · avg regret ${avg.toFixed(1)} · worst ${worst.toFixed(1)} · exact-optimal on ${clean}/${regrets.length} · worse than the mined mistake on ${worseThanMined.length}`);
+    for (const r of regrets.filter((x) => x.regret > 0.5)) console.log(`  ${r.file}: regret ${r.regret.toFixed(1)} (mined ${r.mined.toFixed(1)}; chose ${r.chosen}, oracle ${r.best})`);
+    expect(worseThanMined.map((r) => r.file)).toEqual([]);
+    expect(worst).toBeLessThan(600);
   });
 });

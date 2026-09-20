@@ -177,6 +177,161 @@ representative of the browser.
 
 ---
 
+---
+
+# Optimization report (phase 2 – learned value function)
+
+All comparisons below are **paired** (identical shuffled decks), on deck sets that are disjoint by construction
+(`src/training/seeds.ts`): TRAIN for data generation, VALIDATION for model selection, TEST for the final numbers.
+Nothing was ever tuned on TEST. Every number is reproducible from the commands shown; per-game scores are saved
+under `sim-results/`.
+
+## 1. The ceiling: what the rules allow
+
+`npx tsx scripts/clairvoyant.ts` solves each deck **exactly with the whole card order known in advance**
+(dynamic programme, Holds allowed). No strategy can beat it.
+
+| | mean | max |
+|---|---|---|
+| Clairvoyant bound, 20 VALIDATION decks (identical at 10 and 20 decks) | **8,420** | 8,600 |
+| Old live engine on the same decks | 7,360 | |
+
+So with the rules as configured (**streak bonus = 0**, highest award only) a 9,000 *average* is mathematically
+impossible – even perfect foresight averages ~8,400 – and the old engine is ~1,000 points below that bound. Your real
+9,000+ games therefore cannot come from column play alone: the real game must award streak points (or stack
+bonuses). See §6.
+
+## 2. Baseline (frozen) – V1 engines on 100,000 untouched TEST decks
+
+`sim-results/baseline/baseline-v1-*.json`
+
+| Engine | Mean | Median | P10 | P90 | ≥8k | ≥9k | Perfect | Deck done |
+|---|---|---|---|---|---|---|---|---|
+| Random plays | 384 | 400 | 0 | 1,200 | 0% | 0% | 0% | 0% |
+| Naive closest-to-21 | 3,809 | 4,000 | 2,000 | 5,400 | 0% | 0% | 8.3% | 56.9% |
+| V1 fast heuristic | 6,746 ± 7 | 7,000 | 5,200 | 7,800 | 8.75% | 0.00% | 66.6% | 97.1% |
+| V1 Expectimax d1 | 7,081 ± 6 | 7,400 | 5,800 | 8,000 | 13.35% | 0.00% | 75.8% | 98.7% |
+| **V1 Expectimax d2 (old live default)** | **7,175 ± 6** | 7,400 | 5,800 | 8,000 | 15.59% | **0.00%** | 77.8% | 99.05% |
+
+Composition of the old engine's 7,175: 21s 5,067 · five-card 685 · five-card-21 508 · three-7s 137 · perfect 778.
+Maximum score in 100,000 games: 8,600.
+
+## 3. What was built
+
+* **Learned value function** `V(state) = E[future score]` (`src/engine/features.ts`, `valueModel.ts`): 86
+  order-invariant features per state (exact remaining-rank densities; lives / Holds / streak × cards-remaining
+  interactions; column shape bins; lone-Ace, 7-pair, five-card readiness with exact two-draw probabilities;
+  next-card safe-landing / scoring / stuck / forced-Hold / forced-bust probabilities; two-card scoring-chain
+  probability and expected points), fitted piecewise-linearly over six cards-remaining phases by weighted ridge
+  regression from Monte-Carlo rollout targets. Evaluates in ~1–2 µs. Lives and Holds are no longer fixed
+  penalties: their value is whatever the data says it is in that phase, on that board.
+* **Training pipeline** (`src/training/`, `npm run train`): worker-thread rollouts, fit, provenance, greedy AND
+  search-based paired validation; models are versioned in `src/strategies/generated/` and never overwritten.
+* **V2 search** (`strategyEngineV2.ts`): expectimax over V with a fixed-size transposition table keyed on the
+  canonical (sorted) board + exact deck + Holds + busts + streak (+ banked score for non-linear profiles),
+  iterative deepening, adaptive depth by cards remaining, an **exact endgame solver** (≤ 10 cards: searches to
+  the end of the deck), root pruning, a time deadline (live) or node budget (simulation, deterministic), and full
+  telemetry (depth, nodes, chance/decision nodes, leaf evaluations, cache hit rate, time).
+* **Strategy modes** SAFE / SCORE / HIGH-ROLL (+ Classic), an in-app **results tracker** with a simulation-vs-real
+  z-test, the **oracle / regret** tool (`scripts/regret.ts`), automatic **error mining** into
+  `regressions/generated/` with a no-regression test, top/bottom-game analysis (`scripts/analyze.ts`), streak
+  research (`scripts/streakResearch.ts`) and the clairvoyant bound.
+
+## 4. Policy iteration – what worked and what did not (VALIDATION decks, paired)
+
+| Model | Targets (rollout policy) | States from | Greedy vs V1 fast | **Search (n8000) vs old live d2** | Search vs score-v2 |
+|---|---|---|---|---|---|
+| score-v2 | V1 fast heuristic | V1 fast | +47 ± 18 | **+176 ± 27** (5k) · +180 ± 30 (3k) | — |
+| score-v3 | score-v2 greedy | same | −47 ± 18 | +129 ± 31 (3k) | −51 ± 27 |
+| score-v3-d1 | score-v2 depth-1 | same | −101 ± 18 | +135 ± 30 (3k) | −45 ± 27 |
+| score-v4 | V1 fast heuristic | score-v2 search play, 100k states, 48 rollouts | −5 ± 18 | +162 ± 35 (3k) | −11 ± 28 (n.s.) |
+
+* Rollouts by the model's **own** greedy / depth-1 policy made every generation worse: a rollout policy that
+  spends Holds and lives freely teaches the model that they are cheap, and the next policy spends them faster
+  (Holds/game 1.48 → 1.83 → 1.99). Careful V1-heuristic rollouts are the best targets found.
+* More data / deployment-matched sampling (v4) did not beat v2: the fit is not noise-limited (hold-out R² 0.86,
+  RMSE ≈ 250 of which ≈ 150 is rollout sampling noise).
+* **Search budget matters, with diminishing returns** (score-v2, same 3,000 decks, vs the old live engine):
+  2,000 nodes +91 ± 36 · 8,000 nodes +173 ± 35 · 25,000 nodes +199 ± 35 (7,378 mean, 30.6 % ≥ 8k). The live
+  engine's 40 ms budget buys ≈ 8–10k nodes on a desktop, i.e. it sits at the knee of that curve; a faster leaf
+  evaluation is the remaining engineering lever (≈ +25 points).
+
+## 5. Where the points are lost – oracle regret (exact full-depth solve, VALIDATION states)
+
+| Policy | 8 cards left: avg regret / mistakes | 10 cards left | Worst |
+|---|---|---|---|
+| V1 old live | 12–25 points / 9–12% | 14–17 / 11% | 600 (missed five-card setup) |
+| V2 score-v2 | 12–17 / 11–12% | 5.5–10.6 / 13% | 514 |
+
+The endgame is nearly solved by both engines; the ~1,000-point gap to the clairvoyant bound is early/mid-game
+uncertainty. Mined mistakes by type (V2): five-card setups, Ace placement, Hold timing – the deployed engine solves
+17 of the 33 mined positions exactly and is never worse than the mined mistake (`src/tests/regressions.test.ts`).
+
+## 6. Streak research – the lever that decides 9k
+
+`sim-results/streak/`, 3,000 VALIDATION decks, same decks for every row. The V1 engines read the formula live
+through `GAME_RULES.streakFormula`; V2 models must be retrained per formula (`npm run train -- --streak …`).
+
+| Streak formula | V1 fast mean | V1 d2 mean | V1 d2 median | V1 d2 ≥8k | V1 d2 ≥9k | streak pts/game |
+|---|---|---|---|---|---|---|
+| NONE (current config) | 6,764 | 7,179 | 7,400 | 14.4% | 0.0% | 0 |
+| +100 per extra consecutive score | 7,076 | 7,552 | 7,800 | 39.8% | 0.9% | 375 |
+| +25 % of the card's points per extra step | 7,116 | 7,608 | 7,800 | 42.5% | 1.4% | 431 |
+| escalating +200/+400/+600… (cap 1,000) | 7,395 | **7,939** | **8,200** | 60.9% | **13.7%** | 774 |
+
+Retraining the value model under the escalating formula (`npm run train -- --streak HYPOTHETICAL_ESCALATING_200`,
+model `score-streak-esc200-v1`) and searching over it gives, on 2,000 VALIDATION decks under that formula:
+**mean 8,263 ± 44 · median 8,400 · ≥ 8k 68.5 % · ≥ 9k 29.3 % · ≥ 10k 2.2 %** (streak points ≈ 1,005 per game),
+against 7,939 for the old engine on the same decks – a paired **+328 ± 55 points/game**. The greedy policy alone
+beats the V1 heuristic by +167 ± 31 under that rule (vs +47 under a zero bonus): the learned chain features matter
+exactly when chains pay.
+
+Under an escalating streak bonus 9k+ games become routine-ish; under a zero bonus they are impossible. **Please
+confirm the real formula** – it changes the optimal strategy (chaining matters) and it is the only path to a 9k
+typical score. Once set in `gameRules.ts`, one retrain produces the matching model.
+
+## 7. Final numbers – 100,000 untouched TEST decks (paired with the baseline)
+
+`sim-results/test/*.json` (per-game scores included). Live latency is measured in the browser, full games,
+keydown → decision applied (`src/hooks/gameStore.ts` perf counters).
+
+| | OLD (Classic, V1 d2) | **NEW SCORE** (score-v2 + search) | NEW SAFE (safe-b-v1) | NEW HIGH-ROLL (highroll-b-v1) |
+|---|---|---|---|---|
+| Average | 7,174.6 ± 5.6 | **7,338.4 ± 5.2** | _pending_ | _pending_ |
+| Median | 7,400 | **7,600** | | |
+| P10 | 5,800 | 6,200 | | |
+| P90 | 8,000 | 8,200 | | |
+| % ≥ 8k | 15.59 % | **28.70 %** | | |
+| % ≥ 9k | 0.00 % | 0.00 % | | |
+| % ≥ 10k | 0.00 % | 0.00 % | | |
+| Perfect run | 77.78 % | 73.89 % | | |
+| Completion | 99.05 % | 98.65 % | | |
+| Busts / Holds per game | 0.290 / 1.30 | 0.405 / 1.71 | | |
+| Composition (21 / 5c / 5c-21 / 777 / perfect) | 5,067 / 685 / 508 / 137 / 778 | 5,091 / 555 / 914 / 39 / 739 | | |
+| Paired vs OLD | — | **+163.8 (SE 3.1, CI +157.7…+170.0)**, wins 53.6 % / losses 33.0 % | | |
+| Live latency (keydown → applied) | mean 2.5 ms, p99 7 ms | mean ≈ 20 ms, p90 27 ms, max ≈ 50 ms | same | same |
+
+**Score composition of the top games (SCORE, TEST):** top 1 % = 8,417 average, made of 15.5 twenty-ones (6,205),
+1.08 five-card 21s (1,081), the perfect bonus and essentially **no plain five-card hands**; the median band has 12.9
+twenty-ones and 0.57 five-card hands. Bottom 10 % (5,641): every game busted at least once, 99 % had spent both
+Holds, 13 % ran out of lives. A 10k game is not a different *kind* of game under these rules – it does not exist.
+
+### Answers
+
+* **Best strategy for average score:** SCORE (score-v2 + V2 search). +164 points over the old engine on 100k
+  paired decks; more when the search budget is raised (+199 at 25k nodes on validation).
+* **Best strategy for consistent 9k+:** none exists under the configured rules – the clairvoyant bound is 8,420 and
+  no engine produced a single 9k game in 100,000 decks. Under an escalating streak bonus the retrained SCORE model
+  reaches 9k in 29 % of games (validation); that is the strategy to deploy once the formula is confirmed.
+* **Best strategy for chance of 10k+:** as above – impossible with a zero streak bonus (2.2 % under the escalating
+  formula with the retrained model).
+* **Largest weakness remaining:** the value targets. Rollouts by the careful V1 heuristic are the best targets
+  found; rollouts by the model's own policies degraded it. Mid-game five-card-setup and Ace decisions carry the
+  largest oracle regrets; the endgame (≤ 10 cards) is essentially solved.
+* **Estimated room for improvement:** ~1,080 points to the perfect-information bound (7,338 → 8,420), of which a
+  realistic expected-value optimum probably captures a few hundred; +25 is available immediately from a faster
+  leaf evaluation (deeper live search). The rest of the distance to 9k is the streak rule, not the strategy.
+
 ## Rule assumptions that need your confirmation
 
 All of them live in `src/config/gameRules.ts` (`RULE_ASSUMPTIONS`, also shown in the app menu):

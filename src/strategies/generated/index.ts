@@ -2,16 +2,18 @@
 import type { ValueModelData } from '../../engine/valueModel';
 import { MODEL as m0 } from './highroll-b-v1';
 import { MODEL as m1 } from './safe-b-v1';
-import { MODEL as m2 } from './score-v2';
-import { MODEL as m3 } from './score-v3';
-import { MODEL as m4 } from './score-v3-d1';
-import { MODEL as m5 } from './score-v4';
+import { MODEL as m2 } from './score-streak-esc200-v1';
+import { MODEL as m3 } from './score-v2';
+import { MODEL as m4 } from './score-v3';
+import { MODEL as m5 } from './score-v3-d1';
+import { MODEL as m6 } from './score-v4';
 
 export const GENERATED_MODELS: Readonly<Record<string, ValueModelData>> = {
   'highroll-b-v1': m0,
   'safe-b-v1': m1,
-  'score-v2': m2,
-  'score-v3': m3,
-  'score-v3-d1': m4,
-  'score-v4': m5,
+  'score-streak-esc200-v1': m2,
+  'score-v2': m3,
+  'score-v3': m4,
+  'score-v3-d1': m5,
+  'score-v4': m6,
 };
