@@ -80,7 +80,12 @@ export interface SearchResultV2 {
 const ABORT: unique symbol = Symbol('search-abort');
 const MAX_PLY = 64;
 const POW17: number[] = Array.from({ length: NUM_RANKS }, (_, i) => 17 ** i);
-const DEPTH_GROWTH_ESTIMATE = 6;
+/**
+ * Cost multiplier per extra chance layer (ranks × replies, minus memo hits).
+ * Measured ≈ 8–12× live; being conservative avoids starting a layer that will
+ * only be aborted, which would burn the budget for nothing.
+ */
+const DEPTH_GROWTH_ESTIMATE = 10;
 
 const now: () => number =
   typeof performance !== 'undefined' && typeof performance.now === 'function' ? () => performance.now() : () => Date.now();

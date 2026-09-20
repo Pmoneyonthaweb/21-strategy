@@ -35,6 +35,9 @@ const policyName = arg('policy', 'v1')!;
 const cardsList = (arg('cards', '8,10,12') ?? '8,10,12').split(',').map(Number);
 const statesPer = Number(arg('states', '150'));
 const nodes = Number(arg('nodes', '8000'));
+/** Per-state cap for the exact solve (ms); states that cannot be solved exactly within it are skipped. */
+const solveCapMs = Number(arg('solve-cap-ms', '20000'));
+let skipped = 0;
 const modelName = arg('model');
 const mineDir = arg('mine');
 const model: ValueModelData | null = modelName ? (STRATEGY_MODELS[modelName] ?? null) : null;
@@ -113,10 +116,11 @@ for (const targetN of cardsList) {
         }
         const moves = Array.from(buf.subarray(0, k));
         const ts = performance.now();
-        const res = oracle.search(work, r, buf.subarray(0, k), Infinity, Infinity);
+        const res = oracle.search(work, r, buf.subarray(0, k), ts + solveCapMs, Infinity);
         solveMs += performance.now() - ts;
         solved++;
         if (!res.telemetry.exact) {
+          skipped++;
           ok = false;
           break;
         }
@@ -144,7 +148,9 @@ for (const targetN of cardsList) {
 }
 
 const f1 = (x: number) => x.toFixed(1);
-console.log(`\nOracle regret · policy ${policyName}${model ? ` (${model.name}, node budget ${nodes})` : ''} · ${samples.length} states · exact solves ${solved} avg ${(solveMs / Math.max(1, solved)).toFixed(0)} ms · total ${((performance.now() - t0) / 1000).toFixed(0)}s`);
+console.log(
+  `\nOracle regret · policy ${policyName}${model ? ` (${model.name}, node budget ${nodes})` : ''} · ${samples.length} states · exact solves ${solved} (${skipped} skipped over the ${solveCapMs} ms cap) avg ${(solveMs / Math.max(1, solved)).toFixed(0)} ms · total ${((performance.now() - t0) / 1000).toFixed(0)}s`,
+);
 for (const n of cardsList) {
   const rs = samples.filter((s) => s.n === n).map((s) => s.regret).sort((a, b) => a - b);
   if (rs.length === 0) continue;

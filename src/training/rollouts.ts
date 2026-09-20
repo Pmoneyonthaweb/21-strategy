@@ -22,6 +22,7 @@ import { chooseMoveFast } from '../engine/strategyEngineFast';
 import { chooseMoveValueD1, chooseMoveValueGreedy, loadValueModel, type ValueModel, type ValueModelData } from '../engine/valueModel';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { resetCompactForNewGame } from '../engine/simulator';
+import { createSearchV2, DEFAULT_SIM_SEARCH } from '../engine/strategyEngineV2';
 
 export type Chooser = (s: CompactState, r: number) => number;
 
@@ -34,10 +35,23 @@ export interface GenerationConfig {
   readonly rolloutsPerState: number;
   /** ε for exploration moves in the source games (random non-busting play). */
   readonly epsilon: number;
-  /** Value model used by the behaviour AND rollout policy (null = V1 fast heuristic). */
+  /** Value model for the model-based policies below (null = V1 fast heuristic everywhere). */
   readonly model: ValueModelData | null;
-  /** How the model is turned into a policy: one-ply greedy or depth-1 expectimax (less myopic, ~5× slower). */
-  readonly rolloutPolicy?: 'greedy' | 'd1';
+  /**
+   * Rollout policy that produces the value targets.
+   *  'v1'     – V1 fast heuristic (careful, consistent, very cheap – the recommended choice)
+   *  'greedy' – one-ply greedy over `model`
+   *  'd1'     – depth-1 expectimax over `model`
+   */
+  readonly rolloutPolicy?: 'v1' | 'greedy' | 'd1';
+  /**
+   * Behaviour policy that generates the source games (which states get sampled).
+   *  'v1'     – V1 fast heuristic
+   *  'search' – the V2 search over `model` with `behaviourNodes` (matches deployment)
+   *  'same'   – the rollout policy
+   */
+  readonly behaviourPolicy?: 'v1' | 'search' | 'same';
+  readonly behaviourNodes?: number;
   readonly profile: StrategyProfile;
   readonly rules: GameRules;
 }
@@ -53,14 +67,18 @@ export interface Dataset {
   readonly rows: number;
 }
 
-export function policyFor(model: ValueModelData | null, rules: GameRules, kind: 'greedy' | 'd1' = 'greedy'): { choose: Chooser; cr: CompactRules; vm: ValueModel | null } {
+export function policyFor(model: ValueModelData | null, rules: GameRules, kind: 'v1' | 'greedy' | 'd1' | 'search' = 'v1', nodes = 2000): { choose: Chooser; cr: CompactRules; vm: ValueModel | null } {
   const cr = getCompactRules(rules);
-  if (!model) {
+  if (!model || kind === 'v1') {
     const ctx = makeEvalContext(STRATEGY_WEIGHTS, rules);
     return { choose: (s, r) => chooseMoveFast(s, r, ctx), cr, vm: null };
   }
   const vm = loadValueModel(model);
   if (kind === 'd1') return { choose: (s, r) => chooseMoveValueD1(s, r, vm, cr), cr, vm };
+  if (kind === 'search') {
+    const searcher = createSearchV2(vm, cr, { ...DEFAULT_SIM_SEARCH, nodeBudget: nodes });
+    return { choose: (s, r) => searcher.chooseForSimulation(s, r), cr, vm };
+  }
   return { choose: (s, r) => chooseMoveValueGreedy(s, r, vm, cr), cr, vm };
 }
 
@@ -111,7 +129,10 @@ export function rolloutFrom(root: CompactState, choose: Chooser, cr: CompactRule
 
 /** Generate a dataset. Deterministic for a given config. */
 export function generateDataset(cfg: GenerationConfig, onProgress?: (game: number) => void): Dataset {
-  const { choose, cr } = policyFor(cfg.model, cfg.rules, cfg.rolloutPolicy ?? 'greedy');
+  const rolloutKind = cfg.rolloutPolicy ?? 'v1';
+  const { choose, cr } = policyFor(cfg.model, cfg.rules, rolloutKind);
+  const behaviourKind = cfg.behaviourPolicy ?? 'same';
+  const behave: Chooser = behaviourKind === 'same' ? choose : policyFor(cfg.model, cfg.rules, behaviourKind, cfg.behaviourNodes ?? 2000).choose;
   const rules = cfg.rules;
   const s = createCompactState(rules.columnCount);
   const work = createCompactState(rules.columnCount);
@@ -150,7 +171,7 @@ export function generateDataset(cfg: GenerationConfig, onProgress?: (game: numbe
       const r = deck[i]!;
       s.deck[r]!--;
       s.n--;
-      const m = exploringMove(s, r, choose, cfg.epsilon, gameRng, cr);
+      const m = exploringMove(s, r, behave, cfg.epsilon, gameRng, cr);
       compactApply(s, r, moveHold(m), moveTarget(m), cr);
       if (STEP.gameOver) break;
     }

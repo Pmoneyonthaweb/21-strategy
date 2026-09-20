@@ -40,7 +40,9 @@ interface GenJob {
   readonly rolloutsPerState: number;
   readonly epsilon: number;
   readonly model: ValueModelData | null;
-  readonly rolloutPolicy: 'greedy' | 'd1';
+  readonly rolloutPolicy: 'v1' | 'greedy' | 'd1';
+  readonly behaviourPolicy: 'v1' | 'search' | 'same';
+  readonly behaviourNodes: number;
   readonly profileKey: string;
   readonly streak?: string;
   readonly stacking?: string;
@@ -64,6 +66,8 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
     epsilon: job.epsilon,
     model: job.model,
     rolloutPolicy: job.rolloutPolicy,
+    behaviourPolicy: job.behaviourPolicy,
+    behaviourNodes: job.behaviourNodes,
     profile: profileByName(job.profileKey),
     rules: rulesFor(job.streak, job.stacking),
   };
@@ -85,7 +89,11 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
   if (baseName && !base) throw new Error(`Unknown base model "${baseName}"`);
   const streak = arg('streak');
   const stacking = arg('stacking');
-  const rolloutPolicy = (arg('rollout-policy', 'greedy') === 'd1' ? 'd1' : 'greedy') as 'greedy' | 'd1';
+  const rp = arg('rollout-policy', 'v1');
+  const rolloutPolicy: 'v1' | 'greedy' | 'd1' = rp === 'd1' ? 'd1' : rp === 'greedy' ? 'greedy' : 'v1';
+  const bp = arg('behaviour', baseName ? 'search' : 'v1');
+  const behaviourPolicy: 'v1' | 'search' | 'same' = bp === 'search' ? 'search' : bp === 'same' ? 'same' : 'v1';
+  const behaviourNodes = Number(arg('behaviour-nodes', '2000'));
   const rules = rulesFor(streak, stacking);
   const threads = Number(arg('threads', String(Math.max(1, availableParallelism() - 1))));
   const trainSeed = Number(arg('seed', String(DECK_SETS.TRAIN.seed)));
@@ -93,7 +101,7 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
 
   console.log(`\n=== train "${name}" · profile ${profile.label} · base ${baseName ?? 'V1 heuristic'} · iteration ${iteration}`);
   console.log(
-    `games ${games} · sample ${sampleRate} · rollouts/state ${rollouts} · ε ${epsilon} · rollout policy ${base ? rolloutPolicy : 'V1'} · threads ${threads} · rules streak=${rules.streakFormula} stacking=${rules.stacking.mode}`,
+    `games ${games} · sample ${sampleRate} · rollouts/state ${rollouts} · ε ${epsilon} · rollout policy ${base ? rolloutPolicy : 'V1'} · behaviour ${base ? behaviourPolicy : 'V1'} · threads ${threads} · rules streak=${rules.streakFormula} stacking=${rules.stacking.mode}`,
   );
 
   // ---- 1+2. Generate ---------------------------------------------------------
@@ -112,6 +120,8 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
         epsilon,
         model: base ?? null,
         rolloutPolicy,
+        behaviourPolicy,
+        behaviourNodes,
         profileKey,
         streak,
         stacking,
@@ -148,7 +158,7 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
       trainSet: `TRAIN seed ${trainSeed} · ${games} games · sample ${sampleRate} · ε ${epsilon}`,
       states: data.rows,
       rolloutsPerState: rollouts,
-      rolloutPolicy: baseName ? `value-${rolloutPolicy}(${baseName})` : 'V1 fast heuristic',
+      rolloutPolicy: `${rolloutPolicy === 'v1' || !baseName ? 'V1 fast heuristic' : `value-${rolloutPolicy}(${baseName})`} · behaviour ${baseName ? `${behaviourPolicy}${behaviourPolicy === 'search' ? ` n${behaviourNodes}` : ''}(${baseName})` : 'V1'}`,
       iteration,
       streakFormula: rules.streakFormula,
       stackingMode: rules.stacking.mode,
