@@ -7,20 +7,30 @@ A local-first, zero-latency strategy companion for the timed 4-column "21" card 
 Every decision is computed in your browser with deterministic TypeScript. No server, no API, no LLM, no network,
 no loading spinner.
 
-> **Current state (2026-09-21, phase 4).** The real game pays streak bonuses – 2nd consecutive scoring card
-> **ON A ROLL +250**, 3rd **ON FIRE +500** – and the default **SCORE** engine plays for them (BUILD → ARM → FIRE).
-> On the same 10,000 untouched test decks:
+> **Current state (2026-09-21, end of phase 6).** The app has **one** engine, **Optimal** – a product name, not a
+> claim that the game is solved. It **never takes a bust it could avoid** (if another column or a STAY avoids the
+> bust, the busting move is never chosen), and within that rule it plays for the highest estimated expected final
+> score. Busts the cards force (no STAY left, no column takes the card) can still happen. There is nothing to choose
+> (no modes, depth or budget settings); the next decision is pre-searched in a background worker.
 >
-> | engine | average | median | ≥ 9,000 | ≥ 10,000 | Perfect | live latency |
-> |---|---|---|---|---|---|---|
-> | before the streak rule was known | 8,193 | 8,350 | 23.5 % | 1.7 % | 73.8 % | |
-> | phase 3 – streak-aware search + value model | 8,582 | 8,750 | 41.3 % | 9.0 % | 75.2 % | mean 20.7 ms, max 49 |
-> | **phase 4 – + exact endgame solver, STAY pruning, root confidence, value fix** | **8,708** | **8,850** | **46.8 %** | **11.9 %** | 75.3 % | **mean 11.2 ms**, max 49 |
+> Phase 6 also **corrected the scoring**: the 4th consecutive clear pays **+1,000 (CRAZY RUN)**, not +500. The
+> recorded human game now replays to exactly **11,000** (it gave 10,500 under the old rule).
 >
-> Phase 4 = **+125.4 points/game (95 % CI +107 … +144)** over phase 3, paired. Reports:
-> [phase 4](#phase-4-report--exact-endgame-stay-root-confidence) ·
-> [phase 3](#streak-upgrade-report-phase-3--build--arm--fire). The phase-1/2 sections below are project history and
-> were measured **before** the streak rule was known (zero streak bonus), so their absolute scores are ~1,000 lower.
+> On **1,000 fresh random decks** (never used before, seeded Fisher-Yates, SHA-256 per deck), the same decks for
+> every engine, each seeing only the current card and the unseen-card counts:
+>
+> | engine | average | median | P10 / P90 | worst 10 % | busts / game | avoidable busts | ≥ 9,000 | ≥ 10,000 | Perfect |
+> |---|---|---|---|---|---|---|---|---|---|
+> | **Optimal** (no avoidable bust, `p4safe`) | **8,724** | 8,850 | 7,000 / 10,200 | 6,148 | 0.295 | **0** | **47.1 %** | **15.2 %** | 77.8 % |
+> | safety first (`sf`, tested, not shipped) | 8,645 | 8,750 | 6,900 / 10,200 | 6,068 | **0.245** | **0** | 41.8 % | 14.3 % | **81.0 %** |
+> | previous Optimal (busts on purpose) | 8,766 | 8,850 | 7,200 / 10,200 | 6,485 | 0.386 | 198 | 47.1 % | 14.3 % | 75.7 % |
+>
+> Of the two policies that never make an avoidable bust, Optimal scores more (+79 per game, 95 % CI −5 … +164;
+> 9,000+ in 47.1 % vs 41.8 %) and busts slightly more (0.295 vs 0.245 forced busts per game). It was chosen after the
+> final test, so a fresh deck set would be its independent confirmation. Full report:
+> [`sim-results/safe1000/REPORT.md`](sim-results/safe1000/REPORT.md) (section 10) and
+> [Phase 6](#phase-6-report--safety-first-corrected-scoring-1000-fresh-decks). Averages are averages: any single
+> deck can go either way, and no minimum score is promised.
 
 ```bash
 npm install
@@ -51,6 +61,21 @@ npm run dev          # http://localhost:5173
 | `npx tsx scripts/rootConfidence.ts` · `scripts/perfectCalibration.ts` | Calibration studies behind the root-confidence thresholds and the Perfect-bonus probability |
 | `npx tsx scripts/examples.ts --from … --groups wins,losses,ties` | 5 wins / 5 losses / 5 near-ties between two engines, with the critical move |
 | `npx tsx scripts/profileExact.ts` · `scripts/profSummary.ts` | CPU profile of the old exact solve (self time by function) |
+| **Phase 5** | |
+| `npx tsx scripts/genReturns.ts --out training-data/gen1 --games 20000 --engine p4` | Training data: Monte-Carlo returns of the frozen phase-4 engine + exact endgame values, TRAIN decks only, sharded |
+| `npx tsx scripts/trainLinearReturns.ts --name optimal-lin-v1 --data training-data/gen1` | Refit the linear value model on those targets (hold-out by whole games) |
+| `npx tsx scripts/trainNet.ts --name optimal-net-v1 --data training-data/gen1 --base optimal-lin-v1 --hidden 16` · `scripts/trainTables.ts` | The non-linear candidates (small MLP; lane-shape tables) |
+| `npx tsx scripts/nodeCost.ts --engines p4@m=optimal-lin-v1,p4@m=optimal-net-v1` | µs per search node per value model → node budgets for EQUAL-TIME comparisons |
+| `npx tsx scripts/pairedBenchmark.ts --engines p4,p5@m=optimal-lin-v1+miss=0.25 --set test --start 100000 --games 10000` | Phase-5 final benchmark (per-game records, threads, machine and rules version saved) |
+| `npx tsx scripts/finalReport.ts --from <file> --markdown` | Every metric of the phase-5 report with paired 95 % CIs (means, medians, rates, score sources) |
+| `npx tsx scripts/liveLatency.ts --engine optimal --games 30 --ponder` | Latency of the real live code path + background pre-search time + memory, on this machine |
+| `npx tsx scripts/explainDecisions.ts --engine … --examples` · `--tail --from <file>` | Example decisions with every alternative valued (exact solver / unpruned deeper search); regret of low vs median games |
+| **Phase 6** | |
+| `npx tsx scripts/humanReplay.ts` (`--rules old4th`) | Replays the recorded human game card by card: 11,000 (10,500 under the old 4th-clear rule) |
+| `npx tsx scripts/humanDeckEngines.ts --engines p4frozen,p4safe,sf` | The same deck played by the engines (current card + unseen counts only) |
+| `npx tsx scripts/genSafeDecks.ts` | The 1,000 fresh final decks (seeded xoshiro128**, unbiased Fisher-Yates, overlap checks, SHA-256) |
+| `npx tsx scripts/pairedBenchmark.ts --engines p4frozen,sf,p4safe --decks sim-results/safe1000/decks-final-1000.json` | The final paired run on those decks |
+| `npx tsx scripts/inspectGames.ts --from sim-results/safe1000/final-1000.json --engine sf --baseline p4frozen` | Worst games and largest paired losses, every alternative valued |
 
 ---
 
@@ -88,9 +113,14 @@ npm run dev          # http://localhost:5173
 
 ### Menu (☰)
 
-Play · **Simulation Lab** · **Replay** · Practice deck (tap or auto-deal) · 3-minute practice timer ·
-Strategy (Fast / Expectimax, depth) · explanation · remaining deck · sound/haptics (off by default) ·
-developer panel · the list of rule assumptions.
+Play · **Replay** · **Results** · Practice deck (tap or auto-deal) · 3-minute practice timer · the engine
+(**Optimal** – read-only, there is nothing to choose) · explanation · remaining deck · sound/haptics (off by
+default) · developer panel (which also reveals the **Simulation Lab**, development tooling that runs the V1
+research baseline) · the rule assumptions, each labelled VERIFIED / OBSERVED / ASSUMED.
+
+Settings saved by earlier builds (strategy mode SCORE / SAFE / HIGH-ROLL / Classic, Fast / Expectimax, depth,
+time budget, custom weights) are migrated once on load: the display preferences are kept, everything else is
+dropped, the saved game is not touched. Results recorded with an earlier engine are listed as "Legacy".
 
 ---
 
@@ -98,7 +128,8 @@ developer panel · the list of rule assumptions.
 
 ```
 src/
-  config/gameRules.ts        ← EVERY rule value + every rule assumption (single source of truth)
+  config/gameRules.ts        ← EVERY rule value + every rule assumption (single source of truth) + rulesVersion() hash
+  config/optimalEngine.ts    ← THE production engine "Optimal": model, time budget, expected distribution (one switch point)
   config/strategyWeights.ts  ← every strategy weight (tuned by simulation)
   types/game.ts
   engine/
@@ -112,11 +143,16 @@ src/
     strategyEngineFast.ts    ← Version 1 heuristic engine
     strategyEngineExpectimax.ts ← optional deeper engine (memo, pruning, time budget)
     strategyEngine.ts        ← recommendMove(): fast first, optional expectimax, reasons, confidence
+    strategyEngineV2.ts      ← the search of the Optimal engine (value model + expectimax + exact endgame)
+    optimalRecommender.ts    ← production recommender: pre-search → search → V1 fast fallback (a card is never dropped)
+    ponderCore.ts            ← background pre-search of the next decision (keys, cache, steps) – pure
+    valueModel.ts · valueNet.ts · laneTables.ts · mlp.ts ← value models (linear; phase-5 non-linear candidates)
     simulator.ts             ← Monte Carlo, rollouts, auto-play
     benchmark.ts             ← latency benchmark
   hooks/gameStore.ts         ← synchronous store (useSyncExternalStore): input → decision → apply in one event
+  hooks/ponderClient.ts      ← main-thread side of the ponder worker (request ids, keyed lookup, silent off-switch)
   components/                ← UI only; no strategy or rule logic
-  workers/                   ← Simulation Lab / deep-check / benchmark off the UI thread
+  workers/                   ← ponder.worker.ts (background pre-search) · Simulation Lab / deep-check / benchmark
   tests/                     ← Vitest
 scripts/                     ← simulate / tune / bench / referee CLIs (multi-threaded)
 ```
@@ -156,6 +192,11 @@ Transitions add real points (21 / 7-7-7 / five-card / five-card 21 / streak / pe
 penalty.
 
 ### Engines
+
+> This section describes the phase-1 engines, which are kept as research baselines. Since phase 5 the app plays
+> with ONE engine, **Optimal** (`src/config/optimalEngine.ts`). Since the end of phase 6 its decisions are those of
+> the phase-4 search with the corrected rewards and the no-avoidable-bust rule (`p4safe`); see the
+> [phase-6 report](#phase-6-report--safety-first-corrected-scoring-1000-fresh-decks).
 
 * **Fast** (`strategyEngineFast.ts`): evaluate every distinct legal move (4 plays + Hold combinations,
   duplicates removed) with the static evaluation. About 0.01 ms per decision.
@@ -763,9 +804,9 @@ All of them live in `src/config/gameRules.ts` (`RULE_ASSUMPTIONS`, also shown in
 1. **Streak formula** – OBSERVED in two real matches (2026-09-20) and now the default (`streakFormula: 'ON_A_ROLL'`,
    `streakBonusTable: [0, 250, 500]`): the 2nd consecutive scoring card pays **ON A ROLL +250**, the 3rd
    **ON FIRE +500**. Both observed finals (8,100 and 9,650) reconcile to the point (`npx tsx scripts/reconcile.ts`).
-   **Still an assumption:** what the 4th, 5th… consecutive scoring card pays. `streakBeyondTable: 'REPEAT_LAST'`
-   (+500 again) is assumed; `'ZERO'` and `'RESTART'` are switchable. Neither observed game contained a 4-chain, so
-   the totals cannot distinguish them – if you ever see a 4th consecutive score, note the bonus it shows.
+   **Phase 6: the 4th consecutive clear pays +1,000 (CRAZY RUN)** – OBSERVED in the recorded 11,000 game
+   (`regressions/human/human-11000.json`), now `streakBonusTable: [0, 250, 500, 1000]`. With 4 lanes a 5th
+   consecutive clear cannot happen, so nothing beyond the 4th matters.
 2. **Streak definition**: consecutive cards that each score/clear; a non-scoring placement or a bust resets it;
    a Hold (STAY) does not.
 3. **Combo stacking**: exclusive. 7-7-7 = 600 (not 600 + 400); five-card 21 = 1,000 (not 1,000 + 800 + 400).
@@ -801,3 +842,376 @@ See the final report in the chat for the full list with evidence. The headline i
   other's roles.
 * Expectimax leaves use the same evaluation, so deeper search only partly corrects its biases. Depth 3 doesn't
   fit the live budget.
+
+---
+
+# Phase 5 report – one engine: "Optimal"
+
+"Optimal" is the product name of the single production engine. It picks, for every card, the move with the
+highest **estimated expected final score** – it is not a claim that the game is solved. Expected score is an
+average over the cards still to come: on any single shuffled deck another move can turn out better.
+
+Everything below was measured on **this project's machine: Apple M1 (4 performance + 4 efficiency cores),
+8 GB RAM, macOS, Node v26.9.0**. Earlier phases were measured on an unnamed Windows desktop; their latency
+figures do not transfer. Lab notebook with every run: [`sim-results/optimal/NOTES.md`](sim-results/optimal/NOTES.md).
+
+## A. What the checkout ran, and the baseline
+
+* The live default was **SCORE = `streak-full-v2`** (piecewise-linear value, 103 features) + the phase-4 search
+  (`DEFAULT_LIVE_SEARCH`: relative node values, dominated STAYs pruned, root confidence, 28 ms / 49 ms tactical)
+  + the exact endgame solver for the last 10 cards with idle pre-solving. Benchmark name: **`p4`** – kept
+  unchanged as the frozen baseline (`scripts/engines.ts`).
+* `p4` reproduces the saved phase-4 TEST scores **bit for bit** (TEST 0–199: 0 of 200 decks differ).
+* On never-used decks it averages what phase 4 reported: VALIDATION 100,000–101,999 → **8,730** (median 8,900);
+  phase 4 reported 8,708 (TEST 0–9,999) and 8,729 (VALIDATION 20,000–29,999).
+
+## B. Rules: verified, observed, assumed
+
+| rule | status | in code |
+|---|---|---|
+| 52 cards, 10/J/Q/K one rank, Blackjack Aces, 4 columns, 3 lives, 2 STAYs | VERIFIED (specification) | `deckComposition`, `columnCount`, `maxLives`, `maxHolds` |
+| 21 = 400 · 7-7-7 = 600 · five-card = 800 · five-card 21 = 1,000 · Perfect = 1,000 | VERIFIED (specification) | `score21` … `perfectDeckBonus` |
+| 2nd consecutive scoring card +250, 3rd +500 | OBSERVED (two real finals reconcile) | `streakBonusTable` |
+| 4th consecutive scoring card +500 | ASSUMED | `streakBeyondTable: 'REPEAT_LAST'` |
+| highest award only (7-7-7 = 600, not 600 + 400) | ASSUMED | `stacking.mode` |
+| a non-scoring card or a bust resets the streak, a STAY does not | ASSUMED | `streak.*` |
+| a column clears on five cards · a bust empties the column · STAY costs no life and keeps Perfect · cards left at the end score nothing · the 3rd bust ends the game | ASSUMED | `fiveCardCount`, `bustClearsColumn`, `perfectBonusRequiresNoHolds`, game engine |
+| no time bonus, penalty or early end | ASSUMED (newly listed – it was an unlisted assumption) | not modelled |
+
+What the audit added:
+
+* **A streak can never exceed 4 cards** under these rules (4 lanes; every score empties its lane; one card never
+  scores on an empty lane; a non-scoring card resets). So the whole unverified part of the streak rule is ONE
+  number – the 4th bonus – and "restart" and "zero" beyond the table are the same thing. It is worth ≈ 70–75
+  points per game to the engine (0.15 four-chains per game × 500).
+* `scripts/reconcile.ts` shows **consistency, not uniqueness**: additive stacking, a different Perfect bonus, a
+  flat +250 table and every 4th-bonus hypothesis also reconcile both observed finals. Both observed games were
+  Perfect runs, so they say nothing about busts, STAYs or resets.
+* Rules are now versioned: `rulesVersion(rules)` hashes every rule value. Training data, new models and
+  benchmark files carry it; the search refuses a phase-5 model trained under other rules (older models carry no
+  tag and are not checked); the pre-search cache key contains it.
+* Every conclusion in this report depends on the ASSUMED rows above. About a quarter of all simulated games
+  contain a bust, so every average depends on "a bust empties the column".
+
+## C. What the Optimal engine is (and what changed)
+
+| part | status |
+|---|---|
+| value model `streak-full-v2` (linear, 103 features; order-invariant except rare lane-index tie-breaks, which the search's canonical board key absorbs) | **unchanged** – every replacement lost in play (section D) |
+| input-path search when no pre-search is ready: phase-4 live search, 28 ms (49 ms tactical) | unchanged |
+| exact endgame solver, last 10 cards, idle pre-solve on the main thread | unchanged |
+| **background pre-search** of the next decision (Web Worker) | **new** – every rank that can arrive, most copies first, with EXACTLY the benchmarked phase-4 search (`OPTIMAL_PONDER_SEARCH`) – identical decisions, instant, device-independent |
+| fallback chain: pre-search → search → V1 fast heuristic | **new** – an engine exception can no longer drop a card |
+| one strategy, no user-facing modes / engines / depths / budgets | **new** – settings migrated, old engines kept as benchmark engines only |
+
+## D. Value model – built, measured, rejected
+
+**Audit first.** The phase-4 report says the last ten cards are nearly solved; that holds (exact solver,
+2.7 ± 2.4 points/game of regret in phase 4's own measurement). The claimed "≈ 47 points/game of search-depth
+regret" before that is weaker than it reads: its reference search inherits the same depth caps (≈ one ply
+deeper at most) and scores regret with its own noisy values. The production search is effectively two plies
+deep before the endgame (at 8,000 nodes: depth 1 in 31 % of decisions, 2 in 63 %, 3 in 6 %).
+
+**Targets.** `scripts/genReturns.ts` played 10,500 TRAIN games with the frozen phase-4 engine as the teacher
+(not the model's own policy – the phase-2 failure), half of them with one short random burst so that unusual
+positions (a wasted STAY, a needless bust) are covered, and recorded 416,872 positions with their Monte-Carlo
+return; 102,555 positions with ≤ 10 cards got the EXACT optimal value from the endgame solver instead. Whole
+games were held out (every 10th) – consecutive positions of one game share its return.
+
+| model | what | hold-out fit | play (2,000 VALIDATION decks, paired with `p4` = 8,730) |
+|---|---|---|---|
+| `streak-full-v2` (incumbent) | linear, V1-heuristic rollout targets | biased low by 270–850 points by phase | — |
+| `optimal-lin-v1` | same linear model, phase-5 targets | RMSE 20–45 % lower in every phase, bias ≈ 0 | **8,641: −89.9 (95 % CI −149.6 … −30.3)**; plain 21s −98, special hands +72, streak −46, Perfect −1.9 pp – rejected |
+| `optimal-net-v1` | + MLP 151-16-1 on 103 features + an order-invariant per-lane block | a further −35 / −48 points RMSE at ≤ 6 / 7–10 cards, −25 at 11–16, nothing at 17+ | at EQUAL TIME (0.41 × nodes), 1,000 decks: **8,615: −107.3 (95 % CI −192.9 … −21.8)** vs `p4`, −48.9 (−130.3 … +32.5) vs `optimal-lin-v1`; Perfect 71.8 % – rejected |
+| lane-shape tables | per-lane-class values + lane-pair table (a few array reads per leaf) | 261→258 … no material gain | not run in play |
+
+**Why the better-fitting model plays worse** (consistent with the data, not proven): the phase-5 targets come
+from the teacher's own games, where a life or a STAY is only ever lost in a bad position. A regression on such
+observational data cannot separate the value of a life from the position it is lost in. The fitted model values
+the first life at 738 / 751 points with ≈ 27 / 37 cards left (old model 846 / 1,124) and the first STAY at
+418 / 482 (old 455 / 622) – it spends them more freely, and the Perfect rate drops two points. This is the
+phase-2 failure ("lives and STAYs look cheap") reached by another route. **Lower prediction error is not
+stronger play**; only paired play decided.
+
+**Cost.** A leaf of the linear model costs ≈ 1.5 µs; the 16-unit net adds ≈ 2.4 × per node in plain JavaScript
+(`scripts/nodeCost.ts`). Node budgets are blind to that, so the net was compared at EQUAL TIME (0.41 × the
+nodes).
+
+## E. Search – built, measured, not shipped as a strength feature
+
+| change | measured | verdict |
+|---|---|---|
+| background pre-search with 4 × the nodes (32,000), persistent table, deeper caps; 25 % of decisions modelled as "not ready" (`p5@miss=0.25`) | 8,738 vs 8,730 (**+8**, within noise) on 2,000 VALIDATION decks | not worth 4 × the background compute; research engine `p5` |
+| the same with the phase-5 value model (`p5@m=optimal-lin-v1+miss=0.25`) | 8,682 (**−48.9**, 95 % CI −107.2 … +9.5) – deeper search recovers about half of that model's loss | rejected with the model |
+| root pruning / early stop after a model change (`scripts/pruneCheck.ts`) | 819 decisions: pruned vs unpruned choose differently in 0.73 %; under a 4 × deeper unpruned reference the pruned choice was better every time | kept |
+| persistent transposition table across decisions | values identical to a cold table (unit test); no measurable effect on its own | kept in code (research engine), not used by Optimal |
+
+So at this value model, extra search in the middle game buys almost nothing: the limit is the value model's
+blind spots, not depth.
+
+## F. One strategy in the app
+
+* **Removed from the user interface:** the strategy selector (SCORE / SAFE / HIGH-ROLL / Classic), the V1 engine
+  radio (Fast / Expectimax), the search-depth selector, the live-weights row and the "Use live" button of the
+  Simulation Lab, the strategy-mode picker and filter of the results tracker. The menu shows one read-only
+  line: **Optimal** and what it does.
+* **Kept, unchanged:** one input per card, immediate placement guidance, the HOLD FIRST alert (`App.tsx`,
+  `Recommendation.tsx`, `Column.tsx` – driven by the recorded move, independent of the engine), undo,
+  corrections (tap another column, "I DIDN'T HOLD"), manual STAY, persistence, replay (incl. the exact endgame
+  check), practice, explanations, results tracking.
+* **Development tooling:** the Simulation Lab (V1 research baseline) is reachable only with the developer
+  toggle; every old engine is still a named benchmark engine in `scripts/engines.ts` (`p3`, `p4`, `safe`,
+  `highroll`, `classic-new`, …).
+* **Settings migration** (`settingsStore.ts`, tests in `settingsMigration.test.ts`): `twentyone.settings.v1` →
+  `v2`, once. Only the five display preferences survive, and only when they are real booleans; strategy mode,
+  engine, depth, budget and custom weights are dropped without being interpreted (the old loader wiped every
+  setting when a stored weight set failed to parse). The v1 key is removed only after v2 was written. The saved
+  game (`twentyone.session.v1`) is never touched – it contains no strategy information. Checked in the browser:
+  a stored `HIGH_ROLL` / `fast` / depth 3 / broken-weights settings object loads as the defaults plus the two
+  valid preferences it contained.
+* **Results tracker:** new games are tagged `optimal-1`; games recorded with the old modes are listed as
+  "Legacy · <mode>"; the simulation-vs-reality comparison uses Optimal games only.
+* **No dropped cards:** the recommender is a fallback chain – pre-searched values (if they exist for exactly
+  this position and card) → the search → the V1 fast heuristic when the search throws. Engine errors are counted
+  in the developer panel.
+
+## G. Background pre-search – how it stays correct
+
+* A result is keyed on the complete position before the card (lanes in their real order, all ten deck counts,
+  cards left, STAYs left and used, busts, streak, banked score) + the card + model name/version + rules version +
+  search configuration. A result for another position can never match; undo, correction, manual STAY and new
+  game produce positions whose key has no entry (tested).
+* Every request has an id; the worker stops at the next rank when a newer request arrives, and the main thread
+  drops results of older ids on arrival. The cache is cleared on every request.
+* The worker is created lazily; if it cannot be created, fails to load, or reports an error, pre-search is switched
+  off for the session and the app plays exactly as before (tested with a fake worker; Node/test environments have
+  no Worker and are unaffected).
+* The last 10 cards are not pre-searched by the worker: the main-thread exact endgame pre-solve owns them (as in
+  phase 4). No SharedArrayBuffer is needed (the app is not cross-origin isolated).
+* The engine itself re-checks a pre-search before using it (same move list in the same order, finite values).
+
+## H. The final test – stopped, and why
+
+A 10,000-deck final run on never-used TEST decks 100,000–109,999 was started and **stopped at ≈ 64 % at the
+owner's request** (no result file is written before the end). It could not have shown an improvement: no
+candidate beat the phase-4 engine, so the shipped engine makes exactly the phase-4 decisions – its benchmark
+configuration is identical to `p4`, and on TEST 100,000–100,199 the two produced the same score on **all 200
+decks** (`sim-results/optimal/identity-p4-optimal-test-100000-200.json`). The test would only have re-measured
+the phase-4 baseline on fresh decks.
+
+The fresh-deck numbers for this engine are therefore the 2,000 VALIDATION decks of the selection run (never used
+before phase 5): **8,730** mean, 8,900 median, P5 6,800 · P10 7,250 · P90 10,000 · P95 10,300, ≥ 9,000 46.9 %,
+≥ 10,000 11.8 %, ≥ 11,000 0.5 %, Perfect 75.0 %, deck completed 98.8 %, 0.39 busts and 1.78 STAYs per game;
+points: plain 21s 5,229 · special hands 1,330 · streak 1,422 · Perfect 750 (full table with every candidate and
+paired 95 % CIs: [`sim-results/optimal/sel-A-report.md`](sim-results/optimal/sel-A-report.md)). They agree with
+phase 4's own reports (8,708 on TEST 0–9,999, 8,729 on VALIDATION 20,000–29,999).
+
+**Consistency.** The owner's goal is a consistently high score, not a chance at one. Nothing in phase 5 raised
+the floor: P5 / P10 were 6,800 / 7,250 for the phase-4 engine and equal or lower for every candidate; phase 4's
+SAFE profile (a lower-tail penalty) did not raise P5 / P10 either. Section K shows why the low games are low:
+they are decks on which three busts were forced, not games with worse decisions.
+
+## I. Latency, background computation, memory
+
+The planned idle-machine measurements (`npm run latency`, `scripts/nodeCost.ts`) were **not run** – they were
+queued behind the final test and cancelled with it. What was observed, all on the Apple M1 **while a
+7-thread benchmark was running** (so slower than normal):
+
+* In the browser (the Claude desktop app's browser pane, dev build), with ≈ 1.5 s between cards: 6 of 6
+  decisions came from the background pre-search; the input path took **0.3 – 1.3 ms** per card. (That run used a
+  4 × larger pre-search budget than the one shipped; the shipped budget is the phase-4 one, so the worker needs
+  roughly a quarter of the time per position – not measured.)
+* In the browser, while the pane was hidden, pre-search pauses by design and the ordinary search answers
+  (28 ms budget, 49 ms in tactical positions – unchanged from phase 4).
+* Memory held by the engine (fixed allocations, not measured RSS): main thread – exact-endgame memo 32 MiB +
+  search table 3.7 MB; worker – search table 3.7 MB + its own copy of the value model. Pre-searched results kept
+  on the main thread: at most 16 decisions.
+* Fallbacks: every engine error is caught and answered by the V1 fast heuristic (unit-tested); on a normal game
+  in the browser the developer panel counted 0 engine errors.
+
+## J. Example decisions, with every alternative valued
+
+`npx tsx scripts/explainDecisions.ts --engine optimal --examples --set validation --start 102000 --games 80`
+→ [`sim-results/optimal/examples-optimal-val-102000.md`](sim-results/optimal/examples-optimal-val-102000.md).
+The examples are the FIRST decisions of each kind in deck order that are genuine choices (the two best moves
+within 300 points) – not hand-picked. Values are expected FINAL scores: EXACT (endgame solver) with ≤ 10 cards
+left, otherwise from a 120,000-node search without pruning or depth caps (it completed 2 plies in these examples,
+the engine's own search 1–2 – a deeper estimate from the same value model, not the truth). Provably dominated
+STAYs are not listed.
+
+**1 · Takes an immediate 21 – the chain pays** (VALIDATION deck 102,000, card 11 = a 10, 42 cards left, streak 1).
+Board `12(2 cards) · 6 · 11(2) · –`.
+
+| move | immediate | expected final score | vs best |
+|---|---|---|---|
+| **10 on the 11 (engine)** | 21 +400, ON A ROLL +250 | 7,933 | — |
+| 10 on the 6 | → 16 | 7,697 | −236 |
+| 10 on the empty lane | → 10 | 7,654 | −280 |
+
+The previous card scored, so this 21 also pays ON A ROLL +250; the reference values the best building move 236
+lower.
+
+**2 · Delays an immediate 21 – a genuine coin flip** (same deck, card 8 = a 10, 45 cards left, streak 0).
+Board `2 · 6 · 11(2) · 7`.
+
+| move | immediate | expected final score | vs best |
+|---|---|---|---|
+| 10 on the 11 | 21 +400 | 8,035 | — |
+| **10 on the 2 (engine)** | → 12 | 8,034 | −1 |
+| 10 on the 6 | → 16 | 8,021 | −15 |
+
+No streak to extend: cashing the lone 400 and keeping the 11 armed for a later chain are worth the same within
+one point. The engine's shallower search preferred keeping it armed; the deeper reference is indifferent. This
+is what most "delays" look like – not a bold bet, a near-tie.
+
+**3 · Uses a STAY** (same deck, card 35 = a 6, 18 cards left, 1 STAY left, no bust yet).
+Board `8 · 14(2) · 20(2) · 18(2)`; still to come A 2 3×2 4×2 5 6 7×2 9×3 10×4.
+
+| move | immediate | expected final score | vs best |
+|---|---|---|---|
+| **STAY the 20, the 6 starts that lane (engine)** | → 6 | 7,704 | — |
+| 6 on the 8 | → 14 | 7,505 | −199 |
+| STAY the 18 instead | → 6 | 7,458 | −246 |
+| 6 on the 20 | BUST (Perfect gone) | 7,298 | −406 |
+
+Of the 17 cards still to come after this one, 1 fits the 20 without busting (the Ace) and 4 fit the 18 (A, 2,
+3, 3). Emptying the 20 with the last STAY is valued 199 above the best play that keeps the STAY.
+
+**4 · Special hand: takes a five-card hand** (same deck, card 30 = a 5, 23 cards left, streak 1).
+Board `– · 14(2) · 15(4) · 10`.
+
+| move | immediate | expected final score | vs best |
+|---|---|---|---|
+| **5 on the four-card 15 (engine)** | FIVE CARDS +800, ON A ROLL +250 | 8,021 | — |
+| 5 on the 10 | → 15 | 7,887 | −133 |
+| 5 on the empty lane | → 5 | 7,879 | −142 |
+
+**5 · Special hand: DECLINES a five-card 21 (EXACT)** (VALIDATION deck 102,002, card 46 = a 3, 7 cards left).
+Board `17(2) · 18(4) · 8 · 14(2)`; still to come A 4 7 7 10 10.
+
+| move | immediate | EXACT expected final score | vs best |
+|---|---|---|---|
+| **3 on the 8 (engine)** | → 11 | 9,536 | — |
+| 3 on the four-card 18 | FIVE-CARD 21 +1,000 | 9,325 | −211 |
+| 3 on the 17 | → 20 | 8,539 | −997 |
+
+After the engine's move EVERY one of the six remaining cards completes a hand somewhere (Ace → five-card hand on
+the 18, 4 → 21 on the 17, 7s → 21 on the 14, 10s → 21 on the 11), so long ON A ROLL / ON FIRE chains are
+possible; after the five-card 21 (board `17 · – · 8 · 14`) the Ace and both 10s complete nothing. Averaged over every order of those six cards, the solver values
+the engine's move 211 higher – exact under the configured rules (including the assumed +500 for a 4th score).
+
+How to read them: a gap of a few points between the top moves is a coin flip under the value model's
+uncertainty – the engine's choice and the deeper reference can disagree there without either being a mistake.
+Gaps of 100+ points (or any EXACT gap) are real preferences.
+
+## K. Low, median and high games – decisions or cards?
+
+`npx tsx scripts/explainDecisions.ts --engine optimal --tail --from sim-results/optimal/sel-A-val-100000-2k.json --name p4 --count 15 --ref-nodes 60000`
+→ [`sim-results/optimal/tail-optimal-val-100000.txt`](sim-results/optimal/tail-optimal-val-100000.txt). Every
+decision of the 15 lowest, 15 median and 15 highest of the 2,000 VALIDATION games was re-evaluated with every
+alternative (EXACT solver with ≤ 10 cards left; otherwise a 60,000-node search without pruning or depth caps)
+and the **regret** of the move played was summed per game.
+
+| group (of 2,000 games) | mean score | games with a bust | decisions with regret > 1 point | mean regret per game | … in the exact endgame | … where the reference searched deeper than the engine | mid-game depth: engine / reference |
+|---|---|---|---|---|---|---|---|
+| lowest 15 | 3,917 | 15 (all ended on the 3rd bust) | 12 of 645 | **27** | 0 | 23 | 1.72 / 2.47 |
+| median 15 | 8,897 | 1 | 14 of 762 | 47 | 0 | 23 | 1.77 / 2.17 |
+| highest 15 | 11,170 | 0 | 15 of 752 | 42 | 2 | 7 | 1.77 / 2.14 |
+
+The lowest games contain **no more** questionable decisions than typical ones – by this reference, fewer. They
+are decks on which the cards forced three busts. Caveats: in the middle game the reference is only about half a
+ply deeper on average (it searched deeper than the engine in 35–49 % of those decisions) and shares the value
+model, so it cannot see that model's blind spots; regret is judged with the reference's own estimates.
+
+## L. Limitations and what the conclusions depend on
+
+* **Rules.** Every number assumes the configured rules; the ASSUMED ones are listed in section B and in the app
+  menu. The largest single dependency is "a bust empties the column" (a quarter of simulated games contain a
+  bust); the only unverified streak number is the 4th bonus (≈ 70 points/game at stake). If the real game differs,
+  change `src/config/gameRules.ts`; phase-5 models then refuse to load until retrained, and the phase-4 model
+  (untagged) should be retrained as well.
+* **No real-game validation.** All scores are simulated. The results tracker compares recorded real games with
+  the simulated distribution, but there is no recorded real game yet.
+* **Expected, not guaranteed.** On any single deck another move can turn out better; the engine maximises the
+  average. No minimum score is promised, and single high games are not evidence of anything.
+* **Value model.** The remaining weakness is the value estimate in the early and middle game. Phase 5 showed that
+  refitting it on the engine's own games (linear or neural) makes play worse; a better model needs data that
+  covers positions the engine avoids (systematic exploration, or values from a stronger search at those
+  positions), and would have to win in paired play – not on hold-out error.
+* **Background pre-search** is a delivery mechanism: identical decisions, no latency, device-independent. It
+  does not add points by itself; a 4 × larger budget added +8 (not significant).
+* **Hardware.** Latency and background timings are for an Apple M1 (Node and the Claude desktop app's
+  Chromium-based browser pane). No phone was measured.
+* **Reproducibility.** Scores are bit-for-bit reproducible for a given thread partition; the endgame solver's memo
+  survives between games of a worker, so a different `--threads` can flip a rare budget-limited endgame solve
+  (a fraction of a point on a 10,000-deck mean). Every phase-5 result file records its thread count, machine,
+  rules version and commit (`+dirty` when the tree had uncommitted changes).
+
+## M. Reproduce
+
+```bash
+npm install
+npm run dev                                   # the app, http://localhost:5173
+npm test                                      # every test (the latency test needs an idle machine)
+npm run build                                 # typecheck + production build (includes the ponder worker)
+
+# the final test (≈ 90 min on an M1 with 7 threads) and its report
+npx tsx scripts/pairedBenchmark.ts --engines optimal --set test --start 100000 --games 10000 --threads 7 --out sim-results/optimal/final-test-100000-10k.json
+npx tsx scripts/finalReport.ts --from sim-results/optimal/final-test-100000-10k.json --markdown
+
+# identity of the shipped engine with the phase-4 baseline
+npx tsx scripts/pairedBenchmark.ts --engines p4,optimal --set test --start 100000 --games 200 --threads 7
+
+# the selection runs (VALIDATION 100,000+)
+npx tsx scripts/pairedBenchmark.ts --engines "p4,p4@m=optimal-lin-v1,p5@miss=0.25,p5@m=optimal-lin-v1+miss=0.25" --set validation --start 100000 --games 2000 --threads 7
+npx tsx scripts/pairedBenchmark.ts --engines "p4@m=optimal-net-v1+nodes=3270" --set validation --start 100000 --games 1000 --threads 7
+
+# training data and models
+npx tsx scripts/genReturns.ts --out training-data/gen1 --games 10500 --engine p4
+npx tsx scripts/trainLinearReturns.ts --name optimal-lin-v1 --data training-data/gen1
+npx tsx scripts/trainNet.ts --name optimal-net-v1 --data training-data/gen1 --base optimal-lin-v1 --hidden 16 --epochs 20 --patience 4
+
+# latency, pruning check, examples, lower tail
+npx tsx scripts/liveLatency.ts --engine optimal --games 30 --ponder
+npx tsx scripts/pruneCheck.ts --engine p5@m=optimal-lin-v1 --games 20
+npx tsx scripts/explainDecisions.ts --engine optimal --examples --set validation --start 102000 --games 80
+npx tsx scripts/explainDecisions.ts --engine optimal --tail --from sim-results/optimal/sel-A-val-100000-2k.json --name p4 --count 15 --ref-nodes 60000
+```
+
+---
+
+# Phase 6 report – safety first, corrected scoring, 1,000 fresh decks
+
+The full report with every table is [`sim-results/safe1000/REPORT.md`](sim-results/safe1000/REPORT.md); the
+development notes and the promotion criteria (written before the final run) are in
+[`sim-results/safe1000/NOTES.md`](sim-results/safe1000/NOTES.md).
+
+* **Rules.** 4th consecutive clear +1,000 (was +500). Rules version `r130489e2` (was `rfa8610c3`). The frozen
+  baseline `p4frozen` keeps deciding with the rules it was built for and is scored with the corrected ones.
+* **Human game.** `regressions/human/human-11000.json` replays to exactly 11,000, matching all nine checkpoints.
+  On that deck the engines scored `p4frozen` 8,350, `p4safe` 8,350, `sf` 7,900 (all Perfect, 0 busts).
+* **Engines tested.** The safety-first candidate `sf` (tested, not shipped): root safety filter (no avoidable bust,
+  including on every fallback path), a −3,000 penalty per bust inside the search tree and the exact endgame solver,
+  a calibrated "no further bust" hazard at the search leaves, tie-breaks that keep a STAY and more safe landing
+  spots, 4,300 nodes (≈ the old cost). **Optimal = `p4safe`**: the phase-4 search (8,000 nodes) with the
+  expected-score objective and the corrected rewards, plus the same root no-avoidable-bust filter (also on the
+  fallback) and the same tie-breaks; no bust penalty, no leaf risk.
+* **Final.** 1,000 of 1,000 paired games completed for three policies (3,000 games, 0 failures, 0 fallbacks):
+
+  | | previous (`p4frozen`) | `sf` (safety first) | **Optimal = `p4safe`** (no avoidable bust) |
+  |---|---|---|---|
+  | average · median | 8,766 · 8,850 | 8,645 · 8,750 | 8,724 · 8,850 |
+  | Perfect games | 75.7 % | **81.0 %** | 77.8 % |
+  | busts per game · avoidable | 0.386 · 198 | **0.245 · 0** | 0.295 · 0 |
+  | worst 10 % · P5 · P10 | 6,485 · 6,800 · 7,200 | 6,068 · 6,350 · 6,900 | 6,148 · 6,500 · 7,000 |
+  | ≥ 9,000 · ≥ 10,000 · ≥ 11,000 | 47.1 · 14.3 · 3.0 % | 41.8 · 14.3 · 1.7 % | 47.1 · 15.2 · 2.9 % |
+
+  `sf` − `p4frozen`: average −120.6 (paired bootstrap 95 % CI −205 … −38), Perfect +5.3 points (+2.5 … +8.0).
+* **Why the bottom got lower.** Forbidding every avoidable bust sometimes keeps a clogged column that a single
+  deliberate bust would have cleared; the five worst games all ended on three forced busts after both STAYs were
+  spent early. Details in section 7 of the report.
+* **The switch.** The predeclared criteria promoted `sf`. Afterwards the user asked for "the best engine that doesn't
+  bust": of the two policies with zero avoidable busts, `p4safe` scored better (+79 per game, CI −5 … +164; 9,000+ in
+  47.1 % vs 41.8 %, CI of the difference +1.9 … +8.8 pp; head to head 474 wins to 407), at 0.05 more forced busts per
+  game. **Optimal (`optimal-3`) now runs `p4safe`.** Report section 10.
+

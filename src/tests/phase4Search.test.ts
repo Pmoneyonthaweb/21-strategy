@@ -138,11 +138,11 @@ describe('4th+ streak hypotheses are configuration only', () => {
     expect([2, 3, 4, 5, 6].map((k) => pay('B_INCREASING', k))).toEqual([250, 500, 750, 1000, 1000]);
     expect([2, 3, 4, 5].map((k) => pay('C_CAPPED_AT_3', k))).toEqual([250, 500, 0, 0]);
     expect([2, 3, 4, 5, 6].map((k) => pay('D_RESTART', k))).toEqual([250, 500, 0, 250, 500]);
-    expect(LONGEST_VERIFIED_STREAK).toBe(3);
     expect(rulesForStreakHypothesis('C_CAPPED_AT_3').streakBeyondTable).toBe('ZERO');
-    // the configured game uses hypothesis A until a real 4th consecutive score has been observed
-    expect(GAME_RULES.streakBonusTable).toEqual([...STREAK_HYPOTHESES.A_REPEAT_500.streakBonusTable]);
-    expect(GAME_RULES.streakBeyondTable).toBe(STREAK_HYPOTHESES.A_REPEAT_500.streakBeyondTable);
+    // since phase 6 the 4th consecutive clear is OBSERVED (+1,000, recorded 11,000 game) – none of the old hypotheses
+    expect(LONGEST_VERIFIED_STREAK).toBe(4);
+    expect(GAME_RULES.streakBonusTable).toEqual([0, 250, 500, 1000]);
+    expect(streakTableBonus(4, GAME_RULES.streakBonusTable, GAME_RULES.streakBeyondTable)).toBe(1000);
   });
 });
 

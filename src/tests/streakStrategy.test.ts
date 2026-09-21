@@ -174,7 +174,8 @@ describe('chain metrics and timeline', () => {
       const chained = sim.scoringEvents - sim.isolatedScores;
       expect(chained).toBeGreaterThanOrEqual(sim.chains2 * 2 + sim.chains3 * 3 + sim.chains4plus * 4);
       for (const e of timeline) if (e.scored && e.streakAfter === 2) expect(e.streakBonus).toBe(250);
-      for (const e of timeline) if (e.scored && e.streakAfter >= 3) expect(e.streakBonus).toBe(500);
+      for (const e of timeline) if (e.scored && e.streakAfter === 3) expect(e.streakBonus).toBe(500);
+      for (const e of timeline) if (e.scored && e.streakAfter === 4) expect(e.streakBonus).toBe(1000);
     }
   });
 });

@@ -6,14 +6,15 @@
  *   npx tsx scripts/pairedBenchmark.ts --engines old,new --set test --games 10000 --out sim-results/paired/final.json
  *   npx tsx scripts/pairedBenchmark.ts --engines A,B,C,C2,D,E,F --set validation --games 3000      (ablation)
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, cpus, totalmem } from 'node:os';
 import { finalizeStats, rateAtLeast, RECORD_FIELDS, RECORD_SIZE, type SimAccumulator, type SimStats } from '../src/engine/simulator';
 import { deckSetByName } from '../src/training/seeds';
 import { pairedComparison } from '../src/training/report';
 import { arg, gitCommit, runParallel } from './simulate';
 import { engineSpec, REAL_RULES } from './engines';
+import { rulesVersion } from '../src/config/gameRules';
 
 const names = (arg('engines', 'old,new') ?? 'old,new').split(',').map((s) => s.trim()).filter(Boolean);
 const set = deckSetByName(arg('set', 'validation')!);
@@ -21,6 +22,10 @@ const games = Number(arg('games', '3000'));
 const startIndex = Number(arg('start', '0'));
 const threads = Number(arg('threads', String(Math.max(1, availableParallelism() - 1))));
 const out = arg('out');
+// --decks <file>: a pre-generated deck set (scripts/genSafeDecks.ts) instead of a seeded stream
+const decksFile = arg('decks');
+const deckFile = decksFile ? (JSON.parse(readFileSync(decksFile, 'utf8')) as { name: string; setHash: string; decks: { ranks: number[] }[] }) : null;
+const explicitDecks = deckFile ? deckFile.decks.map((d) => d.ranks) : undefined;
 const modelOverride = arg('model');
 
 const f0 = (x: number) => Math.round(x).toLocaleString('en-US');
@@ -28,16 +33,17 @@ const f2 = (x: number) => x.toFixed(2);
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const sign = (x: number) => (x >= 0 ? `+${x.toFixed(1)}` : x.toFixed(1));
 
-console.log(`\nPaired benchmark · ${games.toLocaleString()} ${set.name} decks (${startIndex}…${startIndex + games - 1}) · rules: streak ${REAL_RULES.streakFormula} ${JSON.stringify(REAL_RULES.streakBonusTable)} beyond=${REAL_RULES.streakBeyondTable}\n`);
+if (deckFile) console.log(`deck file ${decksFile}: set "${deckFile.name}", ${deckFile.decks.length} decks, set hash ${deckFile.setHash}`);
+console.log(`\nPaired benchmark · ${games.toLocaleString()} ${deckFile ? deckFile.name : set.name} decks (${startIndex}…${startIndex + games - 1}) · rules: streak ${REAL_RULES.streakFormula} ${JSON.stringify(REAL_RULES.streakBonusTable)} beyond=${REAL_RULES.streakBeyondTable}\n`);
 
-const runs: { name: string; label: string; acc: SimAccumulator; stats: SimStats; seconds: number }[] = [];
+const runs: { name: string; label: string; acc: SimAccumulator; stats: SimStats; seconds: number; model: string | null; search: unknown }[] = [];
 for (const name of names) {
   const spec = engineSpec(name, modelOverride);
   const t0 = performance.now();
-  const acc = await runParallel({ games, seed: set.seed, startIndex, rules: REAL_RULES, keepRecords: true, ...spec }, threads);
+  const acc = await runParallel({ games, seed: set.seed, startIndex, rules: REAL_RULES, keepRecords: true, decks: explicitDecks, ...spec }, threads);
   const seconds = (performance.now() - t0) / 1000;
   const stats = finalizeStats(acc);
-  runs.push({ name, label: spec.label, acc, stats, seconds });
+  runs.push({ name, label: spec.label, acc, stats, seconds, model: spec.model ? `${spec.model.name}@${spec.model.version}` : null, search: spec.search ?? null });
   console.log(`  ${spec.label.padEnd(52)} mean ${f0(stats.meanScore)} · median ${f0(stats.medianScore)} · streak pts ${f0(stats.composition.streak)} · perfect ${pct(stats.perfectRate)}   (${seconds.toFixed(0)}s)`);
 }
 
@@ -109,13 +115,28 @@ if (out) {
     JSON.stringify({
       generatedAt: new Date().toISOString(),
       commit: gitCommit(),
-      set: set.name,
-      seed: set.seed,
+      set: deckFile ? deckFile.name : set.name,
+      seed: deckFile ? null : set.seed,
+      deckFile: deckFile ? { path: decksFile, setHash: deckFile.setHash } : null,
       startIndex,
       games,
       rules: { streakFormula: REAL_RULES.streakFormula, streakBonusTable: REAL_RULES.streakBonusTable, streakBeyondTable: REAL_RULES.streakBeyondTable, stacking: REAL_RULES.stacking.mode },
+      rulesVersion: rulesVersion(REAL_RULES),
+      // provenance the phase-3/4 files lacked: results depend (slightly) on the thread partition, and on the machine for wall time
+      threads,
+      machine: { cpu: cpus()[0]?.model ?? 'unknown', cores: cpus().length, memoryGB: Math.round(totalmem() / 2 ** 30), node: process.version, platform: process.platform },
       recordFields: RECORD_FIELDS,
-      engines: runs.map((r) => ({ name: r.name, label: r.label, seconds: r.seconds, stats: r.stats, scores: Array.from({ length: r.acc.games }, (_, i) => r.acc.records![i * RECORD_SIZE]!) })),
+      engines: runs.map((r) => ({
+        name: r.name,
+        label: r.label,
+        model: r.model,
+        search: r.search,
+        seconds: r.seconds,
+        stats: r.stats,
+        scores: Array.from({ length: r.acc.games }, (_, i) => r.acc.records![i * RECORD_SIZE]!),
+        // full per-game records (RECORD_FIELDS) so base / special-hand / streak / Perfect contributions, busts and STAYs can be paired later
+        records: Array.from(r.acc.records!.subarray(0, r.acc.games * RECORD_SIZE)),
+      })),
       paired,
     }),
   );

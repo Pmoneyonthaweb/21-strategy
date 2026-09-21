@@ -35,7 +35,7 @@ import { makeEvalContext, stuckProbability, TERM, TERM_COUNT, TERM_KEYS, TERM_LA
 import { evalMoveInPlace, newMoveEvalInfo, type MoveEvalInfo } from './strategyEngineFast';
 import { searchExpectimax, type InnerHoldPolicy } from './strategyEngineExpectimax';
 import { scoreTypeLabel } from './scoringEngine';
-import { recommendMoveV2 } from './strategyEngineV2Live';
+import { recommendMoveV2, type PrecomputedSearch } from './strategyEngineV2Live';
 import type { ValueModelData } from './valueModel';
 import type { SearchConfig } from './strategyEngineV2';
 
@@ -58,6 +58,8 @@ export interface RecommendOptions {
   readonly innerHolds?: InnerHoldPolicy;
   /** engine 'v2': override the live search configuration (tests / analysis). */
   readonly search?: SearchConfig;
+  /** engine 'v2': root values pre-searched in the background for exactly this state and card. */
+  readonly precomputed?: PrecomputedSearch | null;
 }
 
 const now: () => number =
@@ -209,6 +211,7 @@ export function recommendMove(state: GameState, incomingCard: Rank, options: Rec
       timeBudgetMs: options.timeBudgetMs,
       engineLabel: options.engineLabel,
       search: options.search,
+      precomputed: options.precomputed,
     });
   }
   const t0 = now();

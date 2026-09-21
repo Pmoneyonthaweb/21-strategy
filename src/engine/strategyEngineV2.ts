@@ -17,10 +17,11 @@
  *    (simulation, deterministic); the deepest fully completed depth wins.
  */
 import type { StrategyProfile } from '../config/strategyProfiles';
+import { rulesVersion } from '../config/gameRules';
 import { F_BUST, NUM_RANKS } from './columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 import { TranspositionTable } from './transpositionTable';
-import { modelFuture, stateValue, type ValueModel } from './valueModel';
+import { LEAF, modelFuture, modelFutureAndHazard, stateValue, type ValueModel } from './valueModel';
 import { computeChainStats } from './chainReadiness';
 import { endgameSolverFor, type EndgameSolver, type NextCardPlan } from './endgameSolver';
 
@@ -83,6 +84,42 @@ export interface SearchConfig {
    * that moment) and any STAY while an empty lane exists. Only when a STAY does not reset the streak.
    */
   readonly pruneDominatedStays?: boolean;
+  /**
+   * PERSISTENT TABLE (phase 5): keep the transposition table between the searches of one game instead of
+   * clearing it for every decision. Entries hold expected FUTURE points of a chance node for a given
+   * remaining depth, so they stay valid for later decisions and for the pre-searches of the other ranks
+   * that could come next (background pondering) – those trees overlap heavily. Requires relative values
+   * (absolute values depend on the banked score, which the key does not contain). The key then also
+   * carries whether the node's reply ply searches every STAY or only forced ones (`innerHoldsMaxPly`):
+   * within one decision that follows from depth and extensions, across decisions it does not.
+   * The table is cleared whenever the number of cards remaining goes UP (new game, undo).
+   */
+  readonly persistentTable?: boolean;
+  /**
+   * SIMULATION MODEL OF BACKGROUND PONDERING (phase 5). Live, the next decision is pre-searched in a worker
+   * while the player places the current card; `nodeBudget` is then the budget of that pre-search. A player
+   * who is faster than the worker gets no pre-search for that card ("miss") and the engine searches
+   * synchronously with the ordinary live budget. `missRate` of the decisions – chosen by a deterministic
+   * hash of the position, so runs stay reproducible and paired – are searched with `syncNodeBudget`
+   * (× `syncTacticalFactor` in tactical positions) instead.
+   */
+  readonly ponderModel?: { readonly missRate: number; readonly syncNodeBudget: number; readonly syncTacticalFactor: number };
+  /**
+   * SAFETY FIRST (phase 6). The search maximises  E[final score] − bustPenalty × E[further busts]:
+   *   · every bust inside the tree (and inside the exact endgame solver) costs `bustPenalty` points on top of its
+   *     real consequences (lost life, lost Perfect bonus, game over on the third);
+   *   · with `safetyLeaf`, every search leaf is charged bustPenalty × (1 − P(no further bust)), estimated by the
+   *     calibrated model of perfectModel.ts;
+   *   · with `safetyFilter`, a root move that busts immediately is never chosen while a non-busting play or
+   *     STAY-then-play exists, and near-ties (within `tieEpsilon` points) prefer keeping the STAY, then the board
+   *     that leaves more ranks a safe landing.
+   * A large bustPenalty makes the order lexicographic in practice (a 1 % difference in bust risk outweighs any
+   * score difference below bustPenalty / 100 points). Undefined / 0 = the phase-4 objective (pure expected score).
+   */
+  readonly bustPenalty?: number;
+  readonly safetyLeaf?: boolean;
+  readonly safetyFilter?: boolean;
+  readonly tieEpsilon?: number;
 }
 
 export interface EndgameConfig {
@@ -167,6 +204,71 @@ export const DEFAULT_SIM_SEARCH: SearchConfig = {
   endgame: { maxCards: 10, maxExpanded: 40_000, ponderExpanded: 2_000_000 },
 };
 
+/**
+ * PHASE 5 research: depth caps for searches that get more nodes than the input path can afford (with 32,000
+ * nodes the phase-3 caps of 3 / 4 / 5 plies bind in a noticeable share of mid-game decisions).
+ */
+export const DEEP_DEPTH_SCHEDULE: SearchConfig['depthSchedule'] = [
+  [10, 99],
+  [16, 7],
+  [24, 6],
+  [52, 5],
+];
+
+/**
+ * SAFETY FIRST (phase 6 research candidate `sf`; production from the phase-6 final test until the switch to
+ * NO_AVOIDABLE_BUST): the objective E[final score] − 3,000 × E[further busts] (in the tree, at the leaves via the
+ * calibrated bust-risk model, and in the exact endgame), never an avoidable immediate bust, near-ties to the
+ * STAY-keeping / more flexible move. On the 1,000 final decks: fewest busts (0.245/game, 81.0 % Perfect) but the
+ * lowest scores (8,645, ≥ 9,000 in 41.8 %). Not shipped.
+ */
+export const SAFETY_FIRST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' | 'safetyFilter' | 'tieEpsilon'> = {
+  bustPenalty: 3_000,
+  safetyLeaf: true,
+  safetyFilter: true,
+  tieEpsilon: 1,
+};
+
+/**
+ * NO AVOIDABLE BUST – the production policy (benchmark engine `p4safe`, chosen by the user after the phase-6 final
+ * test: "the best engine that doesn't bust"). The phase-4 search and objective (expected final score, corrected
+ * rewards) with one hard rule: a move that busts immediately is never chosen while a non-busting action (another
+ * lane, or a STAY) exists. Near-ties (ε = 1 point) go to the STAY-keeping / more flexible move. Of the policies that
+ * never make an avoidable bust it scored best on the 1,000 final decks (sim-results/safe1000/REPORT.md, section 10).
+ */
+export const NO_AVOIDABLE_BUST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' | 'safetyFilter' | 'tieEpsilon'> = {
+  bustPenalty: 0,
+  safetyLeaf: false,
+  safetyFilter: true,
+  tieEpsilon: 1,
+};
+
+/**
+ * BACKGROUND PRE-SEARCH of the Optimal engine. While the player places a card, the next decision is pre-searched in
+ * a Web Worker for every rank that can arrive (most copies first), with EXACTLY the configuration that was evaluated
+ * as benchmark engine `p4safe` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) with the
+ * no-avoidable-bust rule. The exact endgame (≤ 10 cards) is pre-solved on the main thread.
+ */
+export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...NO_AVOIDABLE_BUST, endgame: undefined };
+
+/** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical) with the same rule. */
+export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH, ...NO_AVOIDABLE_BUST };
+
+/**
+ * PHASE 5 research candidate (NOT shipped): a 4 × larger pre-search budget with a persistent table and deeper
+ * depth caps. +8 points/game (not significant) over the phase-4 engine on 2,000 VALIDATION decks – not worth
+ * 4 × the background computation. Benchmark engine `p5` (scripts/engines.ts).
+ */
+export const RESEARCH_DEEP_PONDER_SEARCH: SearchConfig = {
+  ...DEFAULT_LIVE_SEARCH,
+  persistentTable: true,
+  ttSizeLog2: 20,
+  depthSchedule: DEEP_DEPTH_SCHEDULE,
+  tacticalBudgetFactor: 1,
+  nodeBudget: 32_000,
+  endgame: undefined,
+};
+
 export interface SearchTelemetry {
   depth: number;
   exact: boolean;
@@ -191,6 +293,12 @@ export interface SearchResultV2 {
 }
 
 const ABORT: unique symbol = Symbol('search-abort');
+
+/**
+ * Per-thread counters for benchmarks: decisions the simulation search could not answer with a completed
+ * depth-1 search and answered with the one-ply value instead (`fallbacks`).
+ */
+export const SEARCH_COUNTERS = { fallbacks: 0 };
 const MAX_PLY = 64;
 const POW17: number[] = Array.from({ length: NUM_RANKS }, (_, i) => 17 ** i);
 /**
@@ -214,6 +322,12 @@ export class SearchV2 {
   readonly allHolds: 1 | 3;
   /** Values are future points relative to the banked score (linear objectives only). */
   private readonly relative: boolean;
+  /** The transposition table survives between decisions of one game (see SearchConfig.persistentTable). */
+  private readonly persistent: boolean;
+  /** Safety-first objective (see SearchConfig.bustPenalty); 0 = pure expected score. */
+  readonly bustPenalty: number;
+  private readonly safetyLeaf: boolean;
+  private lastRootCards = -1;
   private readonly endgameSolver: EndgameSolver | null;
   private readonly ponderState: CompactState;
   /** Root-confidence telemetry (lifetime of this searcher): decisions stopped early / given the close-decision boost. */
@@ -236,12 +350,20 @@ export class SearchV2 {
     readonly cr: CompactRules,
     readonly cfg: SearchConfig,
   ) {
-    this.tt = new TranspositionTable(cfg.ttSizeLog2);
+    // values learned under one rule set mean nothing under another (models of phases 2–4 carry no tag and are not checked)
+    const trained = vm.data.rulesVersion;
+    if (trained !== undefined && trained !== rulesVersion(cr.rules)) throw new Error(`Model "${vm.data.name}" was trained under rules ${trained}; these rules are ${rulesVersion(cr.rules)}. Retrain.`);
+    // the persistent key carries ONE bit for the reply-ply STAY policy, which identifies it only for innerHoldsMaxPly ≤ 1
+    if (cfg.persistentTable && cfg.innerHoldsMaxPly > 1) throw new Error('persistentTable supports innerHoldsMaxPly ≤ 1 only');
+    this.tt = new TranspositionTable(cfg.ttSizeLog2, cfg.persistentTable === true);
     this.allHolds = cfg.pruneDominatedStays ? 3 : 1;
     this.holdPolicy = cfg.innerHolds === 'ALL' ? this.allHolds : 2;
     this.relative = cfg.relativeValues !== false && vm.profile.linear;
+    this.persistent = cfg.persistentTable === true && this.relative;
+    this.bustPenalty = this.relative ? (cfg.bustPenalty ?? 0) : 0;
+    this.safetyLeaf = this.bustPenalty > 0 && cfg.safetyLeaf === true;
     // The exact solver works with future points, which only equals the objective when it is linear.
-    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr) : null;
+    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty) : null;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
     this.codeIndex = new Int32Array(1024).fill(-1);
@@ -294,6 +416,9 @@ export class SearchV2 {
     const k1 = deckKey * 2048 + misc;
     let k2 = this.boardKey(s.cols) * 64 + (this.cr.streakActive ? Math.min(s.streak, 63) : 0);
     if (!this.vm.profile.linear) k2 = k2 * 512 + Math.min(511, Math.round(s.score / 50));
+    // persistent table: whether this node's reply ply searches every STAY is part of its identity (k2 has the
+    // headroom: boardKey < 512^4 ≈ 7·10^10; k1 is within 2.3× of 2^53 and cannot take another bit)
+    if (this.persistent) k2 = k2 * 2 + (depth > 0 && ply <= this.cfg.innerHoldsMaxPly ? 1 : 0);
     const cached = this.tt.get(k1, k2);
     if (cached === cached) return cached; // not NaN
     if (depth === 0) {
@@ -301,7 +426,11 @@ export class SearchV2 {
       // cached like any other node – transpositions at the horizon are as common as inside the tree,
       // and the leaf evaluation (features + chain model) is 70 % of the search time.
       this.leafEvals++;
-      const leaf = modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
+      let leaf: number;
+      if (this.safetyLeaf) {
+        modelFutureAndHazard(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
+        leaf = LEAF.value - this.bustPenalty * LEAF.hazard;
+      } else leaf = modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
       this.tt.set(k1, k2, leaf);
       return leaf;
     }
@@ -349,7 +478,7 @@ export class SearchV2 {
     const busts = s.busts;
     const streak = s.streak;
     const score = s.score;
-    const gained = compactApply(s, r, hold, target, this.cr);
+    const gained = compactApply(s, r, hold, target, this.cr) - (STEP.bust ? this.bustPenalty : 0);
     let v: number;
     if (STEP.gameOver) {
       v = this.relative ? 0 : this.vm.profile.utility(s.score);
@@ -377,7 +506,9 @@ export class SearchV2 {
    */
   search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs): SearchResultV2 {
     const t0 = now();
-    this.tt.clear();
+    if (!this.persistent || root.n > this.lastRootCards) this.tt.clear();
+    else this.tt.resetStats();
+    this.lastRootCards = root.n;
     this.nodes = 0;
     this.chanceNodes = 0;
     this.decisionNodes = 0;
@@ -551,17 +682,84 @@ export class SearchV2 {
     return s.n > 0 && stuck / s.n >= 0.15;
   }
 
+  /**
+   * The root moves for card `r`: every distinct legal move (without the provably dominated STAYs when configured),
+   * and – with `safetyFilter` – without the moves that bust immediately whenever a non-busting play or
+   * STAY-then-play exists. Every entry point (simulation, live recommendation, background pre-search, endgame plan)
+   * uses this one enumeration, so a pre-searched move list always matches the live one.
+   */
+  rootMoveList(s: CompactState, r: number, out: Int32Array): number {
+    const k = enumerateMoves(s, r, this.allHolds, this.cr, out);
+    if (!this.cfg.safetyFilter) return k;
+    const T = this.cr.table;
+    let safe = 0;
+    for (let i = 0; i < k; i++) {
+      const m = out[i]!;
+      const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
+      if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) safe++;
+    }
+    if (safe === 0 || safe === k) return k; // every move busts (locally unavoidable) – or none does
+    let j = 0;
+    for (let i = 0; i < k; i++) {
+      const m = out[i]!;
+      const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
+      if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) out[j++] = m;
+    }
+    return j;
+  }
+
+  /**
+   * Index of the best move. Plain argmax (first wins ties) – or, with `safetyFilter`, near-ties within
+   * `tieEpsilon` points are broken in favour of keeping the STAY, then of the board after the move on which more of
+   * the remaining cards have a safe landing.
+   */
+  pickBest(s: CompactState, r: number, moves: ArrayLike<number>, values: ArrayLike<number>): number {
+    let best = 0;
+    for (let i = 1; i < moves.length; i++) if (values[i]! > values[best]!) best = i;
+    if (!this.cfg.safetyFilter) return best;
+    const eps = this.cfg.tieEpsilon ?? 1;
+    let pick = best;
+    let pickKey = this.tieKey(s, r, moves[best]!);
+    for (let i = 0; i < moves.length; i++) {
+      if (i === best || values[best]! - values[i]! > eps) continue;
+      const key = this.tieKey(s, r, moves[i]!);
+      if (key > pickKey) {
+        pick = i;
+        pickKey = key;
+      }
+    }
+    return pick;
+  }
+
+  /** Tie-break key: keeps the STAY (×1000), then the number of remaining cards with a safe landing after the move. */
+  private tieKey(s: CompactState, r: number, m: number): number {
+    const T = this.cr.table;
+    const hold = moveHold(m);
+    const target = moveTarget(m);
+    const w = this.work;
+    copyCompact(s, w);
+    compactApply(w, r, hold, target, this.cr);
+    let safeCards = 0;
+    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+      const k = w.deck[r2]!;
+      if (k === 0) continue;
+      for (let c = 0; c < w.cols.length; c++) {
+        if (!(T.flags[w.cols[c]! * NUM_RANKS + r2]! & F_BUST)) {
+          safeCards += k;
+          break;
+        }
+      }
+    }
+    return (hold >= 0 ? 0 : 1000) + safeCards;
+  }
+
   /** Deterministic best move for simulations (node budget, no clock). Ties keep enumeration order. */
   chooseForSimulation(s: CompactState, r: number): number {
-    const k = enumerateMoves(s, r, this.allHolds, this.cr, this.rootMoves);
+    const k = this.rootMoveList(s, r, this.rootMoves);
     if (k === 1) return this.ponder(s, r, this.rootMoves[0]!);
     const moves = this.rootMoves.subarray(0, k);
     const exact = this.solveEndgame(s, r, moves, Infinity);
-    if (exact) {
-      let bi = 0;
-      for (let i = 1; i < k; i++) if (exact[i]! > exact[bi]!) bi = i;
-      return this.ponder(s, r, moves[bi]!);
-    }
+    if (exact) return this.ponder(s, r, moves[this.pickBest(s, r, moves, exact)]!);
     return this.ponder(s, r, this.chooseBySearch(s, r, moves, k));
   }
 
@@ -600,7 +798,7 @@ export class SearchV2 {
   endgamePlan(s: CompactState, deadlineMs: number): NextCardPlan[] | null {
     const eg = this.cfg.endgame;
     if (!eg || !this.endgameSolver || s.n > eg.maxCards || s.n <= 0) return null;
-    return this.endgameSolver.planNextCard(s, (st, r, out) => enumerateMoves(st, r, this.allHolds, this.cr, out), deadlineMs);
+    return this.endgameSolver.planNextCard(s, (st, r, out) => this.rootMoveList(st, r, out), deadlineMs);
   }
 
   /** Simulated "thinking between cards": pre-solve the position after move `m` (returns `m`). */
@@ -614,9 +812,28 @@ export class SearchV2 {
     return m;
   }
 
+  /** Deterministic pseudo-random number in [0, 1) from the position (ponder-miss model). */
+  private positionHash(s: CompactState, r: number): number {
+    let h = (0x811c9dc5 ^ r) >>> 0;
+    for (let c = 0; c < s.cols.length; c++) h = Math.imul(h ^ s.cols[c]!, 0x01000193) >>> 0;
+    for (let i = 0; i < NUM_RANKS; i++) h = Math.imul(h ^ s.deck[i]!, 0x01000193) >>> 0;
+    h = Math.imul(h ^ (s.streak * 31 + s.holds * 7 + s.busts), 0x01000193) >>> 0;
+    h ^= h >>> 15;
+    h = Math.imul(h, 0x2c1b3c6d) >>> 0;
+    h ^= h >>> 12;
+    return (h >>> 0) / 4294967296;
+  }
+
   private chooseBySearch(s: CompactState, r: number, moves: Int32Array, k: number): number {
-    const res = this.search(s, r, moves, Infinity, this.cfg.nodeBudget);
+    const pm = this.cfg.ponderModel;
+    const missed = pm !== undefined && pm.missRate > 0 && this.positionHash(s, r) < pm.missRate;
+    // search() multiplies the budget by cfg.tacticalBudgetFactor in tactical positions itself – apply the
+    // synchronous factor only where the configuration does not already do so
+    const syncFactor = missed && this.cfg.tacticalBudgetFactor === 1 && this.isTactical(s) ? pm!.syncTacticalFactor : 1;
+    const budget = missed ? pm!.syncNodeBudget * syncFactor : this.cfg.nodeBudget;
+    const res = this.search(s, r, moves, Infinity, budget);
     if (res.telemetry.depth === 0) {
+      SEARCH_COUNTERS.fallbacks++;
       // Budget too small even for depth 1: fall back to the one-ply value greedy.
       let best = 0;
       let bestV = -Infinity;
@@ -629,9 +846,7 @@ export class SearchV2 {
       }
       return moves[best]!;
     }
-    let best = 0;
-    for (let i = 1; i < k; i++) if (res.values[i]! > res.values[best]!) best = i;
-    return moves[best]!;
+    return moves[this.pickBest(s, r, moves, res.values)]!;
   }
 
   private oneStep(s: CompactState, r: number, m: number): number {
@@ -645,7 +860,14 @@ export class SearchV2 {
     const streak = s.streak;
     const score = s.score;
     compactApply(s, r, hold, target, this.cr);
-    const v = stateValue(this.vm, s, this.cr, STEP.gameOver);
+    let v = stateValue(this.vm, s, this.cr, STEP.gameOver);
+    if (this.bustPenalty > 0) {
+      if (STEP.bust) v -= this.bustPenalty;
+      if (this.safetyLeaf && !STEP.gameOver && s.n > 0) {
+        modelFutureAndHazard(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
+        v -= this.bustPenalty * LEAF.hazard;
+      }
+    }
     if (hold >= 0) s.cols[hold] = savedHold;
     s.cols[target] = savedTarget;
     s.holds = holds;

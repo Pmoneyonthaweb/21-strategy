@@ -1,7 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import type { GameState, Recommendation } from '../types/game';
 import { gameStore, type PerfStats } from '../hooks/gameStore';
-import { settingsStore } from '../hooks/settingsStore';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { encodeMove } from '../engine/compactGame';
 import { rankLabel } from '../engine/cards';
@@ -35,9 +34,10 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
   const runDeep = () => {
     if (!rec || !stateBefore) return;
     const moves = rec.alternatives.map((a) => (a.move.type === 'HOLD_AND_PLAY' ? encodeMove(a.move.holdColumn, a.move.column) : encodeMove(-1, a.move.column)));
-    const weights = settingsStore.get().customWeights ?? STRATEGY_WEIGHTS;
     setDeep({ status: 'running' });
-    const h = runRollout(stateBefore, rec.incomingCard, moves, 4000, weights, 'fast');
+    // Developer cross-check, NOT the production engine: each move is played out 4,000 times by the
+    // V1 fast heuristic (built-in tuned weights). It measures how the move fares under V1 play.
+    const h = runRollout(stateBefore, rec.incomingCard, moves, 4000, STRATEGY_WEIGHTS, 'fast');
     handle.current = h;
     h.promise.then(
       (results) => setDeep({ status: 'done', results }),
@@ -53,6 +53,16 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
         <span>
           Decision: <b>{perf.lastMs.toFixed(2)}ms</b> · avg {perf.avgMs.toFixed(2)} · worst {perf.worstMs.toFixed(2)} · frame {perf.lastFrameMs.toFixed(1)}ms · n={perf.count}
           {perf.fellBackCount > 0 && ` · fallbacks ${perf.fellBackCount}`}
+          {perf.engineErrors > 0 && ` · ENGINE ERRORS ${perf.engineErrors}`}
+          {` · pre-searched ${perf.ponderHits}/${perf.count}`}
+          {(() => {
+            const ps = gameStore.ponder.stats();
+            return ps.available
+              ? ` (worker: ${ps.results} results · last depth ${ps.lastDepth} · ${ps.completed ? `${Math.round(ps.totalPositionMs / ps.completed)} ms avg / ${Math.round(ps.maxPositionMs)} ms max per position` : 'running'})`
+              : ps.errors > 0
+                ? ' (worker OFF after an error)'
+                : ' (worker not started)';
+          })()}
         </span>
         <button type="button" onClick={() => gameStore.resetPerf()}>
           reset
@@ -67,7 +77,7 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
         <>
           <div className="debug__meta">
             Card <b>{rankLabel(rec.incomingCard)}</b> · engine <b>{rec.search ? rec.search.engineLabel : rec.engine}</b>
-            {rec.engine === 'expectimax' && ` (depth ${rec.depth}${rec.fellBack ? ', fell back to fast' : ''})`} · confidence{' '}
+            {rec.fellBack && (rec.search ? ' (search did not finish depth 1 – one-ply values)' : ' (engine error – built-in fast fallback answered)')} · confidence{' '}
             {(rec.confidence * 100).toFixed(0)}%
             {rec.search && (
               <span className="debug__search">
@@ -77,14 +87,21 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
                 <b>{(rec.search.ttHitRate * 100).toFixed(0)}%</b> · leaf evals {rec.search.leafEvals.toLocaleString('en-US')} · time{' '}
                 <b>{rec.search.timeMs.toFixed(1)}ms</b>
                 {rec.search.timedOut ? ' (budget limit)' : ''}
+                {rec.search.source ? ` · source ${rec.search.source}` : ''}
                 {rec.search.tactical ? ' · tactical' : ''}
                 {rec.search.extensions > 0 ? ` · ${rec.search.extensions} chain extensions` : ''} ·{' '}
                 {rec.search.valueUnits === 'score' ? 'expected final score' : 'expected utility'}{' '}
                 <b>{f0(rec.value)}</b> (est.)
               </span>
             )}
-            <button type="button" className="debug__deep" disabled={deep.status === 'running' || !stateBefore} onClick={runDeep}>
-              {deep.status === 'running' ? 'Simulating 4,000 × each…' : 'Deep check (Monte Carlo)'}
+            <button
+              type="button"
+              className="debug__deep"
+              disabled={deep.status === 'running' || !stateBefore}
+              title="Plays every move out 4,000 times with the V1 fast heuristic (research baseline) – not with the Optimal engine"
+              onClick={runDeep}
+            >
+              {deep.status === 'running' ? 'Simulating 4,000 × each (V1 rollouts)…' : 'V1 Monte-Carlo deep check'}
             </button>
           </div>
           <table className="debug__table">
@@ -94,8 +111,8 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
                 <th>{rec.search ? (rec.search.valueUnits === 'score' ? 'EV final (est.)' : 'EU (est.)') : 'Eval'}</th>
                 <th>Δ</th>
                 <th>Now</th>
-                {deep.status === 'done' && <th>MC mean</th>}
-                {deep.status === 'done' && <th>MC perfect</th>}
+                {deep.status === 'done' && <th>V1 MC mean</th>}
+                {deep.status === 'done' && <th>V1 MC perfect</th>}
               </tr>
             </thead>
             <tbody>

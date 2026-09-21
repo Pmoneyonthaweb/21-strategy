@@ -44,6 +44,13 @@ function fakeGame(score: number): GameResult {
     bonusByType: [0, 0, 0, 0],
     isolatedByType: [0, 0, 0, 0],
     holdCardsRemainingSum: 0,
+    avoidableBusts: 0,
+    unavoidableBusts: 0,
+    firstBustCard: 0,
+    decisionUs: 0,
+    maxDecisionUs: 0,
+    fallbacks: 0,
+    failed: false,
   };
 }
 

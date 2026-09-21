@@ -179,9 +179,10 @@ describe('endgame mechanics', () => {
   it('a chain through the 4th consecutive score pays what the configured hypothesis says (no engine change needed)', () => {
     // Four lanes of 11 and four 10s left: every remaining card scores. 400×4 + 250 + 500 + (4th bonus) + Perfect.
     const expectations: [GameRules, number][] = [
-      [GAME_RULES, 1600 + 250 + 500 + 500 + 1000],
-      [withRules({ streakBeyondTable: 'ZERO' }), 1600 + 250 + 500 + 0 + 1000],
-      [withRules({ streakBeyondTable: 'RESTART' }), 1600 + 250 + 500 + 0 + 1000],
+      [GAME_RULES, 1600 + 250 + 500 + 1000 + 1000], // observed: the 4th consecutive clear pays +1,000
+      [withRules({ streakBonusTable: [0, 250, 500], streakBeyondTable: 'REPEAT_LAST' }), 1600 + 250 + 500 + 500 + 1000], // the old phase-3–5 belief
+      [withRules({ streakBonusTable: [0, 250, 500], streakBeyondTable: 'ZERO' }), 1600 + 250 + 500 + 0 + 1000],
+      [withRules({ streakBonusTable: [0, 250, 500], streakBeyondTable: 'RESTART' }), 1600 + 250 + 500 + 0 + 1000],
       [withRules({ streakBonusTable: [0, 250, 500, 750] }), 1600 + 250 + 500 + 750 + 1000],
     ];
     for (const [rules, total] of expectations) {

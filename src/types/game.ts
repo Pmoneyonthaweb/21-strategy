@@ -186,6 +186,12 @@ export interface SearchInfo {
   readonly tactical: boolean;
   /** 'score' = values are expected final scores; 'utility' = profile utility units. */
   readonly valueUnits: 'score' | 'utility';
+  /**
+   * Where the values came from: 'ponder' = pre-searched in the background while the previous card was
+   * being placed (larger budget, no waiting), 'search' = searched when the card was entered,
+   * 'endgame' = exact solver, 'instant' = one-ply values only (the search did not finish depth 1).
+   */
+  readonly source?: 'ponder' | 'search' | 'endgame' | 'instant';
 }
 
 /** Exact endgame plan: what to do with each card that can still come next (debug / replay view). */

@@ -1,0 +1,125 @@
+{
+ "name": "optimal-net-v1",
+ "base": "optimal-lin-v1",
+ "sizes": [
+  151,
+  16,
+  1
+ ],
+ "outScale": 777.7,
+ "rows": {
+  "train": 375157,
+  "holdout": 41715
+ },
+ "holdout": [
+  {
+   "cards": "1-6",
+   "rows": 6254,
+   "baseRmse": 260.3405455445572,
+   "netRmse": 225.8936070446199,
+   "baseBias": 5.442282254665585,
+   "netBias": -2.4597321624691117,
+   "exactRows": 6254,
+   "exactBaseRmse": 260.3405455445572,
+   "exactNetRmse": 225.8936070446199
+  },
+  {
+   "cards": "7-10",
+   "rows": 4098,
+   "baseRmse": 322.3085206800415,
+   "netRmse": 274.69546762707927,
+   "baseBias": -1.3384574156612696,
+   "netBias": 2.435657157208073,
+   "exactRows": 4010,
+   "exactBaseRmse": 319.68607851997723,
+   "exactNetRmse": 271.59519983308655
+  },
+  {
+   "cards": "11-16",
+   "rows": 5784,
+   "baseRmse": 543.6185946746865,
+   "netRmse": 519.2077245674067,
+   "baseBias": 3.4364732713290436,
+   "netBias": 7.136085878511184,
+   "exactRows": 0,
+   "exactBaseRmse": null,
+   "exactNetRmse": null
+  },
+  {
+   "cards": "17-24",
+   "rows": 7130,
+   "baseRmse": 707.8224515873618,
+   "netRmse": 692.9216390388071,
+   "baseBias": 6.927779487941576,
+   "netBias": 24.61279021361948,
+   "exactRows": 0,
+   "exactBaseRmse": null,
+   "exactNetRmse": null
+  },
+  {
+   "cards": "25-36",
+   "rows": 9308,
+   "baseRmse": 892.4350989984246,
+   "netRmse": 889.98731489822,
+   "baseBias": -4.6696136304120115,
+   "netBias": 25.670267789679098,
+   "exactRows": 0,
+   "exactBaseRmse": null,
+   "exactNetRmse": null
+  },
+  {
+   "cards": "37-51",
+   "rows": 9141,
+   "baseRmse": 1103.403439991684,
+   "netRmse": 1102.4538395380719,
+   "baseBias": -18.305869449373017,
+   "netBias": 27.741817657737073,
+   "exactRows": 0,
+   "exactBaseRmse": null,
+   "exactNetRmse": null
+  }
+ ],
+ "overallHoldoutRmse": 637.8471219908344,
+ "epochs": 18,
+ "minutes": 1.3944432979166665,
+ "options": {
+  "hidden": [
+   16
+  ],
+  "epochs": 20,
+  "lr": 0.002,
+  "weightDecay": 0.00002,
+  "huberPts": 1500,
+  "seed": 1,
+  "exactWeight": 3,
+  "minCards": 1
+ },
+ "data": [
+  {
+   "dir": "training-data/gen1",
+   "generatedAt": "2026-09-21T17:15:14.157Z",
+   "note": "generation stopped by the operator after 21 complete shards (500 games each) to free the CPU for paired benchmarks; incomplete shards were never written",
+   "engine": "p4",
+   "rulesVersion": "rfa8610c3",
+   "layout": "f103+lanes4x12-v1",
+   "rowSize": 157,
+   "inputs": 151,
+   "columns": {
+    "y": 151,
+    "exact": 152,
+    "n": 153,
+    "game": 154,
+    "flags": 155,
+    "banked": 156
+   },
+   "seed": 95322518,
+   "set": "TRAIN",
+   "games": 10500,
+   "exploreShare": 0.5,
+   "bustShare": 0.25,
+   "exactCards": 10,
+   "rows": 416872,
+   "exactRows": 102555
+  }
+ ]
+}

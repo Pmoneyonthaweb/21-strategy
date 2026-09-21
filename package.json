@@ -14,7 +14,8 @@
     "bench": "tsx scripts/bench.ts",
     "sim": "tsx scripts/simulate.ts",
     "tune": "tsx scripts/tune.ts",
-    "train": "tsx scripts/train.ts"
+    "train": "tsx scripts/train.ts",
+    "latency": "tsx scripts/liveLatency.ts --engine optimal --games 30 --ponder"
   },
   "dependencies": {
     "react": "^19.3.0",
