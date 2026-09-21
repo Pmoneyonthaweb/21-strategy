@@ -1,3 +1,9 @@
+/**
+ * DEVELOPMENT TOOLING (menu entry only behind the developer toggle). Everything here runs the V1
+ * engines – the hand-tuned heuristic and its expectimax – as a RESEARCH BASELINE: weights can be
+ * tuned and compared among themselves, but nothing in this view feeds live play, and nothing here
+ * measures the production "Optimal" engine (that is done by scripts/ on paired TEST decks).
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { ActionRecord } from '../types/game';
 import { STREAK_RULES, type StackingMode, type StreakRuleId } from '../config/gameRules';
@@ -8,7 +14,7 @@ import { createRng } from '../engine/cards';
 import { mutateWeights } from '../engine/tuning';
 import { runPooledSimulation, runWorkerBenchmark, defaultPoolSize, type RunHandle } from '../workers/workerPool';
 import type { RuleOverrides } from '../workers/protocol';
-import { settingsStore, useSettings } from '../hooks/settingsStore';
+import { MAX_DECISION_TIME_MS } from '../engine/strategyEngine';
 import { ReplayView } from './ReplayView';
 
 interface Strategy {
@@ -25,10 +31,14 @@ interface ResultRow {
 }
 
 type PolicyChoice = 'fast' | 'exp1' | 'exp2' | 'greedy' | 'random';
+/** The V1 expectimax configuration of the one-game auto-play and the latency benchmark. */
+const V1_DEPTH = 2;
+const V1_BUDGET_MS = MAX_DECISION_TIME_MS;
+
 const POLICY: Record<PolicyChoice, { policy: PolicyId; depth: number; label: string; gamesPerSecPerThread: number }> = {
   fast: { policy: 'fast', depth: 0, label: 'Fast heuristic', gamesPerSecPerThread: 1800 },
   exp1: { policy: 'expectimax', depth: 1, label: 'Expectimax depth 1', gamesPerSecPerThread: 120 },
-  exp2: { policy: 'expectimax-live', depth: 2, label: 'Expectimax depth 2 (live search)', gamesPerSecPerThread: 9 },
+  exp2: { policy: 'expectimax-live', depth: 2, label: 'Expectimax depth 2 (time-capped search)', gamesPerSecPerThread: 9 },
   greedy: { policy: 'greedy', depth: 0, label: 'Naive: closest to 21', gamesPerSecPerThread: 3000 },
   random: { policy: 'random', depth: 0, label: 'Random plays', gamesPerSecPerThread: 3000 },
 };
@@ -162,7 +172,6 @@ function LatencyTable({ rows }: { rows: readonly { name: string; s: LatencySumma
 }
 
 export function SimulationLab({ onBack }: { onBack: () => void }) {
-  const settings = useSettings();
   const [strategies, setStrategies] = useState<Strategy[]>(loadStrategies);
   const [games, setGames] = useState(10_000);
   const [policy, setPolicy] = useState<PolicyChoice>('fast');
@@ -188,7 +197,10 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
   const pc = POLICY[policy];
   const threads = defaultPoolSize();
   const etaSec = games / (pc.gamesPerSecPerThread * threads);
-  const liveWeights = settings.customWeights ?? STRATEGY_WEIGHTS;
+  /** V1 weights of the single-run tools: the first selected strategy, else the built-in tuned defaults. */
+  const baseline = strategies.find((st) => selected.includes(st.id)) ?? strategies[0];
+  const baselineWeights = baseline?.weights ?? STRATEGY_WEIGHTS;
+  const baselineName = baseline?.name ?? 'Tuned defaults';
 
   /** Run `n` games with `weights` on the decks of `s` (same seed ⇒ same decks for every strategy). */
   async function simulate(weights: StrategyWeights, n = games, s = seed): Promise<SimStats> {
@@ -218,9 +230,9 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
 
   const runOne = () =>
     guarded('Monte Carlo', async () => {
-      const stats = await simulate(liveWeights);
-      const weightsLabel = policy === 'fast' || policy.startsWith('exp') ? (settings.customWeights ? ' · live custom' : ' · tuned') : '';
-      setResults([{ name: `${pc.label}${weightsLabel}`, stats }]);
+      const stats = await simulate(baselineWeights);
+      const weightsLabel = policy === 'fast' || policy.startsWith('exp') ? ` · ${baselineName}` : '';
+      setResults([{ name: `V1 ${pc.label}${weightsLabel}`, stats }]);
     });
 
   const compare = () =>
@@ -292,29 +304,29 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
   const autoPlay = () => {
     const t0 = performance.now();
     const res = playFullGame(seed, {
-      engine: settings.engine,
-      maxDepth: settings.maxDepth,
-      timeBudgetMs: settings.timeBudgetMs,
-      weights: liveWeights,
+      engine: 'expectimax',
+      maxDepth: V1_DEPTH,
+      timeBudgetMs: V1_BUDGET_MS,
+      weights: baselineWeights,
     });
     const g = res.final;
     const ms = performance.now() - t0;
     setAutoGame({
       history: g.actionHistory,
-      title: `Auto game #${seed}: ${f0(g.currentScore)} pts · busts ${g.bustsUsed} · holds ${g.holdsUsed} · 21s ${g.tally.twentyOnes} · five-card ${g.tally.fiveCards} · five-card 21 ${g.tally.fiveCard21s} · three-7s ${g.tally.threeSevens} · ${ms.toFixed(0)}ms`,
+      title: `V1 baseline auto game #${seed}: ${f0(g.currentScore)} pts · busts ${g.bustsUsed} · holds ${g.holdsUsed} · 21s ${g.tally.twentyOnes} · five-card ${g.tally.fiveCards} · five-card 21 ${g.tally.fiveCard21s} · three-7s ${g.tally.threeSevens} · ${ms.toFixed(0)}ms`,
     });
   };
 
   const benchmark = () =>
     guarded('Benchmark', async () => {
       // Both halves run in a worker: the Lab stays responsive and Cancel works throughout.
-      const h0 = runWorkerBenchmark({ decisions: 10_000, seed, engine: 'fast', depth: 0, budgetMs: settings.timeBudgetMs, weights: liveWeights });
+      const h0 = runWorkerBenchmark({ decisions: 10_000, seed, engine: 'fast', depth: 0, budgetMs: V1_BUDGET_MS, weights: baselineWeights });
       handle.current = h0 as RunHandle<unknown>;
-      const rows = [{ name: 'Fast (worker, 10,000)', s: summarizeLatency(await h0.promise) }];
+      const rows = [{ name: 'V1 Fast (worker, 10,000)', s: summarizeLatency(await h0.promise) }];
       setLatency([...rows]);
-      const h1 = runWorkerBenchmark({ decisions: 2000, seed, engine: 'expectimax', depth: settings.maxDepth, budgetMs: settings.timeBudgetMs, weights: liveWeights });
+      const h1 = runWorkerBenchmark({ decisions: 2000, seed, engine: 'expectimax', depth: V1_DEPTH, budgetMs: V1_BUDGET_MS, weights: baselineWeights });
       handle.current = h1 as RunHandle<unknown>;
-      rows.push({ name: `Expectimax d${settings.maxDepth}, ${settings.timeBudgetMs}ms cap (worker, 2,000)`, s: summarizeLatency(await h1.promise) });
+      rows.push({ name: `V1 Expectimax d${V1_DEPTH}, ${V1_BUDGET_MS}ms cap (worker, 2,000)`, s: summarizeLatency(await h1.promise) });
       setLatency([...rows]);
     });
 
@@ -330,12 +342,16 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
         </button>
         <h2>Simulation Lab</h2>
         <span className="lab__sub">
-          Runs in {threads} Web Worker{threads === 1 ? '' : 's'} · the game screen never waits for this
+          Developer tooling · V1 research baseline · runs in {threads} Web Worker{threads === 1 ? '' : 's'} · the game screen never waits for this
         </span>
       </div>
+      <p className="lab__hint">
+        Everything in this view runs the V1 research baseline (hand-tuned heuristic / expectimax), not the Optimal engine the game screen plays with. Weights tuned here are compared among
+        themselves only – they never feed live play.
+      </p>
 
       <section className="lab__card">
-        <h3>Monte Carlo</h3>
+        <h3>Monte Carlo · V1 research baseline</h3>
         <div className="lab__form">
           <label>
             Games
@@ -385,7 +401,7 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
         </p>
         <div className="lab__actions">
           <button type="button" className="btn btn--primary" disabled={!!running} onClick={runOne}>
-            Run {f0(games)} games (live weights)
+            Run {f0(games)} games (V1 · {baselineName})
           </button>
           {running && (
             <button type="button" className="btn" onClick={cancel}>
@@ -406,8 +422,10 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
       </section>
 
       <section className="lab__card">
-        <h3>Strategy tuner</h3>
-        <p className="lab__hint">Select strategies to compare on the same decks. No single metric decides – read the whole table.</p>
+        <h3>V1 weight tuner</h3>
+        <p className="lab__hint">
+          Select V1 weight sets to compare on the same decks. No single metric decides – read the whole table. The first selected set is also the one the single-run tools in this view use.
+        </p>
         <ul className="lab__strategies">
           {strategies.map((s) => (
             <li key={s.id}>
@@ -422,9 +440,6 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
               <span className="lab__sactions">
                 <button type="button" className="btn btn--sm" onClick={() => download(`${s.name.replace(/\W+/g, '-').toLowerCase()}.json`, s.weights)}>
                   Export
-                </button>
-                <button type="button" className="btn btn--sm" onClick={() => settingsStore.set({ customWeights: cloneWeights(s.weights), customWeightsName: s.name })}>
-                  Use live
                 </button>
                 {!s.builtIn && (
                   <button type="button" className="btn btn--sm" onClick={() => setStrategies((l) => l.filter((x) => x.id !== s.id))}>
@@ -469,8 +484,10 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
       </section>
 
       <section className="lab__card">
-        <h3>Auto-simulation (one full game)</h3>
-        <p className="lab__hint">The computer plays deck #{seed} with the live engine settings through the real game engine, then shows the full move log.</p>
+        <h3>Auto-simulation (one full game · V1 baseline)</h3>
+        <p className="lab__hint">
+          The V1 research baseline (Expectimax depth {V1_DEPTH}, {V1_BUDGET_MS}ms cap, weights: {baselineName}) plays deck #{seed} through the real game engine, then shows the full move log.
+        </p>
         <div className="lab__actions">
           <button type="button" className="btn btn--primary" onClick={autoPlay}>
             Play game #{seed}
@@ -482,8 +499,11 @@ export function SimulationLab({ onBack }: { onBack: () => void }) {
       </section>
 
       <section className="lab__card">
-        <h3>Decision latency benchmark</h3>
-        <p className="lab__hint">Times the exact recommendMove() call the game screen makes, on 10,000 realistic positions (in a worker).</p>
+        <h3>Decision latency benchmark · V1 baseline</h3>
+        <p className="lab__hint">
+          Times recommendMove() of the V1 research baseline (Fast, then Expectimax depth {V1_DEPTH}) on realistic positions, in a worker. The Optimal engine's per-decision latency is shown in
+          the debug panel on the game screen.
+        </p>
         <div className="lab__actions">
           <button type="button" className="btn btn--primary" disabled={!!running} onClick={benchmark}>
             Run benchmark

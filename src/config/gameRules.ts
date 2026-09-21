@@ -120,11 +120,16 @@ export interface GameRules {
   /** The streak formula in force (one of STREAK_RULES). */
   readonly streakFormula: StreakRuleId;
   /**
-   * 'ON_A_ROLL' formula: bonus for the 1st, 2nd, 3rd… consecutive scoring card.
-   * OBSERVED: 1st +0, 2nd "ON A ROLL" +250, 3rd "ON FIRE" +500.
+   * 'ON_A_ROLL' formula: bonus for the 1st, 2nd, 3rd, 4th consecutive scoring card.
+   * OBSERVED: 1st +0, 2nd "ON A ROLL" +250, 3rd "ON FIRE" +500, 4th "CRAZY RUN" +1,000 (the recorded
+   * 11,000-point game, regressions/human/human-11000.json).
    */
   readonly streakBonusTable: readonly number[];
-  /** ASSUMPTION: what the 4th, 5th… consecutive scoring card pays (not yet observed). */
+  /**
+   * What a 5th, 6th… consecutive scoring card would pay. UNREACHABLE under the configured rules: with 4 lanes a
+   * streak cannot exceed 4 (every score empties its lane, one card never scores on an empty lane, a non-scoring
+   * card resets the streak). Kept for rule variants.
+   */
   readonly streakBeyondTable: StreakBeyondTable;
   readonly streak: {
     /** ASSUMPTION: a card that is placed without scoring ends the streak. */
@@ -159,8 +164,10 @@ export const GAME_RULES: GameRules = {
   perfectBonusRequiresNoHolds: false,
 
   streakFormula: 'ON_A_ROLL',
-  streakBonusTable: [0, 250, 500],
-  streakBeyondTable: 'REPEAT_LAST', // ASSUMPTION – confirm what a 4th consecutive score pays
+  // OBSERVED 2026-09-21 in the recorded 11,000 game: 4th consecutive clear = 400 + 1,000 ("CRAZY RUN").
+  // Until then the 4th bonus was ASSUMED to be +500 (phases 3–5 decided and reported with that value).
+  streakBonusTable: [0, 250, 500, 1000],
+  streakBeyondTable: 'REPEAT_LAST', // unreachable (a streak cannot exceed 4 with 4 lanes)
   streak: {
     resetOnNonScoringCard: true,
     resetOnBust: true,
@@ -187,6 +194,33 @@ export function totalDeckSize(rules: GameRules = GAME_RULES): number {
   let n = 0;
   for (const c of rules.deckComposition) n += c;
   return n;
+}
+
+/**
+ * RULES VERSION – a short stable hash of EVERY rule value (scoring, stacking, lives, STAYs, bust
+ * behaviour, streak formula / table / resets, deck). Learned models, training data, benchmark results
+ * and background-search caches are tagged with it: values learned or cached under one rule set are
+ * meaningless under another. Changing any rule changes the hash.
+ */
+const rulesVersionCache = new WeakMap<GameRules, string>();
+export function rulesVersion(rules: GameRules = GAME_RULES): string {
+  const hit = rulesVersionCache.get(rules);
+  if (hit) return hit;
+  const canonical = (v: unknown): string =>
+    Array.isArray(v)
+      ? `[${v.map(canonical).join(',')}]`
+      : v !== null && typeof v === 'object'
+        ? `{${Object.keys(v as Record<string, unknown>)
+            .sort()
+            .map((k) => `${k}:${canonical((v as Record<string, unknown>)[k])}`)
+            .join(',')}}`
+        : String(v);
+  const text = canonical(rules);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  const id = `r${(h >>> 0).toString(16).padStart(8, '0')}`;
+  rulesVersionCache.set(rules, id);
+  return id;
 }
 
 /** The streak formula bound to a rule set (what every engine calls). */
@@ -216,63 +250,95 @@ export function rulesForStreakHypothesis(id: StreakHypothesisId): GameRules {
   return withRules({ streakFormula: 'ON_A_ROLL', ...STREAK_HYPOTHESES[id] });
 }
 
-/** The longest streak whose bonus has actually been OBSERVED in the real game (3rd consecutive score, +500). */
-export const LONGEST_VERIFIED_STREAK = 3;
+/** The longest streak whose bonus has actually been OBSERVED in the real game (4th consecutive score, +1,000 – also the longest possible). */
+export const LONGEST_VERIFIED_STREAK = 4;
+
+/**
+ * The rules the engine BELIEVED in phases 3–5 (4th consecutive clear +500). Only for the frozen baseline policy
+ * `p4frozen`, which must keep deciding exactly as it did; every game is SCORED with GAME_RULES.
+ */
+export const HISTORICAL_PHASE5_RULES: GameRules = withRules({ streakBonusTable: [0, 250, 500] });
 
 /** Display label for the streak bonus a card earned ("ON A ROLL" / "ON FIRE"). */
 export function streakLabel(streakAfter: number): string {
   if (streakAfter === 2) return 'ON A ROLL';
-  if (streakAfter >= 3) return 'ON FIRE';
+  if (streakAfter === 3) return 'ON FIRE';
+  if (streakAfter >= 4) return 'CRAZY RUN';
   return '';
 }
 
 /**
- * Human-readable list of every rule the app had to ASSUME. Shown in Settings
- * and in the developer report. Each one maps to a single field above.
+ * How well each rule is supported (phase-5 audit):
+ *   VERIFIED – stated as a fact of the game in the original specification (card values, lives, STAYs,
+ *              hand values, Perfect bonus);
+ *   OBSERVED – seen in real matches (the 2nd / 3rd streak bonus) – consistent with the two observed
+ *              finals, which does NOT make it unique (other rule sets reconcile them too);
+ *   ASSUMED  – not confirmed; the engine plays as if it were true. Change the setting if it is wrong.
  */
-export const RULE_ASSUMPTIONS: readonly { readonly id: string; readonly text: string; readonly setting: string }[] = [
+export type RuleEvidence = 'VERIFIED' | 'OBSERVED' | 'ASSUMED';
+
+/**
+ * Human-readable list of every rule the app had to ASSUME or could only OBSERVE. Shown in the app
+ * menu and in the README. Each one maps to a single field above.
+ */
+export const RULE_ASSUMPTIONS: readonly { readonly id: string; readonly evidence: RuleEvidence; readonly text: string; readonly setting: string }[] = [
   {
     id: 'streak-formula',
-    text: 'Streak bonus (observed): 2nd consecutive scoring card "ON A ROLL" +250, 3rd "ON FIRE" +500. ASSUMED: the 4th, 5th… consecutive score also pays +500.',
-    setting: 'streakFormula / streakBonusTable / streakBeyondTable',
+    evidence: 'OBSERVED',
+    text: 'Streak bonus: 2nd consecutive clear "ON A ROLL" +250, 3rd "ON FIRE" +500, 4th "CRAZY RUN" +1,000 – all seen in real games (the 4th in the recorded 11,000 game). A 5th cannot happen with 4 lanes.',
+    setting: 'streakFormula / streakBonusTable',
   },
   {
     id: 'streak-definition',
+    evidence: 'ASSUMED',
     text: 'A streak = consecutive cards that each score/clear a column. A non-scoring placement or a bust resets it; a Hold (STAY) does not.',
     setting: 'streak.resetOnNonScoringCard / resetOnBust / resetOnHold',
   },
   {
     id: 'combo-stacking',
-    text: 'Only the highest award applies: 7-7-7 scores 600 (not 600+400) and a five-card 21 scores 1,000 (not 1,000+800+400).',
+    evidence: 'ASSUMED',
+    text: 'Only the highest award applies. OBSERVED for the five-card 21: it paid 1,000 + its streak bonus, not an extra 400 (recorded 11,000 game). ASSUMED for 7-7-7 (600, not 600+400) and for a plain five-card hand.',
     setting: 'stacking.mode (+ per-pair flags for CUSTOM)',
   },
   {
     id: 'soft-21',
-    text: 'A soft 21 (e.g. A+10, A+A+9) counts as 21 and clears the column immediately.',
+    evidence: 'VERIFIED',
+    text: 'A soft 21 (e.g. A+10, A+A+9) counts as 21 and clears the column immediately (Blackjack Ace rule as specified).',
     setting: '(hand evaluator – Blackjack Ace rule as specified)',
   },
   {
     id: 'five-card-clears',
+    evidence: 'ASSUMED',
     text: 'A column clears (and scores) the moment it holds five cards without busting.',
     setting: 'fiveCardCount',
   },
   {
     id: 'bust-clears',
-    text: 'A busted column is emptied and the busting card is discarded with it.',
+    evidence: 'ASSUMED',
+    text: 'A busted column is emptied and the busting card is discarded with it. (About a quarter of simulated games contain a bust, so every average depends on this.)',
     setting: 'bustClearsColumn',
   },
   {
     id: 'hold-scoring',
-    text: 'A Hold scores nothing, costs no life and does not forfeit the perfect-deck bonus.',
+    evidence: 'OBSERVED',
+    text: 'A Hold (STAY) scores nothing, costs no life and does not forfeit the perfect-deck bonus (the recorded 11,000 game used one STAY and was paid the Perfect bonus).',
     setting: 'perfectBonusRequiresNoHolds',
   },
   {
     id: 'end-of-deck',
-    text: 'Cards still sitting in columns when the deck runs out score nothing.',
+    evidence: 'ASSUMED',
+    text: 'Cards still sitting in columns when the deck runs out score nothing; the game ends at once on the third bust, keeping the points already scored.',
     setting: '(game engine – no end-of-deck column scoring)',
   },
   {
+    id: 'no-time-scoring',
+    evidence: 'ASSUMED',
+    text: 'The game clock only sets the pace: no time bonus, no penalty, no early end. The recorded 11,000 game is fully accounted for without a time bonus; other effects of time are not known and not modelled.',
+    setting: '(not modelled – GameRules has no time field)',
+  },
+  {
     id: 'three-sevens-shape',
+    evidence: 'VERIFIED',
     text: 'Three 7s can only ever be exactly [7,7,7] (any other card would push past 21), so it is always also a 21.',
     setting: '(derived fact)',
   },

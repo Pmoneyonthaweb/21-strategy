@@ -12,6 +12,10 @@ import type { CompactRules, CompactState } from './compactGame';
 import { extractFeatures, NF, NF_V1, NF_V2, NUM_PHASES, phaseOf } from './features';
 import { compactApply, enumerateMoves, moveHold, moveTarget, STEP } from './compactGame';
 import { NUM_RANKS } from './columnTable';
+import { canonicalLanes, laneInputs, loadValueNet, netCorrection, NET_BASE_FEATURES, type NetModelData } from './valueNet';
+import type { ValueNet } from './valueNet';
+import { laneTableValue, loadLaneTables, type LaneTableData, type LaneTables } from './laneTables';
+import { noFurtherBustProbabilityFromFeatures } from './perfectModel';
 
 export interface ValueModelData {
   readonly name: string;
@@ -25,6 +29,20 @@ export interface ValueModelData {
   readonly disabledGroups?: number;
   /** Row-major [phase][feature] weights. */
   readonly weights: readonly number[];
+  /**
+   * Optional NON-LINEAR correction (phase 5, valueNet.ts): V = linear(weights) + net. Models without it are
+   * the plain piecewise-linear models of phases 2–4 and evaluate exactly as before.
+   */
+  readonly net?: NetModelData;
+  /** Optional LANE-TABLE correction (phase 5, laneTables.ts): per-lane-shape and lane-pair values, a few array reads per leaf. */
+  readonly laneTables?: LaneTableData;
+  /**
+   * Evaluate on canonically ordered lanes (exact lane-permutation invariance). Always on for models with a
+   * `net`; off for the models of phases 2–4, whose published results must stay reproducible bit for bit.
+   */
+  readonly canonicalLanes?: boolean;
+  /** Hash of the rules the model was trained under (gameRules.rulesVersion); absent on models older than phase 5. */
+  readonly rulesVersion?: string;
   readonly provenance: {
     readonly trainedAt: string;
     readonly trainSet: string;
@@ -61,6 +79,12 @@ export interface ValueModel {
   /** How many leading features this model actually uses. */
   readonly featureCount: number;
   readonly disabledGroups: number;
+  /** Non-linear correction, or null for a plain linear model. */
+  readonly net: ValueNet | null;
+  /** Lane-table correction, or null. */
+  readonly tables: LaneTables | null;
+  /** Features are computed on canonically ordered lanes (every phase-5 model). */
+  readonly canonical: boolean;
 }
 
 export function loadValueModel(data: ValueModelData): ValueModel {
@@ -74,14 +98,84 @@ export function loadValueModel(data: ValueModelData): ValueModel {
   if (!profile) throw new Error(`Model "${data.name}" refers to unknown profile ${data.profileKey}`);
   const w = new Float64Array(NUM_PHASES * NF);
   for (let p = 0; p < NUM_PHASES; p++) for (let f = 0; f < data.featureCount; f++) w[p * NF + f] = data.weights[p * data.featureCount + f]!;
-  return { data, profile, w, featureCount: data.featureCount, disabledGroups: data.disabledGroups ?? 0 };
+  let net: ValueNet | null = null;
+  if (data.net) {
+    if (!profile.linear) throw new Error(`Model "${data.name}": the non-linear correction is only defined for the linear SCORE objective`);
+    if (data.featureCount !== NET_BASE_FEATURES) throw new Error(`Model "${data.name}": a value net needs a base model with ${NET_BASE_FEATURES} features`);
+    net = loadValueNet(data.net);
+  }
+  let tables: LaneTables | null = null;
+  if (data.laneTables) {
+    if (!profile.linear) throw new Error(`Model "${data.name}": lane tables are only defined for the linear SCORE objective`);
+    tables = loadLaneTables(data.laneTables);
+  }
+  return { data, profile, w, featureCount: data.featureCount, disabledGroups: data.disabledGroups ?? 0, net, tables, canonical: net !== null || tables !== null || data.canonicalLanes === true };
 }
 
 const feat = new Float64Array(NF);
+const lanes = new Int32Array(8);
+
+/**
+ * Phase-5 models: the lanes are put into a canonical order BEFORE any feature is computed, so the value
+ * is EXACTLY invariant to the lane order (features.ts breaks a few ties by lane index), then the linear
+ * base is evaluated and – when the model has one – the network correction is added.
+ */
+function canonicalFuture(m: ValueModel, cols: Int32Array, deck: Int32Array, n: number, holds: number, busts: number, streak: number, cr: CompactRules): number {
+  const sorted = cols.length === 4 ? LANES4 : lanes.subarray(0, cols.length);
+  canonicalLanes(cols, cr.table, sorted);
+  extractFeatures(sorted, deck, n, holds, busts, streak, 0, false, cr, feat, m.disabledGroups, m.featureCount);
+  const off = phaseOf(n) * NF;
+  const w = m.w;
+  const count = m.featureCount;
+  let v = 0;
+  for (let i = 0; i < count; i++) v += w[off + i]! * feat[i]!;
+  if (m.tables !== null) v += laneTableValue(m.tables, phaseOf(n), sorted, deck, n, cr.table);
+  const net = m.net;
+  if (net === null) return v;
+  const x = net.input;
+  for (let i = 0; i < NET_BASE_FEATURES; i++) x[i] = feat[i]!;
+  laneInputs(sorted, deck, n, streak, cr, x);
+  return v + netCorrection(net);
+}
+const LANES4 = new Int32Array(4);
+
+const featAll = new Float64Array(NF);
+/** Output of modelFutureAndHazard (module-level to stay allocation-free). */
+export const LEAF = { value: 0, hazard: 0 };
+
+/**
+ * SAFETY-FIRST leaf: the value model's expected future points AND the estimated risk of at least one further
+ * bust (1 − P(no further bust), calibrated model – perfectModel.ts), from ONE feature extraction of the full
+ * feature set. Writes LEAF and returns LEAF.value.
+ */
+export function modelFutureAndHazard(m: ValueModel, cols: Int32Array, deck: Int32Array, n: number, holds: number, busts: number, streak: number, banked: number, cr: CompactRules): number {
+  if (n <= 0) {
+    LEAF.value = 0;
+    LEAF.hazard = 0;
+    return 0;
+  }
+  if (m.canonical) {
+    // canonical models evaluate on sorted lanes; the hazard is a lane-order invariant quantity either way
+    LEAF.value = modelFuture(m, cols, deck, n, holds, busts, streak, banked, cr);
+    const sorted = cols.length === 4 ? LANES4 : lanes.subarray(0, cols.length);
+    canonicalLanes(cols, cr.table, sorted);
+    extractFeatures(sorted, deck, n, holds, busts, streak, 0, false, cr, featAll);
+  } else {
+    extractFeatures(cols, deck, n, holds, busts, streak, banked, m.profile.usesBankedScore, cr, featAll, m.disabledGroups, NF);
+    const off = phaseOf(n) * NF;
+    const w = m.w;
+    let v = 0;
+    for (let i = 0; i < m.featureCount; i++) v += w[off + i]! * featAll[i]!;
+    LEAF.value = v;
+  }
+  LEAF.hazard = 1 - noFurtherBustProbabilityFromFeatures(featAll, n);
+  return LEAF.value;
+}
 
 /** Expected future utility contribution F(state) (without the banked score for linear profiles). */
 export function modelFuture(m: ValueModel, cols: Int32Array, deck: Int32Array, n: number, holds: number, busts: number, streak: number, banked: number, cr: CompactRules): number {
   if (n <= 0) return 0;
+  if (m.canonical) return canonicalFuture(m, cols, deck, n, holds, busts, streak, cr);
   extractFeatures(cols, deck, n, holds, busts, streak, banked, m.profile.usesBankedScore, cr, feat, m.disabledGroups, m.featureCount);
   const off = phaseOf(n) * NF;
   const w = m.w;

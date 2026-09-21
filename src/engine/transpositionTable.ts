@@ -17,7 +17,17 @@ export class TranspositionTable {
   hits = 0;
   stores = 0;
 
-  constructor(sizeLog2 = 17) {
+  /**
+   * `depthPreferred` (persistent tables only): when all probe slots are taken, evict the entry with the
+   * SMALLEST remaining search depth (the cheapest to recompute) instead of always the first slot, so that
+   * the flood of leaf entries of a long-lived table does not push out expensive interior nodes. The depth
+   * is read from the key itself (the search stores it in the low 4 bits of key A). Off by default: the
+   * frozen benchmark engines must keep their exact replacement behaviour.
+   */
+  constructor(
+    sizeLog2 = 17,
+    private readonly depthPreferred = false,
+  ) {
     const size = 1 << sizeLog2;
     this.mask = size - 1;
     this.keyA = new Float64Array(size);
@@ -40,6 +50,18 @@ export class TranspositionTable {
     this.lookups = 0;
     this.hits = 0;
     this.stores = 0;
+  }
+
+  /** Reset the telemetry counters but keep the entries (persistent table across decisions). */
+  resetStats(): void {
+    this.lookups = 0;
+    this.hits = 0;
+    this.stores = 0;
+  }
+
+  /** Bytes held by the table (keys, values, generations) – fixed at construction. */
+  bytes(): number {
+    return this.keyA.byteLength + this.keyB.byteLength + this.value.byteLength + this.gen.byteLength;
   }
 
   /** Approximate number of live entries (for memory / fill telemetry). */
@@ -90,7 +112,24 @@ export class TranspositionTable {
       }
       i = (i + 1) & this.mask;
     }
-    // All probe slots busy: replace the first one (always-replace policy).
+    // All probe slots busy: replace the first one (always-replace policy) – or the shallowest one.
+    let victim = first;
+    if (this.depthPreferred) {
+      let shallowest = this.keyA[first]! % 16;
+      let j = first;
+      for (let probe = 1; probe < 4; probe++) {
+        j = (j + 1) & this.mask;
+        const d = this.keyA[j]! % 16;
+        if (d < shallowest) {
+          shallowest = d;
+          victim = j;
+        }
+      }
+    }
+    this.replace(victim, a, b, v);
+  }
+
+  private replace(first: number, a: number, b: number, v: number): void {
     this.keyA[first] = a;
     this.keyB[first] = b;
     this.value[first] = v;

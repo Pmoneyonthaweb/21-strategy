@@ -1,0 +1,113 @@
+/**
+ * The production recommender: ALWAYS the Optimal engine (src/config/optimalEngine.ts), wrapped in a
+ * fallback chain so that an engine exception can never drop the user's card:
+ *
+ *   (a) the V2 engine – learned value + search + exact endgame – using the background pre-search
+ *       when one is available for exactly this state and card;
+ *   (b) on ANY throw: the V1 fast heuristic (microseconds, no model, no search), `fellBack: true`.
+ *
+ * Both tiers are invisible parts of the same engine: there is nothing for the user to select.
+ * The store creates ONE recommender (and with it one model object) for the lifetime of the app.
+ */
+import type { GameState, Rank, Recommendation } from '../types/game';
+import { OPTIMAL_ENGINE, optimalModel } from '../config/optimalEngine';
+import type { Recommender } from './session';
+import { recommendMove } from './strategyEngine';
+import type { PrecomputedSearch } from './strategyEngineV2Live';
+import { OPTIMAL_LIVE_SEARCH } from './strategyEngineV2';
+import type { ValueModelData } from './valueModel';
+
+const now: () => number =
+  typeof performance !== 'undefined' && typeof performance.now === 'function' ? () => performance.now() : () => Date.now();
+
+/** Root values pre-searched in the background for exactly this (state, card) – or null. */
+export type PrecomputedLookup = (state: GameState, card: Rank) => PrecomputedSearch | null;
+
+/*
+ * ── PONDER HOOK ─────────────────────────────────────────────────────────────────────────────────
+ * The game store plugs the background ponder client in here (hooks/ponderClient.ts). Its results are
+ * keyed on the complete position + card + model + rules + search configuration (engine/ponderCore.ts);
+ * the engine additionally re-checks the move list and the values. No lookup / null = search now.
+ */
+let precomputedLookup: PrecomputedLookup | null = null;
+
+export function setPrecomputedLookup(lookup: PrecomputedLookup | null): void {
+  precomputedLookup = lookup;
+}
+
+/** The pre-searched result for this decision, if any. Never throws: a broken ponder client means "search now". */
+export function precomputedFor(state: GameState, card: Rank): PrecomputedSearch | null {
+  if (!precomputedLookup) return null;
+  try {
+    return precomputedLookup(state, card) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * SAFETY RULE for every tier (search, fallback): never an immediate bust while a non-busting play or STAY-then-play
+ * exists. The search already excludes such moves; this guard makes the rule hold for the V1 fallback too (and for
+ * any future tier). `alternatives` are sorted best first, so the best non-busting move replaces a busting choice.
+ */
+export function enforceNoAvoidableBust(rec: Recommendation): Recommendation {
+  if (!rec.outcome.busts) return rec;
+  const alt = rec.alternatives.find((a) => !a.outcome.busts);
+  if (!alt) return rec; // every legal action busts here: locally unavoidable
+  const hold = alt.move.type === 'HOLD_AND_PLAY';
+  return {
+    ...rec,
+    action: hold ? 'HOLD_AND_PLAY' : 'PLAY',
+    move: alt.move,
+    columnIndex: alt.move.column,
+    holdColumnIndex: hold && alt.move.type === 'HOLD_AND_PLAY' ? alt.move.holdColumn : null,
+    value: alt.value,
+    outcome: alt.outcome,
+    reasons: [`Safety rule: ${alt.label} avoids an avoidable bust`, ...rec.reasons.filter((r) => !/^Bust accepted/.test(r))],
+  };
+}
+
+export interface OptimalRecommenderDeps {
+  /** Value model of tier (a) (default: the production model). */
+  readonly model?: ValueModelData;
+  /** Tier (a) (tests inject a throwing one). */
+  readonly primary?: (state: GameState, card: Rank, precomputed: PrecomputedSearch | null) => Recommendation;
+  /** Tier (b). */
+  readonly fallback?: Recommender;
+  /** Pre-search source (default: the module-level ponder hook above). */
+  readonly precomputed?: PrecomputedLookup;
+  /** Called once per card whose tier (a) threw. */
+  readonly onEngineError?: (error: unknown) => void;
+}
+
+export function createOptimalRecommender(deps: OptimalRecommenderDeps = {}): Recommender {
+  const model = deps.model ?? optimalModel();
+  const engineLabel = `${OPTIMAL_ENGINE.label} · ${model.name}`;
+  const lookup = deps.precomputed ?? precomputedFor;
+  const primary =
+    deps.primary ??
+    ((state: GameState, card: Rank, precomputed: PrecomputedSearch | null): Recommendation =>
+      recommendMove(state, card, { engine: 'v2', model, timeBudgetMs: OPTIMAL_ENGINE.timeBudgetMs, engineLabel, precomputed, search: OPTIMAL_LIVE_SEARCH }));
+  const fallback = deps.fallback ?? ((state: GameState, card: Rank): Recommendation => recommendMove(state, card, { engine: 'fast' }));
+
+  return (state, card) => {
+    const t0 = now();
+    try {
+      let precomputed: PrecomputedSearch | null = null;
+      try {
+        precomputed = lookup(state, card);
+      } catch {
+        /* a broken pre-search source must not cost the search itself */
+      }
+      return enforceNoAvoidableBust(primary(state, card, precomputed));
+    } catch (error) {
+      try {
+        deps.onEngineError?.(error);
+      } catch {
+        /* reporting must never cost the card either */
+      }
+      const rec = enforceNoAvoidableBust(fallback(state, card));
+      return { ...rec, fellBack: true, decisionMs: now() - t0 };
+    }
+  };
+}

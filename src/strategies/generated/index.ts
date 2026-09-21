@@ -2,42 +2,46 @@
 import type { ValueModelData } from '../../engine/valueModel';
 import { MODEL as m0 } from './highroll-b-v1';
 import { MODEL as m1 } from './highroll-d-v1';
-import { MODEL as m2 } from './safe-b-v1';
-import { MODEL as m3 } from './safe-c-v1';
-import { MODEL as m4 } from './score-streak-esc200-v1';
-import { MODEL as m5 } from './score-v2';
-import { MODEL as m6 } from './score-v3';
-import { MODEL as m7 } from './score-v3-d1';
-import { MODEL as m8 } from './score-v4';
-import { MODEL as m9 } from './streak-base-v1';
-import { MODEL as m10 } from './streak-cap-v1';
-import { MODEL as m11 } from './streak-chain-v1';
-import { MODEL as m12 } from './streak-exact-v1';
-import { MODEL as m13 } from './streak-full-v1';
-import { MODEL as m14 } from './streak-full-v2';
-import { MODEL as m15 } from './streak-lc-v1';
-import { MODEL as m16 } from './streak-long-v1';
-import { MODEL as m17 } from './streak-longexact-v1';
-import { MODEL as m18 } from './streak-pi2-v1';
+import { MODEL as m2 } from './optimal-lin-v1';
+import { MODEL as m3 } from './optimal-net-v1';
+import { MODEL as m4 } from './safe-b-v1';
+import { MODEL as m5 } from './safe-c-v1';
+import { MODEL as m6 } from './score-streak-esc200-v1';
+import { MODEL as m7 } from './score-v2';
+import { MODEL as m8 } from './score-v3';
+import { MODEL as m9 } from './score-v3-d1';
+import { MODEL as m10 } from './score-v4';
+import { MODEL as m11 } from './streak-base-v1';
+import { MODEL as m12 } from './streak-cap-v1';
+import { MODEL as m13 } from './streak-chain-v1';
+import { MODEL as m14 } from './streak-exact-v1';
+import { MODEL as m15 } from './streak-full-v1';
+import { MODEL as m16 } from './streak-full-v2';
+import { MODEL as m17 } from './streak-lc-v1';
+import { MODEL as m18 } from './streak-long-v1';
+import { MODEL as m19 } from './streak-longexact-v1';
+import { MODEL as m20 } from './streak-pi2-v1';
 
 export const GENERATED_MODELS: Readonly<Record<string, ValueModelData>> = {
   'highroll-b-v1': m0,
   'highroll-d-v1': m1,
-  'safe-b-v1': m2,
-  'safe-c-v1': m3,
-  'score-streak-esc200-v1': m4,
-  'score-v2': m5,
-  'score-v3': m6,
-  'score-v3-d1': m7,
-  'score-v4': m8,
-  'streak-base-v1': m9,
-  'streak-cap-v1': m10,
-  'streak-chain-v1': m11,
-  'streak-exact-v1': m12,
-  'streak-full-v1': m13,
-  'streak-full-v2': m14,
-  'streak-lc-v1': m15,
-  'streak-long-v1': m16,
-  'streak-longexact-v1': m17,
-  'streak-pi2-v1': m18,
+  'optimal-lin-v1': m2,
+  'optimal-net-v1': m3,
+  'safe-b-v1': m4,
+  'safe-c-v1': m5,
+  'score-streak-esc200-v1': m6,
+  'score-v2': m7,
+  'score-v3': m8,
+  'score-v3-d1': m9,
+  'score-v4': m10,
+  'streak-base-v1': m11,
+  'streak-cap-v1': m12,
+  'streak-chain-v1': m13,
+  'streak-exact-v1': m14,
+  'streak-full-v1': m15,
+  'streak-full-v2': m16,
+  'streak-lc-v1': m17,
+  'streak-long-v1': m18,
+  'streak-longexact-v1': m19,
+  'streak-pi2-v1': m20,
 };

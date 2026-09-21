@@ -77,7 +77,10 @@ export function rulesFromArgs(): GameRules {
 
 export function gitCommit(): string {
   try {
-    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+    const head = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+    // results produced from an uncommitted tree must say so (phase-3/4 files silently cited the previous commit)
+    const dirty = execSync('git status --porcelain --untracked-files=no', { encoding: 'utf8' }).trim().length > 0;
+    return dirty ? `${head}+dirty` : head;
   } catch {
     return 'unknown';
   }

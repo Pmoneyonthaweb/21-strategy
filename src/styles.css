@@ -1354,8 +1354,7 @@ button:disabled {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
-.menu__nav button,
-.seg button {
+.menu__nav button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1367,39 +1366,15 @@ button:disabled {
   font-weight: 800;
   font-size: 13px;
 }
-.menu__nav .is-on,
-.seg .is-on {
+.menu__nav .is-on {
   border-color: var(--accent);
   background: rgba(56, 242, 166, 0.1);
   color: var(--accent);
 }
-.seg small {
+.menu__nav small {
   font-size: 10px;
   color: var(--muted);
   font-weight: 600;
-}
-.seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-.seg--modes {
-  grid-template-columns: repeat(4, 1fr);
-}
-@media (max-width: 420px) {
-  .seg--modes {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-.seg button:disabled {
-  opacity: 0.45;
-}
-.seg__tag {
-  font-style: normal;
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  color: var(--accent);
 }
 .debug__search b {
   color: var(--info);

@@ -1,0 +1,13 @@
+{
+ "engine": "p5@m=optimal-lin-v1",
+ "budget": 32000,
+ "referenceBudget": 128000,
+ "games": 20,
+ "decisions": 819,
+ "choicesDiffer": 6,
+ "differRate": 0.0073,
+ "prunedWorseUnderReference": 0,
+ "unprunedWorseUnderReference": 6,
+ "meanReferenceGainOfUnprunedPerDecision": -0.18,
+ "largestSingleLoss": 0
+}

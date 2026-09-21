@@ -84,6 +84,12 @@ export class EndgameSolver {
   private readonly nc: number;
   private readonly maxLives: number;
   private readonly perfectBonus: number;
+  /**
+   * SAFETY-FIRST objective (strategyEngineV2 SearchConfig.bustPenalty): every bust costs this many points on top of
+   * its real consequences, so values are E[future points] − bustPenalty × E[future busts]. 0 = pure expected score.
+   * A solver instance serves exactly one penalty (its memo holds values of that objective only).
+   */
+  readonly bustPenalty: number;
   private readonly perfectRequiresNoHolds: boolean;
   private readonly maxHolds: number;
   private readonly resetOnBust: boolean;
@@ -140,8 +146,9 @@ export class EndgameSolver {
 
   constructor(
     readonly cr: CompactRules,
-    opts: { memoSizeLog2?: number; maxCards?: number; lowLevels?: number; smallMemoLog2?: number; smallLevels?: number } = {},
+    opts: { memoSizeLog2?: number; maxCards?: number; lowLevels?: number; smallMemoLog2?: number; smallLevels?: number; bustPenalty?: number } = {},
   ) {
+    this.bustPenalty = opts.bustPenalty ?? 0;
     this.smallLevels = opts.smallLevels ?? 3;
     const smallSize = 1 << (opts.smallMemoLog2 ?? 18);
     this.smallMask = smallSize - 1;
@@ -441,7 +448,8 @@ export class EndgameSolver {
     if (f & F_BUST) {
       bu++;
       if (this.resetOnBust) st = 0;
-      if (bu >= this.maxLives) return 0; // out of lives: the game ends, nothing more is scored
+      reward = -this.bustPenalty;
+      if (bu >= this.maxLives) return reward; // out of lives: the game ends, nothing more is scored
     } else if (f & F_CLEARS) {
       // `streak` is canonical; the bonus of canonical+1 equals the bonus of the real streak+1 by construction
       reward = T.points[i]! + this.cr.streakBonusAt(st + 1, i);
@@ -642,15 +650,21 @@ export class EndgameSolver {
   }
 }
 
-const solvers = new WeakMap<CompactRules, EndgameSolver>();
+const solvers = new WeakMap<CompactRules, Map<number, EndgameSolver>>();
 
 /** One shared solver (and memo) per rule set. */
-export function endgameSolverFor(cr: CompactRules, memoSizeLog2 = 20): EndgameSolver | null {
+/** One solver (and memo) per rule set AND objective: a memo filled under one bust penalty is wrong under another. */
+export function endgameSolverFor(cr: CompactRules, memoSizeLog2 = 20, bustPenalty = 0): EndgameSolver | null {
   if (!EndgameSolver.supports(cr)) return null;
-  let s = solvers.get(cr);
+  let byPenalty = solvers.get(cr);
+  if (!byPenalty) {
+    byPenalty = new Map();
+    solvers.set(cr, byPenalty);
+  }
+  let s = byPenalty.get(bustPenalty);
   if (!s) {
-    s = new EndgameSolver(cr, { memoSizeLog2 });
-    solvers.set(cr, s);
+    s = new EndgameSolver(cr, { memoSizeLog2, bustPenalty });
+    byPenalty.set(bustPenalty, s);
   }
   return s;
 }

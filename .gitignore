@@ -56,3 +56,6 @@ credentials.*
 
 # ---- personal session export (generated on request) ------------------------------------------
 SESSION-TRANSCRIPT.txt
+
+# phase-5 training data (large binary shards, reproducible with scripts/genReturns.ts)
+training-data/

@@ -12,13 +12,13 @@
  *   E            D + strategic STAY (all Holds searched at the first reply)
  *   F / new      E + special-hand-in-chain features   ← the NEW engine
  */
-import { GAME_RULES, withRules } from '../src/config/gameRules';
+import { GAME_RULES, HISTORICAL_PHASE5_RULES, withRules } from '../src/config/gameRules';
 import { PRE_STREAK_WEIGHTS, STRATEGY_WEIGHTS } from '../src/config/strategyWeights';
 import { makeChooser, type Chooser, type ExpertSpec, type SimConfig } from '../src/engine/simulator';
 import { REGIMES, type RegimeId } from '../src/engine/dynamicMode';
 import { makeEvalContext, type EvalContext } from '../src/engine/boardEvaluator';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
-import { LEGACY_SEARCH, PHASE3_LIVE_SEARCH, type SearchConfig } from '../src/engine/strategyEngineV2';
+import { DEEP_DEPTH_SCHEDULE, LEGACY_SEARCH, OPTIMAL_PONDER_SEARCH, PHASE3_LIVE_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, type SearchConfig } from '../src/engine/strategyEngineV2';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 
 const NO_STREAK = withRules({ streakFormula: 'NONE' });
@@ -46,6 +46,47 @@ const P4S_SEARCH: SearchConfig = { ...P4A_SEARCH, pruneDominatedStays: true, roo
  * states per decision (≈ 45 ms on the reference desktop) and 2,000,000 while idle between two cards (≈ 2 s).
  */
 const P4_SEARCH: SearchConfig = { ...P4S_SEARCH, endgame: { maxCards: 10, maxExpanded: 40_000, ponderExpanded: 2_000_000 } };
+
+/**
+ * PHASE 5 building blocks.
+ *  optimal : the shipped engine – in phase 5 `p4`'s decision procedure; since the end of phase 6 identical to `p4safe`
+ *            (phase-4 search + no-avoidable-bust rule), pre-searched in the background.
+ *  p5t     : p4 + persistent transposition table (same budgets) – cache reuse across decisions alone.
+ *  p5      : research candidate – BACKGROUND PONDERING with 4 × the nodes, persistent table, deeper caps; modelled
+ *            deterministically as the node budget the pre-search of the rank that actually arrives gets (the
+ *            pre-searches of the other ranks are wasted work and cost nothing in a simulation); `+miss=q` sends a
+ *            share q of the decisions (a player faster than the worker) to the ordinary 8,000-node search. The
+ *            idle window is the same one phase 4 already assumes for its endgame pondering.
+ *            Value model with `+m=<model>`, budgets with `+nodes=`.
+ */
+const P5T_SEARCH: SearchConfig = { ...P4_SEARCH, persistentTable: true };
+/** Phase-5 research candidate: 4 × larger pondered budget, persistent table, deeper caps (+ the phase-4 exact endgame). */
+const P5_SEARCH: SearchConfig = { ...RESEARCH_DEEP_PONDER_SEARCH, endgame: P4_SEARCH.endgame };
+/**
+ * THE SHIPPED ENGINE ("Optimal"), as the simulator sees it: the app's background pre-search configuration
+ * (OPTIMAL_PONDER_SEARCH) + the phase-4 exact endgame budgets. Since the end of phase 6 it is the no-avoidable-bust
+ * policy – identical to `p4safe` (a unit test compares the two configurations field by field).
+ */
+const OPTIMAL_SEARCH: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, endgame: P4_SEARCH.endgame };
+
+/**
+ * PHASE 6 – safety first. `sf` = the phase-4 search (same node, endgame and pondering budgets) with the safety-first
+ * objective: E[score] − λ × E[further busts] in the tree, the leaves and the exact endgame solver, no avoidable
+ * immediate bust, near-ties to the STAY-keeping / more flexible move. λ with `@lambda=`, leaf risk with `+leaf=0|1`.
+ */
+export const SF_DEFAULT_LAMBDA = 3_000;
+/**
+ * FROZEN phase-6 candidate (selected on 100 development decks, VALIDATION 110,000–110,099 – sim-results/safe1000/NOTES.md):
+ * λ 3,000, leaf risk on, no avoidable bust, tie-breaks; 4,300 search nodes = the EQUAL-TIME budget (its leaf costs
+ * 1.86 × p4's per node, scripts/nodeCost.ts). Endgame and pondering budgets as p4 (the penalised solver costs the same).
+ */
+const SF_SEARCH: SearchConfig = { ...P4_SEARCH, nodeBudget: 4_300, bustPenalty: SF_DEFAULT_LAMBDA, safetyLeaf: true, safetyFilter: true, tieEpsilon: 1 };
+/**
+ * The evaluated FALLBACK, production since the end of phase 6 (the user's choice: the best-scoring policy that never
+ * makes an avoidable bust): the phase-4 policy with the corrected rewards (it decides with the 4th clear at +1,000) and
+ * the mandatory safety rule (no avoidable immediate bust, same tie-breaks), no bust penalty, phase-4 budgets.
+ */
+const P4SAFE_SEARCH: SearchConfig = { ...P4_SEARCH, bustPenalty: 0, safetyLeaf: false, safetyFilter: true, tieEpsilon: 1 };
 
 export type EngineSpec = Pick<SimConfig, 'policy' | 'depth' | 'weights' | 'policyRules' | 'model' | 'search' | 'dynamic'> & { readonly label: string };
 
@@ -93,6 +134,35 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       }
       if (k === 'dom') {
         search.pruneDominatedStays = Number(v) > 0;
+        continue;
+      }
+      if (k === 'lambda') {
+        search.bustPenalty = Number(v);
+        continue;
+      }
+      if (k === 'leaf') {
+        search.safetyLeaf = Number(v) > 0;
+        continue;
+      }
+      if (k === 'filter') {
+        search.safetyFilter = Number(v) > 0;
+        continue;
+      }
+      if (k === 'persist') {
+        search.persistentTable = Number(v) > 0;
+        continue;
+      }
+      if (k === 'tt') {
+        search.ttSizeLog2 = Number(v);
+        continue;
+      }
+      if (k === 'miss') {
+        // background-pondering miss model: this share of the decisions gets the synchronous live budget (8,000 × 1.75 tactical)
+        search.ponderModel = { missRate: Number(v), syncNodeBudget: 8000, syncTacticalFactor: 1.75 };
+        continue;
+      }
+      if (k === 'deep') {
+        search.depthSchedule = Number(v) > 0 ? DEEP_DEPTH_SCHEDULE : P4_SEARCH.depthSchedule;
         continue;
       }
       if (k === 'easy' || k === 'close' || k === 'boost') {
@@ -176,6 +246,20 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       return { label: 'p4s · p4a + dominated STAYs pruned + root confidence', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4S_SEARCH };
     case 'p4':
       return { label: 'p4 · p4s + exact endgame (live budget + idle pondering)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4_SEARCH };
+    case 'p4frozen':
+      // the production policy as it was before phase 6, frozen: it still DECIDES with the rewards it was built for
+      // (4th consecutive clear +500); every game is SCORED with the corrected rules (+1,000)
+      return { label: 'p4frozen · phase-4/5 policy, decides with the historical 4th-clear +500', policy: 'value-search', model: model(MODEL_NAMES.full), search: P4_SEARCH, policyRules: HISTORICAL_PHASE5_RULES };
+    case 'sf':
+      return { label: `sf · safety-first candidate (λ ${SF_DEFAULT_LAMBDA}/bust, leaf risk, no avoidable bust, 4,300 nodes = equal time)`, policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: SF_SEARCH };
+    case 'p4safe':
+      return { label: 'p4safe · phase-4 policy, corrected rewards + no avoidable bust (= Optimal since the end of phase 6)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4SAFE_SEARCH };
+    case 'optimal':
+      return { label: 'Optimal · shipped engine (= p4safe: no avoidable bust, pre-searched in the background)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
+    case 'p5t':
+      return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
+    case 'p5':
+      return { label: 'p5 · p4 + persistent table + deeper schedule + pondered node budget', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5_SEARCH };
     case 'p4b':
       return { label: 'p4b · p4a + exact endgame solver', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4B_SEARCH };
     case 'safe':

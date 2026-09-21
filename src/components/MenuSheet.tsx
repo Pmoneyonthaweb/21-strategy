@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import { RULE_ASSUMPTIONS } from '../config/gameRules';
-import { DEFAULT_STRATEGY_MODE, LIVE_STRATEGIES, liveModelFor, type StrategyMode } from '../config/liveStrategies';
+import { OPTIMAL_ENGINE } from '../config/optimalEngine';
 import { settingsStore, useSettings } from '../hooks/settingsStore';
 import { gameStore } from '../hooks/gameStore';
 
@@ -40,7 +40,8 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
         </div>
 
         <nav className="menu__nav">
-          {(['play', 'lab', 'replay', 'results'] as const).map((v) => (
+          {/* The Simulation Lab is development tooling (V1 research baseline): only behind the developer toggle. */}
+          {(s.debug ? (['play', 'replay', 'results', 'lab'] as const) : (['play', 'replay', 'results'] as const)).map((v) => (
             <button
               key={v}
               type="button"
@@ -50,7 +51,8 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
                 onClose();
               }}
             >
-              {v === 'play' ? 'Play' : v === 'lab' ? 'Simulation Lab' : v === 'replay' ? 'Replay' : 'Results'}
+              {v === 'play' ? 'Play' : v === 'replay' ? 'Replay' : v === 'results' ? 'Results' : 'Simulation Lab'}
+              {v === 'lab' && <small>developer tooling</small>}
             </button>
           ))}
         </nav>
@@ -88,84 +90,21 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
           <Toggle label="3-minute practice timer" value={s.practiceTimer} onChange={(v) => settingsStore.set({ practiceTimer: v })} />
         </Section>
 
-        <Section title="Strategy mode">
-          <div className="seg seg--modes" role="radiogroup" aria-label="Strategy mode">
-            {(Object.keys(LIVE_STRATEGIES) as StrategyMode[]).map((mode) => {
-              const ls = LIVE_STRATEGIES[mode];
-              const model = mode === 'CLASSIC' ? null : liveModelFor(mode);
-              const available = mode === 'CLASSIC' || model !== null;
-              const sim = ls.sim;
-              return (
-                <button
-                  key={mode}
-                  type="button"
-                  className={s.strategyMode === mode ? 'is-on' : ''}
-                  disabled={!available}
-                  title={ls.description}
-                  onClick={() => settingsStore.set({ strategyMode: mode })}
-                >
-                  {ls.label}
-                  {mode === DEFAULT_STRATEGY_MODE && <em className="seg__tag">default</em>}
-                  <small>
-                    {!available
-                      ? 'no model yet'
-                      : sim
-                        ? `sim avg ${Math.round(sim.mean).toLocaleString('en-US')} · ≥8k ${(sim.atLeast8k * 100).toFixed(0)}%`
-                        : model?.searchValidation
-                          ? `val avg ${Math.round(model.searchValidation.meanScore).toLocaleString('en-US')}`
-                          : model
-                            ? `model ${model.name}`
-                            : ''}
-                  </small>
-                </button>
-              );
-            })}
-          </div>
-          <p className="menu__note">{LIVE_STRATEGIES[s.strategyMode].description}. All EV numbers shown are estimates.</p>
-        </Section>
-
-        <Section title="Classic engine (V1)">
-          <div className="seg" role="radiogroup" aria-label="Classic engine">
-            <button type="button" className={s.engine === 'fast' ? 'is-on' : ''} onClick={() => settingsStore.set({ engine: 'fast' })}>
-              Fast
-              <small>heuristic · &lt;0.1ms</small>
-            </button>
-            <button type="button" className={s.engine === 'expectimax' ? 'is-on' : ''} onClick={() => settingsStore.set({ engine: 'expectimax' })}>
-              Expectimax
-              <small>lookahead · ≤{s.timeBudgetMs}ms cap</small>
-            </button>
-          </div>
-          {s.engine === 'expectimax' && (
-            <label className="setting">
-              <span>
-                Search depth
-                <small>Deeper = stronger but slower. Always capped at {s.timeBudgetMs}ms, falls back to Fast.</small>
-              </span>
-              <select value={s.maxDepth} onChange={(e) => settingsStore.set({ maxDepth: Number(e.target.value) })}>
-                <option value={1}>1</option>
-                <option value={2}>2</option>
-                <option value={3}>3 (adaptive)</option>
-              </select>
-            </label>
-          )}
+        <Section title="Engine">
           <div className="setting">
             <span>
-              Live weights
-              <small>{s.customWeights ? `Custom: ${s.customWeightsName ?? 'imported'}` : 'Built-in (tuned) defaults'}</small>
+              {OPTIMAL_ENGINE.label}
+              <small>{OPTIMAL_ENGINE.description}.</small>
             </span>
-            {s.customWeights && (
-              <button type="button" className="btn btn--sm" onClick={() => settingsStore.set({ customWeights: null, customWeightsName: null })}>
-                Use defaults
-              </button>
-            )}
           </div>
+          <p className="menu__note">All expected-score numbers are estimates; results on any single deck depend on the cards.</p>
         </Section>
 
         <Section title="Display">
           <Toggle label="Show decision explanation" value={s.showExplanation} onChange={(v) => settingsStore.set({ showExplanation: v })} />
           <Toggle label="Show remaining deck" value={s.showDeck} onChange={(v) => settingsStore.set({ showDeck: v })} />
           <Toggle label="Sound / haptic feedback" value={s.feedback} onChange={(v) => settingsStore.set({ feedback: v })} />
-          <Toggle label="Developer / debug panel" value={s.debug} onChange={(v) => settingsStore.set({ debug: v })} />
+          <Toggle label="Developer / debug panel" hint="Also shows the Simulation Lab (development tooling)" value={s.debug} onChange={(v) => settingsStore.set({ debug: v })} />
         </Section>
 
         <Section title="Keyboard">
@@ -182,7 +121,7 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
           <ul className="menu__assumptions">
             {RULE_ASSUMPTIONS.map((a) => (
               <li key={a.id}>
-                {a.text} <code>{a.setting}</code>
+                <b>{a.evidence}</b> · {a.text} <code>{a.setting}</code>
               </li>
             ))}
           </ul>

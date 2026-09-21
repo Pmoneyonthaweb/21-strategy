@@ -5,7 +5,7 @@
  * (oracle = full-depth expectimax), plus the move a policy got wrong.
  *
  * Fixtures are mined from the mistakes of the engines themselves, so the guard
- * is a NO-REGRESSION rule: the deployed SCORE engine must never do worse on a
+ * is a NO-REGRESSION rule: the deployed Optimal engine must never do worse on a
  * position than the mistake that was mined there (regret ≤ mined regret), and
  * never blunder beyond 600 points anywhere. The number of fixtures it now
  * solves exactly is printed, so improvements are visible generation to
@@ -16,9 +16,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_RULES } from '../config/gameRules';
 import { createCompactState, enumerateMoves, getCompactRules } from '../engine/compactGame';
-import { createSearchV2, DEFAULT_SIM_SEARCH } from '../engine/strategyEngineV2';
+import { createSearchV2, DEFAULT_SIM_SEARCH, OPTIMAL_PONDER_SEARCH } from '../engine/strategyEngineV2';
 import { loadValueModel } from '../engine/valueModel';
-import { LIVE_STRATEGIES, liveModelFor } from '../config/liveStrategies';
+import { OPTIMAL_ENGINE, optimalModel } from '../config/optimalEngine';
 import { rankIndex } from '../engine/cards';
 import type { Rank } from '../types/game';
 
@@ -52,10 +52,11 @@ const fixtures: { file: string; fx: Fixture }[] = (
 ).filter(({ fx }) => (fx.streakFormula ?? 'NONE') === GAME_RULES.streakFormula);
 
 describe('mined regression positions (oracle-verified)', () => {
-  const model = liveModelFor('SCORE');
-  it.skipIf(fixtures.length === 0 || !model)(`deployed SCORE engine (${LIVE_STRATEGIES.SCORE.modelName}) stays close to the oracle on ${fixtures.length} positions`, () => {
+  const model = optimalModel();
+  it.skipIf(fixtures.length === 0)(`deployed ${OPTIMAL_ENGINE.label} engine (${OPTIMAL_ENGINE.modelName}) stays close to the oracle on ${fixtures.length} positions`, () => {
     const cr = getCompactRules(GAME_RULES);
-    const searcher = createSearchV2(loadValueModel(model!), cr, DEFAULT_SIM_SEARCH);
+    // exactly the shipped configuration as benchmarked (engine `optimal` = `p4safe`): the pre-search + the sim endgame
+    const searcher = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_PONDER_SEARCH, endgame: DEFAULT_SIM_SEARCH.endgame });
     const s = createCompactState(4);
     const buf = new Int32Array(64);
     const regrets: { file: string; regret: number; mined: number; chosen: string; best: string }[] = [];

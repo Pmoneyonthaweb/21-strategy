@@ -9,7 +9,7 @@ import { GAME_RULES, streakLabel, type GameRules } from '../config/gameRules';
 import { computeChainStats } from './chainReadiness';
 import { rankAt, rankIndex, rankLabel } from './cards';
 import { F_BUST, F_CLEARS, NUM_RANKS } from './columnTable';
-import { compactApply, compactFromGame, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
+import { compactApply, compactFromGame, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
 import { perfectProbability } from './perfectModel';
 import { scoreTypeLabel } from './scoringEngine';
 import { createSearchV2, DEFAULT_LIVE_SEARCH, type SearchConfig, type SearchV2 } from './strategyEngineV2';
@@ -147,12 +147,41 @@ export function ponderEndgame(state: GameState, options: Pick<RecommendV2Options
   return search.ponderSlice(s, now() + sliceMs);
 }
 
+/**
+ * Root values prepared in the background (ponder worker) for exactly this state and this card.
+ * IDENTITY IS THE CALLER'S JOB: the producer and the consumer must key results on the COMPLETE state
+ * (lanes in their actual order, all ten deck counts, STAYs, busts, streak, banked score, the card) plus the
+ * model, the rules version and the search configuration – see engine/ponderCore.ts. The check done here
+ * (same move codes in the same order, finite values) is only a last sanity net: move codes are lane pairs
+ * and look the same in many different positions.
+ */
+export interface PrecomputedSearch {
+  readonly moves: ArrayLike<number>;
+  /** Expected FINAL score per move (banked score included), same order as `moves`. */
+  readonly values: ArrayLike<number>;
+  readonly depth: number;
+  readonly nodes: number;
+  readonly timeMs: number;
+}
+
 export interface RecommendV2Options {
   readonly model: ValueModelData;
   readonly rules?: GameRules;
   readonly timeBudgetMs?: number;
   readonly search?: SearchConfig;
   readonly engineLabel?: string;
+  /** Background pre-search of this exact decision (see PrecomputedSearch); used instead of searching now. */
+  readonly precomputed?: PrecomputedSearch | null;
+}
+
+function usablePrecomputed(p: PrecomputedSearch | null | undefined, moves: Int32Array): p is PrecomputedSearch {
+  if (!p || p.depth < 1 || p.moves.length !== moves.length || p.values.length !== moves.length) return false;
+  for (let i = 0; i < moves.length; i++) {
+    if (p.moves[i] !== moves[i]) return false;
+    const v = p.values[i]!;
+    if (!(v === v) || v === Infinity || v === -Infinity) return false;
+  }
+  return true;
 }
 
 export function recommendMoveV2(state: GameState, incomingCard: Rank, options: RecommendV2Options): Recommendation {
@@ -167,8 +196,9 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
 
   const s = compactFromGame(state, incomingCard, rules);
   const buf = new Int32Array(64);
-  // `allHolds` leaves out the STAYs that are provably never better when the search is configured to prune them
-  const k = enumerateMoves(s, r, search.allHolds, cr, buf);
+  // the search's own root enumeration: without the provably dominated STAYs, and – safety-first – without the
+  // immediately busting moves whenever a non-busting play or STAY-then-play exists
+  const k = search.rootMoveList(s, r, buf);
   const moves = buf.subarray(0, k);
 
   // Instant result: one-ply value of every move (µs).
@@ -184,6 +214,7 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   let exact = false;
   let telemetry = { nodes: 0, chanceNodes: 0, decisionNodes: 0, leafEvals: k, ttLookups: 0, ttHits: 0, timeMs: 0, timedOut: false, extensions: 0, tactical: false };
   let endgameExact = false;
+  let source: 'ponder' | 'search' | 'endgame' | 'instant' = 'instant';
   if (k > 1) {
     // Selective deepening: tactical positions (live streak, 2+ armed lanes, premium candidates,
     // late deck, lock danger) get a larger time budget; quiet positions stay fast.
@@ -202,6 +233,15 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       exact = true;
       endgameExact = true;
       telemetry = { ...telemetry, nodes: search.endgameStats.expanded - expandedBefore, timeMs: now() - t0, tactical: true };
+      source = 'endgame';
+    } else if (usablePrecomputed(options.precomputed, moves)) {
+      // BACKGROUND PONDERING: this exact decision (state + card) was already searched while the previous
+      // card was being placed – with a larger budget than the input path could ever afford. No waiting.
+      const pre = options.precomputed;
+      values = Float64Array.from(pre.values);
+      depth = pre.depth;
+      telemetry = { ...telemetry, nodes: pre.nodes, timeMs: pre.timeMs };
+      source = 'ponder';
     } else {
       // a close decision in a quiet position may use the time up to the same hard ceiling a tactical one gets
       const res = search.search(s, r, moves, t0 + budget, Infinity, t0 + baseBudget * cfg.tacticalBudgetFactor);
@@ -210,12 +250,15 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
         values = res.values;
         depth = res.telemetry.depth;
         exact = res.telemetry.exact;
+        source = 'search';
       }
     }
   }
 
   const order = Array.from({ length: k }, (_, i) => i).sort((a, b) => values[b]! - values[a]! || a - b);
-  const bestI = order[0]!;
+  // near-ties: the safety-first tie-break (keep the STAY, then the more flexible board) – plain argmax otherwise
+  const bestI = search.pickBest(s, r, moves, values);
+  if (bestI !== order[0]) order.splice(order.indexOf(bestI), 1), order.unshift(bestI);
   const bestMove = toCardMove(moves[bestI]!);
   const bestImm = imms[bestI]!;
   const linear = vm.profile.linear;
@@ -300,7 +343,13 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     }
   }
   const runner = order[1];
-  if (runner !== undefined) {
+  const safetyFirst = search.bustPenalty > 0;
+  if (runner !== undefined && safetyFirst) {
+    const gap = values[bestI]! - values[runner]!;
+    reasons.push(
+      `Safety first: lowest estimated risk of a bust, then the highest expected score – ${Math.round(gap)} safety-adjusted points ahead of ${moveLabel(toCardMove(moves[runner]!))} (one expected bust counts ${search.bustPenalty.toLocaleString('en-US')})`,
+    );
+  } else if (runner !== undefined) {
     const gap = values[bestI]! - values[runner]!;
     reasons.push(
       linear
@@ -310,11 +359,13 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   }
   reasons.push(
     endgameExact
-      ? `EXACT endgame (${s.n} cards left after this one): expected remaining +${Math.round(values[bestI]! - state.currentScore).toLocaleString('en-US')} with perfect play from here`
+      ? safetyFirst
+        ? `EXACT endgame (${s.n} cards left after this one): the safest line under the rules, then the highest expected score`
+        : `EXACT endgame (${s.n} cards left after this one): expected remaining +${Math.round(values[bestI]! - state.currentScore).toLocaleString('en-US')} with perfect play from here`
       : exact
         ? `Full-depth search (${s.n} cards left)`
         : depth > 0
-          ? `Search depth ${depth} · ${telemetry.nodes.toLocaleString('en-US')} nodes`
+          ? `Search depth ${depth} · ${telemetry.nodes.toLocaleString('en-US')} nodes${source === 'ponder' ? ' (prepared in the background before the card arrived)' : ''}`
           : 'Instant one-ply value (search did not complete depth 1)',
   );
 
@@ -374,6 +425,7 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       extensions: telemetry.extensions,
       tactical: telemetry.tactical,
       valueUnits: linear ? 'score' : 'utility',
+      source,
     },
   };
 }

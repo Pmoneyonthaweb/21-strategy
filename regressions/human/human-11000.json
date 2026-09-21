@@ -1,0 +1,17 @@
+{
+  "id": "human-11000",
+  "description": "Recorded human game (owner-provided, 2026-09-21): 52 cards, one STAY (column 3, immediately before card 8, clearing J+K = 20), zero busts, final 11,000. Columns are 1-based, left to right. Each token is CARD:COLUMN in chronological order; suits S/H/D/C.",
+  "finalScore": 11000,
+  "stay": { "beforeCard": 8, "column": 3 },
+  "tokens": [
+    "2H:1", "5D:2", "7C:2", "JS:3", "JD:4", "KS:3", "7H:4", "QS:3",
+    "9D:2", "KH:2", "9H:1", "AD:2", "10H:1", "QC:1", "2C:2", "3D:1",
+    "5S:3", "AC:2", "2D:2", "9C:2", "6C:3", "4D:4", "10C:3", "6H:3",
+    "5C:3", "7D:2", "6S:2", "7S:3", "KC:3", "3H:4", "10S:4", "8C:1",
+    "8S:4", "8D:1", "9S:4", "JH:1", "4C:3", "AS:3", "8H:4", "4H:4",
+    "10D:3", "JC:2", "5H:3", "QH:4", "QD:3", "2S:2", "6D:3", "AH:4",
+    "3C:1", "3S:2", "KD:1", "4S:1"
+  ],
+  "checkpointsBeforePerfect": { "9": 400, "13": 1450, "22": 2500, "26": 4150, "33": 5200, "37": 5600, "41": 6650, "50": 10000, "52": 10000 },
+  "notes": "The five-card 21 is 2C + AC + 2D + 9C + 7D in column 2. Cards 47-50 (6D->3, AH->4, 3C->1, 3S->2) clear four columns in a row from totals [18,18,15,10]: 400, 400+250, 400+500, 400+1000 (CRAZY RUN). The final board holds KD + 4S in column 1. Development fixture only - excluded from every random test."
+}

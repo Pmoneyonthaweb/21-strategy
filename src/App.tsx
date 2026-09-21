@@ -20,7 +20,9 @@ import { ResultsTracker } from './components/ResultsTracker';
 export function App() {
   const snap = useGameSnapshot();
   const settings = useSettings();
-  const [view, setView] = useState<View>('play');
+  const [requestedView, setView] = useState<View>('play');
+  // The Simulation Lab is development tooling: it only exists behind the developer toggle.
+  const view: View = requestedView === 'lab' && !settings.debug ? 'play' : requestedView;
   const [menu, setMenu] = useState(false);
   /** The result sheet can be dismissed to inspect the final board; it stays dismissed until the game restarts. */
   const [resultHidden, setResultHidden] = useState(false);

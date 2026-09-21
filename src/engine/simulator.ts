@@ -24,12 +24,13 @@ import {
   moveHold,
   moveTarget,
   STEP,
+  type CompactRules,
   type CompactState,
 } from './compactGame';
 import { chooseMoveFast } from './strategyEngineFast';
 import { chooseMoveExpectimax } from './strategyEngineExpectimax';
 import { chooseMoveValueD1, chooseMoveValueGreedy, loadValueModel, type ValueModelData } from './valueModel';
-import { createSearchV2, DEFAULT_SIM_SEARCH, type SearchConfig } from './strategyEngineV2';
+import { createSearchV2, DEFAULT_SIM_SEARCH, SEARCH_COUNTERS, type SearchConfig } from './strategyEngineV2';
 import { applyCard, createInitialState } from './gameEngine';
 import { recommendMove, type RecommendOptions } from './strategyEngine';
 
@@ -74,6 +75,11 @@ export interface SimConfig {
   readonly startIndex?: number;
   /** Keep a per-game record (RECORD_FIELDS) for top/bottom-game analysis. */
   readonly keepRecords?: boolean;
+  /**
+   * Explicit decks (rank indices 0–9, 52 per deck) instead of the seeded stream: game g plays decks[startIndex + g].
+   * Used for a pre-generated, hashed test set. The POLICY never sees this array – only the dealt card and its state.
+   */
+  readonly decks?: readonly (readonly number[])[];
 }
 
 export interface GameResult {
@@ -110,6 +116,19 @@ export interface GameResult {
   isolatedByType: [number, number, number, number];
   /** Σ cards remaining (incl. the incoming card) at each Hold – for "when is STAY used". */
   holdCardsRemainingSum: number;
+  /** Busts chosen although a non-busting play or STAY-then-play existed (a safety violation). */
+  avoidableBusts: number;
+  /** Busts where every legal action busted (locally unavoidable). */
+  unavoidableBusts: number;
+  /** Card number (1–52) of the first bust, 0 when none. */
+  firstBustCard: number;
+  /** Policy decision time: total and maximum per game, in microseconds (wall clock of the chooser). */
+  decisionUs: number;
+  maxDecisionUs: number;
+  /** Decisions answered by the one-ply fallback because the search did not complete depth 1. */
+  fallbacks: number;
+  /** The game threw (engine error) – it is recorded, never silently dropped. */
+  failed: boolean;
 }
 
 /** Per-game record layout (Int32 per field) kept when SimConfig.keepRecords is set. */
@@ -133,6 +152,13 @@ export const RECORD_FIELDS = [
   'chains4plus',
   'chains4',
   'chains5plus',
+  'avoidableBusts',
+  'unavoidableBusts',
+  'firstBustCard',
+  'decisionUs',
+  'maxDecisionUs',
+  'fallbacks',
+  'failed',
 ] as const;
 export const RECORD_SIZE = RECORD_FIELDS.length;
 
@@ -224,6 +250,19 @@ export function resetCompactForNewGame(s: CompactState, rules: GameRules): void 
 }
 
 /** Play one game on a given deck order with a chooser. `onStep` sees each decision (optional). */
+/**
+ * Can card `r` be played without busting? True when some lane takes it safely, or a STAY is left (a STAY empties
+ * a lane and the card starts it – never a bust). With no STAY left and every lane busting, a bust is locally
+ * unavoidable.
+ */
+export function nonBustingActionExists(s: CompactState, r: number, cr: CompactRules): boolean {
+  const T = cr.table;
+  for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) return true;
+  if (s.holds <= 0) return false;
+  for (let c = 0; c < s.cols.length; c++) if (s.cols[c] !== 0) return true;
+  return false;
+}
+
 export function simulateGame(
   order: Uint8Array,
   choose: Chooser,
@@ -262,8 +301,17 @@ export function simulateGame(
     bonusByType: [0, 0, 0, 0],
     isolatedByType: [0, 0, 0, 0],
     holdCardsRemainingSum: 0,
+    avoidableBusts: 0,
+    unavoidableBusts: 0,
+    firstBustCard: 0,
+    decisionUs: 0,
+    maxDecisionUs: 0,
+    fallbacks: 0,
+    failed: false,
   };
   const rules = cr.rules;
+  const T = cr.table;
+  const fallbacksBefore = SEARCH_COUNTERS.fallbacks;
   let chain = 0; // length of the scoring chain currently alive
   let lastType = 0; // hand type of the most recent scoring card (0 = 21, 1 = 777, 2 = five-card, 3 = five-card 21)
   const closeChain = () => {
@@ -283,8 +331,20 @@ export function simulateGame(
     const r = order[i]!;
     s.deck[r]!--;
     s.n--;
+    const t0 = now();
     const m = choose(s, r);
+    const us = Math.round((now() - t0) * 1000);
+    res.decisionUs += us;
+    if (us > res.maxDecisionUs) res.maxDecisionUs = us;
     if (moveHold(m) >= 0) res.holdCardsRemainingSum += s.n + 1;
+    // safety accounting BEFORE the move is applied: did the chosen action bust, and did a non-busting one exist?
+    const hold = moveHold(m);
+    const tgt = moveTarget(m);
+    if (T.flags[(hold === tgt ? 0 : s.cols[tgt]!) * NUM_RANKS + r]! & F_BUST) {
+      if (nonBustingActionExists(s, r, cr)) res.avoidableBusts++;
+      else res.unavoidableBusts++;
+      if (res.firstBustCard === 0) res.firstBustCard = i + 1;
+    }
     compactApply(s, r, moveHold(m), moveTarget(m), cr);
     if (onStep) onStep(r, m, s);
     res.cardsProcessed = i + 1;
@@ -323,6 +383,7 @@ export function simulateGame(
     if (STEP.gameOver) break;
   }
   closeChain();
+  res.fallbacks = SEARCH_COUNTERS.fallbacks - fallbacksBefore;
   res.score = s.score;
   res.busts = s.busts;
   res.holdsUsed = s.holdsUsed;
@@ -452,6 +513,13 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
     rec[o + 16] = g.chains4plus;
     rec[o + 17] = g.chains4;
     rec[o + 18] = g.chains5plus;
+    rec[o + 19] = g.avoidableBusts;
+    rec[o + 20] = g.unavoidableBusts;
+    rec[o + 21] = g.firstBustCard;
+    rec[o + 22] = g.decisionUs;
+    rec[o + 23] = g.maxDecisionUs;
+    rec[o + 24] = g.fallbacks;
+    rec[o + 25] = g.failed ? 1 : 0;
   }
   acc.sumScoringEvents += g.scoringEvents;
   acc.sumIsolated += g.isolatedScores;
@@ -728,10 +796,21 @@ export function runSimulation(
   const deck = new Uint8Array(ctx.cr.deckSize);
   const first = config.startIndex ?? 0;
   for (let g = 0; g < config.games; g++) {
-    const deckRng = createRng(deriveSeed(config.seed, first + g));
     policyRng = createRng(deriveSeed(config.seed ^ 0x5bd1e995, first + g));
-    shuffledDeckIndices(deckRng, rules, deck);
-    accumulate(acc, simulateGame(deck, choose, ctx, s));
+    if (config.decks) {
+      const d = config.decks[first + g];
+      if (!d || d.length !== deck.length) throw new Error(`deck ${first + g} missing or malformed`);
+      deck.set(d);
+    } else shuffledDeckIndices(createRng(deriveSeed(config.seed, first + g)), rules, deck);
+    let result: GameResult;
+    try {
+      result = simulateGame(deck, choose, ctx, s);
+    } catch (e) {
+      // an engine error is a FAILED game: recorded (score 0, failed = 1) so paired runs stay aligned and it is reported
+      result = { ...simulateGame(new Uint8Array(0), () => 0, ctx, s), failed: true };
+      console.error(`[sim] game ${first + g} failed:`, e instanceof Error ? e.message : e);
+    }
+    accumulate(acc, result);
     if (onProgress && (g + 1) % progressEvery === 0) {
       acc.elapsedMs = now() - start;
       onProgress(g + 1, acc);

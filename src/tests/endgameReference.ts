@@ -8,22 +8,23 @@
  *                   codes, exact streak, exact deck). Used where brute force is too slow; it is itself
  *                   checked against brute force on small positions.
  *
- * Values are expected FUTURE points (relative to the banked score).
+ * Values are expected FUTURE points (relative to the banked score) – minus `bustPenalty` per bust when one is given
+ * (the safety-first objective of the phase-6 engine).
  */
 import { NUM_RANKS } from '../engine/columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from '../engine/compactGame';
 
-function moveValueRef(s: CompactState, r: number, m: number, cr: CompactRules, chance: (s: CompactState) => number): number {
+function moveValueRef(s: CompactState, r: number, m: number, cr: CompactRules, chance: (s: CompactState) => number, bustPenalty = 0): number {
   const snap = createCompactState(s.cols.length);
   copyCompact(s, snap);
-  const gained = compactApply(s, r, moveHold(m), moveTarget(m), cr);
+  const gained = compactApply(s, r, moveHold(m), moveTarget(m), cr) - (STEP.bust ? bustPenalty : 0);
   const over = STEP.gameOver;
   const v = gained + (over ? 0 : chance(s));
   copyCompact(snap, s);
   return v;
 }
 
-function makeChance(cr: CompactRules, memo: Map<string, number> | null): (s: CompactState) => number {
+function makeChance(cr: CompactRules, memo: Map<string, number> | null, bustPenalty = 0): (s: CompactState) => number {
   const chance = (s: CompactState): number => {
     if (s.n <= 0) return 0;
     let key = '';
@@ -43,7 +44,7 @@ function makeChance(cr: CompactRules, memo: Map<string, number> | null): (s: Com
       const k = enumerateMoves(s, r, 1, cr, buf);
       let best = -Infinity;
       for (let i = 0; i < k; i++) {
-        const v = moveValueRef(s, r, buf[i]!, cr, chance);
+        const v = moveValueRef(s, r, buf[i]!, cr, chance, bustPenalty);
         if (v > best) best = v;
       }
       s.deck[r] = c;
@@ -58,11 +59,11 @@ function makeChance(cr: CompactRules, memo: Map<string, number> | null): (s: Com
 }
 
 /** Exact expected future points of every move in `moves` for card `r` (already removed from `root.deck`). */
-export function referenceValues(root: CompactState, r: number, moves: ArrayLike<number>, cr: CompactRules, useMemo: boolean): number[] {
+export function referenceValues(root: CompactState, r: number, moves: ArrayLike<number>, cr: CompactRules, useMemo: boolean, bustPenalty = 0): number[] {
   const s = createCompactState(root.cols.length);
   copyCompact(root, s);
-  const chance = makeChance(cr, useMemo ? new Map() : null);
+  const chance = makeChance(cr, useMemo ? new Map() : null, bustPenalty);
   const out: number[] = [];
-  for (let i = 0; i < moves.length; i++) out.push(moveValueRef(s, r, moves[i]!, cr, chance));
+  for (let i = 0; i < moves.length; i++) out.push(moveValueRef(s, r, moves[i]!, cr, chance, bustPenalty));
   return out;
 }

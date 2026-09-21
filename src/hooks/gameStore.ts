@@ -8,10 +8,12 @@
  * (it calls recommendMove) and no rule logic (it calls the session functions).
  */
 import { useSyncExternalStore } from 'react';
-import type { GameEvent, GameState, Rank, Recommendation } from '../types/game';
+import type { GameEvent, GameState, Rank } from '../types/game';
 import { GAME_RULES } from '../config/gameRules';
-import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
-import { recommendMove } from '../engine/strategyEngine';
+import { optimalModel } from '../config/optimalEngine';
+import { createOptimalRecommender, setPrecomputedLookup } from '../engine/optimalRecommender';
+import { DEFAULT_LIVE_SEARCH, OPTIMAL_LIVE_SEARCH } from '../engine/strategyEngineV2';
+import { PonderClient } from './ponderClient';
 import { ponderEndgame } from '../engine/strategyEngineV2Live';
 import {
   clearError,
@@ -25,13 +27,13 @@ import {
   newGame,
   serializeSession,
   undo,
+  type Recommender,
   type SessionState,
 } from '../engine/session';
 import type { CardMove } from '../types/game';
 import { cosmeticFace, createRng, shuffledDeck } from '../engine/cards';
 import { settingsStore } from './settingsStore';
 import { feedback } from './feedback';
-import { LIVE_STRATEGIES, liveModelFor } from '../config/liveStrategies';
 
 export interface PerfStats {
   readonly lastMs: number;
@@ -41,6 +43,10 @@ export interface PerfStats {
   readonly totalMs: number;
   readonly lastDepth: number;
   readonly fellBackCount: number;
+  /** Cards on which the search engine threw and the built-in fast fallback answered instead (should stay 0). */
+  readonly engineErrors: number;
+  /** Decisions answered from the background pre-search (no search on the input path). */
+  readonly ponderHits: number;
   /** Input event → next painted frame (ms), measured with rAF. */
   readonly lastFrameMs: number;
 }
@@ -95,6 +101,8 @@ const EMPTY_PERF: PerfStats = {
   totalMs: 0,
   lastDepth: 0,
   fellBackCount: 0,
+  engineErrors: 0,
+  ponderHits: 0,
   lastFrameMs: 0,
 };
 
@@ -107,9 +115,21 @@ const PONDER_START_DELAY_MS = 80;
 const PONDER_MAX_MS = 2500;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
+/**
+ * localStorage, or null. Reading the global itself can throw (blocked site data, sandboxed frames): the app
+ * then simply runs without persistence instead of failing to load.
+ */
+function browserStorage(): Storage | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 function restoreSession(): SessionState | null {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
+    const raw = browserStorage()?.getItem(SESSION_KEY) ?? null;
     if (!raw) return null;
     const session = deserializeSession(JSON.parse(raw), GAME_RULES);
     if (!session) console.warn('[21] discarded saved game: failed consistency check');
@@ -141,9 +161,27 @@ class GameStore {
   private lastPointerAt = -Infinity;
   private persistPending = false;
   private persistWarned = false;
+  private engineErrors = 0;
+  private engineErrorWarned = false;
+  /** The production value model – ONE object for the lifetime of the app (the engine caches its searcher per model). */
+  private readonly model = optimalModel();
+  /** Always the Optimal engine; an engine exception falls back to the fast heuristic instead of dropping the card. */
+  private readonly recommend: Recommender = createOptimalRecommender({
+    model: this.model,
+    onEngineError: (error) => {
+      this.engineErrors++;
+      if (this.engineErrorWarned) return;
+      this.engineErrorWarned = true;
+      console.warn('[21] engine error – the built-in fast fallback answered this card', error);
+    },
+  });
+
+  /** Background pre-search of the next decision (a Web Worker; silently absent where workers are unavailable). */
+  readonly ponder = new PonderClient();
 
   constructor() {
-    const restored = typeof localStorage !== 'undefined' ? restoreSession() : null;
+    setPrecomputedLookup((state, card) => this.ponder.lookup(state, card));
+    const restored = browserStorage() ? restoreSession() : null;
     this.snap = {
       session: restored ?? createSession(),
       perf: EMPTY_PERF,
@@ -154,6 +192,9 @@ class GameStore {
       flashes: [],
       error: null,
     };
+    // A game restored inside the exact-endgame range: pre-solve it now, as publish() does after every move.
+    if (restored && this.inEndgameRange(restored.game)) this.schedulePonder();
+    if (restored && typeof window !== 'undefined') this.ponder.request(restored.game);
     // Phones: an app switch can kill the tab before the idle save runs – flush first.
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -173,7 +214,10 @@ class GameStore {
     this.snap = next;
     this.listeners.forEach((l) => l());
     this.schedulePersist();
-    if (gameChanged) this.schedulePonder();
+    if (gameChanged) {
+      this.schedulePonder();
+      if (typeof window !== 'undefined') this.ponder.request(next.session.game);
+    }
   }
 
   /**
@@ -188,16 +232,20 @@ class GameStore {
       window.clearTimeout(this.ponderTimer);
       this.ponderTimer = null;
     }
-    const st = settingsStore.get();
-    const model = st.strategyMode === 'CLASSIC' ? null : liveModelFor(st.strategyMode);
     const game = this.snap.session.game;
-    if (!model || game.gameOver) return;
+    if (game.gameOver) return;
+    const model = this.model;
     let spentMs = 0;
     const tick = (): void => {
       this.ponderTimer = null;
       if (this.snap.session.game !== game) return; // the position changed – a fresh ponder was scheduled
       const t = now();
-      const done = ponderEndgame(game, { model }, PONDER_SLICE_MS);
+      let done = true;
+      try {
+        done = ponderEndgame(game, { model, search: OPTIMAL_LIVE_SEARCH }, PONDER_SLICE_MS);
+      } catch {
+        /* pondering is an optimisation only: on an engine error the card is simply searched when it arrives */
+      }
       spentMs += now() - t;
       if (!done && spentMs < PONDER_MAX_MS) this.ponderTimer = window.setTimeout(tick, PONDER_GAP_MS);
     };
@@ -205,19 +253,27 @@ class GameStore {
   }
   private ponderTimer: number | null = null;
 
+  /** Few enough cards left for the exact endgame solver (the only thing main-thread pondering prepares). */
+  private inEndgameRange(game: GameState): boolean {
+    const maxCards = DEFAULT_LIVE_SEARCH.endgame?.maxCards ?? 0;
+    const left = game.remainingDeck.reduce((a, b) => a + b, 0);
+    return !game.gameOver && left > 1 && left <= maxCards;
+  }
+
   /** Save for reload recovery. Compact (~50 KB for a full game) and off the input path: runs when the browser is idle. */
   private schedulePersist(): void {
-    if (this.persistPending || typeof localStorage === 'undefined') return;
+    if (this.persistPending || !browserStorage()) return;
     this.persistPending = true;
     if (typeof requestIdleCallback === 'function') requestIdleCallback(() => this.flushPersist(), { timeout: 1000 });
     else window.setTimeout(() => this.flushPersist(), 250);
   }
 
   private flushPersist(): void {
-    if (!this.persistPending || typeof localStorage === 'undefined') return;
+    const storage = browserStorage();
+    if (!this.persistPending || !storage) return;
     this.persistPending = false;
     try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(serializeSession(this.snap.session)));
+      storage.setItem(SESSION_KEY, JSON.stringify(serializeSession(this.snap.session)));
     } catch {
       if (!this.persistWarned) {
         this.persistWarned = true;
@@ -230,23 +286,6 @@ class GameStore {
     const key = (this.snap.error?.key ?? 0) + 1;
     this.publish({ ...this.snap, error: { message, key } });
     if (settingsStore.get().feedback) feedback('error');
-  }
-
-  private recommender() {
-    const st = settingsStore.get();
-    const live = LIVE_STRATEGIES[st.strategyMode];
-    const model = st.strategyMode === 'CLASSIC' ? null : liveModelFor(st.strategyMode);
-    if (model) {
-      return (state: GameState, card: Rank): Recommendation =>
-        recommendMove(state, card, { engine: 'v2', model, timeBudgetMs: live.timeBudgetMs, engineLabel: `${live.label} · ${model.name}` });
-    }
-    return (state: GameState, card: Rank): Recommendation =>
-      recommendMove(state, card, {
-        engine: st.engine,
-        weights: st.customWeights ?? STRATEGY_WEIGHTS,
-        timeBudgetMs: st.timeBudgetMs,
-        maxDepth: st.maxDepth,
-      });
   }
 
   private measureFrame(t0: number): void {
@@ -274,7 +313,15 @@ class GameStore {
       }
     }
     // Invariant check after every move (a few µs): an impossible state stops the move with an explanation.
-    const next = enterCard(session, rank, this.recommender(), { verify: true });
+    let next: SessionState;
+    try {
+      next = enterCard(session, rank, this.recommend, { verify: true });
+    } catch (error) {
+      // Both engine tiers threw (never observed): keep the app alive and the game untouched, and say so.
+      console.error('[21] no recommendation for this card', error);
+      this.setError('ENGINE ERROR – CARD NOT ENTERED · TRY AGAIN OR UNDO');
+      return;
+    }
     if (next.lastError) {
       this.publish({ ...this.snap, session: clearError(next), error: { message: next.lastError.message, key: (this.snap.error?.key ?? 0) + 1 }, holdMode: false });
       if (settingsStore.get().feedback) feedback('error');
@@ -292,6 +339,8 @@ class GameStore {
       totalMs,
       lastDepth: rec.depth,
       fellBackCount: p.fellBackCount + (rec.fellBack ? 1 : 0),
+      engineErrors: this.engineErrors,
+      ponderHits: p.ponderHits + (rec.search?.source === 'ponder' ? 1 : 0),
       lastFrameMs: p.lastFrameMs,
     };
     const events = next.game.actionHistory[next.game.actionHistory.length - 1]!.events;
@@ -404,6 +453,7 @@ class GameStore {
   }
 
   resetPerf(): void {
+    this.engineErrors = 0;
     this.publish({ ...this.snap, perf: EMPTY_PERF });
   }
 
@@ -489,6 +539,9 @@ function makePractice(mode: 'tap' | 'auto', autoMs: number): PracticeState {
 }
 
 export const gameStore = new GameStore();
+
+// Development only: a hot update re-creates the store – stop the previous store's ponder worker.
+if (import.meta.hot) import.meta.hot.dispose(() => gameStore.ponder.dispose());
 
 export function useGameSnapshot(): AppSnapshot {
   return useSyncExternalStore(gameStore.subscribe, gameStore.getSnapshot, gameStore.getSnapshot);

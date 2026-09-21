@@ -1,121 +1,74 @@
 /**
  * Real-game results tracker (performance analysis only – never feeds the
- * strategy). Stored in localStorage. Compares the recorded scores with the
- * simulated distribution of the strategy mode that was used.
+ * strategy). Stored in localStorage. New games are tagged with the production
+ * engine; games recorded by earlier builds keep their old strategy-mode string
+ * and are listed as "Legacy · <mode>". The simulation comparison uses ONLY the
+ * games played with the current Optimal engine (all data logic: hooks/realResults.ts).
  */
 import { useMemo, useState } from 'react';
-import { LIVE_STRATEGIES, type StrategyMode } from '../config/liveStrategies';
-import { useSettings } from '../hooks/settingsStore';
-
-export interface RealGame {
-  readonly id: number;
-  readonly at: string;
-  readonly score: number;
-  readonly opponent: number | null;
-  readonly mode: StrategyMode;
-  readonly notes: string;
-}
-
-const KEY = 'twentyone.results.v1';
-
-function load(): RealGame[] {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return [];
-    const arr = JSON.parse(raw) as RealGame[];
-    return Array.isArray(arr) ? arr.filter((g) => typeof g.score === 'number') : [];
-  } catch {
-    return [];
-  }
-}
-
-function save(list: RealGame[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-  } catch {
-    /* ignore */
-  }
-}
+import { OPTIMAL_ENGINE } from '../config/optimalEngine';
+import {
+  engineTagLabel,
+  filterResults,
+  isOptimalGame,
+  loadResults,
+  newOptimalGame,
+  saveResults,
+  summariseResults,
+  zTest,
+  type RealGame,
+  type ResultsFilter,
+} from '../hooks/realResults';
 
 const f0 = (x: number) => Math.round(x).toLocaleString('en-US');
 const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
 
-function median(xs: number[]): number {
-  if (xs.length === 0) return 0;
-  const s = [...xs].sort((a, b) => a - b);
-  return s[Math.floor((s.length - 1) / 2)]!;
+function browserStorage(): Storage | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
 }
 
-/** Two-sided z-test of the recorded mean against the simulated mean/sd. */
-function zTest(realMean: number, simMean: number, simSd: number, n: number): { z: number; p: number } {
-  if (n === 0 || simSd <= 0) return { z: 0, p: 1 };
-  const z = (realMean - simMean) / (simSd / Math.sqrt(n));
-  const p = 2 * (1 - normalCdf(Math.abs(z)));
-  return { z, p };
-}
-function normalCdf(x: number): number {
-  const t = 1 / (1 + 0.2316419 * x);
-  const d = 0.3989423 * Math.exp((-x * x) / 2);
-  return 1 - d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+/** Stored dates are free text as far as this view is concerned. */
+function dateLabel(at: string): string {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString();
 }
 
 export function ResultsTracker({ onBack }: { onBack: () => void }) {
-  const settings = useSettings();
-  const [games, setGames] = useState<RealGame[]>(load);
+  const [games, setGames] = useState<RealGame[]>(() => {
+    const store = browserStorage();
+    return store ? loadResults(store) : [];
+  });
   const [score, setScore] = useState('');
   const [opponent, setOpponent] = useState('');
-  const [mode, setMode] = useState<StrategyMode>(settings.strategyMode);
   const [notes, setNotes] = useState('');
-  const [filterMode, setFilterMode] = useState<StrategyMode | 'ALL'>('ALL');
+  const [filter, setFilter] = useState<ResultsFilter>('ALL');
 
+  const commit = (next: RealGame[]) => {
+    setGames(next);
+    const store = browserStorage();
+    if (store) saveResults(store, next);
+  };
   const add = () => {
     const sc = Number(score);
     if (!Number.isFinite(sc) || sc < 0) return;
     const op = opponent.trim() === '' ? null : Number(opponent);
-    const next = [...games, { id: Date.now(), at: new Date().toISOString(), score: sc, opponent: Number.isFinite(op as number) ? op : null, mode, notes: notes.trim() }];
-    setGames(next);
-    save(next);
+    commit([...games, newOptimalGame(sc, op !== null && Number.isFinite(op) ? op : null, notes.trim())]);
     setScore('');
     setOpponent('');
     setNotes('');
   };
-  const remove = (id: number) => {
-    const next = games.filter((g) => g.id !== id);
-    setGames(next);
-    save(next);
-  };
+  const remove = (id: number) => commit(games.filter((g) => g.id !== id));
 
-  const shown = useMemo(() => (filterMode === 'ALL' ? games : games.filter((g) => g.mode === filterMode)), [games, filterMode]);
-  const stats = useMemo(() => {
-    const scores = shown.map((g) => g.score);
-    const n = scores.length;
-    const mean = n ? scores.reduce((a, b) => a + b, 0) / n : 0;
-    const last = (k: number) => {
-      const s = scores.slice(-k);
-      return s.length ? s.reduce((a, b) => a + b, 0) / s.length : null;
-    };
-    const withOpp = shown.filter((g) => g.opponent !== null);
-    const wins = withOpp.filter((g) => g.score > (g.opponent as number)).length;
-    return {
-      n,
-      mean,
-      median: median(scores),
-      roll10: last(10),
-      roll20: last(20),
-      best: n ? Math.max(...scores) : 0,
-      worst: n ? Math.min(...scores) : 0,
-      ge8: n ? scores.filter((s) => s >= 8000).length / n : 0,
-      ge9: n ? scores.filter((s) => s >= 9000).length / n : 0,
-      ge10: n ? scores.filter((s) => s >= 10000).length / n : 0,
-      oppMean: withOpp.length ? withOpp.reduce((a, g) => a + (g.opponent as number), 0) / withOpp.length : null,
-      winRate: withOpp.length ? wins / withOpp.length : null,
-      withOpp: withOpp.length,
-    };
-  }, [shown]);
-
-  const simMode: StrategyMode = filterMode === 'ALL' ? settings.strategyMode : filterMode;
-  const sim = LIVE_STRATEGIES[simMode].sim;
-  const test = sim && stats.n > 0 ? zTest(stats.mean, sim.mean, sim.sd, stats.n) : null;
+  const stats = useMemo(() => summariseResults(filterResults(games, filter)), [games, filter]);
+  // Simulation vs reality: ONLY games played with the current production engine, whatever the filter shows.
+  const optimal = useMemo(() => summariseResults(games.filter(isOptimalGame)), [games]);
+  const legacyCount = games.length - optimal.n;
+  const sim = OPTIMAL_ENGINE.sim;
+  const test = optimal.n > 0 ? zTest(optimal.mean, sim.mean, sim.sd, optimal.n) : null;
 
   return (
     <div className="lab">
@@ -139,20 +92,11 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
             <input type="number" inputMode="numeric" value={opponent} onChange={(e) => setOpponent(e.target.value)} placeholder="6800" />
           </label>
           <label>
-            Strategy mode used
-            <select value={mode} onChange={(e) => setMode(e.target.value as StrategyMode)}>
-              {(Object.keys(LIVE_STRATEGIES) as StrategyMode[]).map((m) => (
-                <option key={m} value={m}>
-                  {LIVE_STRATEGIES[m].label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
             Notes
             <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. mis-tapped twice" />
           </label>
         </div>
+        <p className="lab__hint">Saved as played with the {OPTIMAL_ENGINE.label} engine.</p>
         <div className="lab__actions">
           <button type="button" className="btn btn--primary" disabled={score.trim() === ''} onClick={add}>
             Save game
@@ -165,18 +109,15 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
         <div className="lab__form">
           <label>
             Show
-            <select value={filterMode} onChange={(e) => setFilterMode(e.target.value as StrategyMode | 'ALL')}>
-              <option value="ALL">All modes</option>
-              {(Object.keys(LIVE_STRATEGIES) as StrategyMode[]).map((m) => (
-                <option key={m} value={m}>
-                  {LIVE_STRATEGIES[m].label}
-                </option>
-              ))}
+            <select value={filter} onChange={(e) => setFilter(e.target.value === 'OPTIMAL' ? 'OPTIMAL' : e.target.value === 'LEGACY' ? 'LEGACY' : 'ALL')}>
+              <option value="ALL">All</option>
+              <option value="OPTIMAL">{OPTIMAL_ENGINE.label}</option>
+              <option value="LEGACY">Legacy</option>
             </select>
           </label>
         </div>
         {stats.n === 0 ? (
-          <p className="lab__hint">No games recorded yet.</p>
+          <p className="lab__hint">{games.length === 0 ? 'No games recorded yet.' : 'No games in this selection.'}</p>
         ) : (
           <table className="lab__table">
             <tbody>
@@ -222,9 +163,13 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
       </section>
 
       <section className="lab__card">
-        <h3>Simulation vs reality · {LIVE_STRATEGIES[simMode].label}</h3>
-        {!sim ? (
-          <p className="lab__hint">No simulated distribution is recorded for this mode yet.</p>
+        <h3>Simulation vs reality · {OPTIMAL_ENGINE.label}</h3>
+        <p className="lab__hint">
+          Compares only the games recorded with the {OPTIMAL_ENGINE.label} engine against its simulated distribution ({sim.set}).
+          {legacyCount > 0 && ` ${legacyCount} legacy game${legacyCount === 1 ? ' was' : 's were'} played with an earlier engine and ${legacyCount === 1 ? 'is' : 'are'} left out.`}
+        </p>
+        {optimal.n === 0 ? (
+          <p className="lab__hint">No {OPTIMAL_ENGINE.label} games recorded yet – record a game to compare it with the simulation.</p>
         ) : (
           <>
             <table className="lab__table">
@@ -232,19 +177,19 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
                 <tr>
                   <th />
                   <th>Simulated ({sim.games.toLocaleString('en-US')} decks)</th>
-                  <th>Real ({stats.n})</th>
+                  <th>Real ({optimal.n})</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>Average</td>
                   <td>{f0(sim.mean)}</td>
-                  <td>{stats.n ? f0(stats.mean) : '—'}</td>
+                  <td>{f0(optimal.mean)}</td>
                 </tr>
                 <tr>
                   <td>Median</td>
                   <td>{f0(sim.median)}</td>
-                  <td>{stats.n ? f0(stats.median) : '—'}</td>
+                  <td>{f0(optimal.median)}</td>
                 </tr>
                 <tr>
                   <td>P10 / P90</td>
@@ -258,14 +203,16 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
                   <td>
                     {pct(sim.atLeast8k)} / {pct(sim.atLeast9k)} / {pct(sim.atLeast10k)}
                   </td>
-                  <td>{stats.n ? `${pct(stats.ge8)} / ${pct(stats.ge9)} / ${pct(stats.ge10)}` : '—'}</td>
+                  <td>
+                    {pct(optimal.ge8)} / {pct(optimal.ge9)} / {pct(optimal.ge10)}
+                  </td>
                 </tr>
               </tbody>
             </table>
             {test && (
               <p className="lab__hint">
-                Real mean − simulated mean = <b>{(stats.mean - sim.mean >= 0 ? '+' : '') + f0(stats.mean - sim.mean)}</b> points · z = {test.z.toFixed(2)}, p = {test.p.toFixed(3)}.{' '}
-                {stats.n < 10
+                Real mean − simulated mean = <b>{(optimal.mean - sim.mean >= 0 ? '+' : '') + f0(optimal.mean - sim.mean)}</b> points · z = {test.z.toFixed(2)}, p = {test.p.toFixed(3)}.{' '}
+                {optimal.n < 10
                   ? 'Record at least 10 games before reading much into this.'
                   : test.p < 0.05
                     ? 'The difference is unlikely to be chance: check for input mistakes, a streak/stacking rule mismatch, or different Hold/bust behaviour in the real game.'
@@ -291,8 +238,7 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
                     </span>
                   )}{' '}
                   <small>
-                    {LIVE_STRATEGIES[g.mode]?.label ?? g.mode} · {new Date(g.at).toLocaleDateString()}
-                    {g.notes ? ` · ${g.notes}` : ''}
+                    {[engineTagLabel(g), dateLabel(g.at), g.notes].filter(Boolean).join(' · ')}
                   </small>
                 </label>
                 <span className="lab__sactions">
