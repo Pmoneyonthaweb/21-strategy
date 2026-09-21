@@ -10,7 +10,7 @@ import type { Rank } from '../types/game';
 import { GAME_RULES, withRules } from '../config/gameRules';
 import { recommendMove } from '../engine/strategyEngine';
 import { compactFromGame, enumerateMoves, getCompactRules, moveHold, moveTarget } from '../engine/compactGame';
-import { createSearchV2, DEFAULT_LIVE_SEARCH, DEFAULT_SIM_SEARCH } from '../engine/strategyEngineV2';
+import { createSearchV2, DEFAULT_LIVE_SEARCH, EXACT_ORACLE_SEARCH } from '../engine/strategyEngineV2';
 import { loadValueModel, type ValueModelData } from '../engine/valueModel';
 import { NF, NUM_PHASES } from '../engine/features';
 import { computeChainStats } from '../engine/chainReadiness';
@@ -37,7 +37,7 @@ function exactValues(cols: string[], remaining: Partial<Record<Rank, number>>, c
   const cr = getCompactRules(rules);
   // Oracle = full-depth expectimax, every Hold searched at every ply, NO root pruning (pruned root
   // moves only carry an estimate, and here every root value must be exact).
-  const oracle = createSearchV2(loadValueModel(ZERO_MODEL), cr, { ...DEFAULT_SIM_SEARCH, endgameExactMaxCards: 99, innerHolds: 'ALL', innerHoldsMaxPly: 99, nodeBudget: Infinity, ttSizeLog2: 18, rootPruneKeep: 99 });
+  const oracle = createSearchV2(loadValueModel(ZERO_MODEL), cr, EXACT_ORACLE_SEARCH);
   const st = syntheticState(cols, { remaining }, rules);
   const s = compactFromGame(st, card, rules);
   const buf = new Int32Array(64);

@@ -23,6 +23,8 @@ export interface ColumnProps {
   readonly cards: ColumnCards;
   readonly recommended: boolean;
   readonly holdTarget: boolean;
+  /** The recommendation is "Hold first, then play": the play column is step 2. */
+  readonly holdFirst: boolean;
   readonly lastLanded: boolean;
   readonly holdMode: boolean;
   readonly bustRisk: number | null;
@@ -45,19 +47,26 @@ export const Column = memo(function Column(p: ColumnProps) {
     <button
       type="button"
       className={cls}
-      aria-label={`Column ${p.index + 1}: ${p.cards.length ? `${p.cards.map(rankLabel).join(', ')}, total ${v.total}` : 'empty'}${p.recommended ? ' – recommended' : ''}`}
+      aria-label={`Column ${p.index + 1}: ${p.cards.length ? `${p.cards.map(rankLabel).join(', ')}, total ${v.total}` : 'empty'}${p.holdTarget ? ' – HOLD this column first' : ''}${p.recommended ? (p.holdFirst ? ' – then play here' : ' – recommended') : ''}`}
       {...press((src) => gameStore.tapColumn(p.index, src))}
     >
+      {p.holdTarget && (
+        <span className="col__holdband" aria-hidden="true">
+          <b>✋ HOLD</b>
+          <small>FIRST</small>
+        </span>
+      )}
       <div className="col__head">
         <span className="col__name">C{p.index + 1}</span>
-        {p.recommended && (
-          <span className="col__tag tag-rec">
-            ▼<span className="col__tag-word"> PLAY</span>
+        {p.holdTarget && (
+          <span className="col__tag tag-hold">
+            ①<span className="col__tag-word"> HOLD</span>
           </span>
         )}
-        {!p.recommended && p.holdTarget && (
-          <span className="col__tag tag-hold">
-            ⊘<span className="col__tag-word"> HELD</span>
+        {p.recommended && (
+          <span className="col__tag tag-rec">
+            {p.holdFirst ? '②' : '▼'}
+            <span className="col__tag-word"> PLAY</span>
           </span>
         )}
         {p.holdMode && p.cards.length > 0 && (

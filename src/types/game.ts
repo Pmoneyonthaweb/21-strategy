@@ -188,6 +188,17 @@ export interface SearchInfo {
   readonly valueUnits: 'score' | 'utility';
 }
 
+/** Exact endgame plan: what to do with each card that can still come next (debug / replay view). */
+export interface EndgamePlanRow {
+  readonly rank: Rank;
+  readonly copies: number;
+  readonly move: CardMove;
+  /** Points this card will score immediately (hand + streak bonus). */
+  readonly reward: number;
+  /** Exact expected points still to come from this card on (incl. its own reward and the Perfect bonus). */
+  readonly expectedRemaining: number;
+}
+
 export interface Recommendation {
   readonly action: RecommendedAction;
   readonly move: CardMove;
@@ -208,4 +219,6 @@ export interface Recommendation {
   readonly fellBack: boolean;
   /** V2 engine only. */
   readonly search?: SearchInfo;
+  /** Exact endgame only: expected points still to come after this move, and the plan for every possible next card. */
+  readonly endgame?: { readonly expectedRemaining: number; readonly plan: readonly EndgamePlanRow[] };
 }

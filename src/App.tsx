@@ -86,7 +86,7 @@ export function App() {
   }
 
   return (
-    <div className={`app${settings.debug ? ' has-debug' : ''}`}>
+    <div className={`app${settings.debug ? ' has-debug' : ''}${!snap.holdMode && recMove?.type === 'HOLD_AND_PLAY' ? ' is-hold-alert' : ''}`}>
       <main className="game">
         <GameStats
           score={game.currentScore}

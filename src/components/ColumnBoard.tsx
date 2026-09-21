@@ -41,6 +41,7 @@ export const ColumnBoard = memo(function ColumnBoard(p: BoardProps) {
             cards={cards}
             recommended={p.recommendedMove?.column === i}
             holdTarget={p.recommendedMove?.type === 'HOLD_AND_PLAY' && p.recommendedMove.holdColumn === i}
+            holdFirst={p.recommendedMove?.type === 'HOLD_AND_PLAY'}
             lastLanded={p.lastMove?.column === i}
             holdMode={p.holdMode}
             bustRisk={p.showRisk ? bustRisk(cards, p.deck) : null}

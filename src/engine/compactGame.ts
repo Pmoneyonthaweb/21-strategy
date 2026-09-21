@@ -248,9 +248,15 @@ export function moveTarget(m: number): number {
 /**
  * Enumerate distinct legal moves for card `r` into `out`; returns the count.
  * Duplicates (identical columns, "hold h then play into another empty column")
- * are skipped. `includeHolds`: 0 = never, 1 = always, 2 = only if every plain play busts.
+ * are skipped. `includeHolds`: 0 = never, 1 = always, 2 = only if every plain play busts,
+ * 3 = always, but without the STAYs that are provably never better (see below).
+ *
+ * DOMINATED STAYS (mode 3, only when a STAY does not reset the streak): a STAY has no effect until a
+ * card is placed on the emptied lane, so "STAY h, play t ≠ h" is never better than playing t now and
+ * using the STAY at the moment a card really goes to h; and while an empty lane exists, playing it is
+ * never worse than emptying another lane for the card. Verified against brute force (endgame tests).
  */
-export function enumerateMoves(s: CompactState, r: number, includeHolds: 0 | 1 | 2, cr: CompactRules, out: Int32Array): number {
+export function enumerateMoves(s: CompactState, r: number, includeHolds: 0 | 1 | 2 | 3, cr: CompactRules, out: Int32Array): number {
   const cols = s.cols;
   const nc = cols.length;
   const T = cr.table;
@@ -265,6 +271,8 @@ export function enumerateMoves(s: CompactState, r: number, includeHolds: 0 | 1 |
     if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) allBust = false;
   }
   if (s.holds <= 0 || includeHolds === 0 || (includeHolds === 2 && !allBust)) return k;
+  const onlyUseful = includeHolds === 3 && !cr.resetOnHold;
+  if (onlyUseful) for (let c = 0; c < nc; c++) if (cols[c] === 0) return k; // an empty lane makes every STAY pointless
   for (let h = 0; h < nc; h++) {
     const hcode = cols[h]!;
     if (hcode === 0) continue;
@@ -273,6 +281,7 @@ export function enumerateMoves(s: CompactState, r: number, includeHolds: 0 | 1 |
     if (dup) continue;
     // Hold h and play into the freshly emptied column.
     out[k++] = encodeMove(h, h);
+    if (onlyUseful) continue;
     // Hold h and play into another (non-empty, distinct) column.
     for (let c = 0; c < nc; c++) {
       if (c === h) continue;

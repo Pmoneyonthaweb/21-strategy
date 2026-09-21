@@ -9,7 +9,7 @@
 import type { ProfileId } from '../config/strategyProfiles';
 import { PROFILE_CANDIDATES, type StrategyProfile } from '../config/strategyProfiles';
 import type { CompactRules, CompactState } from './compactGame';
-import { extractFeatures, NF, NF_V1, NUM_PHASES, phaseOf } from './features';
+import { extractFeatures, NF, NF_V1, NF_V2, NUM_PHASES, phaseOf } from './features';
 import { compactApply, enumerateMoves, moveHold, moveTarget, STEP } from './compactGame';
 import { NUM_RANKS } from './columnTable';
 
@@ -65,8 +65,9 @@ export interface ValueModel {
 
 export function loadValueModel(data: ValueModelData): ValueModel {
   // Feature sets are append-only: a model trained on the first k features is evaluated on exactly those.
-  if (data.featureCount > NF || (data.featureCount !== NF && data.featureCount !== NF_V1)) {
-    throw new Error(`Model "${data.name}" was trained with ${data.featureCount} features; this build supports ${NF_V1} or ${NF}. Retrain.`);
+  // Feature sets are append-only: a model trained on an earlier set uses a prefix of the current one.
+  if (data.featureCount !== NF && data.featureCount !== NF_V2 && data.featureCount !== NF_V1) {
+    throw new Error(`Model "${data.name}" was trained with ${data.featureCount} features; this build supports ${NF_V1}, ${NF_V2} or ${NF}. Retrain.`);
   }
   if (data.phases !== NUM_PHASES || data.weights.length !== NUM_PHASES * data.featureCount) throw new Error(`Model "${data.name}" has the wrong shape`);
   const profile = PROFILE_CANDIDATES[data.profileKey];

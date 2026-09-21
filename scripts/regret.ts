@@ -24,7 +24,7 @@ import { F_BUST, NUM_RANKS } from '../src/engine/columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { resetCompactForNewGame } from '../src/engine/simulator';
 import { chooseMoveExpectimax } from '../src/engine/strategyEngineExpectimax';
-import { createSearchV2, DEFAULT_SIM_SEARCH } from '../src/engine/strategyEngineV2';
+import { createSearchV2, DEFAULT_SIM_SEARCH, EXACT_ORACLE_SEARCH } from '../src/engine/strategyEngineV2';
 import { loadValueModel, type ValueModelData } from '../src/engine/valueModel';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 import { DECK_SETS } from '../src/training/seeds';
@@ -60,7 +60,7 @@ const zeroModel: ValueModelData = {
 };
 // rootPruneKeep 99: no root pruning – a pruned root move only carries an estimate, and the regret of
 // the policy's move needs its EXACT value.
-const oracle = createSearchV2(loadValueModel(zeroModel), cr, { ...DEFAULT_SIM_SEARCH, endgameExactMaxCards: 99, innerHolds: 'ALL', innerHoldsMaxPly: 99, ttSizeLog2: 20, nodeBudget: Infinity, rootPruneKeep: 99 });
+const oracle = createSearchV2(loadValueModel(zeroModel), cr, { ...EXACT_ORACLE_SEARCH, ttSizeLog2: 20 });
 const v2 = model ? createSearchV2(loadValueModel(model), cr, { ...DEFAULT_SIM_SEARCH, nodeBudget: nodes }) : null;
 
 const policyMove = (s: CompactState, r: number): number => {

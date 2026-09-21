@@ -1,8 +1,58 @@
-node_modules
-dist
-*.local
-.DS_Store
-coverage
+# ---- dependencies / build output ------------------------------------------------------------
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
 
-# Personal session export (generated on request)
+# ---- caches / editor / OS junk ---------------------------------------------------------------
+.vite/
+.cache/
+.eslintcache
+.parcel-cache/
+.turbo/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- logs and profiler dumps -----------------------------------------------------------------
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+sim-results/logs/
+sim-results/prof/*
+!sim-results/prof/positions-*.json
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+
+# ---- secrets: never commit these -------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+secrets.*
+secret.*
+credentials.*
+*.secret
+.npmrc
+.netrc
+
+# ---- local tool state ------------------------------------------------------------------------
+.claude/settings.local.json
+.claude/worktrees/
+
+# ---- personal session export (generated on request) ------------------------------------------
 SESSION-TRANSCRIPT.txt

@@ -10,7 +10,8 @@ const TONES: Record<FeedbackKind, { f: number; ms: number; vib: number | number[
   place: { f: 660, ms: 28, vib: 8, gain: 0.03 },
   score: { f: 988, ms: 70, vib: [12, 30, 12], gain: 0.05 },
   bust: { f: 196, ms: 160, vib: [60, 40, 60], gain: 0.06 },
-  hold: { f: 523, ms: 90, vib: 25, gain: 0.05 },
+  // A Hold needs an extra action in the real game, so its cue is the longest and most distinctive one.
+  hold: { f: 440, ms: 260, vib: [90, 50, 90, 50, 180], gain: 0.08 },
   error: { f: 147, ms: 90, vib: 40, gain: 0.05 },
 };
 

@@ -7,14 +7,20 @@ A local-first, zero-latency strategy companion for the timed 4-column "21" card 
 Every decision is computed in your browser with deterministic TypeScript. No server, no API, no LLM, no network,
 no loading spinner.
 
-> **Current state (2026-09-20, phase 3).** The real game pays streak bonuses – 2nd consecutive scoring card
-> **ON A ROLL +250**, 3rd **ON FIRE +500** – and the default **SCORE** engine now plays for them (BUILD → ARM →
-> FIRE): streak-aware learned value + a search that pays the bonus inside the tree. On 10,000 identical, untouched
-> test decks it averages **8,582 vs 8,193** for the previous engine (+390 ± 23), median 8,750, **41 % of games
-> ≥ 9,000** (was 23.5 %), 75 % perfect runs. Live decisions: mean 21 ms, never above 50 ms. Full report:
-> [Streak upgrade report](#streak-upgrade-report-phase-3--build--arm--fire). The phase-1/2 sections below are the
-> project history and were measured **before** the streak rule was known (zero streak bonus), so their absolute
-> scores are ~1,000 lower than real play.
+> **Current state (2026-09-21, phase 4).** The real game pays streak bonuses – 2nd consecutive scoring card
+> **ON A ROLL +250**, 3rd **ON FIRE +500** – and the default **SCORE** engine plays for them (BUILD → ARM → FIRE).
+> On the same 10,000 untouched test decks:
+>
+> | engine | average | median | ≥ 9,000 | ≥ 10,000 | Perfect | live latency |
+> |---|---|---|---|---|---|---|
+> | before the streak rule was known | 8,193 | 8,350 | 23.5 % | 1.7 % | 73.8 % | |
+> | phase 3 – streak-aware search + value model | 8,582 | 8,750 | 41.3 % | 9.0 % | 75.2 % | mean 20.7 ms, max 49 |
+> | **phase 4 – + exact endgame solver, STAY pruning, root confidence, value fix** | **8,708** | **8,850** | **46.8 %** | **11.9 %** | 75.3 % | **mean 11.2 ms**, max 49 |
+>
+> Phase 4 = **+125.4 points/game (95 % CI +107 … +144)** over phase 3, paired. Reports:
+> [phase 4](#phase-4-report--exact-endgame-stay-root-confidence) ·
+> [phase 3](#streak-upgrade-report-phase-3--build--arm--fire). The phase-1/2 sections below are project history and
+> were measured **before** the streak rule was known (zero streak bonus), so their absolute scores are ~1,000 lower.
 
 ```bash
 npm install
@@ -37,6 +43,14 @@ npm run dev          # http://localhost:5173
 | `npx tsx scripts/reconcile.ts` | Reconstructs the two observed real games from the scoring model |
 | `scripts\trainStreakModels.cmd` · `pwsh scripts/tuneLoop.ps1` | Retrain the value models / re-tune the V1 weights under the configured rules |
 | `pwsh scripts/detached.ps1 -Name x -Command "…" -Launch` | Run a long job detached (log + exit marker in `sim-results/logs/`) |
+| `npx tsx scripts/pairedBenchmark.ts --engines p3,p4 --set validation --start 20000 --games 10000` | Phase-4 engines: `p3` (frozen phase-3 baseline), `p4a` (+ value fix), `p4s` (+ STAY pruning + root confidence), `p4` (+ exact endgame); overrides like `p4@eg=12+egp=4000000`, `p4s@m=<model>`, `dyn:LOW_RESOURCES:safe` |
+| `npx tsx scripts/verifyEndgame.ts` | Exact endgame solver vs brute force: thousands of random positions × 12 rule variants |
+| `npx tsx scripts/benchEndgame.ts --load sim-results/prof/positions-10.json` | Endgame solver latency (cold / warm), memory, hit rate on real positions |
+| `npx tsx scripts/regretP4.ts --engine p4 --cards 10` | Exact regret of an engine in the last cards, by cards remaining / decision type / STAY class |
+| `npx tsx scripts/oracleGap.ts --engine p4` | Search-depth regret at 11+ cards by game phase and decision type |
+| `npx tsx scripts/rootConfidence.ts` · `scripts/perfectCalibration.ts` | Calibration studies behind the root-confidence thresholds and the Perfect-bonus probability |
+| `npx tsx scripts/examples.ts --from … --groups wins,losses,ties` | 5 wins / 5 losses / 5 near-ties between two engines, with the critical move |
+| `npx tsx scripts/profileExact.ts` · `scripts/profSummary.ts` | CPU profile of the old exact solve (self time by function) |
 
 ---
 
@@ -493,6 +507,254 @@ optimisation: mean 3.8 ms, p99 12 ms.
   decks (`sim-results/paired/modes-test-2k.json`): SAFE 8,406 (−169 ± 44, same P5/P10, fewer perfect runs) and
   HIGH-ROLL 8,565 (−10 ± 37, ≥ 10k 8.9 % vs 9.2 %). **SCORE dominates both** – neither profile buys what its name
   promises, so SCORE stays the default and the only recommended mode.
+
+---
+
+# Phase 4 report – exact endgame, STAY, root confidence
+
+Baseline for everything below: the phase-3 SCORE engine, frozen as engine `p3` (it reproduces the saved 10,000-deck
+TEST scores **bit for bit** – checked again after every engine change). All selection was done on VALIDATION decks
+10,000–11,999 (fresh: phase 3 used 0–2,999); TEST was run once, at the end, with frozen parameters.
+
+## A. What the old "exact endgame" really was (read + profiled before anything was changed)
+
+The phase-3 endgame was the *generic* value-model expectimax run to the end of the deck: iterative deepening
+(depth 1, 2, … n), a transposition table keyed on sorted lanes + deck + Holds + busts + streak + depth, up to 20
+moves per node (every Hold/target pair), leaves = learned value model.
+
+`node --cpu-prof … scripts/profileExact.ts` on 40 real 10-card positions from SCORE games (`scripts/profSummary.ts`):
+
+| Where the time went | self time |
+|---|---|
+| `extractFeatures` – value-model features **at leaves an exact solve never needs** (the depth-1…n−1 passes) | 33.2 % |
+| `computeChainStats` – chain model, same leaves | 21.8 % |
+| `chance` – key building, rank loop | 17.1 % |
+| transposition table get / set | 12.7 % |
+| `maxNode` + `compactApply` + board key | 14.1 % |
+
+24 of those 40 positions did **not finish in 6 s** (the "≈ 2 s" quoted in phase 3 was an average over positions that
+finished under a 20 s cap, from easier V1-policy games). 55 % of the time was pure waste, the move list contained
+provably useless STAY moves, and the state key was finer than the rules require.
+
+**And it was wrong.** Checking it against brute force exposed a real bug in the phase-3 search: node values were
+*absolute* (banked score + future) while the transposition key does not contain the banked score. Since streak
+bonuses exist, two paths can reach the same board / deck / streak with different banked scores, and the second
+one got the first one's value. On random 4–5-card positions **56–80 % had a wrong value (by up to 1,300 points) and
+up to 8 % chose a provably worse move.** It affected every search of the phase-3 engine, not only the endgame.
+Fix: values are now expected *future* points (`relativeValues`, the default; `false` is kept only so `p3` stays
+reproducible). Regression test: `endgameSolver.test.ts › generic V2 search`.
+
+## B. The exact endgame solver (`src/engine/endgameSolver.ts`)
+
+A specialised, memoised expectimax over expected FUTURE points. Everything that affects the final score is
+modelled (score, streak bonus formula, lives, STAYs, all lanes, five-card hands, five-card 21, 7-7-7, clears, bust
+behaviour, Perfect bonus) – it reads the same generated transition table and rule object as the live game.
+All reductions are exact:
+
+| Technique | Effect |
+|---|---|
+| single full-depth pass, no value model | removes the 55 % leaf waste |
+| values relative to the banked score | one memo entry serves every path; entries stay valid for later decisions |
+| lanes sorted + replaced by the representative of their **future-equivalence class** (partition refinement: two column contents are merged when no sequence of the ranks still in the deck, of the remaining length, can tell them apart); coarser per-level partitions for the last 5 cards, where almost all states live | ~250 column codes → ≈ 60 classes at the root, a handful at the bottom; 4–7 × fewer states |
+| streak reduced to what the configured formula can still distinguish (0 / 1 / 2+ for the 0-250-500-500… table; computed from the formula, so any hypothesis works) | fewer states |
+| **dominated STAYs removed**: "STAY lane h, play lane t ≠ h" (a STAY has no effect until a card goes to the emptied lane, so it can always be postponed) and any STAY while an empty lane exists – only when a STAY does not reset the streak | ≤ 8 moves per node instead of ≤ 20 |
+| the last card evaluated inline, small cache-resident memo for ≤ 3 cards, persistent 2^20-entry memo with epoch + "keep the expensive entry" replacement | memory traffic; a long session never clogs |
+| interruptible only at nodes with ≥ 4 cards left | every time slice makes progress (no livelock), overshoot ≤ 2 ms |
+
+**Verification.** `npx tsx scripts/verifyEndgame.ts`: 15,600 random positions (2–8 cards) × 12 rule variants
+(4th+ bonus repeats / pays 0 / restarts / keeps increasing, no streak, multiplier and escalating formulas, additive
+stacking, STAY forfeits Perfect, STAY resets the streak, dead lanes, 1 STAY + 2 lives), 214,930 root-move values
+compared with brute force (every card order, every Hold/target pair, exact streak, no memo): **0 mismatches**.
+
+**Latency** (`scripts/benchEndgame.ts`, real SCORE positions, reference desktop; COLD = first endgame decision with
+an empty memo, WARM = the following decisions of the same endgame):
+
+| cards remaining | cold median | cold mean | cold ≤ 50 ms | warm mean | old generic solver |
+|---|---|---|---|---|---|
+| 8 | 7 ms | 20 ms | 93 % | 0.04 ms | seconds |
+| 10 | 115–138 ms | 0.7–0.8 s (heavy tail) | 20–23 % | 0.15 ms | 60 % did not finish in 6 s |
+
+So ≤ 8 cards fits the 50 ms ceiling cold; 10 cards does not – but it does not have to: between two cards the
+player is busy for seconds. The live app **ponders**: after every move it pre-solves the next position in 8 ms
+main-thread slices (any input cancels them); the recommendation path gives the solver 60 % of the normal time
+budget and falls back to the usual search when it is not finished, so the latency ceiling is unchanged.
+
+**Which threshold?** 2,000 paired VALIDATION decks, difference vs `p3` (`sim-results/paired/p4-ablation-2.json`):
+
+| engine | Δ average (95 % CI) |
+|---|---|
+| correct transposition values only (`p4a`) | +17.4 (+9.7 … +25.1) |
+| + exact endgame ≤ 6 cards | +21 |
+| + exact endgame ≤ 8 cards | +54.2 (+42.8 … +65.6) |
+| + exact endgame ≤ 10 cards, unlimited time | **+107.4 (+91.5 … +123.3)** |
+| ≤ 10 cards, live budget (40,000 new states per decision ≈ 45 ms), no pondering | +59.3 (+46.9 … +71.7) |
+| ≤ 10 cards, live budget **+ idle pondering** (2 M states ≈ 2 s between cards) | **+103.3 (+87.9 … +118.6)** |
+| ≤ 12 cards, live budget + pondering | +115.5 (+99.0 … +132.0), 3 × the simulation cost, Perfect −0.4 pp |
+
+→ **≤ 10 cards with pondering** is the deployed setting: it captures 96 % of the unlimited value, the left tail
+improves (P5 6,600 → 6,750) and Perfect is unchanged. 12 cards adds ≈ +12 and mostly fails to finish in time.
+
+## C. STAY study and root confidence
+
+`scripts/regretP4.ts` (exact oracle, 300 games): the engine loses **74 ± 15 points per game in the last 10 cards**
+(27 at 10 cards, 22 at 9, 17 at 8, 9 at 7, ≈ 1 below). STAY decisions are 3.5 % of those decisions but **25 % of the
+regret** (mistake rate 47 %): the oracle resets a dead lane or protects a streak/Perfect where the engine does
+not, and the engine spends STAYs the oracle keeps.
+
+The dominance argument above is not limited to the endgame, so the value-model search now drops the same STAY moves
+(`pruneDominatedStays`). `scripts/rootConfidence.ts` (1,628 decisions vs a 120,000-node reference): a lead > 300
+after depth 1 was **never** overturned, and deepening only the moves within 300 of the best keeps 2.5 of 11.4
+root moves while discarding the eventual best in 0.06 % of decisions → `confidence` (stop early on obvious moves,
+narrow deepening, one larger budget for genuinely close decisions; live: up to the same 49 ms ceiling).
+
+2,000 paired VALIDATION decks, difference vs `p4a` (`sim-results/paired/p4-ablation-3.json`):
+
+| change | Δ average (95 % CI) | verdict |
+|---|---|---|
+| dominated STAYs pruned | **+63.5 (+26.5 … +100.4)**, Perfect +0.4 pp | adopted |
+| narrow deepening only (keep 4 / margin 300) | +10.6 (−8.1 … +29.2) | neutral alone |
+| + easy stop 300 + close boost ×2 | +28.1 (+7.5 … +48.7), Perfect +0.7 pp | adopted |
+| both | **+79.2 (+38.5 … +119.8)**, Perfect +1.6 pp, 7 % faster | adopted (`p4s`) |
+| every STAY searched two plies deep (`holdsPly=2`) | +12.4 (−7.6 … +32.5), slower | rejected |
+
+## D. Things that were built, measured and NOT adopted
+
+Every idea had to earn its place on paired VALIDATION decks (`sim-results/paired/p4-ablation-4.json`, 2,000 decks,
+search = `p4s`; the three feature models use identical training data settings).
+
+| idea | what was built | result | verdict |
+|---|---|---|---|
+| **Long-chain modelling** (P4, P5, continuation outs, post-clear armed lanes, chain diversity, capacity) | 7 new features, `streak-lc-v1`. P4/P5 are geometric extrapolations of the exact P2/P3 (exact deeper enumeration costs 10 × per level) | 8,666 vs 8,666 – **+0.1 (−21 … +21)** | rejected. The streak bonus for the 4th+ score is already paid inside the search tree and in `e_streakBonus1…3` (computed from the live streak); the engine was not "stopping at 3" – 4-chains rose from 0.11 to 0.15/game through the endgame solver alone |
+| **Board capacity two cards ahead** (`p_stuck2`, flexible lanes) | 3 new features, `streak-cap-v1` | +11.8 (−15.4 … +39.0), leaf evaluation 1.9 × slower | rejected: not significant, and in a time-limited live search the cost outweighs it |
+| both feature groups | `streak-long-v1` | +17.3 (−12.8 … +47.5) without the endgame solver, +8.6 with it; 1.4–1.6 × slower | rejected |
+| **Targeted learning from exact values** | `scripts/trainExact.ts`: 27,000 late-game states labelled with the EXACT optimal value, late phases refitted (the rollout-trained model under-values optimal play by 255 points at 7–12 cards, RMSE 436 → 324) | 8,727 vs 8,742 with the endgame solver – **−15** (and −9 on top of the larger feature set) | rejected. A uniform bias does not change move order, and the linear model cannot fit exact values much better (R² 0.83); with the solver deciding the last 10 cards these phases matter little |
+| deeper strategic STAY (two plies) | config only | +12 (n.s.), slower | rejected |
+
+## E. DYNAMIC strategy mode – tested, rejected
+
+`src/engine/dynamicMode.ts` picks the expert per decision from **measurable state variables** (cards / lives / STAYs
+remaining, streak, armed lanes, scoring outs, exact P1/P2/P3, P(next card has no safe lane), dead / empty lanes,
+premium-armed lanes, Perfect still alive) – never from the card number. Regimes: `PERFECT_IN_DANGER`,
+`LOW_RESOURCES`, `HIGH_RESOURCES`, `ACTIVE_STREAK`, `BUILDING`, `CHAIN_READY`, `PREMIUM_PENDING`.
+Each hybrid = one other expert inside one regime, the phase-4 SCORE search everywhere else; 1,500 paired VALIDATION
+decks, difference vs SCORE alone (`sim-results/paired/p4-ablation-5-dynamic.json`):
+
+| regime → expert | Δ average (95 % CI) | Perfect |
+|---|---|---|
+| Perfect in danger → SAFE | −17.1 (−28.3 … −5.9) | −0.3 pp |
+| Perfect in danger → Classic | −34.6 (−60.8 … −8.4) | −0.1 pp |
+| low resources → SAFE | −29.0 (−50.7 … −7.3) | −0.9 pp |
+| low resources → Classic | **−147.6** (−180.0 … −115.1) | +1.9 pp |
+| high resources → HIGH-ROLL | +8.2 (−26.3 … +42.6) | +0.8 pp |
+| chain ready → HIGH-ROLL | −35.7 (−64.7 … −6.6) | −0.9 pp |
+| building → Classic | −63.5 (−110.2 … −16.9) | +0.4 pp |
+| active streak → HIGH-ROLL | −20.1 (−38.9 … −1.4) | −0.1 pp |
+
+Seven of eight are significantly **worse**, one is noise. This is what theory predicts: a policy that maximises
+expected final score is already risk-neutral-optimal *given its value estimates* – it becomes more careful by
+itself when the Perfect bonus is worth more than the chain (the bonus is inside its values), so switching to a
+"safer" or "bolder" expert can only help where SCORE's estimates are systematically wrong, and no regime showed
+that. Classic buys +1.9 pp Perfect runs in low-resource states at a price of 148 points per game. **SCORE stays
+the only recommended mode**; the dynamic machinery remains in the code base for future experts.
+
+## F. Perfect-bonus probability – calibrated
+
+`scripts/perfectCalibration.ts`: a logistic model per game phase over the measurable state variables (deck
+composition, lives, STAYs, board flexibility, dangerous ranks, capacity two cards ahead), fitted on 3,000 TRAIN games
+of the engine itself and checked on 3,000 unseen VALIDATION games (70,000 states with the bonus still alive):
+
+| predicted | 0–10 % | 20–30 % | 40–50 % | 60–70 % | 70–80 % | 80–90 % | 90–100 % |
+|---|---|---|---|---|---|---|---|
+| mean prediction | 6.9 % | 25.6 % | 45.4 % | 65.9 % | 75.2 % | 85.0 % | 96.7 % |
+| actually Perfect | 15.9 % | 33.9 % | 52.7 % | 67.5 % | **74.2 %** | **83.5 %** | **96.6 %** |
+
+Expected calibration error **1.2 pp** (the rare low buckets are a little pessimistic), Brier score 12 % better than
+the phase base rate. It is shown in the explanation line ("Perfect bonus: ≈ 78 % chance to keep it to the end")
+and is a dynamic-mode variable. It is deliberately **not** added to the move choice: the search already carries the
+bonus inside its values, the exact solver prices it exactly in the last 10 cards, and the "Perfect in danger →
+safer expert" experiments above lost points.
+
+## G. Where the remaining gap is (oracle gap)
+
+| part of the game | how it is measured | points per game still lost |
+|---|---|---|
+| last 10 cards | exact oracle (`scripts/regretP4.ts --engine p4`, 300 games) | **2.7 ± 2.4** (was 74 ± 15): only when a 9–10-card solve does not finish inside the budget (2 % of games) |
+| 11+ cards, search-depth error | same search with 25 × the nodes, no pruning, STAY two plies deep (`scripts/oracleGap.ts`, 60 games) – a **lower bound**, the reference shares the value model's blind spots | **47 ± 13**: early 14 · middle 19 · late (11–20 cards) 14 |
+| … by decision type | | chain firing (2+ armed lanes) 21 · special hands 10 · STAY 9 · active streak 6 · building 2 · Perfect protection 0 |
+| 11+ cards, value-model error | no oracle exists (an exact solve costs ≈ 4 × more per extra card: 12 cards ≈ 10 s, 14 cards ≈ minutes) | unknown – this is the phase-5 question |
+
+Phase 5 should therefore look at (1) the value model itself (it is linear; exact labels showed it cannot fit
+optimal values better than R² 0.83), e.g. a small non-linear model trained on exact 10–12-card values and
+bootstrapped backwards, and (2) chain-firing decisions in the middle game, where most of the measurable
+search-depth regret sits. Exact solving beyond 10–12 cards is not realistic on a phone.
+
+## H. FINAL – frozen parameters, fresh decks
+
+Selection happened on VALIDATION decks 10,000–11,999 only. With everything frozen the final engine `p4`
+(`p3` + correct node values + dominated STAYs pruned + root confidence + exact endgame ≤ 10 cards with the live
+budget and idle pondering; value model unchanged: `streak-full-v2`) was run once on 10,000 **fresh** VALIDATION
+decks (20,000–29,999) and once on the 10,000 TEST decks of the phase-3 benchmark (paired with the saved,
+bit-reproducible phase-3 scores). `sim-results/paired/p4-final-validation-10k.json`, `p4-final-test-10k.json`.
+
+| 10,000 TEST decks | phase 3 (`p3`) | **phase 4 (`p4`)** | Δ |
+|---|---|---|---|
+| Average | 8,582 | **8,708** | **+125.4 (+1.46 %)**, SE 9.5, 95 % CI **+106.8 … +144.0** |
+| Median | 8,750 | **8,850** | +100 |
+| Perfect % | 75.2 % | 75.3 % | +0.1 pp |
+| % ≥ 9,000 / 9,500 / 10,000 | 41.3 / 22.5 / 9.0 | **46.8 / 27.6 / 11.9** | +5.5 / +5.1 / +2.9 pp |
+| % ≥ 10,500 / 11,000 | 2.5 / 0.5 | 3.3 / 0.6 | |
+| Streak points / game | 1,341 | **1,404** | +63 |
+| 2- / 3- / 4+ chains per game | 2.46 / 0.79 / 0.11 | 2.43 / 0.82 / **0.15** | |
+| Exact endgame regret (last 10 cards) | 74 ± 15 | **2.7 ± 2.4** | −71 |
+| Left tail P5 / P10 / P25 | 6,600 / 7,050 / 7,900 | 6,750 / 7,200 / 8,000 | +150 / +150 / +100 |
+| Right tail P75 / P90 / P95 / P99 | 9,400 / 9,900 / 10,200 / 10,750 | 9,500 / 10,050 / 10,300 / 10,900 | |
+| Highest | 11,700 | 12,050 | |
+| Head to head | | wins 45.5 % · ties 21.6 % · loses 32.9 % | |
+| Live latency (idle desktop) | mean 20.7 · median 15.7 · max 49 ms | **mean 11.2 · median 6.9 · p90 33 · p95 43 · p99 49.0 · max 49.1 ms** | 99.4 % of endgame decisions exact inside the budget, 0.44 s idle pondering per game |
+
+Fresh VALIDATION decks tell the same story: 8,600 → **8,729**, **+129.5 (95 % CI +111.0 … +148.1)**, median
+8,750 → 8,850, ≥ 9k 41.5 → 46.8 %, ≥ 10k 9.7 → 12.2 %, Perfect 74.7 → 75.3 %, P1 5,900 → 6,050, P5 6,700 → 6,800,
+bust rate 25.3 → 24.6 %. No part of the distribution got worse. (On the 2,000 selection decks the gain was +173 –
+the usual optimism of a selection set; the fresh-deck numbers are the ones to trust.)
+
+**Honest reading of the target.** 8,700 is reached (8,708 TEST, 8,729 VALIDATION); 9,000+ in 46.8 % of games is
+inside the 45–50 % band. 8,800 is not reached, and nothing measured here suggests a cheap path to it: the
+endgame is now exact, the remaining measurable search-depth regret is ≈ 47 points per game, and the rest of the
+distance is value-model error that needs a better model class (section G).
+
+**What each part contributed** (each measured alone on paired VALIDATION decks; the parts overlap, so they do not
+add up to the total): correct node values +17 · exact endgame (live budget + pondering) +77 … +103 · dominated
+STAYs pruned +63 · root confidence +28 · **all together +129.5 on fresh decks.**
+
+### Example games (TEST decks, `sim-results/paired/p4-final-test-10k-examples.txt`)
+
+See the file for 5 wins / 5 losses / 5 near-ties and the "identical until the last 10 cards" group. Two things
+are worth knowing when reading them:
+
+* **The biggest wins and losses (± 3,000) are not single brilliant or terrible moves.** Both engines see the same
+  card order; the first different decision is usually a small one early in the deck (card 4–10), after which the
+  two games are simply different games. With 52 cards of variance that produces large gaps in both directions
+  (P5 −1,400 … P95 +1,700) around a mean of +125. Example: deck #786, first difference at card 10 – `p4` keeps
+  three lanes armed instead of two – and 42 cards later 7,550 vs 10,750; deck #7198 is the mirror image
+  (11,700 vs 7,950) after `p4` took an immediate 21 at card 6 that `p3` declined.
+* **The clean view of the endgame solver is the group of games that are identical until the last 10 cards**: there
+  the whole difference comes from provably better moves on the same board with the same cards to come. In the
+  first 400 TEST decks that is 17 games: `p4` ahead in 12, behind in 5, **+253 on average**. Even there single
+  decks can go against `p4`: the exact move maximises the *expected* score, and the order in which the last cards
+  actually arrive can favour the other line.
+
+| TEST deck | `p3` → `p4` | the exact move (same board, same cards to come) |
+|---|---|---|
+| 226 | 8,000 → 9,550 | card 43, a 10, board 17 · 15 · 2 · lone Ace. `p3` delays the Ace + 10 to keep four lanes armed; with only 9 cards left the solver knows the chain it is waiting for is not coming and **takes the 21** – 4,400 vs 2,850 from the last ten cards |
+| 263 | 6,950 → 7,700 | card 45, a 4, board 18 · 19 · 13 · 16. `p3` busts the 19 (−1 life, Perfect gone); the solver finds the only safe landing (13 → 17) and **keeps the Perfect bonus** |
+| 218 | 7,200 → 7,950 | card 43, a 10 that busts every lane, Perfect already lost. Both must bust; the solver busts the **14** instead of the 18 – the lane whose loss costs least for the nine cards still to come |
+| 369 | 6,700 → 7,400 | card 43, a 7: both build, on different lanes – 9 + 7 = 16 next to an empty lane instead of a lone 7; +700 over the last ten cards |
+| 330 | 9,200 → 9,700 | card 44, a 10: both decline the immediate 21, the solver parks the 10 on the empty lane so that **two** lanes stay armed for the chain that then pays +500 more |
+
+  Losses in this group: #56 (−750) – the solver **deliberately busts** an 18 with the Perfect bonus already lost
+  (a life is worth less than a clogged lane with 7 cards to go; correct in expectation, the cards that came
+  punished it), #51 and #54 (−250 each). Note for real play: a deliberate BUST can only be right under the
+  assumption that a bust empties the lane – see the rule assumptions below.
 
 ## Rule assumptions that need your confirmation
 

@@ -20,8 +20,9 @@ import type { StrategyProfile } from '../config/strategyProfiles';
 import { F_BUST, NUM_RANKS } from './columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 import { TranspositionTable } from './transpositionTable';
-import { stateValue, type ValueModel } from './valueModel';
+import { modelFuture, stateValue, type ValueModel } from './valueModel';
 import { computeChainStats } from './chainReadiness';
+import { endgameSolverFor, type EndgameSolver, type NextCardPlan } from './endgameSolver';
 
 export type InnerHoldPolicy = 'FORCED_ONLY' | 'ALL';
 
@@ -46,9 +47,56 @@ export interface SearchConfig {
   readonly innerHoldsMaxPly: number;
   /** Budget multiplier (time / nodes) in tactical positions – see SearchV2.isTactical. */
   readonly tacticalBudgetFactor: number;
+  /**
+   * Node values are expected FUTURE points (relative to the banked score) – the default, and the only
+   * correct choice for a linear objective: the transposition key does not contain the banked score, so
+   * ABSOLUTE values (banked + future) are wrong whenever two paths reach the same board / deck / streak
+   * with different banked scores (different streak-bonus histories). Found in phase 4 by checking the
+   * "exact" endgame against brute force: 56–80 % of random 4–5-card positions had a wrong value.
+   * `false` reproduces the phase-3 engine bit for bit (benchmark baseline only).
+   */
+  readonly relativeValues?: boolean;
+  /**
+   * EXACT ENDGAME (phase 4): with `maxCards` or fewer cards remaining (incl. the incoming one) the
+   * decision is taken by the specialised exact solver (endgameSolver.ts) instead of the value-model
+   * search. `maxExpanded` bounds the newly expanded states per decision (≈ 1 µs each) – when a solve
+   * does not finish, the normal search decides and the solved part stays in the memo.
+   * `ponderExpanded` models thinking between two cards (the live app does it in a worker while the
+   * player looks at the next card): after each move the resulting position is pre-solved with that budget.
+   */
+  readonly endgame?: EndgameConfig;
+  /**
+   * ROOT-ACTION CONFIDENCE (phase 4). Calibrated on 1,628 decisions against a 120,000-node reference
+   * (scripts/rootConfidence.ts): a lead of more than 300 after depth 1 was never overturned, and the
+   * eventual best move was within 300 of the depth-1 best in 99.94 % of decisions.
+   *  - `easyGap`   : stop deepening once the best move leads the runner-up by more than this
+   *                  (an obvious move costs a few ms instead of the whole budget);
+   *  - `closeBoost`: when the two best moves are within `closeGap` at the deepest completed depth and
+   *                  the budget is exhausted, allow this factor × the node budget for one more depth
+   *                  (live: never beyond the latency ceiling – the deadline still applies).
+   * The narrower deepening set itself is `rootPruneKeep` / `rootPruneMargin`.
+   */
+  readonly confidence?: { readonly easyGap: number; readonly closeGap: number; readonly closeBoost: number };
+  /**
+   * Drop root / reply moves that are provably never better under the rules: "STAY lane h, play lane t ≠ h"
+   * (a STAY has no effect until a card is placed on the emptied lane, so it can always be postponed to
+   * that moment) and any STAY while an empty lane exists. Only when a STAY does not reset the streak.
+   */
+  readonly pruneDominatedStays?: boolean;
 }
 
-export const DEFAULT_LIVE_SEARCH: SearchConfig = {
+export interface EndgameConfig {
+  readonly maxCards: number;
+  readonly maxExpanded: number;
+  readonly ponderExpanded?: number;
+}
+
+/**
+ * PHASE 3 search settings – FROZEN. Benchmark baselines (`p3`, `old`, the phase-3 ablation engines) are
+ * built from this object, so they reproduce the saved 2026-09-20 results bit for bit – including the
+ * absolute-value transposition bug (`relativeValues: false`). Never change it.
+ */
+export const PHASE3_LIVE_SEARCH: SearchConfig = {
   depthSchedule: [
     [10, 99],
     [16, 5],
@@ -64,21 +112,59 @@ export const DEFAULT_LIVE_SEARCH: SearchConfig = {
   scoringExtensions: 2,
   innerHoldsMaxPly: 1,
   tacticalBudgetFactor: 1.75,
+  relativeValues: false,
 };
 
-/** The pre-upgrade search (no extensions, forced-only inner Holds, flat budget) – for OLD-vs-NEW comparisons. */
+/**
+ * The LIVE search (phase 4). Every change against phase 3 was validated on its own with paired decks
+ * (README, phase-4 report): correct relative node values, provably dominated STAYs pruned, root
+ * confidence (narrow deepening / easy stop / close-decision budget) and the exact endgame solver for
+ * the last 10 cards (time-limited by the decision deadline; the app pre-solves while idle).
+ */
+export const DEFAULT_LIVE_SEARCH: SearchConfig = {
+  ...PHASE3_LIVE_SEARCH,
+  relativeValues: true,
+  pruneDominatedStays: true,
+  rootPruneKeep: 4,
+  rootPruneMargin: 300,
+  confidence: { easyGap: 300, closeGap: 100, closeBoost: 2 },
+  endgame: { maxCards: 10, maxExpanded: Infinity },
+};
+
+/** The pre-streak-upgrade search (no extensions, forced-only inner Holds, flat budget) – for OLD-vs-NEW comparisons. Frozen. */
 export const LEGACY_SEARCH: SearchConfig = {
-  ...DEFAULT_LIVE_SEARCH,
+  ...PHASE3_LIVE_SEARCH,
   nodeBudget: 8000,
   scoringExtensions: 0,
   innerHoldsMaxPly: 0,
   tacticalBudgetFactor: 1,
 };
 
-/** Deterministic budget for simulations (roughly the work the live deadline buys on a desktop). */
+/**
+ * An EXACT full-depth search with the generic engine (tests, cross-checks of the endgame solver):
+ * to the end of the deck, every STAY at every ply, no root pruning, no early stop, no exact-solver shortcut.
+ */
+export const EXACT_ORACLE_SEARCH: SearchConfig = {
+  ...PHASE3_LIVE_SEARCH,
+  relativeValues: true,
+  depthSchedule: [[60, 99]],
+  endgameExactMaxCards: 99,
+  innerHolds: 'ALL',
+  innerHoldsMaxPly: 99,
+  nodeBudget: Infinity,
+  rootPruneKeep: 99,
+  ttSizeLog2: 18,
+};
+
+/**
+ * Deterministic budgets for simulations, sized to what the live deadlines buy on the reference desktop:
+ * 8,000 search nodes per decision (× 1.75 tactical), 40,000 newly expanded endgame states per decision
+ * (≈ 45 ms) and 2,000,000 while "idle" between two cards (≈ 2 s of pondering).
+ */
 export const DEFAULT_SIM_SEARCH: SearchConfig = {
   ...DEFAULT_LIVE_SEARCH,
   nodeBudget: 8000,
+  endgame: { maxCards: 10, maxExpanded: 40_000, ponderExpanded: 2_000_000 },
 };
 
 export interface SearchTelemetry {
@@ -123,7 +209,20 @@ export class SearchV2 {
   private readonly codeIndex: Int32Array;
   private readonly work: CompactState;
   private readonly rootMoves = new Int32Array(64);
-  private readonly holdPolicy: 0 | 1 | 2;
+  private readonly holdPolicy: 0 | 1 | 2 | 3;
+  /** Move-generator mode for "every STAY": 1 = all Hold/target pairs, 3 = without the provably dominated ones. */
+  readonly allHolds: 1 | 3;
+  /** Values are future points relative to the banked score (linear objectives only). */
+  private readonly relative: boolean;
+  private readonly endgameSolver: EndgameSolver | null;
+  private readonly ponderState: CompactState;
+  /** Root-confidence telemetry (lifetime of this searcher): decisions stopped early / given the close-decision boost. */
+  easyStops = 0;
+  closeBoosts = 0;
+  /** Analysis hook: called after every completed iteration with the root values at that depth. */
+  depthListener: ((depth: number, values: Float64Array, nodesSoFar: number) => void) | null = null;
+  /** Exact-endgame telemetry: decisions in range, decisions solved exactly, states expanded, time. */
+  readonly endgameStats = { decisions: 0, solved: 0, expanded: 0, ms: 0 };
   private deadline = Infinity;
   private nodeLimit = Infinity;
   private nodes = 0;
@@ -138,7 +237,12 @@ export class SearchV2 {
     readonly cfg: SearchConfig,
   ) {
     this.tt = new TranspositionTable(cfg.ttSizeLog2);
-    this.holdPolicy = cfg.innerHolds === 'ALL' ? 1 : 2;
+    this.allHolds = cfg.pruneDominatedStays ? 3 : 1;
+    this.holdPolicy = cfg.innerHolds === 'ALL' ? this.allHolds : 2;
+    this.relative = cfg.relativeValues !== false && vm.profile.linear;
+    // The exact solver works with future points, which only equals the objective when it is linear.
+    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr) : null;
+    this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
     this.codeIndex = new Int32Array(1024).fill(-1);
     this.codeIndex[0] = 0;
@@ -176,20 +280,31 @@ export class SearchV2 {
 
   /** Expected value of a position before the next card is revealed. `ext` = scoring extensions still available on this line. */
   private chance(s: CompactState, depth: number, ply: number, ext: number): number {
-    if (s.n <= 0) return this.vm.profile.utility(s.score);
-    if (depth === 0) {
+    if (s.n <= 0) return this.relative ? 0 : this.vm.profile.utility(s.score);
+    if (depth === 0 && !this.relative) {
+      // phase-3 behaviour (frozen): leaves are evaluated every time they are reached
       this.leafEvals++;
       return stateValue(this.vm, s, this.cr, false);
     }
-    this.chanceNodes++;
+    if (depth > 0) this.chanceNodes++;
     let deckKey = 0;
     for (let r = 0; r < NUM_RANKS; r++) deckKey += s.deck[r]! * POW17[r]!;
-    const misc = (Math.min(ext, 3) << 9) | ((s.holdsUsed > 0 ? 1 : 0) << 8) | (s.holds << 6) | (s.busts << 4) | Math.min(depth, 15);
+    // a leaf's value does not depend on the extensions still available on the line that reached it
+    const misc = ((depth === 0 ? 0 : Math.min(ext, 3)) << 9) | ((s.holdsUsed > 0 ? 1 : 0) << 8) | (s.holds << 6) | (s.busts << 4) | Math.min(depth, 15);
     const k1 = deckKey * 2048 + misc;
     let k2 = this.boardKey(s.cols) * 64 + (this.cr.streakActive ? Math.min(s.streak, 63) : 0);
     if (!this.vm.profile.linear) k2 = k2 * 512 + Math.min(511, Math.round(s.score / 50));
     const cached = this.tt.get(k1, k2);
     if (cached === cached) return cached; // not NaN
+    if (depth === 0) {
+      // LEAF (relative values): the learned value of a state does not depend on the path, so it is
+      // cached like any other node – transpositions at the horizon are as common as inside the tree,
+      // and the leaf evaluation (features + chain model) is 70 % of the search time.
+      this.leafEvals++;
+      const leaf = modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
+      this.tt.set(k1, k2, leaf);
+      return leaf;
+    }
 
     let sum = 0;
     const n = s.n;
@@ -214,7 +329,7 @@ export class SearchV2 {
     if ((++this.nodes & 31) === 0 && (this.nodes > this.nodeLimit || now() > this.deadline)) throw ABORT;
     const buf = this.moveBufs[ply]!;
     // Strategic STAY: shallow reply plies consider every Hold, deeper ones only forced Holds.
-    const holdPolicy = ply <= this.cfg.innerHoldsMaxPly ? 1 : this.holdPolicy;
+    const holdPolicy = ply <= this.cfg.innerHoldsMaxPly ? this.allHolds : this.holdPolicy;
     const k = enumerateMoves(s, r, holdPolicy, this.cr, buf);
     let best = -Infinity;
     for (let i = 0; i < k; i++) {
@@ -234,10 +349,10 @@ export class SearchV2 {
     const busts = s.busts;
     const streak = s.streak;
     const score = s.score;
-    compactApply(s, r, hold, target, this.cr);
+    const gained = compactApply(s, r, hold, target, this.cr);
     let v: number;
     if (STEP.gameOver) {
-      v = this.vm.profile.utility(s.score);
+      v = this.relative ? 0 : this.vm.profile.utility(s.score);
     } else if (futureDepth === 0 && ext > 0 && STEP.scored) {
       // Horizon extension: the chain is alive – look one more card ahead before judging the position.
       this.extensions++;
@@ -245,6 +360,7 @@ export class SearchV2 {
     } else {
       v = this.chance(s, futureDepth, ply, ext);
     }
+    if (this.relative) v += gained;
     if (hold >= 0) s.cols[hold] = savedHold;
     s.cols[target] = savedTarget;
     s.holds = holds;
@@ -259,7 +375,7 @@ export class SearchV2 {
    * Search the root moves for card `r` (already removed from `root.deck`).
    * `deadlineMs` = absolute performance.now() deadline (Infinity = node budget only).
    */
-  search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget): SearchResultV2 {
+  search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs): SearchResultV2 {
     const t0 = now();
     this.tt.clear();
     this.nodes = 0;
@@ -286,6 +402,9 @@ export class SearchV2 {
     for (let d = 1; d <= maxDepth; d++) if (!(exactFirst && d === fullDepth)) order.push(d);
     if (exactFirst) order.sort((a, b) => a - b); // shallow first, full depth last (cheap fallbacks first)
 
+    const conf = this.cfg.confidence;
+    let lastIterMoves = moves.length;
+    let boosted = false;
     for (const depth of order) {
       const iterStart = now();
       if (iterStart > this.deadline) {
@@ -293,33 +412,70 @@ export class SearchV2 {
         break;
       }
       const nodesSoFar = this.nodes;
+      // Which root moves are deepened: the contenders of the previous depth.
+      const prune = completed > 0 && (moves.length > this.cfg.rootPruneKeep || conf !== undefined);
+      let keep: boolean[] | null = null;
+      let keptCount = moves.length;
+      let gap = Infinity;
+      if (completed > 0) {
+        const idx = Array.from(best.keys()).sort((a, b) => best[b]! - best[a]!);
+        const top = best[idx[0]!]!;
+        if (idx.length > 1) gap = top - best[idx[1]!]!;
+        if (prune) {
+          keep = new Array<boolean>(moves.length).fill(false);
+          keptCount = 0;
+          idx.forEach((i, rank) => {
+            if (rank < this.cfg.rootPruneKeep && best[i]! >= top - this.cfg.rootPruneMargin) {
+              keep![i] = true;
+              keptCount++;
+            }
+          });
+        }
+      }
+      // ROOT CONFIDENCE: an obvious decision is not searched deeper (never in the exact endgame pass).
+      // (not in the full-depth endgame fallback either: there the last iteration is exact and worth reaching)
+      if (conf && !exactFirst && completed > 0 && depth !== fullDepth && gap > conf.easyGap) {
+        this.easyStops++;
+        break;
+      }
       // Predictive cut-off: don't start a layer that will almost surely be aborted.
       if (completed > 0 && depth !== fullDepth) {
-        if (iterStart + lastIterMs * DEPTH_GROWTH_ESTIMATE > this.deadline) {
-          timedOut = true;
-          break;
+        // with root confidence the prediction accounts for how many root moves are still being deepened
+        const growth = conf ? (DEPTH_GROWTH_ESTIMATE * keptCount) / Math.max(1, lastIterMoves) : DEPTH_GROWTH_ESTIMATE;
+        if (iterStart + lastIterMs * growth > this.deadline) {
+          // LATENCY-AWARE BUDGET (live): a genuinely close decision may use the time up to the hard ceiling
+          if (conf && !boosted && gap <= conf.closeGap && deadlineCeilingMs > this.deadline && iterStart + lastIterMs * growth <= deadlineCeilingMs) {
+            boosted = true;
+            this.closeBoosts++;
+            this.deadline = deadlineCeilingMs;
+          } else {
+            timedOut = true;
+            break;
+          }
         }
-        if (nodesSoFar + lastIterNodes * DEPTH_GROWTH_ESTIMATE > this.nodeLimit) {
-          timedOut = true;
-          break;
+        if (nodesSoFar + lastIterNodes * growth > this.nodeLimit) {
+          // A genuinely close decision gets one larger budget (the wall-clock deadline still rules).
+          if (conf && !boosted && gap <= conf.closeGap && conf.closeBoost > 1) {
+            boosted = true;
+            this.closeBoosts++;
+            this.nodeLimit *= conf.closeBoost;
+            if (nodesSoFar + lastIterNodes * growth > this.nodeLimit) {
+              timedOut = true;
+              break;
+            }
+          } else {
+            timedOut = true;
+            break;
+          }
         }
       }
       const vals = new Float64Array(moves.length);
       copyCompact(root, work);
-      const prune = completed > 0 && moves.length > this.cfg.rootPruneKeep;
-      let keep: boolean[] | null = null;
-      if (prune) {
-        const idx = Array.from(best.keys()).sort((a, b) => best[b]! - best[a]!);
-        const top = best[idx[0]!]!;
-        keep = new Array<boolean>(moves.length).fill(false);
-        idx.forEach((i, rank) => {
-          if (rank < this.cfg.rootPruneKeep && best[i]! >= top - this.cfg.rootPruneMargin) keep![i] = true;
-        });
-      }
       try {
         for (let i = 0; i < moves.length; i++) {
           if (keep && !keep[i]) continue;
-          vals[i] = this.moveValue(work, r, moves[i]!, depth, 1, this.cfg.scoringExtensions);
+          // root values are always reported as expected FINAL scores
+          vals[i] = this.moveValue(work, r, moves[i]!, depth, 1, this.cfg.scoringExtensions) + (this.relative ? root.score : 0);
         }
         if (keep) {
           let prevTop = -Infinity;
@@ -342,6 +498,8 @@ export class SearchV2 {
       completed = depth;
       lastIterNodes = this.nodes - nodesSoFar;
       lastIterMs = now() - iterStart;
+      lastIterMoves = keptCount;
+      if (this.depthListener) this.depthListener(depth, vals, this.nodes);
       if (depth === fullDepth) break; // exact – nothing deeper exists
     }
 
@@ -395,10 +553,68 @@ export class SearchV2 {
 
   /** Deterministic best move for simulations (node budget, no clock). Ties keep enumeration order. */
   chooseForSimulation(s: CompactState, r: number): number {
-    const k = enumerateMoves(s, r, 1, this.cr, this.rootMoves);
-    if (k === 1) return this.rootMoves[0]!;
-    // Fast pre-filter: if exactly one move avoids a bust and no Hold is possible, take it.
+    const k = enumerateMoves(s, r, this.allHolds, this.cr, this.rootMoves);
+    if (k === 1) return this.ponder(s, r, this.rootMoves[0]!);
     const moves = this.rootMoves.subarray(0, k);
+    const exact = this.solveEndgame(s, r, moves, Infinity);
+    if (exact) {
+      let bi = 0;
+      for (let i = 1; i < k; i++) if (exact[i]! > exact[bi]!) bi = i;
+      return this.ponder(s, r, moves[bi]!);
+    }
+    return this.ponder(s, r, this.chooseBySearch(s, r, moves, k));
+  }
+
+  /**
+   * Exact values (expected FINAL score per move) from the endgame solver, or null when the position is
+   * outside its range / the objective is not linear / the solve did not finish within its budget.
+   */
+  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number): Float64Array | null {
+    const eg = this.cfg.endgame;
+    if (!eg || !this.endgameSolver || s.n + 1 > eg.maxCards) return null;
+    this.endgameStats.decisions++;
+    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, eg.maxExpanded);
+    this.endgameStats.expanded += res.telemetry.expanded;
+    this.endgameStats.ms += res.telemetry.timeMs;
+    if (!res.telemetry.complete) return null;
+    this.endgameStats.solved++;
+    const out = res.values;
+    for (let i = 0; i < out.length; i++) out[i]! += s.score;
+    return out;
+  }
+
+  /**
+   * Live pondering: spend until `deadlineMs` pre-solving position `s` (before the next card is known).
+   * Progress is kept in the solver's memo. Returns true when the position is fully solved or out of range.
+   */
+  ponderSlice(s: CompactState, deadlineMs: number): boolean {
+    const eg = this.cfg.endgame;
+    // Only the very next decision is worth preparing: looking two cards ahead multiplies the work by
+    // the number of ranks that could come first, almost all of which will never be needed.
+    if (!eg || !this.endgameSolver || s.n > eg.maxCards || s.n <= 1) return true;
+    const v = this.endgameSolver.stateValue(s, deadlineMs, Infinity);
+    return v === v; // NaN = interrupted
+  }
+
+  /** Exact plan for every card that can come next (null outside the endgame range or when the time runs out). */
+  endgamePlan(s: CompactState, deadlineMs: number): NextCardPlan[] | null {
+    const eg = this.cfg.endgame;
+    if (!eg || !this.endgameSolver || s.n > eg.maxCards || s.n <= 0) return null;
+    return this.endgameSolver.planNextCard(s, (st, r, out) => enumerateMoves(st, r, this.allHolds, this.cr, out), deadlineMs);
+  }
+
+  /** Simulated "thinking between cards": pre-solve the position after move `m` (returns `m`). */
+  private ponder(s: CompactState, r: number, m: number): number {
+    const eg = this.cfg.endgame;
+    if (!eg || !eg.ponderExpanded || !this.endgameSolver || s.n > eg.maxCards || s.n <= 1) return m;
+    const w = this.ponderState;
+    copyCompact(s, w);
+    compactApply(w, r, moveHold(m), moveTarget(m), this.cr);
+    if (!STEP.gameOver) this.endgameSolver.stateValue(w, Infinity, eg.ponderExpanded);
+    return m;
+  }
+
+  private chooseBySearch(s: CompactState, r: number, moves: Int32Array, k: number): number {
     const res = this.search(s, r, moves, Infinity, this.cfg.nodeBudget);
     if (res.telemetry.depth === 0) {
       // Budget too small even for depth 1: fall back to the one-ply value greedy.

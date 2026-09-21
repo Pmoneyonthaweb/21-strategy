@@ -138,6 +138,18 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
               })}
             </tbody>
           </table>
+          {rec.endgame && (
+            <div className="debug__meta">
+              <b>Exact endgame</b> · predicted best remaining score <b>+{f0(rec.endgame.expectedRemaining)}</b> (expected, perfect play) · plan for the next card:{' '}
+              {rec.endgame.plan.map((row, i) => (
+                <span key={row.rank}>
+                  {i > 0 && ' · '}
+                  {rankLabel(row.rank)}×{row.copies} → {row.move.type === 'HOLD_AND_PLAY' ? `HOLD C${row.move.holdColumn + 1} → C${row.move.column + 1}` : `C${row.move.column + 1}`}
+                  {row.reward > 0 ? ` (+${f0(row.reward)})` : ''} <small>then +{f0(row.expectedRemaining - row.reward)}</small>
+                </span>
+              ))}
+            </div>
+          )}
           {deep.status === 'error' && <p className="debug__err">{deep.msg}</p>}
           <ul className="debug__reasons">
             {rec.reasons.map((r, i) => (

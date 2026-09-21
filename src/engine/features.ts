@@ -137,25 +137,93 @@ export const FEATURE_NAMES: readonly string[] = [
   // group FLEX – board flexibility
   'outRedundancy',
   'deadLanes',
+  // ---- feature set v3 (phase 4; appended – models with 103 features still load and do not pay for these) ----
+  // group LONGCHAIN – chains beyond three cards (P4 / P5 are geometric extrapolations of the exact P2, P3)
+  'chain_len_est',
+  'e_bonus45',
+  'p1_x_streak1',
+  'p1_x_streak2',
+  'armed_after_clear',
+  'chain_capacity',
+  'chain_diversity',
+  // group CAPACITY – will the board still take cards two placements from now?
+  'flex_lanes',
+  'flex_lanes_x_n',
+  'p_stuck2',
 ];
 export const NF = FEATURE_NAMES.length;
 /** Size of the first feature set (models with this featureCount predate the chain features). */
 export const NF_V1 = 86;
+/** Size of the second feature set (phase 3). */
+export const NF_V2 = 103;
 
 /** Feature groups that can be disabled (zeroed) for ablation studies. */
-export const FEATURE_GROUP = { CHAIN: 1, SPECIAL: 2, FLEX: 4 } as const;
+export const FEATURE_GROUP = { CHAIN: 1, SPECIAL: 2, FLEX: 4, LONGCHAIN: 8, CAPACITY: 16 } as const;
 export function parseFeatureGroups(list: string | undefined): number {
   if (!list) return 0;
   let mask = 0;
   for (const name of list.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)) {
     const bit = (FEATURE_GROUP as Record<string, number>)[name];
-    if (!bit) throw new Error(`Unknown feature group "${name}" (CHAIN, SPECIAL, FLEX)`);
+    if (!bit) throw new Error(`Unknown feature group "${name}" (${Object.keys(FEATURE_GROUP).join(', ')})`);
     mask |= bit;
   }
   return mask;
 }
 
 const I = Object.fromEntries(FEATURE_NAMES.map((name, i) => [name, i])) as Record<string, number>;
+// Hot-path feature indices as module constants (a string-keyed lookup per feature per leaf was measurable).
+
+
+// Hot-path feature indices as module constants (a string-keyed lookup per feature per leaf was measurable).
+const FI_loneAce_x_tenDensity = I['loneAce_x_tenDensity']!;
+const FI_sevenPair_x_sevenDensity = I['sevenPair_x_sevenDensity']!;
+const FI_singleSeven_sevensLeft = I['singleSeven_sevensLeft']!;
+const FI_fourCard_safeProb = I['fourCard_safeProb']!;
+const FI_fourCard_five21Prob = I['fourCard_five21Prob']!;
+const FI_threeCard_twoFitProb = I['threeCard_twoFitProb']!;
+const FI_empties = I['empties']!;
+const FI_empties_x_n = I['empties_x_n']!;
+const FI_e_dangerCols = I['e_dangerCols']!;
+const FI_n_dangerCols = I['n_dangerCols']!;
+const FI_p_stuck = I['p_stuck']!;
+const FI_p_fragile = I['p_fragile']!;
+const FI_e_safeLandings = I['e_safeLandings']!;
+const FI_p_score = I['p_score']!;
+const FI_e_bestPoints = I['e_bestPoints']!;
+const FI_e_extraPoints = I['e_extraPoints']!;
+const FI_p_premium = I['p_premium']!;
+const FI_p_forcedHold = I['p_forcedHold']!;
+const FI_p_forcedBust = I['p_forcedBust']!;
+const FI_p_chain2 = I['p_chain2']!;
+const FI_e_points2 = I['e_points2']!;
+const FI_scoringRanks = I['scoringRanks']!;
+const FI_armedLanes = I['armedLanes']!;
+const FI_armed2plus = I['armed2plus']!;
+const FI_armed3plus = I['armed3plus']!;
+const FI_p_chain3 = I['p_chain3']!;
+const FI_e_streakBonus1 = I['e_streakBonus1']!;
+const FI_e_streakBonus2 = I['e_streakBonus2']!;
+const FI_e_streakBonus3 = I['e_streakBonus3']!;
+const FI_e_points3 = I['e_points3']!;
+const FI_streak_is1 = I['streak_is1']!;
+const FI_streak_ge2 = I['streak_ge2']!;
+const FI_p_score_x_n = I['p_score_x_n']!;
+const FI_armed_x_n = I['armed_x_n']!;
+const FI_premiumArmed = I['premiumArmed']!;
+const FI_premium_x_otherArmed = I['premium_x_otherArmed']!;
+const FI_outRedundancy = I['outRedundancy']!;
+const FI_deadLanes = I['deadLanes']!;
+
+const FI_chain_len_est = I['chain_len_est']!;
+const FI_e_bonus45 = I['e_bonus45']!;
+const FI_p1_x_streak1 = I['p1_x_streak1']!;
+const FI_p1_x_streak2 = I['p1_x_streak2']!;
+const FI_armed_after_clear = I['armed_after_clear']!;
+const FI_chain_capacity = I['chain_capacity']!;
+const FI_chain_diversity = I['chain_diversity']!;
+const FI_flex_lanes = I['flex_lanes']!;
+const FI_flex_lanes_x_n = I['flex_lanes_x_n']!;
+const FI_p_stuck2 = I['p_stuck2']!;
 const HARD0 = I['hard_2']! - 2;
 const SOFT0 = I['soft_11']! - 11;
 const DENS0 = I['dens_A']!;
@@ -175,6 +243,59 @@ const bestPts = new Float64Array(NUM_RANKS);
 const sumPts = new Float64Array(NUM_RANKS);
 const bestCol = new Int32Array(NUM_RANKS);
 const scratchCols = new Int32Array(8);
+
+/**
+ * P(the SECOND card from now has no safe lane), after the first one was placed the unimaginative way:
+ * scored where it pays most, otherwise on the safe lane with the lowest resulting total, otherwise a
+ * STAY on (or a bust of) the highest lane. A board can look safe now and be clogged two cards later.
+ */
+function stuckAfterNext(cols: Int32Array, deck: Int32Array, n: number, holds: number, cr: CompactRules): number {
+  const T = cr.table;
+  const nc = cols.length;
+  let acc = 0;
+  for (let r1 = 0; r1 < NUM_RANKS; r1++) {
+    const k1 = deck[r1]!;
+    if (k1 === 0) continue;
+    let lane = -1;
+    let laneScore = -1;
+    let laneTotal = 99;
+    let highest = 0;
+    for (let c = 0; c < nc; c++) {
+      const code = cols[c]!;
+      if (T.total[code]! > T.total[cols[highest]!]!) highest = c;
+      const i = code * NUM_RANKS + r1;
+      if (T.flags[i]! & F_BUST) continue;
+      const pts = T.points[i]!;
+      const tot = pts > 0 ? 0 : T.total[T.next[i]!]!;
+      if (pts > laneScore || (pts === laneScore && tot < laneTotal)) {
+        laneScore = pts;
+        laneTotal = tot;
+        lane = c;
+      }
+    }
+    let changed: number;
+    let newCode: number;
+    if (lane >= 0) {
+      changed = lane;
+      newCode = T.next[cols[lane]! * NUM_RANKS + r1]!;
+    } else {
+      changed = highest;
+      newCode = holds > 0 ? T.next[r1]! : 0; // STAY: the card starts the emptied lane · bust: the lane is cleared
+    }
+    for (let c = 0; c < nc; c++) scratchCols[c] = cols[c]!;
+    scratchCols[changed] = newCode;
+    let stuck = 0;
+    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+      const k2 = r2 === r1 ? deck[r2]! - 1 : deck[r2]!;
+      if (k2 <= 0) continue;
+      let safe = false;
+      for (let c = 0; c < nc && !safe; c++) if (!(T.flags[scratchCols[c]! * NUM_RANKS + r2]! & F_BUST)) safe = true;
+      if (!safe) stuck += k2;
+    }
+    acc += k1 * stuck;
+  }
+  return acc / (n * (n - 1));
+}
 
 /**
  * Fill `out` (length NF) with the features of a chance-node state (before the
@@ -291,14 +412,14 @@ export function extractFeatures(
     const pSafe = safeW * invN;
 
     if (cnt === 1 && soft) {
-      out[I['loneAce_x_tenDensity']!]! += tenDensity;
+      out[FI_loneAce_x_tenDensity]! += tenDensity;
     } else if (T.allSevens[code] === 1) {
-      if (cnt === 2) out[I['sevenPair_x_sevenDensity']!]! += sevenDensity;
-      else if (cnt === 1 && deck[SEVEN]! >= 2) out[I['singleSeven_sevensLeft']!]! += 1;
+      if (cnt === 2) out[FI_sevenPair_x_sevenDensity]! += sevenDensity;
+      else if (cnt === 1 && deck[SEVEN]! >= 2) out[FI_singleSeven_sevensLeft]! += 1;
     }
 
     if (cnt === 4) {
-      out[I['fourCard_safeProb']!]! += pSafe;
+      out[FI_fourCard_safeProb]! += pSafe;
       // P(next card makes exactly 21) for this 4-card column.
       let w21 = 0;
       for (let r = 0; r < NUM_RANKS; r++) {
@@ -306,7 +427,7 @@ export function extractFeatures(
         if (k === 0) continue;
         if (T.flags[base + r]! & F_T521) w21 += k;
       }
-      out[I['fourCard_five21Prob']!]! += w21 * invN;
+      out[FI_fourCard_five21Prob]! += w21 * invN;
     } else if (cnt === 3 && n > 1) {
       let p2 = 0;
       for (let r = 0; r < NUM_RANKS; r++) {
@@ -325,13 +446,13 @@ export function extractFeatures(
         }
         p2 += k * s2;
       }
-      out[I['threeCard_twoFitProb']!]! += (p2 * invN) / (n - 1);
+      out[FI_threeCard_twoFitProb]! += (p2 * invN) / (n - 1);
     }
   }
-  out[I['empties']!] = empties;
-  out[I['empties_x_n']!] = empties * nFrac;
-  out[I['e_dangerCols']!] = eDanger;
-  out[I['n_dangerCols']!] = nDanger;
+  out[FI_empties] = empties;
+  out[FI_empties_x_n] = empties * nFrac;
+  out[FI_e_dangerCols] = eDanger;
+  out[FI_n_dangerCols] = nDanger;
 
   // Next-card aggregates.
   let stuck = 0;
@@ -358,43 +479,72 @@ export function extractFeatures(
       if (f & (F_T5 | F_T521 | F_T777)) pPremium += k;
     }
   }
-  out[I['p_stuck']!] = stuck * invN;
-  out[I['p_fragile']!] = fragile * invN;
-  out[I['e_safeLandings']!] = (safeLand * invN) / 4;
-  out[I['p_score']!] = pScore * invN;
-  out[I['e_bestPoints']!] = eBest * invN;
-  out[I['e_extraPoints']!] = eExtra * invN;
-  out[I['p_premium']!] = pPremium * invN;
-  out[I['p_forcedHold']!] = holds > 0 ? stuck * invN : 0;
-  out[I['p_forcedBust']!] = holds > 0 ? 0 : stuck * invN;
+  out[FI_p_stuck] = stuck * invN;
+  out[FI_p_fragile] = fragile * invN;
+  out[FI_e_safeLandings] = (safeLand * invN) / 4;
+  out[FI_p_score] = pScore * invN;
+  out[FI_e_bestPoints] = eBest * invN;
+  out[FI_e_extraPoints] = eExtra * invN;
+  out[FI_p_premium] = pPremium * invN;
+  out[FI_p_forcedHold] = holds > 0 ? stuck * invN : 0;
+  out[FI_p_forcedBust] = holds > 0 ? 0 : stuck * invN;
 
   // ---- feature set v2: the shared chain-readiness model (also yields the two legacy chain features) ----
   if (needed > NF_V1) {
     const C = computeChainStats(cols, deck, n, streak, cr, 3);
-    out[I['p_chain2']!] = C.p2;
-    out[I['e_points2']!] = C.ePts1 + C.eBonus1 + C.ePts2;
+    out[FI_p_chain2] = C.p2;
+    out[FI_e_points2] = C.ePts1 + C.eBonus1 + C.ePts2;
     if (!(disabledGroups & FEATURE_GROUP.CHAIN)) {
-      out[I['scoringRanks']!] = C.scoringRanks / NUM_RANKS;
-      out[I['armedLanes']!] = C.armedLanes;
-      out[I['armed2plus']!] = C.armedLanes >= 2 ? 1 : 0;
-      out[I['armed3plus']!] = C.armedLanes >= 3 ? 1 : 0;
-      out[I['p_chain3']!] = C.p3;
-      out[I['e_streakBonus1']!] = C.eBonus1;
-      out[I['e_streakBonus2']!] = C.eBonus2;
-      out[I['e_streakBonus3']!] = C.eBonus3;
-      out[I['e_points3']!] = C.ePts3;
-      out[I['streak_is1']!] = streak === 1 ? 1 : 0;
-      out[I['streak_ge2']!] = streak >= 2 ? 1 : 0;
-      out[I['p_score_x_n']!] = C.p1 * nFrac;
-      out[I['armed_x_n']!] = C.armedLanes * nFrac;
+      out[FI_scoringRanks] = C.scoringRanks / NUM_RANKS;
+      out[FI_armedLanes] = C.armedLanes;
+      out[FI_armed2plus] = C.armedLanes >= 2 ? 1 : 0;
+      out[FI_armed3plus] = C.armedLanes >= 3 ? 1 : 0;
+      out[FI_p_chain3] = C.p3;
+      out[FI_e_streakBonus1] = C.eBonus1;
+      out[FI_e_streakBonus2] = C.eBonus2;
+      out[FI_e_streakBonus3] = C.eBonus3;
+      out[FI_e_points3] = C.ePts3;
+      out[FI_streak_is1] = streak === 1 ? 1 : 0;
+      out[FI_streak_ge2] = streak >= 2 ? 1 : 0;
+      out[FI_p_score_x_n] = C.p1 * nFrac;
+      out[FI_armed_x_n] = C.armedLanes * nFrac;
     }
     if (!(disabledGroups & FEATURE_GROUP.SPECIAL)) {
-      out[I['premiumArmed']!] = C.premiumArmed;
-      out[I['premium_x_otherArmed']!] = C.premiumArmed * Math.max(0, C.armedLanes - 1);
+      out[FI_premiumArmed] = C.premiumArmed;
+      out[FI_premium_x_otherArmed] = C.premiumArmed * Math.max(0, C.armedLanes - 1);
     }
     if (!(disabledGroups & FEATURE_GROUP.FLEX)) {
-      out[I['outRedundancy']!] = C.redundancy;
-      out[I['deadLanes']!] = C.deadLanes;
+      out[FI_outRedundancy] = C.redundancy;
+      out[FI_deadLanes] = C.deadLanes;
+    }
+    if (needed > NF_V2) {
+      if (!(disabledGroups & FEATURE_GROUP.LONGCHAIN)) {
+        // P(4th) and P(5th) consecutive score: the exact P3 continued at the rate P3/P2 (bounded by 1).
+        const rho = C.p2 > 1e-9 ? Math.min(1, C.p3 / C.p2) : 0;
+        const p4 = C.p3 * rho;
+        const p5 = p4 * rho;
+        out[FI_chain_len_est] = C.p1 + C.p2 + C.p3 + p4 + p5;
+        out[FI_e_bonus45] = p4 * cr.streakBonusAt(streak + 4, 0) + p5 * cr.streakBonusAt(streak + 5, 0);
+        out[FI_p1_x_streak1] = streak >= 1 ? C.p1 : 0;
+        out[FI_p1_x_streak2] = streak >= 2 ? C.p1 : 0;
+        out[FI_armed_after_clear] = C.p1 * Math.max(0, C.armedLanes - 1);
+        out[FI_chain_capacity] = Math.min(C.armedLanes, C.scoringOutCards, n) / 4;
+        out[FI_chain_diversity] = C.armedLanes > 0 ? C.scoringRanks / C.armedLanes : 0;
+      }
+      if (!(disabledGroups & FEATURE_GROUP.CAPACITY)) {
+        // lanes that take ANY remaining card without busting
+        let flex = empties;
+        for (let c = 0; c < nc; c++) {
+          const code = cols[c]!;
+          if (code === 0) continue;
+          let anyBust = false;
+          for (let r = 0; r < NUM_RANKS && !anyBust; r++) if (deck[r]! > 0 && T.flags[code * NUM_RANKS + r]! & F_BUST) anyBust = true;
+          if (!anyBust) flex++;
+        }
+        out[FI_flex_lanes] = flex;
+        out[FI_flex_lanes_x_n] = flex * nFrac;
+        out[FI_p_stuck2] = n >= 2 ? stuckAfterNext(cols, deck, n, holds, cr) : 0;
+      }
     }
     return;
   }
@@ -431,7 +581,7 @@ export function extractFeatures(
       chain2 += k * w * inv2;
       pts2 += k * (bestPts[r]! + wp * inv2);
     }
-    out[I['p_chain2']!] = chain2 * invN;
-    out[I['e_points2']!] = pts2 * invN;
+    out[FI_p_chain2] = chain2 * invN;
+    out[FI_e_points2] = pts2 * invN;
   }
 }

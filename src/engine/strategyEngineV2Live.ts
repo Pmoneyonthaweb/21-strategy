@@ -7,9 +7,10 @@
 import type { CandidateEvaluation, CardMove, ChainInfo, GameState, MoveOutcome, Rank, Recommendation, RecommendedAction } from '../types/game';
 import { GAME_RULES, streakLabel, type GameRules } from '../config/gameRules';
 import { computeChainStats } from './chainReadiness';
-import { rankIndex, rankLabel } from './cards';
+import { rankAt, rankIndex, rankLabel } from './cards';
 import { F_BUST, F_CLEARS, NUM_RANKS } from './columnTable';
 import { compactApply, compactFromGame, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
+import { perfectProbability } from './perfectModel';
 import { scoreTypeLabel } from './scoringEngine';
 import { createSearchV2, DEFAULT_LIVE_SEARCH, type SearchConfig, type SearchV2 } from './strategyEngineV2';
 import { loadValueModel, valueAfterMove, type ValueModel, type ValueModelData } from './valueModel';
@@ -124,6 +125,28 @@ function immediateOutcome(s: CompactState, r: number, m: number, cr: ReturnType<
   return imm;
 }
 
+/**
+ * Share of the decision's time budget the exact endgame solver may use before the normal search
+ * takes over (so the total stays inside the same latency ceiling whether or not the solve finishes).
+ */
+const ENDGAME_BUDGET_SHARE = 0.6;
+
+/**
+ * IDLE-TIME PONDERING. Between two cards the player is busy placing the last one and reading the
+ * next – the engine is idle. `ponderEndgame` spends one short slice (a few ms, on the main thread,
+ * called from a timer) pre-solving the position that the next card will be played on. The work
+ * accumulates in the solver's persistent memo, so when the card is entered the exact answer is a
+ * lookup. Returns true when the position is completely solved (nothing left to ponder).
+ */
+export function ponderEndgame(state: GameState, options: Pick<RecommendV2Options, 'model' | 'rules' | 'search'>, sliceMs: number): boolean {
+  const rules = options.rules ?? GAME_RULES;
+  const cfg = options.search ?? DEFAULT_LIVE_SEARCH;
+  if (!cfg.endgame || state.gameOver) return true;
+  const { search } = searcherFor(options.model, rules, cfg);
+  const s = compactFromGame(state, null, rules);
+  return search.ponderSlice(s, now() + sliceMs);
+}
+
 export interface RecommendV2Options {
   readonly model: ValueModelData;
   readonly rules?: GameRules;
@@ -144,7 +167,8 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
 
   const s = compactFromGame(state, incomingCard, rules);
   const buf = new Int32Array(64);
-  const k = enumerateMoves(s, r, 1, cr, buf);
+  // `allHolds` leaves out the STAYs that are provably never better when the search is configured to prune them
+  const k = enumerateMoves(s, r, search.allHolds, cr, buf);
   const moves = buf.subarray(0, k);
 
   // Instant result: one-ply value of every move (µs).
@@ -159,17 +183,34 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   let depth = 0;
   let exact = false;
   let telemetry = { nodes: 0, chanceNodes: 0, decisionNodes: 0, leafEvals: k, ttLookups: 0, ttHits: 0, timeMs: 0, timedOut: false, extensions: 0, tactical: false };
+  let endgameExact = false;
   if (k > 1) {
     // Selective deepening: tactical positions (live streak, 2+ armed lanes, premium candidates,
     // late deck, lock danger) get a larger time budget; quiet positions stay fast.
     const baseBudget = options.timeBudgetMs ?? 40;
     const budget = search.isTactical(s) ? baseBudget * cfg.tacticalBudgetFactor : baseBudget;
-    const res = search.search(s, r, moves, t0 + budget, Infinity);
-    telemetry = res.telemetry;
-    if (res.telemetry.depth >= 1) {
-      values = res.values;
-      depth = res.telemetry.depth;
-      exact = res.telemetry.exact;
+    // EXACT ENDGAME: inside its range the specialised solver decides. It usually answers from its
+    // memo (the previous decision and the idle-time pondering already solved this position); when it
+    // cannot finish in its share of the budget, the normal search takes the rest of the time, and
+    // everything the solver did stays memoised for the next card.
+    const eg = cfg.endgame;
+    const expandedBefore = search.endgameStats.expanded;
+    const egValues = eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE) : null;
+    if (egValues) {
+      values = egValues;
+      depth = s.n + 1;
+      exact = true;
+      endgameExact = true;
+      telemetry = { ...telemetry, nodes: search.endgameStats.expanded - expandedBefore, timeMs: now() - t0, tactical: true };
+    } else {
+      // a close decision in a quiet position may use the time up to the same hard ceiling a tactical one gets
+      const res = search.search(s, r, moves, t0 + budget, Infinity, t0 + baseBudget * cfg.tacticalBudgetFactor);
+      telemetry = res.telemetry;
+      if (res.telemetry.depth >= 1) {
+        values = res.values;
+        depth = res.telemetry.depth;
+        exact = res.telemetry.exact;
+      }
     }
   }
 
@@ -250,17 +291,52 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       `${ch.armedLanes} armed lane${ch.armedLanes === 1 ? '' : 's'} · ${ch.scoringOuts} of ${ch.cardsRemaining} cards score next (${pc(ch.pScoreNext)}) · 2-card chain ${pc(ch.pChain2)} · 3-card chain ${pc(ch.pChain3)}`,
     );
     if (ch.pNoSafeColumn >= 0.02) reasons.push(`Perfect-run risk: ${(ch.pNoSafeColumn * 100).toFixed(1)}% the next card has no safe column`);
+    // calibrated P(the deck is finished with the Perfect bonus) after this move – information only
+    if (state.perfectRunStillPossible && !bestImm.bust) {
+      const afterBest = compactFromGame(state, incomingCard, rules);
+      compactApply(afterBest, r, moveHold(moves[bestI]!), moveTarget(moves[bestI]!), cr);
+      const pPerfect = perfectProbability(afterBest, cr);
+      if (pPerfect !== null && pPerfect < 0.995) reasons.push(`Perfect bonus: ≈ ${Math.round(pPerfect * 100)} % chance to keep it to the end (calibrated)`);
+    }
   }
   const runner = order[1];
   if (runner !== undefined) {
     const gap = values[bestI]! - values[runner]!;
     reasons.push(
       linear
-        ? `Expected final score ≈ ${Math.round(values[bestI]!).toLocaleString('en-US')} (est.), ${Math.round(gap)} ahead of ${moveLabel(toCardMove(moves[runner]!))}`
+        ? `Expected final score ${endgameExact ? '=' : '≈'} ${Math.round(values[bestI]!).toLocaleString('en-US')} (${endgameExact ? 'EXACT' : 'est.'}), ${Math.round(gap)} ahead of ${moveLabel(toCardMove(moves[runner]!))}`
         : `Expected utility ${Math.round(values[bestI]!).toLocaleString('en-US')} (est.), ${Math.round(gap)} ahead of ${moveLabel(toCardMove(moves[runner]!))}`,
     );
   }
-  reasons.push(exact ? `Exact endgame solve (${s.n} cards left)` : depth > 0 ? `Search depth ${depth} · ${telemetry.nodes.toLocaleString('en-US')} nodes` : 'Instant one-ply value (search did not complete depth 1)');
+  reasons.push(
+    endgameExact
+      ? `EXACT endgame (${s.n} cards left after this one): expected remaining +${Math.round(values[bestI]! - state.currentScore).toLocaleString('en-US')} with perfect play from here`
+      : exact
+        ? `Full-depth search (${s.n} cards left)`
+        : depth > 0
+          ? `Search depth ${depth} · ${telemetry.nodes.toLocaleString('en-US')} nodes`
+          : 'Instant one-ply value (search did not complete depth 1)',
+  );
+
+  // TERMINAL-DECK PLANNING (exact endgame): the projected sequence – what each possible next card will do.
+  let endgame: Recommendation['endgame'];
+  if (endgameExact && !bestImm.gameOver && s.n > 0) {
+    const after = compactFromGame(state, incomingCard, rules);
+    compactApply(after, r, moveHold(moves[bestI]!), moveTarget(moves[bestI]!), cr);
+    const plan = search.endgamePlan(after, t0 + (options.timeBudgetMs ?? 40) * cfg.tacticalBudgetFactor);
+    if (plan) {
+      endgame = {
+        expectedRemaining: values[bestI]! - state.currentScore,
+        plan: plan.map((row) => ({ rank: rankAt(row.rank), copies: row.copies, move: toCardMove(row.move), reward: row.reward, expectedRemaining: row.value })),
+      };
+      const line = plan
+        .slice()
+        .sort((a, b) => b.copies - a.copies)
+        .map((row) => `${rankLabel(rankAt(row.rank))}→${moveLabel(toCardMove(row.move)).replace('PLAY ', '')}${row.reward > 0 ? ` +${row.reward}` : row.busts ? ' BUST' : ''}`)
+        .join(' · ');
+      reasons.push(`Plan for the next card: ${line}`);
+    }
+  }
 
   const gap = runner !== undefined ? values[bestI]! - values[runner]! : Infinity;
   const confidence = gap === Infinity ? 1 : gap / (gap + 150);
@@ -283,6 +359,7 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     depth,
     decisionMs: now() - t0,
     fellBack: k > 1 && depth === 0,
+    endgame,
     search: {
       engineLabel: options.engineLabel ?? `${options.model.name} · ${vm.profile.label}`,
       depth,

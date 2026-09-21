@@ -14,10 +14,11 @@
  */
 import { GAME_RULES, withRules } from '../src/config/gameRules';
 import { PRE_STREAK_WEIGHTS, STRATEGY_WEIGHTS } from '../src/config/strategyWeights';
-import { makeChooser, type Chooser, type SimConfig } from '../src/engine/simulator';
+import { makeChooser, type Chooser, type ExpertSpec, type SimConfig } from '../src/engine/simulator';
+import { REGIMES, type RegimeId } from '../src/engine/dynamicMode';
 import { makeEvalContext, type EvalContext } from '../src/engine/boardEvaluator';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
-import { DEFAULT_SIM_SEARCH, LEGACY_SEARCH, type SearchConfig } from '../src/engine/strategyEngineV2';
+import { LEGACY_SEARCH, PHASE3_LIVE_SEARCH, type SearchConfig } from '../src/engine/strategyEngineV2';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 
 const NO_STREAK = withRules({ streakFormula: 'NONE' });
@@ -28,10 +29,25 @@ export const MODEL_NAMES = {
   full: 'streak-full-v2',
 } as const;
 
-const D_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, innerHoldsMaxPly: 0 };
-const E_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH };
+// PHASE 3 (frozen): the search exactly as benchmarked on 2026-09-20 – including the transposition-value
+// bug found in phase 4 (`relativeValues: false`), so the 8,582 baseline stays reproducible bit for bit.
+const E_SEARCH: SearchConfig = { ...PHASE3_LIVE_SEARCH, nodeBudget: 8000 };
+const D_SEARCH: SearchConfig = { ...E_SEARCH, innerHoldsMaxPly: 0 };
 
-export type EngineSpec = Pick<SimConfig, 'policy' | 'depth' | 'weights' | 'policyRules' | 'model' | 'search'> & { readonly label: string };
+// PHASE 4 building blocks (each one is benchmarked on its own against the phase-3 baseline).
+/** p4a: phase 3 + correct (relative) node values. */
+const P4A_SEARCH: SearchConfig = { ...E_SEARCH, relativeValues: true };
+/** p4b: p4a + the exact endgame solver (unbounded by default – thresholds / budgets via overrides). */
+const P4B_SEARCH: SearchConfig = { ...P4A_SEARCH, endgame: { maxCards: 10, maxExpanded: Infinity } };
+/** p4s: p4a + the two validated search changes – dominated STAYs pruned, root confidence (narrow deepening, easy stop, close boost). */
+const P4S_SEARCH: SearchConfig = { ...P4A_SEARCH, pruneDominatedStays: true, rootPruneKeep: 4, rootPruneMargin: 300, confidence: { easyGap: 300, closeGap: 100, closeBoost: 2 } };
+/**
+ * p4: p4s + the exact endgame as the LIVE app can run it: ≤ 10 cards, at most 40,000 newly expanded
+ * states per decision (≈ 45 ms on the reference desktop) and 2,000,000 while idle between two cards (≈ 2 s).
+ */
+const P4_SEARCH: SearchConfig = { ...P4S_SEARCH, endgame: { maxCards: 10, maxExpanded: 40_000, ponderExpanded: 2_000_000 } };
+
+export type EngineSpec = Pick<SimConfig, 'policy' | 'depth' | 'weights' | 'policyRules' | 'model' | 'search' | 'dynamic'> & { readonly label: string };
 
 function model(name: string) {
   const m = STRATEGY_MODELS[name];
@@ -45,6 +61,8 @@ const SEARCH_OVERRIDES: Record<string, keyof SearchConfig> = {
   ext: 'scoringExtensions',
   holdsPly: 'innerHoldsMaxPly',
   tactical: 'tacticalBudgetFactor',
+  keep: 'rootPruneKeep',
+  margin: 'rootPruneMargin',
 };
 
 /**
@@ -58,8 +76,32 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
     const base = engineSpec(name.slice(0, at), modelOverride);
     if (!base.search) throw new Error(`Engine "${name.slice(0, at)}" has no search configuration to override`);
     const search: Record<string, unknown> = { ...base.search };
+    let modelData = base.model;
     for (const kv of name.slice(at + 1).split('+')) {
       const [k, v] = kv.split('=');
+      if (k === 'm') {
+        modelData = model(v ?? ''); // per-engine value model: "p4s@m=streak-long-v1"
+        continue;
+      }
+      if (k === 'eg' || k === 'egx' || k === 'egp') {
+        // exact endgame: eg = threshold (cards remaining), egx = states expanded per decision, egp = ponder budget between cards
+        const cur = (search.endgame as { maxCards: number; maxExpanded: number; ponderExpanded?: number } | undefined) ?? { maxCards: 10, maxExpanded: Infinity };
+        const num = v === 'inf' ? Infinity : Number(v);
+        if (Number.isNaN(num)) throw new Error(`Bad endgame override "${kv}"`);
+        search.endgame = k === 'eg' ? (num > 0 ? { ...cur, maxCards: num } : undefined) : k === 'egx' ? { ...cur, maxExpanded: num } : { ...cur, ponderExpanded: num };
+        continue;
+      }
+      if (k === 'dom') {
+        search.pruneDominatedStays = Number(v) > 0;
+        continue;
+      }
+      if (k === 'easy' || k === 'close' || k === 'boost') {
+        // root confidence: easy = stop when the lead exceeds it, close/boost = larger budget for close decisions
+        const cur = (search.confidence as { easyGap: number; closeGap: number; closeBoost: number } | undefined) ?? { easyGap: Infinity, closeGap: 0, closeBoost: 1 };
+        const num = v === 'inf' ? Infinity : Number(v);
+        search.confidence = k === 'easy' ? { ...cur, easyGap: num } : k === 'close' ? { ...cur, closeGap: num } : { ...cur, closeBoost: num };
+        continue;
+      }
       const field = SEARCH_OVERRIDES[k ?? ''];
       if (!field || v === undefined || Number.isNaN(Number(v))) throw new Error(`Bad search override "${kv}" (${Object.keys(SEARCH_OVERRIDES).join(', ')})`);
       search[field] = Number(v);
@@ -69,7 +111,38 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.depthSchedule = [[Number(v), 99], ...schedule];
       }
     }
-    return { ...base, search: search as unknown as SearchConfig, label: `${base.label} [${name.slice(at + 1)}]` };
+    return { ...base, model: modelData, search: search as unknown as SearchConfig, label: `${base.label} [${name.slice(at + 1)}]` };
+  }
+  if (name.startsWith('dyn:')) {
+    // DYNAMIC mode experiments: "dyn:<REGIME>:<expert>[~<REGIME>:<expert>…]" – the named expert decides in that
+    // regime (see src/engine/dynamicMode.ts), the phase-4 SCORE search (p4s) everywhere else.
+    const experts: ExpertSpec[] = [{ policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4S_SEARCH }];
+    const index: Record<string, number> = {};
+    const expert = (id: string): number => {
+      if (index[id] !== undefined) return index[id]!;
+      const e: ExpertSpec | null =
+        id === 'safe'
+          ? { policy: 'value-search', model: model('safe-c-v1'), search: { ...P4S_SEARCH, confidence: undefined } }
+          : id === 'highroll'
+            ? { policy: 'value-search', model: model('highroll-d-v1'), search: { ...P4S_SEARCH, confidence: undefined } }
+            : id === 'classic'
+              ? { policy: 'expectimax', depth: 2 }
+              : id === 'fast'
+                ? { policy: 'fast' }
+                : null;
+      if (!e) throw new Error(`Unknown dynamic expert "${id}" (safe, highroll, classic, fast)`);
+      experts.push(e);
+      return (index[id] = experts.length - 1);
+    };
+    const rules = name
+      .slice(4)
+      .split('~')
+      .map((part) => {
+        const [regime, id] = part.split(':');
+        if (!regime || !(regime in REGIMES) || !id) throw new Error(`Bad dynamic rule "${part}" (regimes: ${Object.keys(REGIMES).join(', ')})`);
+        return [regime as RegimeId, expert(id)] as const;
+      });
+    return { label: `DYNAMIC · ${name.slice(4)} (else SCORE p4s)`, policy: 'dynamic', dynamic: { experts, rules } };
   }
   switch (name) {
     case 'classic-old':
@@ -95,7 +168,16 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       return { label: 'E · + strategic STAY', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.chain), search: E_SEARCH };
     case 'F':
     case 'new':
-      return { label: 'F · NEW engine (+ special hands in chains)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: E_SEARCH };
+    case 'p3':
+      return { label: 'F · phase-3 SCORE engine (frozen baseline)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: E_SEARCH };
+    case 'p4a':
+      return { label: 'p4a · p3 + correct transposition values', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4A_SEARCH };
+    case 'p4s':
+      return { label: 'p4s · p4a + dominated STAYs pruned + root confidence', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4S_SEARCH };
+    case 'p4':
+      return { label: 'p4 · p4s + exact endgame (live budget + idle pondering)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4_SEARCH };
+    case 'p4b':
+      return { label: 'p4b · p4a + exact endgame solver', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4B_SEARCH };
     case 'safe':
       return { label: 'SAFE (safe-c-v1, floor 7.5k ×2)', policy: 'value-search', model: model(modelOverride ?? 'safe-c-v1'), search: E_SEARCH };
     case 'highroll':
@@ -114,7 +196,7 @@ export function chooserFor(spec: EngineSpec): { choose: Chooser; ctx: EvalContex
   const weights = spec.weights ?? STRATEGY_WEIGHTS;
   const ctx = makeEvalContext(weights, REAL_RULES);
   const policyCtx = spec.policyRules ? makeEvalContext(weights, spec.policyRules) : ctx;
-  return { choose: makeChooser(spec.policy, policyCtx, spec.depth ?? 2, Math.random, spec.model, spec.search), ctx };
+  return { choose: makeChooser(spec.policy, policyCtx, spec.depth ?? 2, Math.random, spec.model, spec.search, spec.dynamic), ctx };
 }
 
 /** Deck `index` of a paired deck set – identical to what the simulator deals for that index. */

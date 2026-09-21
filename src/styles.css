@@ -401,6 +401,106 @@ button:disabled {
   font-size: clamp(22px, 7vw, 36px);
 }
 
+/* ---- HOLD FIRST alert -------------------------------------------------------------------------
+   A Hold is the only recommendation that needs TWO actions, and placing the card without holding
+   first busts the column – so it must be louder than a normal PLAY, never quieter: solid warning
+   block with dark text (not tinted text on dark), step numbers, pulsing panel, a band across the
+   held column and an orange frame around the whole screen. */
+.rec.is-hold-alert {
+  border-color: var(--hold);
+  border-width: 2.5px;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 172, 77, 0.13) 0 14px, rgba(255, 172, 77, 0.04) 14px 28px),
+    linear-gradient(180deg, #2a1c0a, #1a1207);
+  animation: hold-alarm 700ms ease-in-out infinite;
+}
+.rec.is-hold-alert .rec__card {
+  box-shadow:
+    0 0 0 4px var(--hold),
+    0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.rec__main--hold {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.rec__holdflag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 6px 8px;
+  border-radius: 12px;
+  background: var(--hold);
+  color: #1d0f00;
+  box-shadow: 0 0 34px var(--hold-glow);
+  animation: hold-pop 260ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.rec__holdflag-icon {
+  font-size: clamp(22px, 7.2vw, 46px);
+  line-height: 1;
+}
+.rec__holdflag-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.rec__holdflag-text small {
+  font-size: clamp(9.5px, 2.7vw, 12px);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+.rec__holdflag-text b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  /* sized so "✋ ① HOLD C4" always fits beside the card chip, down to a 320 px wide phone */
+  font-size: clamp(26px, 9.2vw, 58px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.rec__holdflag-text b i,
+.rec__step {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 0.5em;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.rec__holdflag-text b i {
+  background: #1d0f00;
+  color: var(--hold);
+}
+.rec__step {
+  font-size: 0.62em;
+  vertical-align: 0.12em;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.rec.is-hold-alert .rec__then {
+  color: #e9dcc8;
+}
+
+/* Orange frame around the whole play screen while a Hold is pending. */
+.app.is-hold-alert .game {
+  position: relative;
+}
+.app.is-hold-alert .game::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--hold);
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 5;
+  animation: hold-frame 700ms ease-in-out infinite;
+}
+
 .rec__then {
   color: var(--muted);
   font-weight: 800;
@@ -435,6 +535,17 @@ button:disabled {
   font-size: 14px;
   font-weight: 900;
   letter-spacing: 0.02em;
+}
+/* "Unverified rule just happened – please note what the real game shows" (4th+ consecutive score). */
+.rec__verify {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(105, 180, 255, 0.6);
+  background: rgba(105, 180, 255, 0.12);
+  color: #bfe0ff;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 .rec__event.tone-gold {
   color: var(--gold);
@@ -621,9 +732,47 @@ button:disabled {
   background: linear-gradient(180deg, #10241c, #0c1418);
 }
 
-.col.is-held {
+/* The column to HOLD first. Wins over the green "play here" look when it is also the play column. */
+.col.is-held,
+.col.is-held.is-rec {
   border-color: var(--hold);
-  box-shadow: 0 0 0 2px var(--hold-glow);
+  border-width: 2.5px;
+  background: linear-gradient(180deg, #2a1c0a, #140e07);
+  box-shadow:
+    0 0 0 3px var(--hold-glow),
+    0 0 30px var(--hold-glow),
+    inset 0 0 34px rgba(255, 172, 77, 0.12);
+  animation: hold-alarm 700ms ease-in-out infinite;
+}
+.col.is-held .col__name {
+  color: var(--hold);
+}
+.col__holdband {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 2px 6px;
+  background: var(--hold);
+  color: #1d0f00;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.col__holdband b {
+  font-size: clamp(12px, 3.9vw, 22px);
+  letter-spacing: 0.01em;
+}
+.col__holdband small {
+  font-size: clamp(10px, 3vw, 13px);
+  letter-spacing: 0.22em;
 }
 
 .board.is-holdmode .col.is-holdable {
@@ -1820,6 +1969,27 @@ kbd {
 @keyframes pulse {
   50% {
     box-shadow: 0 0 0 3px var(--hold-glow);
+  }
+}
+@keyframes hold-alarm {
+  50% {
+    box-shadow:
+      0 0 0 5px var(--hold-glow),
+      0 0 44px rgba(255, 172, 77, 0.55);
+  }
+}
+@keyframes hold-frame {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes hold-pop {
+  from {
+    transform: scale(0.8);
   }
 }
 @keyframes fade {

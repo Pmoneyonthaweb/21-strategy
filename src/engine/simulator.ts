@@ -13,6 +13,7 @@ import { STRATEGY_WEIGHTS, type StrategyWeights } from '../config/strategyWeight
 import { createRng, deriveSeed, rankAt, rankIndex, shuffledDeckIndices } from './cards';
 import { F_BUST, F_T21, F_T5, F_T521, F_T777, NUM_RANKS } from './columnTable';
 import { makeEvalContext, type EvalContext } from './boardEvaluator';
+import { pickExpert, type DynamicRules } from './dynamicMode';
 import {
   compactApply,
   compactFromGame,
@@ -37,7 +38,20 @@ import { recommendMove, type RecommendOptions } from './strategyEngine';
  * 'value-greedy'    = one-ply greedy over a learned value model (needs SimConfig.model).
  * 'value-search'    = the V2 search (expectimax over the value model, fixed depth schedule; needs model).
  */
-export type PolicyId = 'fast' | 'expectimax' | 'expectimax-live' | 'greedy' | 'random' | 'value-greedy' | 'value-d1' | 'value-search';
+export type PolicyId = 'fast' | 'expectimax' | 'expectimax-live' | 'greedy' | 'random' | 'value-greedy' | 'value-d1' | 'value-search' | 'dynamic';
+
+/** One expert of a dynamic policy (any ordinary policy configuration). */
+export interface ExpertSpec {
+  readonly policy: Exclude<PolicyId, 'dynamic'>;
+  readonly depth?: number;
+  readonly model?: ValueModelData;
+  readonly search?: SearchConfig;
+}
+/** DYNAMIC mode: expert 0 by default, another expert in the regimes listed (see dynamicMode.ts). */
+export interface DynamicSpec {
+  readonly experts: readonly ExpertSpec[];
+  readonly rules: DynamicRules;
+}
 
 export interface SimConfig {
   readonly games: number;
@@ -52,6 +66,8 @@ export interface SimConfig {
   readonly model?: ValueModelData;
   /** value-search: search configuration (depth schedule / node budget). */
   readonly search?: SearchConfig;
+  /** policy 'dynamic': the experts and the (regime → expert) rules. */
+  readonly dynamic?: DynamicSpec;
   /** Expectimax depth (fixed, no time limit – reproducible). */
   readonly depth?: number;
   /** First game index (for splitting a run across workers). */
@@ -85,6 +101,13 @@ export interface GameResult {
   chains2: number;
   chains3: number;
   chains4plus: number;
+  /** chains4plus split: exactly four, and five or more consecutive scoring cards. */
+  chains4: number;
+  chains5plus: number;
+  /** Streak bonus attached to each hand type, and how many hands of each type scored ALONE (chain of 1): [21, 777, five-card, five-card 21]. */
+  handsByType: [number, number, number, number];
+  bonusByType: [number, number, number, number];
+  isolatedByType: [number, number, number, number];
   /** Σ cards remaining (incl. the incoming card) at each Hold – for "when is STAY used". */
   holdCardsRemainingSum: number;
 }
@@ -108,6 +131,8 @@ export const RECORD_FIELDS = [
   'chains2',
   'chains3',
   'chains4plus',
+  'chains4',
+  'chains5plus',
 ] as const;
 export const RECORD_SIZE = RECORD_FIELDS.length;
 
@@ -122,8 +147,15 @@ export function makeChooser(
   rng: () => number = Math.random,
   model?: ValueModelData,
   search?: SearchConfig,
+  dynamic?: DynamicSpec,
 ): Chooser {
   switch (policy) {
+    case 'dynamic': {
+      if (!dynamic || dynamic.experts.length === 0) throw new Error('policy "dynamic" needs experts');
+      const experts = dynamic.experts.map((e) => makeChooser(e.policy, ctx, e.depth ?? depth, rng, e.model, e.search));
+      const rules = dynamic.rules;
+      return (s, r) => experts[pickExpert(rules, s, ctx.cr)]!(s, r);
+    }
     case 'fast':
       return (s, r) => chooseMoveFast(s, r, ctx);
     case 'expectimax':
@@ -224,15 +256,27 @@ export function simulateGame(
     chains2: 0,
     chains3: 0,
     chains4plus: 0,
+    chains4: 0,
+    chains5plus: 0,
+    handsByType: [0, 0, 0, 0],
+    bonusByType: [0, 0, 0, 0],
+    isolatedByType: [0, 0, 0, 0],
     holdCardsRemainingSum: 0,
   };
   const rules = cr.rules;
   let chain = 0; // length of the scoring chain currently alive
+  let lastType = 0; // hand type of the most recent scoring card (0 = 21, 1 = 777, 2 = five-card, 3 = five-card 21)
   const closeChain = () => {
-    if (chain === 1) res.isolatedScores++;
-    else if (chain === 2) res.chains2++;
+    if (chain === 1) {
+      res.isolatedScores++;
+      res.isolatedByType[lastType]!++;
+    } else if (chain === 2) res.chains2++;
     else if (chain === 3) res.chains3++;
-    else if (chain >= 4) res.chains4plus++;
+    else if (chain >= 4) {
+      res.chains4plus++;
+      if (chain === 4) res.chains4++;
+      else res.chains5plus++;
+    }
     chain = 0;
   };
   for (let i = 0; i < order.length; i++) {
@@ -270,6 +314,10 @@ export function simulateGame(
         res.ptsFive21 += rules.scoreFiveCard21;
       }
       res.ptsStreak += STEP.streakBonus;
+      // the highest award names the hand (a 7-7-7 is also a 21, a five-card 21 also a five-card hand)
+      lastType = f & F_T521 ? 3 : f & F_T5 ? 2 : f & F_T777 ? 1 : 0;
+      res.handsByType[lastType]!++;
+      res.bonusByType[lastType]! += STEP.streakBonus;
     }
     res.ptsPerfect += STEP.perfectBonus;
     if (STEP.gameOver) break;
@@ -324,6 +372,11 @@ export interface SimAccumulator {
   sumChains2: number;
   sumChains3: number;
   sumChains4plus: number;
+  sumChains4: number;
+  sumChains5plus: number;
+  sumHandsByType: number[];
+  sumBonusByType: number[];
+  sumIsolatedByType: number[];
   sumHoldCardsRemaining: number;
   elapsedMs: number;
   decisions: number;
@@ -363,6 +416,11 @@ export function newAccumulator(recordCapacity = 0): SimAccumulator {
     sumChains2: 0,
     sumChains3: 0,
     sumChains4plus: 0,
+    sumChains4: 0,
+    sumChains5plus: 0,
+    sumHandsByType: [0, 0, 0, 0],
+    sumBonusByType: [0, 0, 0, 0],
+    sumIsolatedByType: [0, 0, 0, 0],
     sumHoldCardsRemaining: 0,
     elapsedMs: 0,
     decisions: 0,
@@ -392,12 +450,21 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
     rec[o + 14] = g.chains2;
     rec[o + 15] = g.chains3;
     rec[o + 16] = g.chains4plus;
+    rec[o + 17] = g.chains4;
+    rec[o + 18] = g.chains5plus;
   }
   acc.sumScoringEvents += g.scoringEvents;
   acc.sumIsolated += g.isolatedScores;
   acc.sumChains2 += g.chains2;
   acc.sumChains3 += g.chains3;
   acc.sumChains4plus += g.chains4plus;
+  acc.sumChains4 += g.chains4;
+  acc.sumChains5plus += g.chains5plus;
+  for (let t = 0; t < 4; t++) {
+    acc.sumHandsByType[t]! += g.handsByType[t]!;
+    acc.sumBonusByType[t]! += g.bonusByType[t]!;
+    acc.sumIsolatedByType[t]! += g.isolatedByType[t]!;
+  }
   acc.sumHoldCardsRemaining += g.holdCardsRemainingSum;
   acc.sumPts21 += g.pts21;
   acc.sumPts777 += g.pts777;
@@ -446,6 +513,13 @@ export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumula
     out.sumChains2 += p.sumChains2;
     out.sumChains3 += p.sumChains3;
     out.sumChains4plus += p.sumChains4plus;
+    out.sumChains4 += p.sumChains4;
+    out.sumChains5plus += p.sumChains5plus;
+    for (let t = 0; t < 4; t++) {
+      out.sumHandsByType[t]! += p.sumHandsByType[t]!;
+      out.sumBonusByType[t]! += p.sumBonusByType[t]!;
+      out.sumIsolatedByType[t]! += p.sumIsolatedByType[t]!;
+    }
     out.sumHoldCardsRemaining += p.sumHoldCardsRemaining;
     out.games += p.games;
     out.sumScore += p.sumScore;
@@ -482,6 +556,8 @@ export interface SimStats {
   meanCi95: number;
   maxScore: number;
   minScore: number;
+  p1Score: number;
+  p5Score: number;
   p10Score: number;
   p25Score: number;
   p75Score: number;
@@ -518,6 +594,16 @@ export interface SimStats {
   avgChains2: number;
   avgChains3: number;
   avgChains4plus: number;
+  avgChains4: number;
+  avgChains5plus: number;
+  /**
+   * Special hands inside chains, per hand type [21, 777, five-card, five-card 21]:
+   * average streak bonus attached to one hand of that type, and the share of those hands that scored alone.
+   */
+  streakBonusPerHand: number[];
+  isolatedShareByHand: number[];
+  /** Average card number (1…52) at which STAY was used. */
+  avgStayCardNumber: number;
   /** Share of scoring events that stood alone (not part of a 2+ chain). */
   isolatedScoringShare: number;
   /** (base + streak points) / scoring events. */
@@ -545,7 +631,7 @@ export function histQuantile(hist: Int32Array, n: number, p: number): number {
   return hist.length - 1;
 }
 
-export const SCORE_THRESHOLDS = [7000, 8000, 8500, 9000, 9500, 10000, 11000, 12000] as const;
+export const SCORE_THRESHOLDS = [7000, 8000, 8500, 9000, 9500, 10000, 10500, 11000, 12000] as const;
 
 /** Fraction of games scoring ≥ threshold, from the histogram. */
 export function histAtLeast(hist: Int32Array, n: number, threshold: number): number {
@@ -568,6 +654,8 @@ export function finalizeStats(acc: SimAccumulator, deckSize = 52): SimStats {
     meanCi95: (1.96 * sd) / Math.sqrt(n),
     maxScore: acc.games ? acc.maxScore : 0,
     minScore: acc.games ? acc.minScore : 0,
+    p1Score: histQuantile(acc.hist, acc.games, 0.01),
+    p5Score: histQuantile(acc.hist, acc.games, 0.05),
     p10Score: histQuantile(acc.hist, acc.games, 0.1),
     p25Score: histQuantile(acc.hist, acc.games, 0.25),
     p75Score: histQuantile(acc.hist, acc.games, 0.75),
@@ -598,6 +686,11 @@ export function finalizeStats(acc: SimAccumulator, deckSize = 52): SimStats {
     avgChains2: acc.sumChains2 / n,
     avgChains3: acc.sumChains3 / n,
     avgChains4plus: acc.sumChains4plus / n,
+    avgChains4: acc.sumChains4 / n,
+    avgChains5plus: acc.sumChains5plus / n,
+    streakBonusPerHand: acc.sumHandsByType.map((count, t) => (count > 0 ? acc.sumBonusByType[t]! / count : 0)),
+    isolatedShareByHand: acc.sumHandsByType.map((count, t) => (count > 0 ? acc.sumIsolatedByType[t]! / count : 0)),
+    avgStayCardNumber: acc.sumHolds > 0 ? deckSize + 1 - acc.sumHoldCardsRemaining / acc.sumHolds : 0,
     isolatedScoringShare: acc.sumScoringEvents > 0 ? acc.sumIsolated / acc.sumScoringEvents : 0,
     pointsPerScoringEvent:
       acc.sumScoringEvents > 0 ? (acc.sumPts21 + acc.sumPts777 + acc.sumPtsFive + acc.sumPtsFive21 + acc.sumPtsStreak) / acc.sumScoringEvents : 0,
@@ -628,7 +721,7 @@ export function runSimulation(
   // The policy's own randomness (only the 'random' baseline uses it) is also derived per game
   // index, so a run split across workers gives exactly the same result as a single-threaded one.
   let policyRng: () => number = Math.random;
-  const choose = makeChooser(config.policy, policyCtx, config.depth ?? 2, () => policyRng(), config.model, config.search);
+  const choose = makeChooser(config.policy, policyCtx, config.depth ?? 2, () => policyRng(), config.model, config.search, config.dynamic);
   const s = createCompactState(rules.columnCount);
   const acc = newAccumulator(config.keepRecords ? config.games : 0);
   const start = now();

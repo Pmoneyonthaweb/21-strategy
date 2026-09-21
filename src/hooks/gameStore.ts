@@ -12,6 +12,7 @@ import type { GameEvent, GameState, Rank, Recommendation } from '../types/game';
 import { GAME_RULES } from '../config/gameRules';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { recommendMove } from '../engine/strategyEngine';
+import { ponderEndgame } from '../engine/strategyEngineV2Live';
 import {
   clearError,
   correctLastCard,
@@ -99,6 +100,11 @@ const EMPTY_PERF: PerfStats = {
 
 const SESSION_KEY = 'twentyone.session.v1';
 const POINTER_GUARD_MS = 35;
+/** Idle-time pondering: slice length, pause between slices, delay after a state change, and total cap per position. */
+const PONDER_SLICE_MS = 8;
+const PONDER_GAP_MS = 4;
+const PONDER_START_DELAY_MS = 80;
+const PONDER_MAX_MS = 2500;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 function restoreSession(): SessionState | null {
@@ -163,10 +169,41 @@ class GameStore {
   };
 
   private publish(next: AppSnapshot): void {
+    const gameChanged = next.session.game !== this.snap.session.game;
     this.snap = next;
     this.listeners.forEach((l) => l());
     this.schedulePersist();
+    if (gameChanged) this.schedulePonder();
   }
+
+  /**
+   * IDLE-TIME PONDERING (exact endgame). While the player places the card and reads the next one, the
+   * engine pre-solves the position in short main-thread slices (the UI stays responsive, and any new
+   * input cancels the remaining slices). The result lives in the solver's memo, so the next
+   * recommendation inside the endgame range is a lookup instead of a search.
+   */
+  private schedulePonder(): void {
+    if (typeof window === 'undefined') return;
+    if (this.ponderTimer !== null) {
+      window.clearTimeout(this.ponderTimer);
+      this.ponderTimer = null;
+    }
+    const st = settingsStore.get();
+    const model = st.strategyMode === 'CLASSIC' ? null : liveModelFor(st.strategyMode);
+    const game = this.snap.session.game;
+    if (!model || game.gameOver) return;
+    let spentMs = 0;
+    const tick = (): void => {
+      this.ponderTimer = null;
+      if (this.snap.session.game !== game) return; // the position changed – a fresh ponder was scheduled
+      const t = now();
+      const done = ponderEndgame(game, { model }, PONDER_SLICE_MS);
+      spentMs += now() - t;
+      if (!done && spentMs < PONDER_MAX_MS) this.ponderTimer = window.setTimeout(tick, PONDER_GAP_MS);
+    };
+    this.ponderTimer = window.setTimeout(tick, PONDER_START_DELAY_MS);
+  }
+  private ponderTimer: number | null = null;
 
   /** Save for reload recovery. Compact (~50 KB for a full game) and off the input path: runs when the browser is idle. */
   private schedulePersist(): void {

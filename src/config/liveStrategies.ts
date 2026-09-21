@@ -44,10 +44,11 @@ export interface LiveStrategy {
  * phase-2 numbers (means around 7,300) were measured with a zero streak bonus and no longer apply.
  *
  * Live time budget: 28 ms base, × 1.75 in tactical positions (live streak, 2+ armed lanes, premium
- * candidate, ≤ 16 cards, lock danger) = 49 ms → mean 20.7 ms, median 15.7 ms, p95 = p99 = max 49 ms
- * per decision on an idle desktop (`npx tsx scripts/probeSearch.ts --model streak-full-v2 --deadline 28`),
- * i.e. inside the "< 25 ms typical / 50 ms ceiling" budget, and about the same nodes per decision as
- * the 8,000-node budget the simulations use.
+ * candidate, ≤ 16 cards, lock danger) = 49 ms; obvious decisions stop early, close ones may use the
+ * ceiling, and the last 10 cards are answered by the exact solver (pre-solved while idle).
+ * Phase 4, idle desktop (`npx tsx scripts/probeSearch.ts --model streak-full-v2 --deadline 28`):
+ * mean 11.2 ms · median 6.9 ms · p90 33 ms · p95 43 ms · p99 49.0 ms · max 49.1 ms per decision
+ * (phase 3: mean 20.7 / median 15.7 / max 49), 99.4 % of the endgame decisions answered exactly.
  */
 export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
   CLASSIC: {
@@ -62,24 +63,27 @@ export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
   SCORE: {
     mode: 'SCORE',
     label: 'SCORE',
-    description: 'Streak-aware learned value + search that pays ON A ROLL / ON FIRE inside the tree; maximises expected final score',
+    description: 'Streak-aware learned value + search (streak bonuses inside the tree, dominated STAYs pruned, root confidence) + EXACT solver for the last 10 cards; maximises expected final score',
     modelName: 'streak-full-v2',
     timeBudgetMs: 28,
-    /** sim-results/paired/final-test-10k.json: +389.6 ± 23 points/game vs the previous SCORE engine on the same 10,000 TEST decks. */
+    /**
+     * Phase 4 (sim-results/paired/p4-final-test-10k.json): +125.4 points/game (95 % CI +106.8 … +144.0) over the
+     * phase-3 SCORE engine on the same 10,000 TEST decks, which itself was +389.6 over the engine before it.
+     */
     sim: {
       set: 'TEST 0–9,999',
       games: 10_000,
-      mean: 8582.4,
-      sd: 1166.0,
-      median: 8750,
-      p10: 7050,
-      p25: 7900,
-      p75: 9400,
-      p90: 9900,
-      atLeast8k: 0.7332,
-      atLeast9k: 0.4131,
-      atLeast10k: 0.0902,
-      perfectRate: 0.7518,
+      mean: 8707.8,
+      sd: 1182.0,
+      median: 8850,
+      p10: 7200,
+      p25: 8000,
+      p75: 9500,
+      p90: 10050,
+      atLeast8k: 0.754,
+      atLeast9k: 0.468,
+      atLeast10k: 0.119,
+      perfectRate: 0.753,
     },
   },
   SAFE: {
@@ -134,6 +138,8 @@ export const LIVE_STRATEGIES: Readonly<Record<StrategyMode, LiveStrategy>> = {
  * The recommended default mode. SCORE became the default on 2026-09-20 (phase 2); the same day its
  * engine was replaced by the streak-aware one after it beat the previous SCORE engine by +389.6
  * points/game (95 % CI +366…+413, wins 64.6 % / losses 32.3 %) on 10,000 paired, untouched TEST decks.
+ * Phase 4 (2026-09-21) added +125.4 (95 % CI +107…+144) on the same decks; a DYNAMIC mode that switches
+ * experts by game state was tested and rejected (7 of 8 variants significantly worse than SCORE alone).
  */
 export const DEFAULT_STRATEGY_MODE: StrategyMode = 'SCORE';
 

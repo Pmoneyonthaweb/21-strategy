@@ -38,6 +38,11 @@ function fakeGame(score: number): GameResult {
     chains2: 0,
     chains3: 0,
     chains4plus: 0,
+    chains4: 0,
+    chains5plus: 0,
+    handsByType: [0, 0, 0, 0],
+    bonusByType: [0, 0, 0, 0],
+    isolatedByType: [0, 0, 0, 0],
     holdCardsRemainingSum: 0,
   };
 }

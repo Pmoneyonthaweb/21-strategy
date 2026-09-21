@@ -195,6 +195,30 @@ export function streakRule(rules: GameRules = GAME_RULES): StreakBonusRule {
   return (ctx) => formula(ctx, rules);
 }
 
+/**
+ * HYPOTHESES for the UNVERIFIED part of the streak rule – what the 4th, 5th… consecutive scoring card
+ * pays. Only the 2nd (+250) and 3rd (+500) bonuses have been observed. Everything that depends on the
+ * rule (live game, search, exact endgame solver, chain model, simulator, training) reads the table, so
+ * adopting the real behaviour once it is observed is a one-line change here (then retrain – see README).
+ *   A  repeats +500 (current assumption)      B  keeps increasing (+750, +1,000, then +1,000)
+ *   C  capped: 4th+ pays nothing              D  the table restarts (4th = +0, 5th = +250, …)
+ * Any other table is equally valid: set `streakBonusTable` / `streakBeyondTable` directly.
+ */
+export const STREAK_HYPOTHESES = {
+  A_REPEAT_500: { streakBonusTable: [0, 250, 500], streakBeyondTable: 'REPEAT_LAST' },
+  B_INCREASING: { streakBonusTable: [0, 250, 500, 750, 1000], streakBeyondTable: 'REPEAT_LAST' },
+  C_CAPPED_AT_3: { streakBonusTable: [0, 250, 500], streakBeyondTable: 'ZERO' },
+  D_RESTART: { streakBonusTable: [0, 250, 500], streakBeyondTable: 'RESTART' },
+} as const satisfies Record<string, { readonly streakBonusTable: readonly number[]; readonly streakBeyondTable: StreakBeyondTable }>;
+export type StreakHypothesisId = keyof typeof STREAK_HYPOTHESES;
+
+export function rulesForStreakHypothesis(id: StreakHypothesisId): GameRules {
+  return withRules({ streakFormula: 'ON_A_ROLL', ...STREAK_HYPOTHESES[id] });
+}
+
+/** The longest streak whose bonus has actually been OBSERVED in the real game (3rd consecutive score, +500). */
+export const LONGEST_VERIFIED_STREAK = 3;
+
 /** Display label for the streak bonus a card earned ("ON A ROLL" / "ON FIRE"). */
 export function streakLabel(streakAfter: number): string {
   if (streakAfter === 2) return 'ON A ROLL';

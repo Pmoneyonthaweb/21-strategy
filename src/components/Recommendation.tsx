@@ -2,7 +2,7 @@ import { memo, type ReactNode } from 'react';
 import type { ActionRecord, GameState, Recommendation as Rec } from '../types/game';
 import { rankLabel } from '../engine/cards';
 import { scoreTypeLabel } from '../engine/scoringEngine';
-import { streakLabel } from '../config/gameRules';
+import { LONGEST_VERIFIED_STREAK, streakLabel } from '../config/gameRules';
 import { gameStore } from '../hooks/gameStore';
 import { press } from './press';
 
@@ -16,6 +16,8 @@ export interface RecommendationProps {
   readonly depth: number;
   readonly holdMode: boolean;
 }
+
+const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'ST' : n % 10 === 2 && n !== 12 ? 'ND' : n % 10 === 3 && n !== 13 ? 'RD' : 'TH'}`;
 
 function eventLine(r: ActionRecord): { text: string; tone: 'gold' | 'danger' | 'hold' | '' } {
   const parts: string[] = [];
@@ -93,12 +95,25 @@ export const Recommendation = memo(function Recommendation(p: RecommendationProp
         </div>
       );
     } else if (mv.type === 'HOLD_AND_PLAY') {
-      panelTone = 'is-hold';
+      // A Hold must be impossible to miss: it is the ONLY recommendation that needs two actions, and
+      // placing the card without holding first busts the column. Solid warning block, step numbers,
+      // full-size type, pulsing panel (the board and the screen edge light up too – see styles.css).
+      panelTone = 'is-hold is-hold-alert';
       body = (
-        <div className="rec__main">
-          <div className="rec__line rec__line--hold">HOLD C{mv.holdColumn + 1}</div>
+        <div className="rec__main rec__main--hold">
+          <div className="rec__holdflag" role="alert">
+            <span className="rec__holdflag-icon" aria-hidden="true">
+              ✋
+            </span>
+            <span className="rec__holdflag-text">
+              <small>STOP · DON'T PLACE YET</small>
+              <b>
+                <i>1</i> HOLD C{mv.holdColumn + 1}
+              </b>
+            </span>
+          </div>
           <div className="rec__line rec__line--then">
-            <span className="rec__then">THEN PLAY →</span> <span className="rec__col">C{mv.column + 1}</span>
+            <span className="rec__step">2</span> <span className="rec__then">THEN PLAY</span> <span className="rec__col">C{mv.column + 1}</span>
           </div>
           <button type="button" className="rec__minor" {...press(() => gameStore.playedWithoutHold())}>
             I DIDN'T HOLD
@@ -125,9 +140,16 @@ export const Recommendation = memo(function Recommendation(p: RecommendationProp
       );
     }
 
+    // The bonus for a 4th+ consecutive score has never been observed in the real game: ask for it.
+    const unverified = last.events.find((e) => e.type === 'SCORE' && e.streak > LONGEST_VERIFIED_STREAK);
     sub = (
       <div className="rec__sub">
         {ev.text && <div className={`rec__event tone-${ev.tone}`}>{ev.text}</div>}
+        {unverified && unverified.type === 'SCORE' && (
+          <div className="rec__verify" role="status">
+            ★ {ordinal(unverified.streak)} SCORE IN A ROW – what bonus does the real game show? The app assumes +{unverified.streakBonus}. Please note it (README → rule assumptions).
+          </div>
+        )}
         {p.showExplanation && recForThis && (
           <div className="rec__why">
             {recForThis.reasons.slice(0, ev.text ? 1 : 2).map((r, i) => (

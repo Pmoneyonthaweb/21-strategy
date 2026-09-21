@@ -1,10 +1,11 @@
 import { memo, useState } from 'react';
-import type { ActionRecord, Column } from '../types/game';
+import type { ActionRecord, CardMove, Column } from '../types/game';
+import { oracleCheck, type OracleCheck } from '../engine/replayOracle';
 import { rankLabel } from '../engine/cards';
 import { describeMove } from '../engine/gameEngine';
 import { evaluateHand } from '../engine/handEvaluator';
 import { scoreTypeLabel } from '../engine/scoringEngine';
-import { streakLabel } from '../config/gameRules';
+import { LONGEST_VERIFIED_STREAK, streakLabel } from '../config/gameRules';
 
 function MiniBoard({ columns }: { columns: readonly Column[] }) {
   return (
@@ -104,6 +105,7 @@ function ScoringTimeline({ history }: { history: readonly ActionRecord[] }) {
                 {x.before}→{x.after}
               </td>
               <td>
+                {x.after > LONGEST_VERIFIED_STREAK && <b title="The bonus for a 4th+ consecutive score has not been observed in the real game – this is the configured assumption">★ assumed · </b>}
                 {x.bonus > 0 ? `${x.label} +${x.bonus}` : '—'}
                 {x.perfect > 0 ? ` · PERFECT +${x.perfect.toLocaleString('en-US')}` : ''}
               </td>
@@ -112,6 +114,83 @@ function ScoringTimeline({ history }: { history: readonly ActionRecord[] }) {
           ))}
         </tbody>
       </table>
+    </details>
+  );
+}
+
+/**
+ * Exact check of the last cards: our real move vs. what the engine recommended vs. what was provably
+ * best (exact endgame solver). Runs on demand only – it can take a few seconds.
+ */
+function OracleCheckPanel({ history }: { history: readonly ActionRecord[] }) {
+  const [result, setResult] = useState<OracleCheck | null>(null);
+  const [busy, setBusy] = useState(false);
+  const cardsPlayed = history.filter((r) => r.kind === 'CARD').length;
+  if (cardsPlayed < 44) return null; // nothing inside the exact range yet
+  const run = () => {
+    setBusy(true);
+    // let the "analysing…" state paint before the (synchronous, ≤ 4 s) solve starts
+    window.setTimeout(() => {
+      setResult(oracleCheck(history, { maxCards: 10, budgetMs: 4000 }));
+      setBusy(false);
+    }, 30);
+  };
+  const mv = (m: CardMove | null) => (m ? describeMove(m) : '—');
+  const n0 = (x: number) => Math.round(x).toLocaleString('en-US');
+  return (
+    <details className="replay__timeline" open>
+      <summary>Exact endgame check · our move vs engine vs provably best (last 10 cards)</summary>
+      {!result ? (
+        <p className="replay__empty">
+          <button type="button" className="btn btn--sm" onClick={run} disabled={busy}>
+            {busy ? 'Solving exactly…' : 'Analyse the last 10 cards'}
+          </button>{' '}
+          Solves every remaining-card order exactly (may take a few seconds).
+        </p>
+      ) : (
+        <>
+          <p className="replay__empty">
+            {result.analysed} decisions solved exactly{result.skipped > 0 ? ` · ${result.skipped} earlier ones skipped (time limit)` : ''} · expected points left on the table: <b>{n0(result.lossActual)}</b> by the
+            moves played, <b>{n0(result.lossRecommended)}</b> by the engine's recommendations.
+          </p>
+          {result.rows.length === 0 ? (
+            <p className="replay__empty">Every analysed move was exactly optimal.</p>
+          ) : (
+            <table className="lab__table">
+              <thead>
+                <tr>
+                  <th>Card</th>
+                  <th>Played</th>
+                  <th>Engine</th>
+                  <th>Best (exact)</th>
+                  <th>Cost</th>
+                  <th>Why</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.rows.map((x) => (
+                  <tr key={x.index}>
+                    <td>
+                      #{x.cardNumber} · {rankLabel(x.card)}
+                    </td>
+                    <td>
+                      {mv(x.actual)} <small>{n0(x.actualValue)}</small>
+                    </td>
+                    <td>
+                      {mv(x.recommended)} <small>{x.recommendedValue !== null ? n0(x.recommendedValue) : ''}</small>
+                    </td>
+                    <td>
+                      {mv(x.best)} <small>{n0(x.bestValue)}</small>
+                    </td>
+                    <td>−{n0(x.bestValue - x.actualValue)}</td>
+                    <td>{x.effects.join(' · ')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
     </details>
   );
 }
@@ -136,6 +215,7 @@ export const ReplayView = memo(function ReplayView({ history, title, onBack }: {
         </span>
       </div>
       <ScoringTimeline history={history} />
+      <OracleCheckPanel history={history} />
       {history.length === 0 ? (
         <p className="replay__empty">No actions yet.</p>
       ) : (
