@@ -48,8 +48,8 @@ interface PolicySpec {
 }
 
 const POLICY: Record<PolicyChoice, PolicySpec> = {
-  // ≈ 0.8 games/s per thread measured in Node on the PC (value model + search + exact endgame, ~1.3 s per game)
-  optimal: { policy: 'value-search', depth: 0, label: `Optimal – the engine you play with (${OPTIMAL_ENGINE.id})`, gamesPerSecPerThread: 0.7, engine: 'optimal' },
+  // measured in the browser on the PC: 3 games/s on 8 workers (Node: ≈ 0.8 per thread) – value model + search + exact endgame
+  optimal: { policy: 'value-search', depth: 0, label: `Optimal – the engine you play with (${OPTIMAL_ENGINE.id})`, gamesPerSecPerThread: 0.4, engine: 'optimal' },
   fast: { policy: 'fast', depth: 0, label: 'V1 fast heuristic', gamesPerSecPerThread: 1800 },
   exp1: { policy: 'expectimax', depth: 1, label: 'V1 expectimax depth 1', gamesPerSecPerThread: 120 },
   exp2: { policy: 'expectimax-live', depth: 2, label: 'V1 expectimax depth 2 (time-capped search)', gamesPerSecPerThread: 9 },
