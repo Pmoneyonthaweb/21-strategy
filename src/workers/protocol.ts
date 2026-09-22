@@ -17,6 +17,8 @@ export interface SimJob {
   readonly depth: number;
   readonly weights: StrategyWeights;
   readonly rules?: RuleOverrides;
+  /** 'optimal' = the production engine (value model + search + exact endgame); policy / depth / weights are then ignored. */
+  readonly engine?: 'optimal';
 }
 
 export interface BenchJob {

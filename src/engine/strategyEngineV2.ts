@@ -265,6 +265,13 @@ export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, endg
 export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH };
 
 /**
+ * The Optimal engine AS SIMULATIONS RUN IT (benchmark engine `optimal`, the in-app Simulation Lab): the background
+ * pre-search configuration + the simulation endgame budgets (40,000 states per decision, 2,000,000 while "idle").
+ * Deterministic: a node budget instead of a clock, so the same deck always gives the same game.
+ */
+export const OPTIMAL_SIM_SEARCH: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, endgame: DEFAULT_SIM_SEARCH.endgame };
+
+/**
  * PHASE 5 research candidate (NOT shipped): a 4 × larger pre-search budget with a persistent table and deeper
  * depth caps. +8 points/game (not significant) over the phase-4 engine on 2,000 VALIDATION decks – not worth
  * 4 × the background computation. Benchmark engine `p5` (scripts/engines.ts).

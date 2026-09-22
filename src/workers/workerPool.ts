@@ -31,6 +31,8 @@ export interface SimRequest {
   readonly depth: number;
   readonly weights: StrategyWeights;
   readonly rules?: RuleOverrides;
+  /** 'optimal' = the production engine (see SimJob.engine). */
+  readonly engine?: 'optimal';
 }
 
 /** Run a Monte-Carlo job across `size` fresh workers. */
@@ -71,7 +73,7 @@ export function runPooledSimulation(req: SimRequest, onProgress?: (done: number,
           const msg: WorkerRequest = {
             type: 'sim',
             id,
-            job: { games, seed: req.seed, startIndex: t * per, policy: req.policy, depth: req.depth, weights: req.weights, rules: req.rules },
+            job: { games, seed: req.seed, startIndex: t * per, policy: req.policy, depth: req.depth, weights: req.weights, rules: req.rules, engine: req.engine },
             progressEvery: Math.max(50, Math.min(2000, Math.floor(games / 20))),
           };
           w.postMessage(msg);

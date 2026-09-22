@@ -18,7 +18,7 @@ import { makeChooser, type Chooser, type ExpertSpec, type SimConfig } from '../s
 import { REGIMES, type RegimeId } from '../src/engine/dynamicMode';
 import { makeEvalContext, type EvalContext } from '../src/engine/boardEvaluator';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
-import { DEEP_DEPTH_SCHEDULE, LEGACY_SEARCH, OPTIMAL_PONDER_SEARCH, PHASE3_LIVE_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, type SearchConfig } from '../src/engine/strategyEngineV2';
+import { DEEP_DEPTH_SCHEDULE, LEGACY_SEARCH, OPTIMAL_SIM_SEARCH, PHASE3_LIVE_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, type SearchConfig } from '../src/engine/strategyEngineV2';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 
 const NO_STREAK = withRules({ streakFormula: 'NONE' });
@@ -68,7 +68,7 @@ const P5_SEARCH: SearchConfig = { ...RESEARCH_DEEP_PONDER_SEARCH, endgame: P4_SE
  * phase-4 search with the corrected rules and no bust filter (a unit test compares the two configurations field by
  * field). From the end of phase 6 until then it was `p4safe` (no avoidable bust).
  */
-const OPTIMAL_SEARCH: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, endgame: P4_SEARCH.endgame };
+const OPTIMAL_SEARCH: SearchConfig = OPTIMAL_SIM_SEARCH;
 
 /**
  * PHASE 6 – safety first. `sf` = the phase-4 search (same node, endgame and pondering budgets) with the safety-first

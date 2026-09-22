@@ -3,7 +3,9 @@
  * rollouts ("deep check") and latency benchmarks.
  */
 import { GAME_RULES, withRules, type GameRules } from '../config/gameRules';
-import { rolloutEvaluate, runSimulation } from '../engine/simulator';
+import { rolloutEvaluate, runSimulation, type SimConfig } from '../engine/simulator';
+import { OPTIMAL_SIM_SEARCH } from '../engine/strategyEngineV2';
+import { optimalModel } from '../config/optimalEngine';
 import { generateBenchPositions, runDecisionBenchmark } from '../engine/benchmark';
 import type { RuleOverrides, WorkerRequest, WorkerResponse } from './protocol';
 
@@ -29,8 +31,14 @@ ctx.onmessage = (e: MessageEvent<WorkerRequest>) => {
   try {
     if (msg.type === 'sim') {
       const { job } = msg;
+      const base = { games: job.games, seed: job.seed, startIndex: job.startIndex, rules: rulesFor(job.rules) };
+      // the production Optimal engine, exactly as benchmarked (engine `optimal` in scripts/engines.ts)
+      const config: SimConfig =
+        job.engine === 'optimal'
+          ? { ...base, policy: 'value-search', model: optimalModel(), search: OPTIMAL_SIM_SEARCH }
+          : { ...base, policy: job.policy, depth: job.depth, weights: job.weights };
       const acc = runSimulation(
-        { games: job.games, seed: job.seed, startIndex: job.startIndex, policy: job.policy, depth: job.depth, weights: job.weights, rules: rulesFor(job.rules) },
+        config,
         (done) => ctx.postMessage({ type: 'progress', id: msg.id, done }),
         msg.progressEvery,
       );
