@@ -11,10 +11,15 @@
  * (V1 heuristic / expectimax, the SAFE and HIGH-ROLL research models) remain available to development
  * tooling only: scripts/ and the Simulation Lab behind the developer toggle.
  *
- * Production is only changed here, after a candidate has beaten the incumbent on IDENTICAL unseen decks (see
- * sim-results/ and the README optimisation report). History: `optimal-3` (p4safe, no avoidable bust) was chosen after
- * the phase-6 final test; `optimal-4` (p4, below) replaced it on 2026-09-21 after a check on 2,000 fresh decks and a
- * predeclared 10,000-deck head-to-head on decks no phase had used.
+ * Production is only changed here, normally after a candidate has beaten the incumbent on IDENTICAL unseen decks
+ * (see sim-results/ and the README optimisation report). History: `optimal-3` (p4safe, no avoidable bust) was
+ * chosen after the phase-6 final test; `optimal-4` (p4, no bust filter) replaced it on 2026-09-21 after a check on
+ * 2,000 fresh decks and a predeclared 10,000-deck head-to-head, because it scored higher on average. The SAME DAY,
+ * `optimal-5` (below) reverted to `p4safe`: real play surfaced the cost of the unfiltered engine directly – with a
+ * STAY, it chose to bust into an occupied lane while a fully EMPTY column sat open (an empty column can never bust,
+ * so that bust was always avoidable). A person playing the app does not get to average across 10,000 decks; a bust
+ * they can see was unforced breaks trust in the recommendation regardless of what it does to the long-run mean.
+ * This is a deliberate exception to the "beaten on score" rule above, made on direct user report, not a benchmark.
  */
 import type { ValueModelData } from '../engine/valueModel';
 // ── SINGLE SWITCH POINT ─────────────────────────────────────────────────────────────────────────
@@ -47,49 +52,50 @@ export interface OptimalEngine {
   /** Live search time budget (ms). */
   readonly timeBudgetMs: number;
   readonly description: string;
-  /** Simulated distribution the results tracker compares against (optimal-4: the 10,000-deck final, measured on decks no phase had used). */
+  /** Simulated distribution the results tracker compares against (optimal-5: p4safe on the 2,000 fresh decks of 2026-09-21). */
   readonly sim: SimDistribution;
 }
 
 /*
- * WHAT "Optimal" IS (since 2026-09-21, id optimal-4). The phase-4 engine – learned value `streak-full-v2` + look-ahead
+ * WHAT "Optimal" IS (since 2026-09-21, id optimal-5). The phase-4 engine – learned value `streak-full-v2` + look-ahead
  * search + exact solver for the last 10 cards – maximising the expected final score under the corrected rules
- * (4th consecutive clear +1,000). No bust filter: when the search values a bust higher (for example emptying a
- * clogged lane late in the deck) it recommends it. The next decision is pre-searched in a Web Worker (instant
- * answers); if the search throws, the V1 fast heuristic answers and there the no-avoidable-bust guard stays on.
+ * (4th consecutive clear +1,000), with one hard rule: a move that busts immediately is never chosen while a
+ * non-busting action (another lane, or a STAY) exists. The next decision is pre-searched in a Web Worker (instant
+ * answers); if the search throws, the V1 fast heuristic answers under the same rule.
  *
- * Why this one ("the actual best one that wins the majority of the time"):
- *  · 2,000 fresh decks (VALIDATION 300,000–301,999), every candidate paired: it has a winning head-to-head record
- *    against all of them – vs the previous Optimal (no avoidable bust) 184 : 76, +53 points/game (95 % CI +32 … +74);
- *    vs the safety-first engine 1,020 : 779, +173 – sim-results/paired/pull-check-fresh-2k.json;
- *  · retraining the value model under the corrected rules did not help (−7, 401 : 402) – the model is unchanged;
- *  · predeclared final, 10,000 decks no phase had used (VALIDATION 310,000–319,999), against the only close rival
- *    (the same engine planning with the old +500 4th-clear bonus): 755 : 704 of the games that differed,
- *    +8.6 points/game (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
- * The price of dropping the no-bust rule: 0.39 instead of 0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
+ * Same-day history: `optimal-4` (below the guard, "no bust filter") shipped earlier on 2026-09-21 because it scored
+ * +53 points/game higher on 2,000 fresh decks (95 % CI +32 … +74; sim-results/paired/pull-check-fresh-2k.json) and
+ * won the predeclared 10,000-deck head-to-head against the previous phase-4 baseline (+8.6/game). It was reverted
+ * the same day on direct user report: playing the app, the unfiltered engine chose a bust into an occupied lane
+ * while a completely EMPTY column was open and every STAY was used. No single card can bust an empty column, so
+ * that bust was always avoidable – the search was trading a visibly unforced bust for a small average gain
+ * elsewhere in the game tree. That trade is not acceptable for what the person actually sees happen to their game,
+ * so the no-avoidable-bust rule is back, unconditionally, on both the pre-search and the input-path search (not
+ * only the emergency fallback). The measured cost, from the same 2,000-deck run: −53 points/game on average,
+ * 0.31 vs 0.39 busts/game (fewer, since none are now avoidable), worst-10 % 6,032 vs 6,402 (worse floor).
  */
 export const OPTIMAL_ENGINE: OptimalEngine = {
-  id: 'optimal-4',
+  id: 'optimal-5',
   label: 'Optimal',
   modelName: 'streak-full-v2',
   timeBudgetMs: 28,
   description:
-    'The highest ESTIMATED expected final score – a learned value estimate + look-ahead search, an exact solver for the last 10 cards, and the next decision pre-searched in the background. It may recommend a bust when that scores more over the rest of the deck. "Optimal" is a product name, not a claim that the game is solved',
-  /** This policy (benchmark engine `p4`) on the predeclared 10,000-deck final, corrected rules (sim-results/paired/final-h2h-fresh-10k.json). */
+    'The highest ESTIMATED expected final score, never risking a bust the board could avoid – a learned value estimate + look-ahead search, an exact solver for the last 10 cards, and the next decision pre-searched in the background. "Optimal" is a product name, not a claim that the game is solved or that every bust can be avoided',
+  /** This policy (benchmark engine `p4safe`) on 2,000 fresh decks, corrected rules (sim-results/paired/pull-check-fresh-2k.json). */
   sim: {
-    set: 'VALIDATION 310,000–319,999 (10,000 fresh decks)',
-    games: 10_000,
-    mean: 8803,
-    sd: 1248.6,
-    median: 8900,
-    p10: 7200,
-    p25: 8050,
+    set: 'VALIDATION 300,000–301,999 (2,000 fresh decks)',
+    games: 2_000,
+    mean: 8740.8,
+    sd: 1342.9,
+    median: 8850,
+    p10: 7050,
+    p25: 8100,
     p75: 9550,
-    p90: 10300,
-    atLeast8k: 0.766,
-    atLeast9k: 0.481,
-    atLeast10k: 0.157,
-    perfectRate: 0.75,
+    p90: 10200,
+    atLeast8k: 0.769,
+    atLeast9k: 0.4725,
+    atLeast10k: 0.1465,
+    perfectRate: 0.768,
   },
 };
 

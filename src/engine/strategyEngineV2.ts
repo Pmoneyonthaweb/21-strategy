@@ -230,14 +230,12 @@ export const SAFETY_FIRST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' | 'sa
 };
 
 /**
- * NO AVOIDABLE BUST – production from the end of phase 6 until 2026-09-21 (benchmark engine `p4safe`); since then a
- * RESEARCH option only: on 2,000 fresh VALIDATION decks it cost 53 points per game against the same engine without
- * the rule (95 % CI −74 … −32; head to head 76 wins, 184 losses) and made the worst games worse – some busts the
- * search chooses on purpose are the right play (sim-results/paired/pull-check-fresh-2k.json).
- * Original description: the phase-4 search and objective (expected final score, corrected
- * rewards) with one hard rule: a move that busts immediately is never chosen while a non-busting action (another
- * lane, or a STAY) exists. Near-ties (ε = 1 point) go to the STAY-keeping / more flexible move. Of the policies that
- * never make an avoidable bust it scored best on the 1,000 final decks (sim-results/safe1000/REPORT.md, section 10).
+ * NO AVOIDABLE BUST (benchmark engine `p4safe`) – production from the end of phase 6, briefly replaced on
+ * 2026-09-21 by the unfiltered `p4` (it scored 53 points/game higher on fresh decks), then RESTORED the same day
+ * after real play: with a STAY, the search may still choose a lane that busts while a completely EMPTY column sits
+ * open – an empty column can never bust (no single card exceeds 21), so that bust is always avoidable, not a
+ * considered trade-off. The rule: a move that busts immediately is never chosen while a non-busting action
+ * (another lane, or a STAY) exists. Near-ties (ε = 1 point) go to the STAY-keeping / more flexible move.
  */
 export const NO_AVOIDABLE_BUST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' | 'safetyFilter' | 'tieEpsilon'> = {
   bustPenalty: 0,
@@ -249,20 +247,19 @@ export const NO_AVOIDABLE_BUST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' 
 /**
  * BACKGROUND PRE-SEARCH of the Optimal engine. While the player places a card, the next decision is pre-searched in
  * a Web Worker for every rank that can arrive (most copies first), with EXACTLY the configuration that was evaluated
- * as benchmark engine `p4` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) maximising the
- * expected final score under the corrected rules. No bust filter: a bust is chosen when the search values it higher.
- * The exact endgame (≤ 10 cards) is pre-solved on the main thread.
+ * as benchmark engine `p4safe` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) maximising
+ * the expected final score under the corrected rules, plus NO_AVOIDABLE_BUST. The exact endgame (≤ 10 cards) is
+ * pre-solved on the main thread, with the same rule.
  *
- * Chosen 2026-09-21 ("the actual best one that wins the majority of the time"): the only engine with a winning
- * head-to-head record against every other candidate. On 2,000 fresh decks it beat the no-bust engine 184 : 76
- * (+53 points/game) and the safety-first engine 1,020 : 779; in the predeclared 10,000-deck final (VALIDATION
- * 310,000–319,999) it beat the phase-4 engine that plans with the old +500 4th-clear bonus 755 : 704, +8.6 points/game
- * (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
+ * 2026-09-21: briefly shipped WITHOUT the rule (`p4`, "optimal-4") because it scored higher on average on fresh
+ * decks (+53/game). Restored the same day: an empty column can never bust, so the unfiltered engine was observed in
+ * real play choosing an avoidable bust – a lane that busts – while STAYs were exhausted and an empty column sat
+ * open. That is a correctness/trust issue for the person playing, not a score trade-off worth keeping. `optimal-5`.
  */
-export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, endgame: undefined };
+export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...NO_AVOIDABLE_BUST, endgame: undefined };
 
-/** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
-export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH };
+/** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same rule. */
+export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH, ...NO_AVOIDABLE_BUST };
 
 /**
  * PHASE 5 research candidate (NOT shipped): a 4 × larger pre-search budget with a persistent table and deeper

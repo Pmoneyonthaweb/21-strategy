@@ -7,29 +7,35 @@ A local-first, zero-latency strategy companion for the timed 4-column "21" card 
 Every decision is computed in your browser with deterministic TypeScript. No server, no API, no LLM, no network,
 no loading spinner.
 
-> **Current state (2026-09-21, after the fresh-deck check).** The app has **one** engine, **Optimal** – a product
-> name, not a claim that the game is solved. It plays for the highest estimated expected final score under the
-> corrected rules (4th consecutive clear **+1,000, CRAZY RUN**; the recorded human game replays to exactly **11,000**).
-> It **may recommend a bust** when that scores more over the rest of the deck (for example emptying a clogged column
-> late in the game). There is nothing to choose (no modes, depth or budget settings); the next decision is
-> pre-searched in a background worker.
+> **Current state (2026-09-21, engine id `optimal-5`).** The app has **one** engine, **Optimal** – a product name,
+> not a claim that the game is solved. It plays for the highest estimated expected final score under the corrected
+> rules (4th consecutive clear **+1,000, CRAZY RUN**; the recorded human game replays to exactly **11,000**), with
+> one hard rule: **it never chooses a bust while a safe move exists** – another column, or its remaining STAY. An
+> empty column can never bust (no single card exceeds 21), so with an empty column open and no STAY left, Optimal
+> always plays it safely rather than busting a full one.
 >
-> **Why this engine** (engine id `optimal-4` = benchmark engine `p4`): it is the only candidate that wins the
-> majority of the games that differ against **every** other candidate. On 2,000 decks no phase had used (VALIDATION
-> 300,000–301,999), same decks for every engine:
+> **Same-day history, for transparency.** Earlier on 2026-09-21 the guard above was removed (`optimal-4` = the
+> unfiltered engine `p4`) because on 2,000 fresh decks it scored **+53 points/game** higher on average than the
+> guarded version (95 % CI +32 … +74) and won a predeclared 10,000-deck head-to-head against the old phase-4
+> baseline. It was reverted the same day, on direct report from real play: with a STAY, the unfiltered engine chose
+> to bust an occupied column while a completely empty one sat open – a bust that was never necessary, chosen for a
+> small average gain elsewhere in the game the player cannot see. That trade-off is not acceptable for what actually
+> happens to a person's game, so the no-avoidable-bust rule is back, on the main decision path this time (previously
+> it briefly lived only on the emergency fallback).
 >
-> | engine | average | ≥ 9,000 | Perfect | busts / game | worst 10 % | head to head vs Optimal |
+> On 2,000 fresh decks no phase had used (VALIDATION 300,000–301,999), same decks for every engine – this is the
+> config now shipped, benchmarked as `p4safe`:
+>
+> | engine | average | ≥ 9,000 | Perfect | busts / game | worst 10 % | avoidable busts |
 > |---|---|---|---|---|---|---|
-> | **Optimal** (`p4`, corrected rules, no bust filter) | **8,794** | **47.5 %** | 74.6 % | 0.39 | **6,402** | — |
-> | phase-4 engine planning with the old +500 4th clear (`p4frozen`) | 8,806 | 48.4 % | 75.3 % | 0.38 | 6,423 | final below |
-> | previous Optimal – never an avoidable bust (`p4safe`) | 8,741 | 47.3 % | 76.8 % | **0.31** | 6,032 | loses **76 : 184**, −53 (−74 … −32) |
-> | safety first (`sf`) | 8,621 | 43.9 % | **78.0 %** | 0.29 | 5,943 | loses 779 : 1,020, −173 |
+> | **Optimal** (`p4safe` = `optimal-5`, no avoidable bust) | 8,741 | 47.3 % | **76.8 %** | **0.31** | 6,032 | **0** |
+> | unfiltered `p4` (briefly `optimal-4`, reverted) | **8,794** | 47.5 % | 74.6 % | 0.39 | **6,402** | some, by design |
+> | phase-4 engine planning with the old +500 4th clear (`p4frozen`) | 8,806 | 48.4 % | 75.3 % | 0.38 | 6,423 | some |
+> | safety first (`sf`) | 8,621 | 43.9 % | 78.0 % | 0.29 | 5,943 | 0 |
 >
-> The only close rival (`p4frozen`) was settled by a **predeclared** 10,000-deck head-to-head on decks no phase had
-> used (VALIDATION 310,000–319,999): Optimal won **755 : 704** of the games that differed (8,541 identical),
-> **+8.6 points per game (95 % CI +1.9 … +15.3)**; average **8,803**, median 8,900, 48.1 % ≥ 9,000, 15.7 % ≥ 10,000,
-> Perfect 75.0 %. The two are practically equal; Optimal also plans with the true scoring. A value model retrained
-> under the corrected rule did not help (−7, 401 : 402). Details:
+> **The trade being made, in plain terms:** the shipped engine gives up about 53 points per game on average, and a
+> somewhat worse worst-case, in exchange for a guarantee a player can actually verify on the board in front of
+> them – it will never bust a column while another one, or a STAY, could have taken the card instead. Full numbers:
 > [Fresh-deck check](#fresh-deck-check-and-the-switch-to-optimal-4-2026-09-21). Averages are averages: any single deck
 > can go either way, and no minimum score is promised.
 
@@ -1238,11 +1244,49 @@ final test. It was run on this PC right after pulling phases 5–6 (all 301 test
    (VALIDATION 310,000–319,999), `sim-results/paired/final-h2h-fresh-10k.json`: **`p4` 755 : 704**, 8,541 ties,
    mean 8,803 vs 8,794, **+8.6 (95 % CI +1.9 … +15.3)**; P1 / P5 / P10 identical (5,950 / 6,800 / 7,200).
 
-**Shipped:** `optimal-4` = `p4` – `OPTIMAL_PONDER_SEARCH` / `OPTIMAL_LIVE_SEARCH` without the bust filter
+**Shipped (briefly):** `optimal-4` = `p4` – `OPTIMAL_PONDER_SEARCH` / `OPTIMAL_LIVE_SEARCH` without the bust filter
 (`src/engine/strategyEngineV2.ts`), the guard kept only on the V1 fallback tier (`src/engine/optimalRecommender.ts`),
-same model `streak-full-v2`, same budgets; `src/config/optimalEngine.ts` carries the 10,000-deck distribution. Tests
-pin the new configuration (`optimal` ≡ `p4` field by field) and keep the no-bust checks for `p4safe`. Results
-recorded with the earlier builds show as "Legacy · Optimal (no-bust build)".
+same model `streak-full-v2`, same budgets; `src/config/optimalEngine.ts` carried the 10,000-deck distribution. Tests
+pinned the configuration (`optimal` ≡ `p4` field by field).
 
-**The trade:** about **+50 points per game** and a better worst 10 % against the no-bust engine, for 0.39 instead of
-0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
+**The trade, as measured:** about **+50 points per game** and a better worst 10 % against the no-bust engine, for
+0.39 instead of 0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
+
+## Reverted the same day (`optimal-5`) – a real-game report
+
+Within hours of shipping `optimal-4`, actual play surfaced the mechanism this report only had numbers for: with a
+STAY, the unfiltered engine chose to bust an occupied column **while a completely empty column was sitting open**.
+An empty column can never bust – no single card exceeds 21 – so that bust was, by definition, avoidable; the search
+was simply valuing it higher a few moves later in the tree than the alternative. Two such busts happened in one
+session, with all STAYs already used, three open lanes, and 10s still in the deck.
+
+That is exactly the trade the +50 points/game number was paying for, made concrete: the "worse worst-10%" line in
+the table above is not an abstraction, it is boards like this one. Averaged over thousands of decks it nets out
+positive; watched card by card in one real game it reads as the app making an unforced error. A recommendation
+engine that a person has to trust card by card cannot trade a visible, avoidable mistake for an invisible average
+gain, so the guard went back the same day:
+
+* `NO_AVOIDABLE_BUST` restored to `OPTIMAL_PONDER_SEARCH` and `OPTIMAL_LIVE_SEARCH` (`src/engine/strategyEngineV2.ts`)
+  – enforced structurally inside the search's own root move list, not only on the V1 emergency fallback.
+* `optimal` (the benchmark engine the simulator uses) is byte-identical to `p4safe` again – reconfirmed on 200 of
+  200 decks, 0 score differences (`identity-optimal5` check, reproduce with the command in "Reproduce" below).
+* `OPTIMAL_ENGINE.id` bumped to `optimal-5`; `src/config/optimalEngine.ts` now carries the `p4safe` distribution from
+  the same 2,000-deck run above (mean 8,741, Perfect 76.8 %, 0 avoidable busts). Games recorded during the few hours
+  `optimal-4` was live show as "Legacy · Optimal (no bust filter, 2026-09-21, reverted same day)".
+* A regression test (`src/tests/safetyFirst.test.ts`) reproduces the exact shape of the reported situation – 3
+  occupied columns, 1 empty, 0 STAYs left, a card that busts every occupied column – and checks that the unfiltered
+  config could pick a busting move there while the shipped config never does.
+
+**Net effect of the day:** Optimal is back to exactly what it was before `optimal-4` (`p4safe`), with the reasoning
+for staying there now backed by both the fresh-deck numbers and a concrete failure case, not only the phase-6
+report's benchmark.
+
+```bash
+# reproduce the fresh-deck numbers in the table above
+npx tsx scripts/pairedBenchmark.ts --engines p4frozen,p4,p4safe,sf --set validation --start 300000 --games 2000 --threads 7 --out sim-results/paired/pull-check-fresh-2k.json
+
+# reconfirm the shipped app config (`optimal`) is byte-identical to `p4safe`
+npx tsx scripts/pairedBenchmark.ts --engines optimal,p4safe --decks sim-results/safe1000/decks-final-1000.json --games 200 --threads 7 --out sim-results/safe1000/identity-optimal5-200.json
+
+npx vitest run src/tests/safetyFirst.test.ts   # includes the real-game regression case (3 occupied, 1 empty, 0 STAYs)
+```

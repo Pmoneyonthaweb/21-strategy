@@ -50,7 +50,9 @@ const P4_SEARCH: SearchConfig = { ...P4S_SEARCH, endgame: { maxCards: 10, maxExp
 /**
  * PHASE 5 building blocks.
  *  optimal : the shipped engine – `p4`'s decision procedure in phase 5, `p4safe` (no-avoidable-bust rule) from the end of
- *            phase 6, `p4` again since 2026-09-21 (optimal-4), pre-searched in the background.
+ *            phase 6; briefly `p4` (no filter) on 2026-09-21 (optimal-4), reverted to `p4safe` the same day after real
+ *            play showed the unfiltered engine choosing an avoidable bust with an empty column open (optimal-5);
+ *            pre-searched in the background.
  *  p5t     : p4 + persistent transposition table (same budgets) – cache reuse across decisions alone.
  *  p5      : research candidate – BACKGROUND PONDERING with 4 × the nodes, persistent table, deeper caps; modelled
  *            deterministically as the node budget the pre-search of the rank that actually arrives gets (the
@@ -64,9 +66,9 @@ const P5T_SEARCH: SearchConfig = { ...P4_SEARCH, persistentTable: true };
 const P5_SEARCH: SearchConfig = { ...RESEARCH_DEEP_PONDER_SEARCH, endgame: P4_SEARCH.endgame };
 /**
  * THE SHIPPED ENGINE ("Optimal"), as the simulator sees it: the app's background pre-search configuration
- * (OPTIMAL_PONDER_SEARCH) + the phase-4 exact endgame budgets. Since 2026-09-21 (optimal-4) identical to `p4`: the
- * phase-4 search with the corrected rules and no bust filter (a unit test compares the two configurations field by
- * field). From the end of phase 6 until then it was `p4safe` (no avoidable bust).
+ * (OPTIMAL_PONDER_SEARCH) + the phase-4 exact endgame budgets. Identical to `p4safe`: the phase-4 search with the
+ * corrected rules and the no-avoidable-bust rule (a unit test compares the two configurations field by field).
+ * Briefly identical to `p4` (no filter) on 2026-09-21 as `optimal-4`; reverted the same day (`optimal-5`).
  */
 const OPTIMAL_SEARCH: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, endgame: P4_SEARCH.endgame };
 
@@ -83,9 +85,10 @@ export const SF_DEFAULT_LAMBDA = 3_000;
  */
 const SF_SEARCH: SearchConfig = { ...P4_SEARCH, nodeBudget: 4_300, bustPenalty: SF_DEFAULT_LAMBDA, safetyLeaf: true, safetyFilter: true, tieEpsilon: 1 };
 /**
- * The evaluated FALLBACK, production from the end of phase 6 until 2026-09-21 (then replaced by `p4`, which beat it on
- * fresh decks – see OPTIMAL_PONDER_SEARCH): the phase-4 policy with the corrected rewards (it decides with the 4th clear at +1,000) and
- * the mandatory safety rule (no avoidable immediate bust, same tie-breaks), no bust penalty, phase-4 budgets.
+ * `p4safe` = Optimal (production from the end of phase 6, with a same-day detour through unfiltered `p4` on
+ * 2026-09-21 – see OPTIMAL_PONDER_SEARCH): the phase-4 policy with the corrected rewards (it decides with the 4th
+ * clear at +1,000) and the mandatory safety rule (no avoidable immediate bust, same tie-breaks), no bust penalty,
+ * phase-4 budgets.
  */
 const P4SAFE_SEARCH: SearchConfig = { ...P4_SEARCH, bustPenalty: 0, safetyLeaf: false, safetyFilter: true, tieEpsilon: 1 };
 
@@ -254,9 +257,9 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
     case 'sf':
       return { label: `sf · safety-first candidate (λ ${SF_DEFAULT_LAMBDA}/bust, leaf risk, no avoidable bust, 4,300 nodes = equal time)`, policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: SF_SEARCH };
     case 'p4safe':
-      return { label: 'p4safe · phase-4 policy, corrected rewards + no avoidable bust (Optimal from phase 6 until 2026-09-21)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4SAFE_SEARCH };
+      return { label: 'p4safe · phase-4 policy, corrected rewards + no avoidable bust (= Optimal)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4SAFE_SEARCH };
     case 'optimal':
-      return { label: 'Optimal · shipped engine (= p4: corrected rules, no bust filter, pre-searched in the background)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
+      return { label: 'Optimal · shipped engine (= p4safe: corrected rules, no avoidable bust, pre-searched in the background)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
     case 'p5t':
       return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
     case 'p5':
