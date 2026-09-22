@@ -18,7 +18,7 @@ import { enforceNoAvoidableBust } from '../engine/optimalRecommender';
 import { ponderSignature } from '../engine/ponderCore';
 import { makeEvalContext } from '../engine/boardEvaluator';
 import { makeChooser, resetCompactForNewGame, simulateGame } from '../engine/simulator';
-import { createSearchV2, DEFAULT_SIM_SEARCH, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
+import { createSearchV2, DEFAULT_SIM_SEARCH, NO_AVOIDABLE_BUST, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
 import { loadValueModel } from '../engine/valueModel';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { STRATEGY_MODELS } from '../strategies/index';
@@ -30,7 +30,9 @@ const cr = getCompactRules(GAME_RULES);
 const model = STRATEGY_MODELS['streak-full-v2']!;
 /** The frozen phase-6 candidate's objective with small budgets (the code path is the production one). */
 const SF_TEST: SearchConfig = { ...DEFAULT_SIM_SEARCH, nodeBudget: 600, bustPenalty: 3000, safetyLeaf: true, safetyFilter: true, tieEpsilon: 1, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
-/** The PRODUCTION Optimal configuration (no avoidable bust, expected-score objective) with small budgets. */
+/** The no-avoidable-bust policy (`p4safe`, production until 2026-09-21, research since) with small budgets. */
+const SAFE_TEST: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, ...NO_AVOIDABLE_BUST, nodeBudget: 600, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
+/** The PRODUCTION Optimal configuration (optimal-4: expected score, no bust filter) with small budgets. */
 const PROD_TEST: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 600, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
 
 const code = (s: string) => columnToCode(cards(s));
@@ -150,7 +152,7 @@ describe('safety rule: no avoidable immediate bust', () => {
 
   it.each([
     ['safety-first', SF_TEST],
-    ['production Optimal (no avoidable bust)', PROD_TEST],
+    ['no-avoidable-bust (p4safe)', SAFE_TEST],
   ] as const)('the simulator counts avoidable busts: the %s chooser makes none in full games', (_name, cfg) => {
     const ctx = makeEvalContext(STRATEGY_WEIGHTS, GAME_RULES);
     const choose = makeChooser('value-search', ctx, 2, undefined, model, cfg);
@@ -163,23 +165,30 @@ describe('safety rule: no avoidable immediate bust', () => {
     }
   });
 
-  it('production Optimal is the expected-score objective with the hard no-avoidable-bust rule (pre-search and input path)', () => {
+  it('production Optimal (optimal-4) is the plain expected-score objective: no bust filter, no bust penalty (pre-search and input path)', () => {
     for (const cfg of [OPTIMAL_PONDER_SEARCH, OPTIMAL_LIVE_SEARCH]) {
-      expect(cfg.safetyFilter).toBe(true);
+      expect(cfg.safetyFilter ?? false).toBe(false);
       expect(cfg.bustPenalty ?? 0).toBe(0);
       expect(cfg.safetyLeaf ?? false).toBe(false);
-      expect(cfg.tieEpsilon).toBe(1);
     }
-    // the rule itself: a board where the card busts two lanes, a STAY is left – the busting lanes are never offered
+    // production therefore keeps a busting lane among the candidates when a safe one exists (the search decides)
     const s = board(['T,T', 'T,9', '5', ''], 1, 4);
-    const prod = createSearchV2(loadValueModel(model), cr, PROD_TEST);
+    const buf0 = new Int32Array(64);
+    const prodSearch = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 600 });
+    const k0 = prodSearch.rootMoveList(s, 4, buf0);
+    expect(Array.from(buf0.subarray(0, k0)).some((m) => busts(s, 4, m))).toBe(true);
+  });
+
+  it('the no-avoidable-bust rule itself (p4safe config): a card that busts two lanes with a STAY left – the busting lanes are never offered', () => {
+    const s = board(['T,T', 'T,9', '5', ''], 1, 4);
+    const prod = createSearchV2(loadValueModel(model), cr, SAFE_TEST);
     const buf = new Int32Array(64);
     const k = prod.rootMoveList(s, 4, buf);
     expect(k).toBeGreaterThan(0);
     expect(Array.from(buf.subarray(0, k)).some((m) => busts(s, 4, m))).toBe(false);
   });
 
-  it('the recommender guard replaces an avoidable bust with the best non-busting alternative (every tier)', () => {
+  it('the recommender guard (fallback tier) replaces an avoidable bust with the best non-busting alternative', () => {
     const mk = (label: string, bust: boolean, value: number, column: number): CandidateEvaluation => ({
       move: { type: 'PLAY', column },
       label,
@@ -264,6 +273,7 @@ describe('no future-card leakage (safety-first and production choosers)', () => 
   it.each([
     ['safety-first', SF_TEST],
     ['production Optimal', PROD_TEST],
+    ['no-avoidable-bust (p4safe)', SAFE_TEST],
   ] as const)('%s: two decks that share the first 12 cards get the same first 12 decisions', (_name, cfg) => {
     const ctx = makeEvalContext(STRATEGY_WEIGHTS, GAME_RULES);
     const a = new Uint8Array(52);

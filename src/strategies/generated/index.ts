@@ -17,10 +17,11 @@ import { MODEL as m13 } from './streak-chain-v1';
 import { MODEL as m14 } from './streak-exact-v1';
 import { MODEL as m15 } from './streak-full-v1';
 import { MODEL as m16 } from './streak-full-v2';
-import { MODEL as m17 } from './streak-lc-v1';
-import { MODEL as m18 } from './streak-long-v1';
-import { MODEL as m19 } from './streak-longexact-v1';
-import { MODEL as m20 } from './streak-pi2-v1';
+import { MODEL as m17 } from './streak-full-v3';
+import { MODEL as m18 } from './streak-lc-v1';
+import { MODEL as m19 } from './streak-long-v1';
+import { MODEL as m20 } from './streak-longexact-v1';
+import { MODEL as m21 } from './streak-pi2-v1';
 
 export const GENERATED_MODELS: Readonly<Record<string, ValueModelData>> = {
   'highroll-b-v1': m0,
@@ -40,8 +41,9 @@ export const GENERATED_MODELS: Readonly<Record<string, ValueModelData>> = {
   'streak-exact-v1': m14,
   'streak-full-v1': m15,
   'streak-full-v2': m16,
-  'streak-lc-v1': m17,
-  'streak-long-v1': m18,
-  'streak-longexact-v1': m19,
-  'streak-pi2-v1': m20,
+  'streak-full-v3': m17,
+  'streak-lc-v1': m18,
+  'streak-long-v1': m19,
+  'streak-longexact-v1': m20,
+  'streak-pi2-v1': m21,
 };

@@ -11,10 +11,10 @@
  * (V1 heuristic / expectimax, the SAFE and HIGH-ROLL research models) remain available to development
  * tooling only: scripts/ and the Simulation Lab behind the developer toggle.
  *
- * Production is only changed here. The rule has been: after a candidate has beaten the incumbent on IDENTICAL
- * unseen decks with statistical significance (see sim-results/ and the README optimisation report). Exception:
- * `optimal-3` (p4safe) was chosen by the user AFTER the phase-6 final test, among the two tested policies with zero
- * avoidable busts – not significant against `sf` on the mean (+79, CI −5 … +164); a fresh deck set would confirm it.
+ * Production is only changed here, after a candidate has beaten the incumbent on IDENTICAL unseen decks (see
+ * sim-results/ and the README optimisation report). History: `optimal-3` (p4safe, no avoidable bust) was chosen after
+ * the phase-6 final test; `optimal-4` (p4, below) replaced it on 2026-09-21 after a check on 2,000 fresh decks and a
+ * predeclared 10,000-deck head-to-head on decks no phase had used.
  */
 import type { ValueModelData } from '../engine/valueModel';
 // ── SINGLE SWITCH POINT ─────────────────────────────────────────────────────────────────────────
@@ -47,47 +47,49 @@ export interface OptimalEngine {
   /** Live search time budget (ms). */
   readonly timeBudgetMs: number;
   readonly description: string;
-  /** Simulated distribution the results tracker compares against (for optimal-3: the phase-6 final decks, which were also used for the post-hoc choice). */
+  /** Simulated distribution the results tracker compares against (optimal-4: the 10,000-deck final, measured on decks no phase had used). */
   readonly sim: SimDistribution;
 }
 
 /*
- * WHAT "Optimal" IS (end of phase 6). The best-scoring policy that never makes an avoidable bust: the phase-4 engine
- * (learned value `streak-full-v2` + search + exact solver for the last 10 cards) maximising the expected final score
- * under the corrected rewards, with one hard rule – a move that busts immediately is never chosen while another lane
- * or a STAY avoids it (also on the fallback path). Near-ties keep the STAY / the more flexible board. The next decision
- * is pre-searched in a Web Worker (instant answers); if the search throws, the V1 fast heuristic answers under the
- * same rule. Busts the cards force (no STAY left, no lane takes the card) can still happen.
+ * WHAT "Optimal" IS (since 2026-09-21, id optimal-4). The phase-4 engine – learned value `streak-full-v2` + look-ahead
+ * search + exact solver for the last 10 cards – maximising the expected final score under the corrected rules
+ * (4th consecutive clear +1,000). No bust filter: when the search values a bust higher (for example emptying a
+ * clogged lane late in the deck) it recommends it. The next decision is pre-searched in a Web Worker (instant
+ * answers); if the search throws, the V1 fast heuristic answers and there the no-avoidable-bust guard stays on.
  *
- * Chosen by the user after the phase-6 final test on 1,000 fresh paired decks (sim-results/safe1000/REPORT.md,
- * section 10). Of the two policies with zero avoidable busts it scored best: mean 8,724 vs 8,645 for the
- * safety-first `sf` (+79, 95 % CI −5 … +164), won 474 decks to 407, ≥ 9,000 in 47.1 % vs 41.8 %, better bottom
- * decile – with slightly more (forced) busts: 0.295 vs 0.245 per game, Perfect 77.8 % vs 81.0 %.
- *
- * Scored with the corrected rules: 4th consecutive clear +1,000 (observed in the recorded 11,000 game).
+ * Why this one ("the actual best one that wins the majority of the time"):
+ *  · 2,000 fresh decks (VALIDATION 300,000–301,999), every candidate paired: it has a winning head-to-head record
+ *    against all of them – vs the previous Optimal (no avoidable bust) 184 : 76, +53 points/game (95 % CI +32 … +74);
+ *    vs the safety-first engine 1,020 : 779, +173 – sim-results/paired/pull-check-fresh-2k.json;
+ *  · retraining the value model under the corrected rules did not help (−7, 401 : 402) – the model is unchanged;
+ *  · predeclared final, 10,000 decks no phase had used (VALIDATION 310,000–319,999), against the only close rival
+ *    (the same engine planning with the old +500 4th-clear bonus): 755 : 704 of the games that differed,
+ *    +8.6 points/game (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
+ * The price of dropping the no-bust rule: 0.39 instead of 0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
  */
 export const OPTIMAL_ENGINE: OptimalEngine = {
-  id: 'optimal-3',
+  id: 'optimal-4',
   label: 'Optimal',
   modelName: 'streak-full-v2',
   timeBudgetMs: 28,
   description:
-    'Never an avoidable bust, then the highest ESTIMATED expected final score – a learned value estimate + look-ahead search, an exact solver for the last 10 cards, and the next decision pre-searched in the background. Busts the cards force can still happen. "Optimal" is a product name, not a claim that the game is solved',
-  /** This policy on the phase-6 final test (sim-results/safe1000/final-1000.json, engine `p4safe`), corrected rules. */
+    'The highest ESTIMATED expected final score – a learned value estimate + look-ahead search, an exact solver for the last 10 cards, and the next decision pre-searched in the background. It may recommend a bust when that scores more over the rest of the deck. "Optimal" is a product name, not a claim that the game is solved',
+  /** This policy (benchmark engine `p4`) on the predeclared 10,000-deck final, corrected rules (sim-results/paired/final-h2h-fresh-10k.json). */
   sim: {
-    set: 'SAFE1000-FINAL (1,000 fresh decks)',
-    games: 1_000,
-    mean: 8724,
-    sd: 1310.6,
-    median: 8850,
-    p10: 7000,
+    set: 'VALIDATION 310,000–319,999 (10,000 fresh decks)',
+    games: 10_000,
+    mean: 8803,
+    sd: 1248.6,
+    median: 8900,
+    p10: 7200,
     p25: 8050,
     p75: 9550,
-    p90: 10200,
-    atLeast8k: 0.76,
-    atLeast9k: 0.471,
-    atLeast10k: 0.152,
-    perfectRate: 0.778,
+    p90: 10300,
+    atLeast8k: 0.766,
+    atLeast9k: 0.481,
+    atLeast10k: 0.157,
+    perfectRate: 0.75,
   },
 };
 

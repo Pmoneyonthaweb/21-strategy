@@ -7,30 +7,31 @@ A local-first, zero-latency strategy companion for the timed 4-column "21" card 
 Every decision is computed in your browser with deterministic TypeScript. No server, no API, no LLM, no network,
 no loading spinner.
 
-> **Current state (2026-09-21, end of phase 6).** The app has **one** engine, **Optimal** – a product name, not a
-> claim that the game is solved. It **never takes a bust it could avoid** (if another column or a STAY avoids the
-> bust, the busting move is never chosen), and within that rule it plays for the highest estimated expected final
-> score. Busts the cards force (no STAY left, no column takes the card) can still happen. There is nothing to choose
-> (no modes, depth or budget settings); the next decision is pre-searched in a background worker.
+> **Current state (2026-09-21, after the fresh-deck check).** The app has **one** engine, **Optimal** – a product
+> name, not a claim that the game is solved. It plays for the highest estimated expected final score under the
+> corrected rules (4th consecutive clear **+1,000, CRAZY RUN**; the recorded human game replays to exactly **11,000**).
+> It **may recommend a bust** when that scores more over the rest of the deck (for example emptying a clogged column
+> late in the game). There is nothing to choose (no modes, depth or budget settings); the next decision is
+> pre-searched in a background worker.
 >
-> Phase 6 also **corrected the scoring**: the 4th consecutive clear pays **+1,000 (CRAZY RUN)**, not +500. The
-> recorded human game now replays to exactly **11,000** (it gave 10,500 under the old rule).
+> **Why this engine** (engine id `optimal-4` = benchmark engine `p4`): it is the only candidate that wins the
+> majority of the games that differ against **every** other candidate. On 2,000 decks no phase had used (VALIDATION
+> 300,000–301,999), same decks for every engine:
 >
-> On **1,000 fresh random decks** (never used before, seeded Fisher-Yates, SHA-256 per deck), the same decks for
-> every engine, each seeing only the current card and the unseen-card counts:
+> | engine | average | ≥ 9,000 | Perfect | busts / game | worst 10 % | head to head vs Optimal |
+> |---|---|---|---|---|---|---|
+> | **Optimal** (`p4`, corrected rules, no bust filter) | **8,794** | **47.5 %** | 74.6 % | 0.39 | **6,402** | — |
+> | phase-4 engine planning with the old +500 4th clear (`p4frozen`) | 8,806 | 48.4 % | 75.3 % | 0.38 | 6,423 | final below |
+> | previous Optimal – never an avoidable bust (`p4safe`) | 8,741 | 47.3 % | 76.8 % | **0.31** | 6,032 | loses **76 : 184**, −53 (−74 … −32) |
+> | safety first (`sf`) | 8,621 | 43.9 % | **78.0 %** | 0.29 | 5,943 | loses 779 : 1,020, −173 |
 >
-> | engine | average | median | P10 / P90 | worst 10 % | busts / game | avoidable busts | ≥ 9,000 | ≥ 10,000 | Perfect |
-> |---|---|---|---|---|---|---|---|---|---|
-> | **Optimal** (no avoidable bust, `p4safe`) | **8,724** | 8,850 | 7,000 / 10,200 | 6,148 | 0.295 | **0** | **47.1 %** | **15.2 %** | 77.8 % |
-> | safety first (`sf`, tested, not shipped) | 8,645 | 8,750 | 6,900 / 10,200 | 6,068 | **0.245** | **0** | 41.8 % | 14.3 % | **81.0 %** |
-> | previous Optimal (busts on purpose) | 8,766 | 8,850 | 7,200 / 10,200 | 6,485 | 0.386 | 198 | 47.1 % | 14.3 % | 75.7 % |
->
-> Of the two policies that never make an avoidable bust, Optimal scores more (+79 per game, 95 % CI −5 … +164;
-> 9,000+ in 47.1 % vs 41.8 %) and busts slightly more (0.295 vs 0.245 forced busts per game). It was chosen after the
-> final test, so a fresh deck set would be its independent confirmation. Full report:
-> [`sim-results/safe1000/REPORT.md`](sim-results/safe1000/REPORT.md) (section 10) and
-> [Phase 6](#phase-6-report--safety-first-corrected-scoring-1000-fresh-decks). Averages are averages: any single
-> deck can go either way, and no minimum score is promised.
+> The only close rival (`p4frozen`) was settled by a **predeclared** 10,000-deck head-to-head on decks no phase had
+> used (VALIDATION 310,000–319,999): Optimal won **755 : 704** of the games that differed (8,541 identical),
+> **+8.6 points per game (95 % CI +1.9 … +15.3)**; average **8,803**, median 8,900, 48.1 % ≥ 9,000, 15.7 % ≥ 10,000,
+> Perfect 75.0 %. The two are practically equal; Optimal also plans with the true scoring. A value model retrained
+> under the corrected rule did not help (−7, 401 : 402). Details:
+> [Fresh-deck check](#fresh-deck-check-and-the-switch-to-optimal-4-2026-09-21). Averages are averages: any single deck
+> can go either way, and no minimum score is promised.
 
 ```bash
 npm install
@@ -1215,3 +1216,33 @@ development notes and the promotion criteria (written before the final run) are 
   47.1 % vs 41.8 %, CI of the difference +1.9 … +8.8 pp; head to head 474 wins to 407), at 0.05 more forced busts per
   game. **Optimal (`optimal-3`) now runs `p4safe`.** Report section 10.
 
+---
+
+# Fresh-deck check and the switch to `optimal-4` (2026-09-21)
+
+The phase-6 report asked for an independent confirmation on fresh decks, because `p4safe` had been chosen after the
+final test. It was run on this PC right after pulling phases 5–6 (all 301 tests passing, build passing):
+
+1. **2,000 fresh decks, 4 engines, paired** (VALIDATION 300,000–301,999 – every earlier phase used 0–120,000):
+   `sim-results/paired/pull-check-fresh-2k.json`. Averages: `p4frozen` 8,806 · `p4` 8,794 · `p4safe` 8,741 ·
+   `sf` 8,621. The phase-6 choice between the two no-bust engines is confirmed and now significant (`p4safe` − `sf`
+   **+119.5, 95 % CI +60.6 … +178.5**), but the no-bust rule itself costs **53 points per game** (`p4safe` − `p4`,
+   CI −73.7 … −32.2; head to head 76 : 184) and makes the bad games worse (worst-10 % average 6,032 vs 6,402, worst
+   1 % 2,550 vs 3,030): some busts the search chooses on purpose are the right play.
+2. **Round robin** (who wins the majority of the games that differ): `p4frozen` beat all others on these decks, `p4`
+   beat all but `p4frozen` (133 : 166, not decisive), `p4safe` beat only `sf`.
+3. **Retrained value model** (`streak-full-v3`, same settings as `streak-full-v2`, corrected rules):
+   `sim-results/paired/pull-check-v3-2k.json` – no gain (`p4` 8,794 vs 8,787, 402 : 401). Not shipped.
+4. **Predeclared final** (written into the log before the first deck was played: the finalist that wins more of the
+   decided games is shipped, ties go to the higher mean): `p4frozen` vs `p4` on 10,000 decks no phase had used
+   (VALIDATION 310,000–319,999), `sim-results/paired/final-h2h-fresh-10k.json`: **`p4` 755 : 704**, 8,541 ties,
+   mean 8,803 vs 8,794, **+8.6 (95 % CI +1.9 … +15.3)**; P1 / P5 / P10 identical (5,950 / 6,800 / 7,200).
+
+**Shipped:** `optimal-4` = `p4` – `OPTIMAL_PONDER_SEARCH` / `OPTIMAL_LIVE_SEARCH` without the bust filter
+(`src/engine/strategyEngineV2.ts`), the guard kept only on the V1 fallback tier (`src/engine/optimalRecommender.ts`),
+same model `streak-full-v2`, same budgets; `src/config/optimalEngine.ts` carries the 10,000-deck distribution. Tests
+pin the new configuration (`optimal` ≡ `p4` field by field) and keep the no-bust checks for `p4safe`. Results
+recorded with the earlier builds show as "Legacy · Optimal (no-bust build)".
+
+**The trade:** about **+50 points per game** and a better worst 10 % against the no-bust engine, for 0.39 instead of
+0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.

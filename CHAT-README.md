@@ -16,7 +16,7 @@ was found, and where everything lives. One session, 19–21 September 2026.
 |---|---|
 | What we built | A local-only React / TypeScript app that tells you where to put each card of the timed 4-column "21" game (`PLAY C3`, or `HOLD C3 → PLAY C3`), instantly, with no server and no AI calls during play |
 | Biggest finding | The real game pays **streak bonuses** – 2nd consecutive scoring card **ON A ROLL +250**, 3rd **ON FIRE +500**. You spotted it from a match you lost 8,100 to 9,650 despite scoring *more* hands. Timing matters as much as scoring |
-| Where the engine is now | ONE engine, **Optimal** = the phase-4 decisions + a hard rule: **never an avoidable bust** (`p4safe`, since the end of phase 6), pre-searched in the background. On 1,000 fresh decks under the corrected rules: **8,724** average, median 8,850, 47.1 % of games ≥ 9,000, 77.8 % with no bust, 0 avoidable busts (history: 8,193 before the streak rule → 8,582 phase 3 → 8,708 phase 4 on the reused test decks; phase 5 added nothing) |
+| Where the engine is now | ONE engine, **Optimal** (`optimal-4` since 21 Sep, evening) = the phase-4 engine with the corrected rules and **no bust filter** – it may bust on purpose when that scores more. It is the only candidate that wins the majority of differing games against every other one; on 10,000 fresh decks: **8,803** average, median 8,900, 48.1 % of games ≥ 9,000, 15.7 % ≥ 10,000, Perfect 75.0 % (history: 8,193 before the streak rule → 8,582 phase 3 → 8,708 phase 4 on the reused test decks; phase 5 added nothing; phase 6's no-bust build `p4safe` scored 53 less on fresh decks) |
 | Modes | None any more. SCORE (now Optimal) was best; HIGH-ROLL tied it, SAFE was −169, Classic −265 |
 | Still unconfirmed | Whether bonuses stack (assumed highest award only). The 4th consecutive clear was settled in phase 6: **+1,000 (CRAZY RUN)**, from your 11,000 game |
 | Run it | `npm run dev` → http://localhost:5173 |
@@ -340,6 +340,29 @@ strongest validated policy.
   per game). **Optimal now runs `p4safe`** (`optimal-3`). Report section 10. Not committed.
 
 ---
+
+### 18 · "pull the latest stuff from the github files, and compare everything" (Sep 21, 6:20 PM, Windows PC)
+
+The GitHub `main` branch was 2 commits ahead of the PC (phases 5–6 from the MacBook, merged as pull request #1). The PC
+had no local changes, so it was a clean fast-forward to `9f52ce2`. On the PC: 301 tests pass, the build passes, the
+recorded human game replays to exactly 11,000, and the app shows the new single "Optimal" engine.
+
+The phase-6 report itself asked for a fresh-deck confirmation (its engine was picked after the final test), so four
+engines were run on 2,000 decks no phase had used: the no-bust Optimal (`p4safe`) was confirmed as the better of the
+two no-bust engines (+120 vs safety-first, now significant), but it scored **53 points per game less** than the same
+engine without the no-bust rule, and its worst games were worse.
+
+### 19 · "choose the actual best one that wins the majority of the time" (Sep 21, 7:00 PM)
+
+* Round robin on those 2,000 decks: two engines win the majority against everything else – the phase-4 engine as it
+  was (planning with the old +500 4th clear) and the same engine with the corrected rules.
+* A value model retrained under the corrected rule did not help (402 : 401).
+* **Predeclared final on 10,000 brand-new decks:** the corrected-rules engine won **755 : 704** of the games that
+  differed, **+8.6 points per game (95 % CI +1.9 … +15.3)** – practically equal, but a real edge, and it plans with
+  the true scoring.
+* **Shipped as `optimal-4`:** 8,803 average on those decks, 48.1 % ≥ 9,000. The price vs the no-bust build: 0.39
+  instead of 0.31 busts per game, ≈ 1.8 pp fewer Perfect runs. Tests, docs and the results tracker were updated;
+  games recorded with the earlier builds show as "Legacy · Optimal (no-bust build)".
 
 ## What is still open
 

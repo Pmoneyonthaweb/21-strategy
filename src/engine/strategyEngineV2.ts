@@ -230,8 +230,11 @@ export const SAFETY_FIRST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' | 'sa
 };
 
 /**
- * NO AVOIDABLE BUST – the production policy (benchmark engine `p4safe`, chosen by the user after the phase-6 final
- * test: "the best engine that doesn't bust"). The phase-4 search and objective (expected final score, corrected
+ * NO AVOIDABLE BUST – production from the end of phase 6 until 2026-09-21 (benchmark engine `p4safe`); since then a
+ * RESEARCH option only: on 2,000 fresh VALIDATION decks it cost 53 points per game against the same engine without
+ * the rule (95 % CI −74 … −32; head to head 76 wins, 184 losses) and made the worst games worse – some busts the
+ * search chooses on purpose are the right play (sim-results/paired/pull-check-fresh-2k.json).
+ * Original description: the phase-4 search and objective (expected final score, corrected
  * rewards) with one hard rule: a move that busts immediately is never chosen while a non-busting action (another
  * lane, or a STAY) exists. Near-ties (ε = 1 point) go to the STAY-keeping / more flexible move. Of the policies that
  * never make an avoidable bust it scored best on the 1,000 final decks (sim-results/safe1000/REPORT.md, section 10).
@@ -246,13 +249,20 @@ export const NO_AVOIDABLE_BUST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' 
 /**
  * BACKGROUND PRE-SEARCH of the Optimal engine. While the player places a card, the next decision is pre-searched in
  * a Web Worker for every rank that can arrive (most copies first), with EXACTLY the configuration that was evaluated
- * as benchmark engine `p4safe` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) with the
- * no-avoidable-bust rule. The exact endgame (≤ 10 cards) is pre-solved on the main thread.
+ * as benchmark engine `p4` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) maximising the
+ * expected final score under the corrected rules. No bust filter: a bust is chosen when the search values it higher.
+ * The exact endgame (≤ 10 cards) is pre-solved on the main thread.
+ *
+ * Chosen 2026-09-21 ("the actual best one that wins the majority of the time"): the only engine with a winning
+ * head-to-head record against every other candidate. On 2,000 fresh decks it beat the no-bust engine 184 : 76
+ * (+53 points/game) and the safety-first engine 1,020 : 779; in the predeclared 10,000-deck final (VALIDATION
+ * 310,000–319,999) it beat the phase-4 engine that plans with the old +500 4th-clear bonus 755 : 704, +8.6 points/game
+ * (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
  */
-export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...NO_AVOIDABLE_BUST, endgame: undefined };
+export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, endgame: undefined };
 
-/** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical) with the same rule. */
-export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH, ...NO_AVOIDABLE_BUST };
+/** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
+export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH };
 
 /**
  * PHASE 5 research candidate (NOT shipped): a 4 × larger pre-search budget with a persistent table and deeper

@@ -101,6 +101,9 @@ const LEGACY_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['SCORE', 'SCORE'],
   ['SAFE', 'SAFE'],
   ['HIGH_ROLL', 'HIGH-ROLL'],
+  // earlier builds of the Optimal engine (the id is bumped whenever its expected distribution changes)
+  ['optimal-2', 'Optimal (safety-first build)'],
+  ['optimal-3', 'Optimal (no-bust build)'],
 ]);
 
 /** "Optimal", or "Legacy · <whatever the entry says it was played with>". */

@@ -46,9 +46,10 @@ export function precomputedFor(state: GameState, card: Rank): PrecomputedSearch 
 }
 
 /**
- * SAFETY RULE for every tier (search, fallback): never an immediate bust while a non-busting play or STAY-then-play
- * exists. The search already excludes such moves; this guard makes the rule hold for the V1 fallback too (and for
- * any future tier). `alternatives` are sorted best first, so the best non-busting move replaces a busting choice.
+ * SAFETY RULE for the FALLBACK tier only: never an immediate bust while a non-busting play or STAY-then-play exists.
+ * The main engine (tier a) may bust on purpose when its search values that higher – measured better on fresh decks
+ * (see OPTIMAL_PONDER_SEARCH). The V1 fallback has no search behind such a choice, so it keeps the guard.
+ * `alternatives` are sorted best first, so the best non-busting move replaces a busting choice.
  */
 export function enforceNoAvoidableBust(rec: Recommendation): Recommendation {
   if (!rec.outcome.busts) return rec;
@@ -99,7 +100,7 @@ export function createOptimalRecommender(deps: OptimalRecommenderDeps = {}): Rec
       } catch {
         /* a broken pre-search source must not cost the search itself */
       }
-      return enforceNoAvoidableBust(primary(state, card, precomputed));
+      return primary(state, card, precomputed);
     } catch (error) {
       try {
         deps.onEngineError?.(error);
