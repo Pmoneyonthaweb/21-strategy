@@ -16,7 +16,7 @@ was found, and where everything lives. One session, 19–21 September 2026.
 |---|---|
 | What we built | A local-only React / TypeScript app that tells you where to put each card of the timed 4-column "21" game (`PLAY C3`, or `HOLD C3 → PLAY C3`), instantly, with no server and no AI calls during play |
 | Biggest finding | The real game pays **streak bonuses** – 2nd consecutive scoring card **ON A ROLL +250**, 3rd **ON FIRE +500**. You spotted it from a match you lost 8,100 to 9,650 despite scoring *more* hands. Timing matters as much as scoring |
-| Where the engine is now | ONE engine, **Optimal** (`optimal-4` since 21 Sep, evening) = the phase-4 engine with the corrected rules and **no bust filter** – it may bust on purpose when that scores more. It is the only candidate that wins the majority of differing games against every other one; on 10,000 fresh decks: **8,803** average, median 8,900, 48.1 % of games ≥ 9,000, 15.7 % ≥ 10,000, Perfect 75.0 % (history: 8,193 before the streak rule → 8,582 phase 3 → 8,708 phase 4 on the reused test decks; phase 5 added nothing; phase 6's no-bust build `p4safe` scored 53 less on fresh decks) |
+| Where the engine is now | ONE engine, **Optimal** (`optimal-5` since 21 Sep, night) = the phase-4 engine with the corrected rules and **never an avoidable bust** – an empty column can't bust, so it always uses one over busting a full one. On 2,000 fresh decks: **8,741** average, median 8,850, 47.3 % of games ≥ 9,000, Perfect 76.8 %, 0 avoidable busts (history: 8,193 before the streak rule → 8,582 phase 3 → 8,708 phase 4 → phase 5 added nothing → phase 6 shipped this same no-bust rule → briefly replaced same-day by an unfiltered engine that scored +53/game higher on average, +8.6/game in a 10k head-to-head → reverted hours later after you reported it busting on purpose with an empty column open and no STAYs left) |
 | Modes | None any more. SCORE (now Optimal) was best; HIGH-ROLL tied it, SAFE was −169, Classic −265 |
 | Still unconfirmed | Whether bonuses stack (assumed highest award only). The 4th consecutive clear was settled in phase 6: **+1,000 (CRAZY RUN)**, from your 11,000 game |
 | Run it | `npm run dev` → http://localhost:5173 |
@@ -363,6 +363,30 @@ engine without the no-bust rule, and its worst games were worse.
 * **Shipped as `optimal-4`:** 8,803 average on those decks, 48.1 % ≥ 9,000. The price vs the no-bust build: 0.39
   instead of 0.31 busts per game, ≈ 1.8 pp fewer Perfect runs. Tests, docs and the results tracker were updated;
   games recorded with the earlier builds show as "Legacy · Optimal (no-bust build)".
+
+### 20 · "if there's 10's left and there's empty spaces... make it stop... it made me bust 2 times for no reason" (Sep 21, night)
+
+You played it and hit exactly the cost line 19 warned about: with a card in hand, all STAYs used, and **3 empty
+columns open**, `optimal-4` busted a full column anyway – twice. An empty column cannot bust (no single card
+exceeds 21), so that was never a forced bust; the search chose it because its objective valued it slightly higher a
+few moves later in the tree, a trade-off entry 19 accepted on paper and you rejected in practice.
+
+**Fixed the same night, reverted to the no-avoidable-bust rule (`optimal-5`):**
+* The rule is back on the main decision path (not only the emergency fallback it had been quietly narrowed to): a
+  move that busts is never chosen while another column, or the STAY, could take the card instead.
+* Confirmed byte-identical again to the benchmarked no-bust engine `p4safe` on 200 fresh decks (0 differences).
+* Added a test that reproduces your exact situation – 3 occupied columns, 1 empty, 0 STAYs, a card that busts every
+  occupied column – and checks the shipped engine always takes the empty one.
+* 301+ tests pass, build passes. Cost, from the numbers already measured: about −53 points per game on average and
+  a worse worst-case, for never doing what you just watched it do.
+* Docs, the fallback-tier comment, the results-tracker legacy label and the engine's own in-app description were
+  all updated to match; games recorded during `optimal-4`'s few hours in production show as
+  "Legacy · Optimal (no bust filter, 2026-09-21, reverted same day)".
+
+The lesson entries 18–19 didn't have: an average that only exists across thousands of unseen decks is not something
+a player experiences: they experience the one game in front of them, and a visibly unforced bust breaks trust no
+matter what it does to the mean. That preference now overrides the benchmark, on purpose, and is written into
+`src/config/optimalEngine.ts` as an explicit exception to "ship whatever scores higher."
 
 ## What is still open
 

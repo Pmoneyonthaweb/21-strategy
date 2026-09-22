@@ -30,10 +30,12 @@ const cr = getCompactRules(GAME_RULES);
 const model = STRATEGY_MODELS['streak-full-v2']!;
 /** The frozen phase-6 candidate's objective with small budgets (the code path is the production one). */
 const SF_TEST: SearchConfig = { ...DEFAULT_SIM_SEARCH, nodeBudget: 600, bustPenalty: 3000, safetyLeaf: true, safetyFilter: true, tieEpsilon: 1, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
-/** The no-avoidable-bust policy (`p4safe`, production until 2026-09-21, research since) with small budgets. */
+/** The no-avoidable-bust policy (`p4safe` = Optimal since optimal-5) with small budgets. */
 const SAFE_TEST: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, ...NO_AVOIDABLE_BUST, nodeBudget: 600, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
-/** The PRODUCTION Optimal configuration (optimal-4: expected score, no bust filter) with small budgets. */
+/** The PRODUCTION Optimal configuration (optimal-5: expected score + no-avoidable-bust rule) with small budgets. */
 const PROD_TEST: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 600, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
+/** The briefly-shipped optimal-4 config (no filter at all), kept only so a regression test can show why it was reverted. */
+const UNFILTERED_TEST: SearchConfig = { ...DEFAULT_SIM_SEARCH, bustPenalty: 0, safetyLeaf: false, safetyFilter: false, nodeBudget: 600, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
 
 const code = (s: string) => columnToCode(cards(s));
 
@@ -165,27 +167,46 @@ describe('safety rule: no avoidable immediate bust', () => {
     }
   });
 
-  it('production Optimal (optimal-4) is the plain expected-score objective: no bust filter, no bust penalty (pre-search and input path)', () => {
+  it('production Optimal (optimal-5) never offers an avoidable bust (pre-search and input path)', () => {
     for (const cfg of [OPTIMAL_PONDER_SEARCH, OPTIMAL_LIVE_SEARCH]) {
-      expect(cfg.safetyFilter ?? false).toBe(false);
+      expect(cfg.safetyFilter).toBe(true);
+      expect(cfg.tieEpsilon).toBe(1);
       expect(cfg.bustPenalty ?? 0).toBe(0);
       expect(cfg.safetyLeaf ?? false).toBe(false);
     }
-    // production therefore keeps a busting lane among the candidates when a safe one exists (the search decides)
+    // a card that busts two lanes with a STAY left and an empty column open: the busting lanes are never offered
     const s = board(['T,T', 'T,9', '5', ''], 1, 4);
     const buf0 = new Int32Array(64);
-    const prodSearch = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 600 });
+    const prodSearch = createSearchV2(loadValueModel(model), cr, PROD_TEST);
     const k0 = prodSearch.rootMoveList(s, 4, buf0);
-    expect(Array.from(buf0.subarray(0, k0)).some((m) => busts(s, 4, m))).toBe(true);
+    expect(k0).toBeGreaterThan(0);
+    expect(Array.from(buf0.subarray(0, k0)).some((m) => busts(s, 4, m))).toBe(false);
   });
 
-  it('the no-avoidable-bust rule itself (p4safe config): a card that busts two lanes with a STAY left – the busting lanes are never offered', () => {
+  it('the no-avoidable-bust rule itself (p4safe config, = Optimal): a card that busts two lanes with a STAY left – the busting lanes are never offered', () => {
     const s = board(['T,T', 'T,9', '5', ''], 1, 4);
     const prod = createSearchV2(loadValueModel(model), cr, SAFE_TEST);
     const buf = new Int32Array(64);
     const k = prod.rootMoveList(s, 4, buf);
     expect(k).toBeGreaterThan(0);
     expect(Array.from(buf.subarray(0, k)).some((m) => busts(s, 4, m))).toBe(false);
+  });
+
+  it('regression: the briefly-shipped unfiltered config (optimal-4) COULD choose a bust with an empty column open and every STAY used – why it was reverted', () => {
+    // 3 non-empty lanes, 1 empty lane, no STAYs left: exactly the reported real-game situation (10s left, empty
+    // columns available, holds exhausted, the engine busted anyway)
+    const s = board(['T,T', 'T,9', 'T,8', ''], 0, 9); // a 10 busts every non-empty lane; the empty lane always takes it
+    const buf = new Int32Array(64);
+    const unfiltered = createSearchV2(loadValueModel(model), cr, UNFILTERED_TEST);
+    const k = unfiltered.rootMoveList(s, 9, buf);
+    // the unfiltered engine still lists the busting moves among the candidates it may pick from
+    expect(Array.from(buf.subarray(0, k)).some((m) => busts(s, 9, m))).toBe(true);
+    // production (optimal-5) never does, on the identical board
+    const prodSearch = createSearchV2(loadValueModel(model), cr, PROD_TEST);
+    const bufP = new Int32Array(64);
+    const kP = prodSearch.rootMoveList(s, 9, bufP);
+    expect(kP).toBeGreaterThan(0);
+    expect(Array.from(bufP.subarray(0, kP)).some((m) => busts(s, 9, m))).toBe(false);
   });
 
   it('the recommender guard (fallback tier) replaces an avoidable bust with the best non-busting alternative', () => {

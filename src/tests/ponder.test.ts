@@ -188,12 +188,12 @@ describe('the shipped pre-search takes the benchmarked decisions of the promoted
     expect(compared).toBeGreaterThan(10);
   });
 
-  it('the benchmark engine `optimal` has exactly the configuration that was evaluated as `p4` (optimal-4)', async () => {
+  it('the benchmark engine `optimal` has exactly the configuration that was evaluated as `p4safe` (optimal-5)', async () => {
     const { engineSpec } = await import('../../scripts/engines');
     const norm = (x: object) => JSON.stringify(Object.fromEntries(Object.entries(x).sort()));
-    expect(norm(engineSpec('optimal').search!)).toBe(norm(engineSpec('p4').search!));
+    expect(norm(engineSpec('optimal').search!)).toBe(norm(engineSpec('p4safe').search!));
     expect(engineSpec('optimal').policyRules).toBeUndefined();
-    expect(engineSpec('p4').policyRules).toBeUndefined();
+    expect(engineSpec('p4safe').policyRules).toBeUndefined();
     expect(engineSpec('optimal').model!.name).toBe(model.name);
   });
 });
