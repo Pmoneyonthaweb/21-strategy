@@ -34,6 +34,7 @@ import type { CardMove } from '../types/game';
 import { cosmeticFace, createRng, shuffledDeck } from '../engine/cards';
 import { settingsStore } from './settingsStore';
 import { feedback } from './feedback';
+import { HistoryRecorder, type HistoryStatus } from '../replay/historyService';
 
 export interface PerfStats {
   readonly lastMs: number;
@@ -166,10 +167,13 @@ class GameStore {
   /** The production value model – ONE object for the lifetime of the app (the engine caches its searcher per model). */
   private readonly model = optimalModel();
   /** Always the Optimal engine; an engine exception falls back to the fast heuristic instead of dropping the card. */
+  /** Automatic game history: every nonempty game is saved with its full replay (off the input path). */
+  readonly history = new HistoryRecorder();
   private readonly recommend: Recommender = createOptimalRecommender({
     model: this.model,
     onEngineError: (error) => {
       this.engineErrors++;
+      this.history.noteEngineError();
       if (this.engineErrorWarned) return;
       this.engineErrorWarned = true;
       console.warn('[21] engine error – the built-in fast fallback answered this card', error);
@@ -195,10 +199,16 @@ class GameStore {
     // A game restored inside the exact-endgame range: pre-solve it now, as publish() does after every move.
     if (restored && this.inEndgameRange(restored.game)) this.schedulePonder();
     if (restored && typeof window !== 'undefined') this.ponder.request(restored.game);
+    // A restored game keeps its recording id (stored beside the session), so a refresh never doubles a record.
+    // Its source is honestly 'unknown': practice state does not survive a reload.
+    if (restored) this.history.adopt(restored.game, 'unknown');
     // Phones: an app switch can kill the tab before the idle save runs – flush first.
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') this.flushPersist();
+        if (document.visibilityState === 'hidden') {
+          this.flushPersist();
+          this.history.saveNow();
+        }
       });
     }
   }
@@ -353,6 +363,9 @@ class GameStore {
       flashes: eventsToFlashes(events, next.revision),
     });
     this.measureFrame(t0);
+    // History bookkeeping AFTER the snapshot is published: never in front of the paint.
+    this.history.setSource(this.snap.practice ? 'practice' : 'real');
+    this.history.noteCard(next.game, rec, rank);
     if (settingsStore.get().feedback) {
       if (events.some((e) => e.type === 'BUST')) feedback('bust');
       else if (events.some((e) => e.type === 'HOLD')) feedback('hold');
@@ -386,6 +399,7 @@ class GameStore {
       }
       const events = next.game.actionHistory[next.game.actionHistory.length - 1]!.events;
       this.publish({ ...this.snap, session: next, holdMode: false, error: null, flashes: eventsToFlashes(events, next.revision) });
+      this.history.noteHold(next.game);
       if (settingsStore.get().feedback) feedback('hold');
       return;
     }
@@ -412,6 +426,7 @@ class GameStore {
     }
     const events = next.game.actionHistory[next.game.actionHistory.length - 1]!.events;
     this.publish({ ...this.snap, session: next, holdMode: false, error: null, flashes: eventsToFlashes(events, next.revision) });
+    this.history.noteCorrection(next.game, move);
     if (settingsStore.get().feedback) feedback('place');
   }
 
@@ -433,9 +448,13 @@ class GameStore {
     const next = undo(this.snap.session);
     if (next.lastError) return this.setError(next.lastError.message);
     this.publish({ ...this.snap, session: next, holdMode: false, error: null, flashes: [] });
+    // Undo can un-end a finished game; the SAME record is updated, never archived twice.
+    this.history.noteUndo(next.game);
   }
 
   newGame(): void {
+    // The outgoing game is written out (as ABANDONED when it was not finished) before it is discarded.
+    this.history.startNewGame(this.snap.session.game, this.snap.practice ? 'practice' : 'real');
     this.publish({
       ...this.snap,
       session: newGame(this.snap.session),
@@ -459,6 +478,7 @@ class GameStore {
 
   // ---- Practice ------------------------------------------------------------
   startPractice(mode: 'tap' | 'auto', autoMs = 2500): void {
+    this.history.startNewGame(this.snap.session.game, 'practice');
     this.publish({
       ...this.snap,
       session: newGame(this.snap.session),
@@ -479,6 +499,7 @@ class GameStore {
   }
 
   stopPractice(): void {
+    this.history.setSource('real');
     this.publish({ ...this.snap, practice: null });
   }
 
@@ -522,6 +543,7 @@ class GameStore {
       durationMs: Math.min(t.durationMs, Date.now() - t.startedAt),
     };
     this.publish({ ...this.snap, timer: null, timerSummary: summary });
+    this.history.noteTimerExpired(g);
     if (settingsStore.get().feedback) feedback('hold');
   }
 
@@ -545,4 +567,9 @@ if (import.meta.hot) import.meta.hot.dispose(() => gameStore.ponder.dispose());
 
 export function useGameSnapshot(): AppSnapshot {
   return useSyncExternalStore(gameStore.subscribe, gameStore.getSnapshot, gameStore.getSnapshot);
+}
+
+/** Saving status of the automatic game history ('saved' only after the write transaction completed). */
+export function useHistoryStatus(): HistoryStatus {
+  return useSyncExternalStore(gameStore.history.subscribe, gameStore.history.getStatus, gameStore.history.getStatus);
 }

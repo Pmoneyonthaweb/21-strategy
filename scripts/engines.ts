@@ -149,6 +149,11 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.safetyFilter = Number(v) > 0;
         continue;
       }
+      if (k === 'tie') {
+        // how close two root values must be before the safety tie-break decides (points)
+        search.tieEpsilon = Number(v);
+        continue;
+      }
       if (k === 'persist') {
         search.persistentTable = Number(v) > 0;
         continue;

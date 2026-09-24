@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { gameStore, useGameSnapshot } from './hooks/gameStore';
+import { gameStore, useGameSnapshot, useHistoryStatus } from './hooks/gameStore';
 import { settingsStore, useSettings } from './hooks/settingsStore';
 import { useGameKeyboard } from './hooks/useKeyboard';
 import { GameStats } from './components/GameStats';
@@ -16,10 +16,21 @@ import { MenuSheet, type View } from './components/MenuSheet';
 import { ReplayView } from './components/ReplayView';
 import { SimulationLab } from './components/SimulationLab';
 import { ResultsTracker } from './components/ResultsTracker';
+import { HistoryView } from './components/HistoryView';
+import { replayDocument, replayFileName } from './replay/exportBundle';
+import { downloadFile } from './lib/download';
+
+/** The game in progress as a single JSON file – the escape hatch when saving to History failed. */
+function downloadCurrentReplay(): boolean {
+  const record = gameStore.history.buildCurrent();
+  if (record === null) return false;
+  return downloadFile(replayFileName(record), replayDocument(record), 'application/json');
+}
 
 export function App() {
   const snap = useGameSnapshot();
   const settings = useSettings();
+  const saveStatus = useHistoryStatus();
   const [requestedView, setView] = useState<View>('play');
   // The Simulation Lab is development tooling: it only exists behind the developer toggle.
   const view: View = requestedView === 'lab' && !settings.debug ? 'play' : requestedView;
@@ -86,6 +97,13 @@ export function App() {
       </div>
     );
   }
+  if (view === 'history') {
+    return (
+      <div className="page">
+        <HistoryView onBack={() => setView('play')} />
+      </div>
+    );
+  }
 
   return (
     <div className={`app${settings.debug ? ' has-debug' : ''}${!snap.holdMode && recMove?.type === 'HOLD_AND_PLAY' ? ' is-hold-alert' : ''}`}>
@@ -142,7 +160,16 @@ export function App() {
       {settings.debug && (
         <DebugPanel rec={session.lastRecommendation} stateBefore={stateBefore} perf={snap.perf} onClose={() => settingsStore.set({ debug: false })} />
       )}
-      {resultOpen && <GameOverSheet game={game} onReplay={() => setView('replay')} onHide={() => setResultHidden(true)} />}
+      {resultOpen && (
+        <GameOverSheet
+          game={game}
+          onReplay={() => setView('replay')}
+          onHide={() => setResultHidden(true)}
+          saveStatus={saveStatus}
+          onRetrySave={() => gameStore.history.retry()}
+          onDownloadReplay={downloadCurrentReplay}
+        />
+      )}
       {snap.timerSummary && <TimerSummarySheet summary={snap.timerSummary} />}
       {menuSheet}
     </div>

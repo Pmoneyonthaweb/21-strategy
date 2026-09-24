@@ -1,12 +1,31 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import type { GameState } from '../types/game';
 import { gameStore, type TimerSummary } from '../hooks/gameStore';
+import type { HistoryStatus } from '../replay/historyService';
 
 const f0 = (n: number) => Math.round(n).toLocaleString('en-US');
 
-export const GameOverSheet = memo(function GameOverSheet({ game, onReplay, onHide }: { game: GameState; onReplay: () => void; onHide: () => void }) {
+export const GameOverSheet = memo(function GameOverSheet({
+  game,
+  onReplay,
+  onHide,
+  saveStatus,
+  onRetrySave,
+  onDownloadReplay,
+}: {
+  game: GameState;
+  onReplay: () => void;
+  onHide: () => void;
+  /** Saving state of the automatic history. 'saved' means the write transaction completed – nothing else does. */
+  saveStatus: HistoryStatus;
+  onRetrySave: () => void;
+  /** Hands the finished game to the browser as one JSON file; false when the browser refused it. */
+  onDownloadReplay: () => boolean;
+}) {
   const t = game.tally;
   const complete = game.gameOverReason === 'DECK_COMPLETE';
+  const [downloadFailed, setDownloadFailed] = useState(false);
+  const notSaved = saveStatus.phase === 'failed' || saveStatus.phase === 'unavailable';
   return (
     <div className="sheet-backdrop" role="dialog" aria-modal="false" aria-label="Game over" onClick={onHide}>
       <div
@@ -51,6 +70,24 @@ export const GameOverSheet = memo(function GameOverSheet({ game, onReplay, onHid
             <b>{t.longestStreak}</b>
             <span>best streak</span>
           </div>
+        </div>
+        <div className="sheet__save">
+          {saveStatus.phase === 'saved' && <span className="is-saved">Saved to History</span>}
+          {saveStatus.phase === 'pending' && <span>Saving…</span>}
+          {notSaved && <span className="is-failed">{saveStatus.message ?? 'Not saved to History.'}</span>}
+          {notSaved && (
+            <button type="button" className="btn btn--sm" onClick={onRetrySave}>
+              Retry
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn--sm"
+            onClick={() => setDownloadFailed(!onDownloadReplay())}
+          >
+            Download replay
+          </button>
+          {downloadFailed && <span className="is-failed">The browser would not take the file.</span>}
         </div>
         <div className="sheet__actions">
           <button type="button" className="btn btn--primary" onClick={() => gameStore.newGame()}>

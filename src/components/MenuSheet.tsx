@@ -4,7 +4,7 @@ import { OPTIMAL_ENGINE } from '../config/optimalEngine';
 import { settingsStore, useSettings } from '../hooks/settingsStore';
 import { gameStore } from '../hooks/gameStore';
 
-export type View = 'play' | 'lab' | 'replay' | 'results';
+export type View = 'play' | 'lab' | 'replay' | 'results' | 'history';
 
 function Toggle({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
@@ -41,7 +41,7 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
 
         <nav className="menu__nav">
           {/* The Simulation Lab is development tooling (V1 research baseline): only behind the developer toggle. */}
-          {(s.debug ? (['play', 'replay', 'results', 'lab'] as const) : (['play', 'replay', 'results'] as const)).map((v) => (
+          {(s.debug ? (['play', 'replay', 'history', 'results', 'lab'] as const) : (['play', 'replay', 'history', 'results'] as const)).map((v) => (
             <button
               key={v}
               type="button"
@@ -51,7 +51,8 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
                 onClose();
               }}
             >
-              {v === 'play' ? 'Play' : v === 'replay' ? 'Replay' : v === 'results' ? 'Results' : 'Simulation Lab'}
+              {v === 'play' ? 'Play' : v === 'replay' ? 'Replay' : v === 'history' ? 'History' : v === 'results' ? 'Results' : 'Simulation Lab'}
+              {v === 'history' && <small>saved games</small>}
               {v === 'lab' && <small>developer tooling</small>}
             </button>
           ))}

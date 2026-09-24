@@ -123,6 +123,35 @@ Settings saved by earlier builds (strategy mode SCORE / SAFE / HIGH-ROLL / Class
 time budget, custom weights) are migrated once on load: the display preferences are kept, everything else is
 dropped, the saved game is not touched. Results recorded with an earlier engine are listed as "Legacy".
 
+## Game history, replays and downloads
+
+**Every game you play is saved automatically** – no button to press. Menu ☰ → **History** lists them newest
+first with date, score, busts, holds, cards played, whether they finished, and where they came from (real
+play, practice, or "unknown" for a game recovered after a reload).
+
+| Action | What you get |
+|---|---|
+| **Open replay** | the same replay screen the current game uses: every card, the move, the score and the decision time |
+| **Download replay** | one readable `.json` file, e.g. `21-replay-2026-09-24T03-10-00Z-7500-ab12cd34.json` |
+| **Download all (N games)** | ONE `.zip`: `manifest.json`, `summary.csv` (a row per game for a spreadsheet), `replays/…json` (one per game) and a `README.txt` |
+| **Delete** | removes one game (asks for confirmation first) |
+
+What is in a replay file: the schema version and game id, the engine, model and **the actual rules snapshot**
+it was scored with, the starting state, an event journal (cards, holds, corrections with the entry they
+supersede, undos, finalisation), the canonical move list, and – per decision – what the engine recommended,
+what was applied, who chose it, the estimated value, the alternatives it considered, how the answer was
+produced (background pre-search / live search / exact endgame solver) with the search telemetry, and the
+calibrated perfect-run probability. Anything that was not measured is `null`, never a zero that looks like data.
+
+Storage is device-local (IndexedDB, this browser profile) – the downloads are your portable backup, and
+nothing is uploaded anywhere. **"Saved to History" appears only once the write transaction has completed**;
+if storage is blocked or full, the app says so, keeps the replay in memory, and offers Retry and Download
+instead of pretending. Simulation Lab and benchmark runs never enter this history.
+
+Under the hood: `src/replay/schema.ts` (the one versioned contract), `recorder.ts` (pure record building),
+`historyService.ts` (one record per game, off the input path), `replayDb.ts` (IndexedDB; a write resolves on
+transaction completion, not request success), `exportBundle.ts` + `zip.ts` (a dependency-free ZIP writer).
+
 ---
 
 ## Architecture

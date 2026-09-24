@@ -1376,6 +1376,13 @@ button:disabled {
   color: var(--muted);
   font-weight: 600;
 }
+/* 4 entries (5 with the developer toggle on): the last row fills the width instead of leaving a hole. */
+.menu__nav button:last-child:nth-child(3n + 1) {
+  grid-column: span 3;
+}
+.menu__nav button:last-child:nth-child(3n + 2) {
+  grid-column: span 2;
+}
 .debug__search b {
   color: var(--info);
 }
@@ -1986,4 +1993,70 @@ kbd {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   History (saved games) + the save line on the result sheet
+   -------------------------------------------------------------------------- */
+
+.hist__game {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 92px;
+}
+.hist__game b {
+  font-size: 15px;
+  font-weight: 900;
+}
+.hist__game small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.hist__facts {
+  display: flex;
+  flex: 1 1 150px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.hist__facts .is-live {
+  color: var(--gold);
+}
+/* Three actions per row must wrap at 360px rather than run off the card. */
+.hist__actions {
+  flex-wrap: wrap;
+}
+.hist__confirm {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.hist__stats small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sheet__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.sheet__save .is-saved {
+  color: var(--accent);
+}
+/* A failure is a sentence, not a chip: it gets its own line above Retry / Download. */
+.sheet__save .is-failed {
+  flex-basis: 100%;
+  text-align: center;
+  color: var(--danger);
 }

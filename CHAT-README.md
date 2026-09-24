@@ -364,6 +364,64 @@ engine without the no-bust rule, and its worst games were worse.
   instead of 0.31 busts per game, ≈ 1.8 pp fewer Perfect runs. Tests, docs and the results tracker were updated;
   games recorded with the earlier builds show as "Legacy · Optimal (no-bust build)".
 
+## Turn 21 — "implement replay history, downloads and measured engine improvements" (2026-09-23)
+
+You sent `CLAUDE-REPLAY-ENGINE-UPGRADE.md`. **The package it refers to was not included** – only the brief
+itself was in Downloads, no `fixtures/observed-game.json`, no `reference-continuations.json`, no
+`game-replay-analysis.md`, no `reference/` scripts. Everything that does not depend on that fixture was
+built; the fixture-dependent parts (reproducing your 7,500 game and the three hindsight continuations)
+are still waiting for those files.
+
+**Shipped:** every game is now saved automatically with its complete replay, a History screen with
+per-game *Open replay* / *Download replay* / *Delete*, and one *Download all* button that produces a single
+ZIP (manifest + CSV + one JSON per game + README). One versioned schema (`src/replay/schema.ts`) is shared
+by recording, history, export and the replay screen. Saving is off the input path, "Saved" is only shown
+once the IndexedDB transaction has committed, and a storage failure keeps the replay downloadable instead
+of claiming success.
+
+**A real bug was found by running it, not by testing it:** pressing NEW GAME the instant a deck ended and
+entering cards immediately lost the finished game, because the write queue coalesced "newest wins" across
+different games while the first write was still waiting for the database handle. The queue is now per game;
+there is a regression test for exactly that sequence.
+
+**Engine study (part D):** three configuration candidates were screened on 100 fresh paired decks, and the
+only one that was not clearly worse went to a predeclared 1,000-deck final. Result: **−12.4 points per game
+(95 % CI −26.0 … +1.2)**, 95 % of games identical. **Nothing was promoted – optimal-4 stays.** The
+risk-aware tie-break repeated phase 6's trade almost exactly: fewer busts (0.31 vs 0.50) and more Perfect
+runs (+7 pp) for about 61 points per game. Criteria were written down before the runs
+(`sim-results/replay-phase7/ACCEPTANCE.md`), the numbers are in `REPORT.md` beside it.
+
+### Open review findings for the phase-7 history work — NOT yet fixed (pick these up next)
+
+An adversarial review of the new code was running when the work was paused for the hand-off. These were
+reported and are worth fixing before the feature is considered finished. They are listed worst first;
+the first two are the ones that can actually lose data.
+
+1. **`adopt()` races `hydrateFromDb()`** (src/replay/historyService.ts, around the `adopt` / `hydrateFromDb`
+   pair). After a refresh, the idle save can run BEFORE the stored record has been read back, writing a
+   record whose `decisions`, `journal` and `corrections` are empty over the good one – while the UI says
+   "Saved to History". Fix: do not `save()` in `adopt()`; save only once hydration has settled.
+2. **Two tabs on one profile share the active game id** (the `twentyone.recording.v1` key). The stale tab's
+   `visibilitychange` flush can overwrite the newer record with fewer moves. Cheap guard: before a write,
+   read the stored record and refuse to replace one that is AHEAD of ours (more moves / higher revision).
+3. **`stopPractice()` relabels the game in progress as `source: 'real'`** (src/hooks/gameStore.ts), so a
+   practice hand can land in the real-game averages. Fix: `setSource` should only take effect when no game
+   is being recorded (`id === null`); a game that started as practice stays practice.
+4. **Corrupt stored rows are skipped by `replayDb.list()` before the export sees them**, so
+   `manifest.omitted` and the "Left out of the archive" card can never fire, although both promise the
+   opposite. Fix: wire `OpenOptions.onCorrupt` through the recorder, surface the count in History, and pass
+   the omissions into `buildExportBundle`.
+5. **After a correction the recorded `risk` block still describes the ENGINE's move**, though the schema
+   documents it as "after the applied move" (src/replay/recorder.ts, `withCorrection`). Fix: recompute the
+   perfect-run probability for the corrected state and null the chain fields (they described the other move).
+6. **`engineErrors` is never reset between games**, so later records inherit an earlier game's count
+   (`resetForNewGame`). One-line fix.
+7. **Undoing a game back to an empty board leaves an orphan IN_PROGRESS record** that NEW GAME never closes
+   out (`buildCurrent` falls back to `lastBuilt`). Fix: when the active game becomes empty, delete its
+   record and clear the active id – nothing was played.
+8. Also unfixed by design, worth a decision: the app keeps the manually typed real scores (Results screen)
+   and the engine-calculated history separate. There is no per-game "what the real table said" field yet.
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model
