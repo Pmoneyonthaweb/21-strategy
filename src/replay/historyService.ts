@@ -109,13 +109,19 @@ export class HistoryRecorder {
   private lastBuilt: ReplayRecord | null = null;
   /** The record of the last write that failed – still offered for download, and re-queued by retry(). */
   private failed: ReplayRecord | null = null;
+  /** Games the user (or an undo back to an empty board) removed: a write already in flight must not bring them back. */
+  private readonly removed = new Set<string>();
 
   constructor(deps: HistoryDeps = {}) {
     this.now = deps.now ?? (() => Date.now());
     this.newId = deps.newId ?? defaultId;
     this.schedule = deps.schedule ?? defaultSchedule;
     this.storage = deps.storage === undefined ? defaultStorage() : deps.storage;
-    this.dbPromise = (deps.openDb ?? (() => openIndexedDbReplays()))();
+    this.dbPromise = (deps.openDb ??
+      (() =>
+        openIndexedDbReplays({
+          onCorrupt: (gameId, reason) => console.warn('[21] a saved game could not be read and was left untouched', gameId, reason),
+        })))();
     this.dbPromise.then(
       (db) => {
         this.db = db;
@@ -161,8 +167,9 @@ export class HistoryRecorder {
     this.decisions = game.actionHistory.map(() => null);
     this.writeActive();
     this.publish({ gameId: this.id, phase: this.state.phase === 'unavailable' ? 'unavailable' : 'idle' });
-    void this.hydrateFromDb(game);
-    this.save();
+    // The save waits for hydration: writing first would overwrite the stored decisions, journal and
+    // correction count with the empty ones a reloaded session starts with.
+    void this.hydrateFromDb(game).then(() => this.save());
   }
 
   /** A nonempty previous game is archived before the new one begins. */
@@ -187,11 +194,23 @@ export class HistoryRecorder {
     this.revision = 0;
     this.game = null;
     this.lastBuilt = null;
+    this.engineErrors = 0;
     this.clearActive();
-    this.publish({ phase: this.dbError ? 'unavailable' : 'idle', gameId: null, revision: 0, savedRevision: 0, savedAt: null });
+    // A game whose save failed must not be forgotten just because the next one started: the status keeps
+    // saying so, retry() still re-queues that record, and it is still downloadable.
+    this.publish(
+      this.failed
+        ? { phase: 'failed', gameId: null, revision: 0, savedRevision: 0, savedAt: null, message: `The previous game (${this.failed.summary.cardsPlayed} cards) was NOT saved – retry, or download it before it is lost.` }
+        : { phase: this.dbError ? 'unavailable' : 'idle', gameId: null, revision: 0, savedRevision: 0, savedAt: null, message: null },
+    );
   }
 
+  /**
+   * The kind of the NEXT game. A game already being recorded keeps the source it started with – leaving
+   * practice mode half way through must not turn a practice hand into a real result.
+   */
   setSource(source: ReplaySource): void {
+    if (this.id) return;
     this.source = source;
   }
 
@@ -221,7 +240,7 @@ export class HistoryRecorder {
   noteCorrection(game: GameState, applied: CardMove): void {
     this.ensureStarted(game);
     const index = game.actionHistory.length - 1;
-    this.decisions[index] = withCorrection(this.decisions[index] ?? null, applied);
+    this.decisions[index] = withCorrection(this.decisions[index] ?? null, applied, game, GAME_RULES);
     this.corrections++;
     const cardEntry = [...this.journal].reverse().find((e) => e.type === 'CARD' && e.moveIndex === index) ?? null;
     this.appendJournal({
@@ -238,6 +257,16 @@ export class HistoryRecorder {
   noteUndo(game: GameState): void {
     this.game = game;
     if (!this.id) return;
+    if (isEmptyGame(game)) {
+      // Undone back to an empty board: nothing was played, so the record is removed rather than left
+      // behind as an IN_PROGRESS game with moves that no longer exist.
+      const id = this.id;
+      this.pending.delete(id);
+      if (this.failed?.gameId === id) this.failed = null;
+      void this.dropRecord(id);
+      this.resetForNewGame(this.source);
+      return;
+    }
     this.decisions.length = Math.min(this.decisions.length, game.actionHistory.length);
     // An undo can un-end a finished game: the record goes back to IN_PROGRESS unless the state says otherwise.
     if (this.outcomeOverride && !game.gameOver) this.outcomeOverride = null;
@@ -285,10 +314,13 @@ export class HistoryRecorder {
     return this.outcomeOverride ?? 'IN_PROGRESS';
   }
 
-  /** The record as it stands – also what a failed save offers for download. */
-  buildCurrent(): ReplayRecord | null {
+  /**
+   * The record of the game being recorded right now, or null. ONLY this is ever written: falling back to an
+   * older record here used to let a stale copy be written back over a newer one (or resurrect a deleted game).
+   */
+  private buildActive(): ReplayRecord | null {
     const game = this.game;
-    if (!game || !this.id || isEmptyGame(game)) return this.lastBuilt ?? this.failed;
+    if (!game || !this.id || isEmptyGame(game)) return null;
     const outcome = this.currentOutcome(game);
     const record = buildRecord({
       gameId: this.id,
@@ -309,11 +341,20 @@ export class HistoryRecorder {
     return record;
   }
 
+  /** What the UI can offer for download right now: the live game, else the last one built, else a failed save. */
+  buildCurrent(): ReplayRecord | null {
+    return this.buildActive() ?? this.lastBuilt ?? this.failed;
+  }
+
   // ---- writing --------------------------------------------------------------
 
   /** Queue a save on the next idle callback (coalesces a burst of fast inputs into one write). */
   private save(): void {
-    if (!this.id || this.scheduled) return;
+    if (!this.id) return;
+    // Mark it unsaved NOW: otherwise the game-over sheet still reads "Saved to History" from the previous
+    // card while the final card is only queued.
+    if (this.state.phase === 'saved' || this.state.phase === 'idle') this.publish({ phase: 'pending' });
+    if (this.scheduled) return;
     this.scheduled = true;
     this.schedule(() => {
       this.scheduled = false;
@@ -323,7 +364,7 @@ export class HistoryRecorder {
 
   /** Build and enqueue immediately (used when the app is about to lose the state: new game, page hide). */
   saveNow(): void {
-    const record = this.buildCurrent();
+    const record = this.buildActive();
     if (!record) return;
     this.revision = record.revision;
     this.pending.set(record.gameId, record);
@@ -358,17 +399,38 @@ export class HistoryRecorder {
         // Whatever is queued for THIS game now is the newest revision of it; older ones never reach storage.
         const record = this.pending.get(gameId)!;
         this.pending.delete(gameId);
-        const isActive = record.gameId === this.id;
         try {
+          // Another tab (or another writer) may be further along in the same game. Writing our copy would
+          // delete its moves, so we stand down instead and say so – IndexedDB is shared per browser profile.
+          // A delete can land while this write is in flight; writing now would resurrect the game.
+          if (this.removed.has(record.gameId)) continue;
+          const stored = await db.get(record.gameId).catch(() => null);
+          if (stored && stored.revision > record.revision) {
+            this.publish({
+              phase: 'failed',
+              message: 'Not saved – this game is open in another tab which is further along. Close the other tab, or download the replay from History.',
+            });
+            this.failed = record;
+            return;
+          }
+          // Re-checked after every await: the delete may have landed while this write was in flight.
+          if (this.removed.has(record.gameId)) continue;
           await db.put(record);
+          if (this.removed.has(record.gameId)) {
+            await db.delete(record.gameId).catch(() => undefined);
+            continue;
+          }
           // Only now is it really saved: replayDb resolves on transaction completion, not on request success.
-          if (isActive && record.revision >= this.state.savedRevision) {
+          if (this.failed?.gameId === record.gameId) this.failed = null;
+          // Attribute the result to the game that was WRITTEN, re-checked now: the active game may have
+          // changed while the transaction was in flight.
+          if (record.gameId === this.id && record.revision >= this.state.savedRevision) {
             this.publish({ phase: this.pending.has(gameId) ? 'pending' : 'saved', savedRevision: record.revision, savedAt: record.savedAt, message: null });
           }
         } catch (error) {
           // Keep the record: retry() re-queues it, and it stays downloadable.
           this.failed = record;
-          this.publish({ phase: 'failed', message: `${isActive ? 'Not saved' : 'The previous game was not saved'}: ${message(error)}` });
+          this.publish({ phase: 'failed', message: `${record.gameId === this.id ? 'Not saved' : 'The previous game was not saved'}: ${message(error)}` });
           return;
         }
       }
@@ -394,9 +456,24 @@ export class HistoryRecorder {
   }
 
   async remove(gameId: string): Promise<void> {
+    if (gameId === this.id) {
+      // Deleting it would only bring it back on the next card, and the player is still looking at it.
+      throw new Error('This game is on screen and still being recorded – start a new game before deleting it.');
+    }
+    this.removed.add(gameId);
+    this.pending.delete(gameId);
+    if (this.failed?.gameId === gameId) this.failed = null;
     const db = this.db ?? (await this.dbPromise.catch(() => null));
     if (!db) return;
     await db.delete(gameId);
+  }
+
+  /** Remove a record we ourselves decided is not a game (an undo back to an empty board). Never throws. */
+  private async dropRecord(gameId: string): Promise<void> {
+    this.removed.add(gameId);
+    const db = this.db ?? (await this.dbPromise.catch(() => null));
+    if (!db) return;
+    await db.delete(gameId).catch(() => undefined);
   }
 
   /** The id of the game being recorded right now (so the History list can label it "in progress"). */

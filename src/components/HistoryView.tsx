@@ -380,13 +380,18 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
                     <button type="button" className="btn btn--sm" onClick={() => downloadOne(rec)}>
                       Download replay
                     </button>
-                    <button
-                      type="button"
-                      className={`btn btn--sm${confirmId === rec.gameId ? ' hist__confirm' : ''}`}
-                      onClick={() => remove(rec.gameId)}
-                    >
-                      {confirmId === rec.gameId ? 'Confirm delete' : 'Delete'}
-                    </button>
+                    {/* The game on screen is still being recorded: deleting it would only bring it back on the next card. */}
+                    {live ? (
+                      <span className="lab__hint">on screen – start a new game to delete it</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={`btn btn--sm${confirmId === rec.gameId ? ' hist__confirm' : ''}`}
+                        onClick={() => remove(rec.gameId)}
+                      >
+                        {confirmId === rec.gameId ? 'Confirm delete' : 'Delete'}
+                      </button>
+                    )}
                   </span>
                 </li>
               );

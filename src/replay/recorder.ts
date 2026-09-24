@@ -128,10 +128,30 @@ export function decisionFrom(moveIndex: number, rec: Recommendation, afterState:
   };
 }
 
-/** The same decision after the player moved the card somewhere else. The search still describes the recommendation. */
-export function withCorrection(decision: ReplayDecision | null, applied: CardMove): ReplayDecision | null {
+/**
+ * The same decision after the player moved the card somewhere else. The search values still describe what the
+ * engine RECOMMENDED – that is the honest record of the decision – but the risk block is documented as "after
+ * the applied move", so it is restated for the corrected state: the perfect-run probability is recomputed and
+ * the chain estimates are dropped, because they described a move that was not played.
+ */
+export function withCorrection(decision: ReplayDecision | null, applied: CardMove, afterState: GameState | null, rules: GameRules = GAME_RULES): ReplayDecision | null {
   if (!decision) return null;
-  return { ...decision, appliedMove: applied, actionSource: 'player-corrected' };
+  const perfect = afterState ? (afterState.perfectRunStillPossible ? perfectChance(afterState, rules) : 0) : null;
+  return {
+    ...decision,
+    appliedMove: applied,
+    actionSource: 'player-corrected',
+    risk: {
+      perfectProbability: perfect,
+      perfectMethod: perfect === null ? null : PERFECT_METHOD,
+      pScoreNext: null,
+      pChain2: null,
+      pChain3: null,
+      pNoSafeColumnNext: null,
+      horizonCards: null,
+      method: "recomputed after the correction; the chain estimates described the engine's move and do not apply",
+    },
+  };
 }
 
 /** A standalone Hold has no engine decision – record the action source and nothing else. */

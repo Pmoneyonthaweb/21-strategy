@@ -345,3 +345,227 @@ describe('the recording never sees what the engine may not see', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// Fixes for the issues an adversarial review of this feature found. Each test
+// below fails against the code as it was before that review.
+// ---------------------------------------------------------------------------
+
+/** Apply cards straight through the engine (no store, no recommender) and feed them to a recorder. */
+function playInto(recorder: HistoryRecorder, cards: readonly Rank[], column = 0): GameState {
+  let state = createInitialState(GAME_RULES);
+  for (const [i, card] of cards.entries()) {
+    const res = applyCard(state, card, { type: 'PLAY', column }, { recommendedMove: null, reason: 'test', decisionTimeMs: 1, timestamp: 1_700_000_000_000 + i }, GAME_RULES);
+    if (!res.ok) throw new Error(res.error.message);
+    state = res.state;
+    recorder.noteCard(state, null, card);
+  }
+  return state;
+}
+
+describe('a reload must not overwrite what was already stored', () => {
+  it('adopt() waits for the stored record before saving, so decisions, journal and corrections survive', async () => {
+    const stored = normaliseReplay({
+      schemaVersion: 1,
+      gameId: 'restored-1',
+      revision: 7,
+      moves: [],
+      decisions: [],
+      journal: [{ id: 1, at: 1, type: 'GAME_START', moveIndex: null, card: null, move: null, supersedes: null, note: null }],
+      summary: { corrections: 2, finalScore: 0 },
+    })!;
+    const db = createMemoryReplayDb([stored]);
+    const storage = new MemoryStorage({ 'twentyone.recording.v1': JSON.stringify({ id: 'restored-1', startedAt: 1_700_000_000_000, source: 'real' }) });
+    const recorder = new HistoryRecorder({ openDb: () => Promise.resolve(db), storage, schedule: (run) => run() });
+    // the reloaded session has one move and NO decisions - the stored record is the one with the history
+    let state = createInitialState(GAME_RULES);
+    const res = applyCard(state, '9', { type: 'PLAY', column: 0 }, { recommendedMove: null, reason: 'restored', decisionTimeMs: 1, timestamp: 1_700_000_000_000 }, GAME_RULES);
+    if (!res.ok) throw new Error(res.error.message);
+    state = res.state;
+
+    recorder.adopt(state, 'unknown');
+    await settle(60);
+
+    const after = (await db.list())[0]!;
+    expect(after.gameId).toBe('restored-1');
+    expect(after.revision).toBeGreaterThanOrEqual(7);
+    expect(after.summary.corrections).toBe(2);
+    expect(after.journal.some((e) => e.type === 'GAME_START')).toBe(true);
+    expect(after.journal.some((e) => e.type === 'RESTORED')).toBe(true);
+  });
+
+  it('a tab that is behind never overwrites a record another tab has taken further', async () => {
+    const db = createMemoryReplayDb();
+    const recorder = new HistoryRecorder({ openDb: () => Promise.resolve(db), storage: null, schedule: (run) => run(), newId: () => 'shared-1' });
+    playInto(recorder, ['9', '5']);
+    await settle(40);
+
+    // another tab of the same app, further along in the same game
+    const mine = (await db.get('shared-1'))!;
+    await db.put({ ...mine, revision: 99 });
+
+    playInto(recorder, ['7']);
+    await settle(40);
+
+    const stored = (await db.get('shared-1'))!;
+    expect(stored.revision).toBe(99);
+    expect(recorder.getStatus().phase).toBe('failed');
+    expect(recorder.getStatus().message).toMatch(/another tab/i);
+  });
+});
+
+describe('a failed save is kept, never silently replayed over good data', () => {
+  it('does not write a stale record back once another game has started, and keeps saying it failed', async () => {
+    let failNext = false;
+    const inner = createMemoryReplayDb();
+    const db: ReplayDb = {
+      kind: 'memory',
+      list: () => inner.list(),
+      get: (id) => inner.get(id),
+      put: async (record) => {
+        if (failNext) throw new Error('QuotaExceededError');
+        await inner.put(record);
+      },
+      delete: (id) => inner.delete(id),
+      close: () => inner.close(),
+    };
+    let n = 0;
+    const recorder = new HistoryRecorder({ openDb: () => Promise.resolve(db), storage: null, schedule: (run) => run(), newId: () => `g${++n}` });
+    const good = playInto(recorder, ['9', '5', '7']);
+    await settle(40);
+    const savedRevision = (await inner.get('g1'))!.revision;
+    expect(good.cardsProcessed).toBe(3);
+
+    // the next write fails
+    failNext = true;
+    playInto(recorder, ['8']);
+    await settle(40);
+    expect(recorder.getStatus().phase).toBe('failed');
+
+    // a new game starts; the failure is still reported and the failed record is still downloadable
+    failNext = false;
+    recorder.startNewGame(good, 'real');
+    expect(recorder.getStatus().phase).toBe('failed');
+    expect(recorder.getStatus().message).toMatch(/not saved/i);
+    expect(recorder.buildCurrent()).not.toBeNull();
+
+    // an app switch (visibilitychange -> saveNow) must NOT roll the stored record back to the stale copy
+    recorder.saveNow();
+    await settle(40);
+    const stored = (await inner.get('g1'))!;
+    expect(stored.revision).toBeGreaterThanOrEqual(savedRevision);
+    expect(stored.moves.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('deleting a game clears its failed copy, so it cannot come back', async () => {
+    const inner = createMemoryReplayDb();
+    let failNext = false;
+    const db: ReplayDb = {
+      kind: 'memory',
+      list: () => inner.list(),
+      get: (id) => inner.get(id),
+      put: async (r) => {
+        if (failNext) throw new Error('QuotaExceededError');
+        await inner.put(r);
+      },
+      delete: (id) => inner.delete(id),
+      close: () => inner.close(),
+    };
+    const recorder = new HistoryRecorder({ openDb: () => Promise.resolve(db), storage: null, schedule: (run) => run(), newId: () => 'g-del' });
+    const game = playInto(recorder, ['9', '5']);
+    await settle(30);
+    failNext = true;
+    playInto(recorder, ['7']);
+    await settle(30);
+    recorder.startNewGame(game, 'real');
+    failNext = false;
+
+    await recorder.remove('g-del');
+    recorder.retry();
+    await settle(40);
+    expect(await inner.get('g-del')).toBeNull();
+    expect(await inner.list()).toHaveLength(0);
+  });
+
+  it('refuses to delete the game that is on screen, instead of deleting it and bringing it back', async () => {
+    const db = createMemoryReplayDb();
+    const recorder = new HistoryRecorder({ openDb: () => Promise.resolve(db), storage: null, schedule: (run) => run(), newId: () => 'g-live' });
+    playInto(recorder, ['9']);
+    await settle(30);
+    await expect(recorder.remove('g-live')).rejects.toThrow(/on screen/i);
+    expect(await db.get('g-live')).not.toBeNull();
+  });
+});
+
+describe('what the status and the record say is what happened', () => {
+  it('a queued change reads "saving", never still "saved" from the card before it', async () => {
+    const db = createMemoryReplayDb();
+    let queued: (() => void) | null = null;
+    const recorder = new HistoryRecorder({ openDb: () => Promise.resolve(db), storage: null, schedule: (fn) => { queued = fn; }, newId: () => 'g-pend' });
+    playInto(recorder, ['9']);
+    const first = queued as (() => void) | null;
+    first?.();
+    await settle(30);
+    expect(recorder.getStatus().phase).toBe('saved');
+
+    playInto(recorder, ['5']); // queued, idle callback not run yet
+    expect(recorder.getStatus().phase).toBe('pending');
+  });
+
+  it('leaving practice mode does not relabel the practice game as a real one', async () => {
+    const storage = new MemoryStorage();
+    const { gameStore } = await bootStore(storage, new IDBFactory());
+    gameStore.startPractice('tap');
+    gameStore.enterPracticeCard();
+    gameStore.enterPracticeCard();
+    gameStore.stopPractice();
+    gameStore.enterCard('T');
+    await settle();
+    const [record] = await gameStore.history.list();
+    expect(record!.source).toBe('practice');
+  });
+
+  it('engine errors are counted per game, not for the whole session', async () => {
+    const db = createMemoryReplayDb();
+    let n = 0;
+    const recorder = new HistoryRecorder({ openDb: () => Promise.resolve(db), storage: null, schedule: (run) => run(), newId: () => `e${++n}` });
+    recorder.noteEngineError();
+    const first = playInto(recorder, ['9']);
+    await settle(30);
+    expect((await db.get('e1'))!.summary.engineErrors).toBe(1);
+
+    recorder.startNewGame(first, 'real');
+    playInto(recorder, ['5']);
+    await settle(30);
+    expect((await db.get('e2'))!.summary.engineErrors).toBe(0);
+  });
+
+  it('after a correction the risk block describes the move that was actually played', async () => {
+    const storage = new MemoryStorage();
+    const { gameStore } = await bootStore(storage, new IDBFactory());
+    gameStore.enterCard('9');
+    const recommended = gameStore.getSnapshot().session.game.actionHistory[0]!.actualMove;
+    const target = recommended.type === 'PLAY' ? (recommended.column + 1) % GAME_RULES.columnCount : 0;
+    gameStore.tapColumn(target);
+    await settle();
+    const decision = (await gameStore.history.list())[0]!.decisions[0]!;
+    expect(decision.actionSource).toBe('player-corrected');
+    expect(decision.risk).not.toBeNull();
+    // the chain estimates belonged to the engine's move and are dropped; the perfect-run estimate is restated
+    expect(decision.risk!.pScoreNext).toBeNull();
+    expect(decision.risk!.method).toMatch(/recomputed after the correction/i);
+    expect(typeof decision.risk!.perfectProbability).toBe('number');
+  });
+
+  it('undoing a game back to an empty board removes its record instead of orphaning it', async () => {
+    const storage = new MemoryStorage();
+    const { gameStore } = await bootStore(storage, new IDBFactory());
+    gameStore.enterCard('9');
+    await settle();
+    expect(await gameStore.history.list()).toHaveLength(1);
+    gameStore.undo();
+    await settle();
+    expect(await gameStore.history.list()).toHaveLength(0);
+    expect(gameStore.history.activeId()).toBeNull();
+  });
+});

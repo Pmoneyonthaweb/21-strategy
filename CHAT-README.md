@@ -391,36 +391,32 @@ risk-aware tie-break repeated phase 6's trade almost exactly: fewer busts (0.31 
 runs (+7 pp) for about 61 points per game. Criteria were written down before the runs
 (`sim-results/replay-phase7/ACCEPTANCE.md`), the numbers are in `REPORT.md` beside it.
 
-### Open review findings for the phase-7 history work — NOT yet fixed (pick these up next)
+### The review findings from that hand-off are now FIXED (2026-09-24)
 
-An adversarial review of the new code was running when the work was paused for the hand-off. These were
-reported and are worth fixing before the feature is considered finished. They are listed worst first;
-the first two are the ones that can actually lose data.
+The adversarial review that was running when the work paused reported nine issues. One was refuted on
+inspection; the rest are fixed, each with a regression test in `src/tests/replayHistory.test.ts` that
+fails against the previous code.
 
-1. **`adopt()` races `hydrateFromDb()`** (src/replay/historyService.ts, around the `adopt` / `hydrateFromDb`
-   pair). After a refresh, the idle save can run BEFORE the stored record has been read back, writing a
-   record whose `decisions`, `journal` and `corrections` are empty over the good one – while the UI says
-   "Saved to History". Fix: do not `save()` in `adopt()`; save only once hydration has settled.
-2. **Two tabs on one profile share the active game id** (the `twentyone.recording.v1` key). The stale tab's
-   `visibilitychange` flush can overwrite the newer record with fewer moves. Cheap guard: before a write,
-   read the stored record and refuse to replace one that is AHEAD of ours (more moves / higher revision).
-3. **`stopPractice()` relabels the game in progress as `source: 'real'`** (src/hooks/gameStore.ts), so a
-   practice hand can land in the real-game averages. Fix: `setSource` should only take effect when no game
-   is being recorded (`id === null`); a game that started as practice stays practice.
-4. **Corrupt stored rows are skipped by `replayDb.list()` before the export sees them**, so
-   `manifest.omitted` and the "Left out of the archive" card can never fire, although both promise the
-   opposite. Fix: wire `OpenOptions.onCorrupt` through the recorder, surface the count in History, and pass
-   the omissions into `buildExportBundle`.
-5. **After a correction the recorded `risk` block still describes the ENGINE's move**, though the schema
-   documents it as "after the applied move" (src/replay/recorder.ts, `withCorrection`). Fix: recompute the
-   perfect-run probability for the corrected state and null the chain fields (they described the other move).
-6. **`engineErrors` is never reset between games**, so later records inherit an earlier game's count
-   (`resetForNewGame`). One-line fix.
-7. **Undoing a game back to an empty board leaves an orphan IN_PROGRESS record** that NEW GAME never closes
-   out (`buildCurrent` falls back to `lastBuilt`). Fix: when the active game becomes empty, delete its
-   record and clear the active id – nothing was played.
-8. Also unfixed by design, worth a decision: the app keeps the manually typed real scores (Results screen)
-   and the engine-calculated history separate. There is no per-game "what the real table said" field yet.
+| What was wrong | What happens now |
+|---|---|
+| A failed save could be written back later over a GOOD record – rolling a 2-move ABANDONED record back to a stale 1-move one, or resurrecting a deleted game | Only the game being recorded right now is ever written (`buildActive`); the failed copy is kept for download and retry only |
+| After a refresh, the idle save could beat the database read and wipe the stored decisions, journal and correction count – while the UI said "Saved to History" | `adopt()` saves only after hydration has settled |
+| Two tabs on one profile: the tab that was behind could overwrite the newer record and delete moves | Before writing, a record that is AHEAD of ours is never replaced; the status says the game is open in another tab |
+| Leaving practice mode relabelled the practice game in progress as a real one, so practice hands entered the real averages | `setSource` only decides the NEXT game; a game keeps the source it started with |
+| Deleting a game while its write was in flight brought it back | Deleted ids are remembered and re-checked after every await, and the game on screen cannot be deleted at all (the row says so) |
+| A write's result was attributed to whichever game was active when it finished | The result is attributed to the game that was written, re-checked after the transaction |
+| The game-over sheet could still read "Saved to History" while the last card was only queued | A queued change publishes "saving" immediately |
+| `engineErrors` was never reset, so later records inherited earlier games' count | Reset with the rest of the per-game state |
+| Undoing back to an empty board left an orphan IN_PROGRESS record | The record is removed – nothing was played |
+| A finished game was labelled "in progress" beside "finished · out of lives" | It reads "on screen" |
+
+REFUTED and deliberately not "fixed": corrupt stored rows never reaching the export's omitted list. The
+app has exactly one writer and it cannot produce a row that `normaliseReplay` rejects, so the omission
+machinery has nothing to report; unreadable rows are now logged to the console for the day that changes.
+
+Checks after the fixes: 394 tests + 1 expected fail across 26 files, typecheck and build clean, and the
+flows were driven again in the browser (NEW GAME archives the outgoing game, undo-to-empty removes the
+record and clears the active marker, the live row cannot be deleted).
 
 ## What is still open
 
