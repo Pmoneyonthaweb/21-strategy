@@ -148,6 +148,19 @@ nothing is uploaded anywhere. **"Saved to History" appears only once the write t
 if storage is blocked or full, the app says so, keeps the replay in memory, and offers Retry and Download
 instead of pretending. Simulation Lab and benchmark runs never enter this history.
 
+How it behaves at the edges:
+* **Reload mid-game:** the saved copy is read back and merged before anything is written, so a refresh never
+  replaces the recorded decisions with blanks, and cards you enter while it is still loading are kept.
+* **Two tabs on the same game:** every save is a compare-and-set against the version this tab last saw. A tab
+  that fell behind is told "Not saved: a newer copy of this game is already saved…" (its copy stays
+  downloadable); it never rolls the newer record back.
+* **Practice stays practice:** a game keeps the label it started with, even if you stop practice halfway.
+* **Undo to an empty board:** nothing was played, so the record is removed instead of lingering as "in progress".
+* **Unreadable saved rows** (damaged, or written by a newer version) are never deleted or overwritten. History
+  shows how many there are, and Download all names each one in `manifest.json` → `omitted`.
+* **A correction** records the recommendation as the engine gave it, but the risk estimate of the board you
+  actually made.
+
 Under the hood: `src/replay/schema.ts` (the one versioned contract), `recorder.ts` (pure record building),
 `historyService.ts` (one record per game, off the input path), `replayDb.ts` (IndexedDB; a write resolves on
 transaction completion, not request success), `exportBundle.ts` + `zip.ts` (a dependency-free ZIP writer).

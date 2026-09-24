@@ -41,6 +41,12 @@ export interface BundleOptions {
   readonly at?: number;
   readonly appVersion?: string | null;
   readonly compress?: boolean;
+  /**
+   * Rows the CALLER already knows could not be read (for example database rows that no longer parse, which a
+   * store's list() skips). They are reported exactly like rows rejected here: in `omitted`, `manifest.omitted`
+   * and the README count – never silently left out.
+   */
+  readonly omitted?: readonly BundleOmission[];
 }
 
 // ---------------------------------------------------------------------------
@@ -293,7 +299,7 @@ export async function buildExportBundle(records: readonly unknown[], options: Bu
   const createdAt = isoOrNull(at) ?? new Date(0).toISOString();
 
   const included: IncludedGame[] = [];
-  const omitted: BundleOmission[] = [];
+  const omitted: BundleOmission[] = (options.omitted ?? []).map((o) => ({ gameId: o.gameId, reason: o.reason }));
   const used = new Set<string>();
 
   for (const raw of records) {
