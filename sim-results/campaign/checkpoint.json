@@ -1,0 +1,1240 @@
+{
+  "version": 1,
+  "createdAt": "2026-09-24T14:20:56.664Z",
+  "clockStartMs": 1790259656664,
+  "config": {
+    "minMean": 8750,
+    "stretchMean": 9500,
+    "zeroBustTarget": 0.95,
+    "latencyP95MaxMs": 1000,
+    "baselineGames": 1000,
+    "devGamesPerRound": 1000,
+    "validationGames": 1000,
+    "finalGames": 1000,
+    "maxRounds": 10,
+    "plateauRounds": 3,
+    "budgetHours": 6,
+    "finalReserveMinutes": 45,
+    "threads": 7,
+    "bootstrapResamples": 10000,
+    "bootstrapSeed": 20260924,
+    "baselineEngine": "p4",
+    "seeds": {
+      "baseline": 924000000,
+      "validation": 925000000,
+      "devBase": 926000000,
+      "final": 940000000
+    }
+  },
+  "provenance": {
+    "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+    "workingTreeDiff": "febf5d55aaf09509a73f26ea9c9c4fdd3b4cb02d9c32e26c5cd09b61991792ad",
+    "rulesVersion": "r130489e2",
+    "node": "v26.9.0",
+    "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+    "at": "2026-09-24T14:20:56.695Z"
+  },
+  "baseline": {
+    "engine": "p4",
+    "spec": {
+      "label": "p4 · p4s + exact endgame (live budget + idle pondering)",
+      "model": "streak-full-v2",
+      "search": {
+        "depthSchedule": [
+          [
+            10,
+            99
+          ],
+          [
+            16,
+            5
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            52,
+            3
+          ]
+        ],
+        "endgameExactMaxCards": 10,
+        "innerHolds": "FORCED_ONLY",
+        "ttSizeLog2": 17,
+        "rootPruneKeep": 4,
+        "rootPruneMargin": 300,
+        "nodeBudget": 8000,
+        "scoringExtensions": 2,
+        "innerHoldsMaxPly": 1,
+        "tacticalBudgetFactor": 1.75,
+        "relativeValues": true,
+        "pruneDominatedStays": true,
+        "confidence": {
+          "easyGap": 300,
+          "closeGap": 100,
+          "closeBoost": 2
+        },
+        "endgame": {
+          "maxCards": 10,
+          "maxExpanded": 40000,
+          "ponderExpanded": 2000000
+        }
+      }
+    },
+    "rulesVersion": "r130489e2"
+  },
+  "batches": {
+    "baseline": {
+      "name": "baseline",
+      "file": "sim-results/campaign/decks/baseline.json",
+      "masterSeed": 924000000,
+      "count": 1000,
+      "setHash": "69844bb48e11516be5e29c413cb7c15f4352679af3e561bbdc9e34db2f46021e"
+    },
+    "validation": {
+      "name": "validation",
+      "file": "sim-results/campaign/decks/validation.json",
+      "masterSeed": 925000000,
+      "count": 1000,
+      "setHash": "f0b50476278175dec3587d64036928162242c4a5810770a8743154da407410fe"
+    },
+    "pilot-50": {
+      "name": "pilot-50",
+      "file": "sim-results/campaign/decks/pilot-50.json",
+      "masterSeed": 923000000,
+      "count": 50,
+      "setHash": "f555bedf030b5e40d3d9bfa2922722288530df783bb80d190630781586c78750"
+    },
+    "dev-r1": {
+      "name": "dev-r1",
+      "file": "sim-results/campaign/decks/dev-r1.json",
+      "masterSeed": 927000000,
+      "count": 1000,
+      "setHash": "25cc614f31fd557241ed232b7ddf77d2102313dca52ae2a9c03735321df18a18"
+    },
+    "dev-r2": {
+      "name": "dev-r2",
+      "file": "sim-results/campaign/decks/dev-r2.json",
+      "masterSeed": 928000000,
+      "count": 1000,
+      "setHash": "9393023bcb53d69bc4a1d7dd41fdcceca822c9d05c12f4614b5de55c09c8731c"
+    },
+    "dev-r3": {
+      "name": "dev-r3",
+      "file": "sim-results/campaign/decks/dev-r3.json",
+      "masterSeed": 929000000,
+      "count": 1000,
+      "setHash": "d3896fd45197eb995c67786ed1cc22ad78878fdbd36910fedd12d522da5a1fea"
+    },
+    "final": {
+      "name": "final",
+      "file": "sim-results/campaign/decks/final.json",
+      "masterSeed": 940000000,
+      "count": 1000,
+      "setHash": "b0d5be66d40b6bb72ae70590abac0d0cc502d546cb6ebf1c5024267bc38e2b35"
+    }
+  },
+  "runs": {
+    "p4@pilot-50": {
+      "engine": "p4",
+      "batch": "pilot-50",
+      "file": "sim-results/campaign/runs/p4__pilot-50.json",
+      "seconds": 20.164354833,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "febf5d55aaf09509a73f26ea9c9c4fdd3b4cb02d9c32e26c5cd09b61991792ad",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:21:24.727Z"
+      }
+    },
+    "p4safe@pilot-50": {
+      "engine": "p4safe",
+      "batch": "pilot-50",
+      "file": "sim-results/campaign/runs/p4safe__pilot-50.json",
+      "seconds": 19.591388208,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "febf5d55aaf09509a73f26ea9c9c4fdd3b4cb02d9c32e26c5cd09b61991792ad",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:21:44.403Z"
+      }
+    },
+    "p4safe@nodes=32000@pilot-50": {
+      "engine": "p4safe@nodes=32000",
+      "batch": "pilot-50",
+      "file": "sim-results/campaign/runs/p4safe_nodes=32000__pilot-50.json",
+      "seconds": 40.175215707999996,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "febf5d55aaf09509a73f26ea9c9c4fdd3b4cb02d9c32e26c5cd09b61991792ad",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:22:24.640Z"
+      }
+    },
+    "p4@baseline": {
+      "engine": "p4",
+      "batch": "baseline",
+      "file": "sim-results/campaign/runs/p4__baseline.json",
+      "seconds": 363.52976254199996,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "febf5d55aaf09509a73f26ea9c9c4fdd3b4cb02d9c32e26c5cd09b61991792ad",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:29:11.414Z"
+      }
+    },
+    "p4@validation": {
+      "engine": "p4",
+      "batch": "validation",
+      "file": "sim-results/campaign/runs/p4__validation.json",
+      "seconds": 284.34335545799996,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "febf5d55aaf09509a73f26ea9c9c4fdd3b4cb02d9c32e26c5cd09b61991792ad",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:33:55.830Z"
+      },
+      "specHash": "c8f7c33135cc8affec1dd383231f84d7ff58a4ed45ea125193b698d23713b929"
+    },
+    "p4@dev-r1": {
+      "engine": "p4",
+      "batch": "dev-r1",
+      "file": "sim-results/campaign/runs/p4__dev-r1.json",
+      "seconds": 277.564130209,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "441485acbe87e886840a36854aff1b33bbb35119884bde1304270265b8b3e9aa",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:41:00.930Z"
+      }
+    },
+    "safeall@dev-r1": {
+      "engine": "safeall",
+      "batch": "dev-r1",
+      "file": "sim-results/campaign/runs/safeall__dev-r1.json",
+      "seconds": 150.36798387500002,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "441485acbe87e886840a36854aff1b33bbb35119884bde1304270265b8b3e9aa",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:43:31.354Z"
+      }
+    },
+    "safeall@validation": {
+      "engine": "safeall",
+      "batch": "validation",
+      "file": "sim-results/campaign/runs/safeall__validation.json",
+      "seconds": 153.66804070900002,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "2dbf84b6b28cc91dedb454ba8e3171c85486dad8f3e1449cfcef37f3b47f891f",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:46:05.077Z"
+      }
+    },
+    "p4safe@dev-r1": {
+      "engine": "p4safe",
+      "batch": "dev-r1",
+      "file": "sim-results/campaign/runs/p4safe__dev-r1.json",
+      "seconds": 274.73196624999997,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "279abfe22e8ef3b3aae228965fb28ed5f19c472e4207d522f92eba4c4f49b8fa",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:50:44.305Z"
+      }
+    },
+    "p4safe@validation": {
+      "engine": "p4safe",
+      "batch": "validation",
+      "file": "sim-results/campaign/runs/p4safe__validation.json",
+      "seconds": 275.26792141699997,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "422eba103e49503644a1d1c2ae7930ff79a7a877810f5b6a318d105b80e165d7",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T14:55:20.824Z"
+      }
+    },
+    "p4@dev-r2": {
+      "engine": "p4",
+      "batch": "dev-r2",
+      "file": "sim-results/campaign/runs/p4__dev-r2.json",
+      "seconds": 264.118030541,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "83fbd16530ad584e117cc1ac3e23f5c7ce8d579f8cb539ea1b363f416ecacab4",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T15:02:02.236Z"
+      }
+    },
+    "safeall@nodes=32000@dev-r2": {
+      "engine": "safeall@nodes=32000",
+      "batch": "dev-r2",
+      "file": "sim-results/campaign/runs/safeall_nodes=32000__dev-r2.json",
+      "seconds": 517.146863541,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "83fbd16530ad584e117cc1ac3e23f5c7ce8d579f8cb539ea1b363f416ecacab4",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T15:10:39.476Z"
+      }
+    },
+    "safeall@nodes=32000@validation": {
+      "engine": "safeall@nodes=32000",
+      "batch": "validation",
+      "file": "sim-results/campaign/runs/safeall_nodes=32000__validation.json",
+      "seconds": 514.2505921659999,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "83fbd16530ad584e117cc1ac3e23f5c7ce8d579f8cb539ea1b363f416ecacab4",
+        "rulesVersion": "r130489e2",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T15:19:13.810Z"
+      }
+    },
+    "p4@dev-r3": {
+      "engine": "p4",
+      "batch": "dev-r3",
+      "file": "sim-results/campaign/runs/p4__dev-r3.json",
+      "seconds": 292.06926162499997,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "3a0deff6732a0520c31dd367d85760d17dd14cc142f22fe92fff63d54713ea3e",
+        "rulesVersion": "r130489e2",
+        "engineCode": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+        "toolCode": "1c49f93f0aaa7d9619ef76e49a4ca02e564ee62856f61fa332c587e2ec4bc78c",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T15:38:23.509Z"
+      },
+      "codeHash": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+      "specHash": "c8f7c33135cc8affec1dd383231f84d7ff58a4ed45ea125193b698d23713b929"
+    },
+    "safeall@nodes=32000+holdsPly=2@dev-r3": {
+      "engine": "safeall@nodes=32000+holdsPly=2",
+      "batch": "dev-r3",
+      "file": "sim-results/campaign/runs/safeall_nodes=32000_holdsPly=2__dev-r3.json",
+      "seconds": 598.79636625,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "5bceda8f22d8252d83baaa2c93a681a05c678741b74d08e8cfddc22d0428afd9",
+        "rulesVersion": "r130489e2",
+        "engineCode": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+        "toolCode": "2cb947482c3c1fa23872ecc875e9aff4321522f360ed9d3d527edc0b28573a9a",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T15:48:22.424Z"
+      },
+      "codeHash": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+      "specHash": "641354b62fb5403bbc9d92f5bb482213e3d23a473bebe0210b159c299866b36b"
+    },
+    "safeall@nodes=32000+holdsPly=2@validation": {
+      "engine": "safeall@nodes=32000+holdsPly=2",
+      "batch": "validation",
+      "file": "sim-results/campaign/runs/safeall_nodes=32000_holdsPly=2__validation.json",
+      "seconds": 4288.289164458,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "5bceda8f22d8252d83baaa2c93a681a05c678741b74d08e8cfddc22d0428afd9",
+        "rulesVersion": "r130489e2",
+        "engineCode": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+        "toolCode": "2cb947482c3c1fa23872ecc875e9aff4321522f360ed9d3d527edc0b28573a9a",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T16:59:50.872Z"
+      },
+      "codeHash": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+      "specHash": "641354b62fb5403bbc9d92f5bb482213e3d23a473bebe0210b159c299866b36b"
+    },
+    "p4@final": {
+      "engine": "p4",
+      "batch": "final",
+      "file": "sim-results/campaign/runs/p4__final.json",
+      "seconds": 443.457588541,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "5bceda8f22d8252d83baaa2c93a681a05c678741b74d08e8cfddc22d0428afd9",
+        "rulesVersion": "r130489e2",
+        "engineCode": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+        "toolCode": "fd66569a0a42d795b54c836c223184b9af67325e47ee4870351ea05ace13518a",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T17:26:40.105Z"
+      },
+      "codeHash": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+      "specHash": "c8f7c33135cc8affec1dd383231f84d7ff58a4ed45ea125193b698d23713b929"
+    },
+    "safeall@nodes=32000+holdsPly=2@final": {
+      "engine": "safeall@nodes=32000+holdsPly=2",
+      "batch": "final",
+      "file": "sim-results/campaign/runs/safeall_nodes=32000_holdsPly=2__final.json",
+      "seconds": 984.5144530419998,
+      "source": {
+        "commit": "67652c1875fbb61f367f3df65a7bc46487a0dbed",
+        "workingTreeDiff": "5bceda8f22d8252d83baaa2c93a681a05c678741b74d08e8cfddc22d0428afd9",
+        "rulesVersion": "r130489e2",
+        "engineCode": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+        "toolCode": "fd66569a0a42d795b54c836c223184b9af67325e47ee4870351ea05ace13518a",
+        "node": "v26.9.0",
+        "machine": "Apple M1 · 8 cores · 8 GB · darwin",
+        "at": "2026-09-24T17:43:04.767Z"
+      },
+      "codeHash": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+      "specHash": "641354b62fb5403bbc9d92f5bb482213e3d23a473bebe0210b159c299866b36b"
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "candidate": "safeall",
+      "hypothesis": "The no-deliberate-bust rule is enforced only at the root; inside the look-ahead search and the exact endgame solver the engine still values positions as if it could bust on purpose later, so it steers into positions whose planned escape is then forbidden. Enforcing the rule consistently should recover part of the rule cost.",
+      "change": "SearchConfig.safetyInner: the safetyFilter rule applied at every decision node of the search tree and in the exact endgame solver (its own memo); everything else = p4safe (phase-4 search, 8,000 nodes, model streak-full-v2).",
+      "devBatch": "dev-r1",
+      "against": "p4",
+      "results": {
+        "candidate": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8762.05,
+          "meanCI": [
+            8702.475,
+            8819.775
+          ],
+          "median": 8900,
+          "p10": 7000,
+          "p90": 10300,
+          "zeroBustShare": 0.7815,
+          "zeroBustCI": [
+            0.7635,
+            0.7995
+          ],
+          "meanBusts": 0.2875,
+          "atLeastMin": 0.5685,
+          "atLeastStretch": 0.2955,
+          "avoidableBusts": 0,
+          "forcedBusts": 575,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 5.211,
+            "p95": 51.34265,
+            "p99": 67.50964000000002,
+            "max": 184.911
+          }
+        },
+        "best": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8814.9,
+          "meanCI": [
+            8759.925,
+            8868.325
+          ],
+          "median": 8900,
+          "p10": 7250,
+          "p90": 10250,
+          "zeroBustShare": 0.7595,
+          "zeroBustCI": [
+            0.741,
+            0.778
+          ],
+          "meanBusts": 0.381,
+          "atLeastMin": 0.572,
+          "atLeastStretch": 0.2915,
+          "avoidableBusts": 376,
+          "forcedBusts": 386,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 6.067,
+            "p95": 57.986599999999974,
+            "p99": 76.22653,
+            "max": 200.973
+          }
+        },
+        "baseline": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8814.9,
+          "meanCI": [
+            8759.925,
+            8868.325
+          ],
+          "median": 8900,
+          "p10": 7250,
+          "p90": 10250,
+          "zeroBustShare": 0.7595,
+          "zeroBustCI": [
+            0.741,
+            0.778
+          ],
+          "meanBusts": 0.381,
+          "atLeastMin": 0.572,
+          "atLeastStretch": 0.2915,
+          "avoidableBusts": 376,
+          "forcedBusts": 386,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 6.067,
+            "p95": 57.986599999999974,
+            "p99": 76.22653,
+            "max": 200.973
+          }
+        },
+        "vsBest": {
+          "games": 2000,
+          "meanDiff": -52.85,
+          "ci": [
+            -80.975,
+            -24.875
+          ],
+          "wins": 235,
+          "ties": 1457,
+          "losses": 308
+        },
+        "vsBaseline": {
+          "games": 2000,
+          "meanDiff": -52.85,
+          "ci": [
+            -81.8,
+            -24.875
+          ],
+          "wins": 235,
+          "ties": 1457,
+          "losses": 308
+        },
+        "perBatch": {
+          "dev-r1": {
+            "candidate": {
+              "games": 1000,
+              "failed": 0,
+              "mean": 8784.9,
+              "meanCI": [
+                8702.75,
+                8861.35
+              ],
+              "median": 8900,
+              "p10": 7050,
+              "p90": 10255.000000000002,
+              "zeroBustShare": 0.79,
+              "zeroBustCI": [
+                0.765,
+                0.815
+              ],
+              "meanBusts": 0.272,
+              "atLeastMin": 0.587,
+              "atLeastStretch": 0.302,
+              "avoidableBusts": 0,
+              "forcedBusts": 272,
+              "fallbacks": 0,
+              "latency": {
+                "p50": 5.2725,
+                "p95": 51.22825,
+                "p99": 67.41620000000002,
+                "max": 184.911
+              }
+            },
+            "vsBest": {
+              "games": 1000,
+              "meanDiff": -79.5,
+              "ci": [
+                -118.55,
+                -42.85
+              ],
+              "wins": 99,
+              "ties": 740,
+              "losses": 161
+            },
+            "vsBaseline": {
+              "games": 1000,
+              "meanDiff": -79.5,
+              "ci": [
+                -117.45,
+                -43.45
+              ],
+              "wins": 99,
+              "ties": 740,
+              "losses": 161
+            }
+          },
+          "validation": {
+            "candidate": {
+              "games": 1000,
+              "failed": 0,
+              "mean": 8739.2,
+              "meanCI": [
+                8654.75,
+                8823.7
+              ],
+              "median": 8850,
+              "p10": 7000,
+              "p90": 10300,
+              "zeroBustShare": 0.773,
+              "zeroBustCI": [
+                0.747,
+                0.798
+              ],
+              "meanBusts": 0.303,
+              "atLeastMin": 0.55,
+              "atLeastStretch": 0.289,
+              "avoidableBusts": 0,
+              "forcedBusts": 303,
+              "fallbacks": 0,
+              "latency": {
+                "p50": 5.143,
+                "p95": 51.479849999999985,
+                "p99": 67.62033000000002,
+                "max": 169.602
+              }
+            },
+            "vsBest": {
+              "games": 1000,
+              "meanDiff": -26.2,
+              "ci": [
+                -68.5,
+                14.4
+              ],
+              "wins": 136,
+              "ties": 717,
+              "losses": 147
+            },
+            "vsBaseline": {
+              "games": 1000,
+              "meanDiff": -26.2,
+              "ci": [
+                -67.85,
+                15.85
+              ],
+              "wins": 136,
+              "ties": 717,
+              "losses": 147
+            }
+          }
+        }
+      },
+      "promoted": false,
+      "reasons": [
+        "average vs current best not supported: -52.9 (95 % CI -81.0 … -24.9)",
+        "P10 7,000 below baseline 7,250"
+      ],
+      "finishedAt": "2026-09-24T14:46:08.909Z"
+    },
+    {
+      "round": 2,
+      "candidate": "safeall@nodes=32000",
+      "hypothesis": "The no-bust engine loses points where the only non-busting options need a longer plan (when to spend a STAY, which lane to fill). Its search stops at 8,000 nodes, far inside the latency limit (p95 51 ms of 1,000 ms); four times the nodes should find better safe plans.",
+      "change": "SearchConfig.nodeBudget 8,000 -> 32,000; everything else = safeall (round-1 candidate: no-avoidable-bust rule at the root, inside the search tree and in the exact endgame)",
+      "devBatch": "dev-r2",
+      "against": "p4",
+      "results": {
+        "candidate": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8784.525,
+          "meanCI": [
+            8723.95,
+            8843.925
+          ],
+          "median": 8900,
+          "p10": 7100,
+          "p90": 10300,
+          "zeroBustShare": 0.768,
+          "zeroBustCI": [
+            0.749,
+            0.7865
+          ],
+          "meanBusts": 0.3085,
+          "atLeastMin": 0.5725,
+          "atLeastStretch": 0.3025,
+          "avoidableBusts": 0,
+          "forcedBusts": 617,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 20.2225,
+            "p95": 315.52004999999986,
+            "p99": 397.2184800000001,
+            "max": 1362.65
+          }
+        },
+        "best": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8761.425,
+          "meanCI": [
+            8703.05,
+            8818.525
+          ],
+          "median": 8850,
+          "p10": 7150,
+          "p90": 10250,
+          "zeroBustShare": 0.7305,
+          "zeroBustCI": [
+            0.7105,
+            0.75
+          ],
+          "meanBusts": 0.435,
+          "atLeastMin": 0.5525,
+          "atLeastStretch": 0.279,
+          "avoidableBusts": 407,
+          "forcedBusts": 463,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 5.9725,
+            "p95": 56.457,
+            "p99": 73.65909999999995,
+            "max": 200.973
+          }
+        },
+        "baseline": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8761.425,
+          "meanCI": [
+            8703.05,
+            8818.525
+          ],
+          "median": 8850,
+          "p10": 7150,
+          "p90": 10250,
+          "zeroBustShare": 0.7305,
+          "zeroBustCI": [
+            0.7105,
+            0.75
+          ],
+          "meanBusts": 0.435,
+          "atLeastMin": 0.5525,
+          "atLeastStretch": 0.279,
+          "avoidableBusts": 407,
+          "forcedBusts": 463,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 5.9725,
+            "p95": 56.457,
+            "p99": 73.65909999999995,
+            "max": 200.973
+          }
+        },
+        "vsBest": {
+          "games": 2000,
+          "meanDiff": 23.1,
+          "ci": [
+            -21.525,
+            68.4
+          ],
+          "wins": 667,
+          "ties": 713,
+          "losses": 620
+        },
+        "vsBaseline": {
+          "games": 2000,
+          "meanDiff": 23.1,
+          "ci": [
+            -21.7,
+            67.675
+          ],
+          "wins": 667,
+          "ties": 713,
+          "losses": 620
+        },
+        "perBatch": {
+          "dev-r2": {
+            "candidate": {
+              "games": 1000,
+              "failed": 0,
+              "mean": 8829.9,
+              "meanCI": [
+                8747.5,
+                8912.5
+              ],
+              "median": 8900,
+              "p10": 7100,
+              "p90": 10305.000000000002,
+              "zeroBustShare": 0.771,
+              "zeroBustCI": [
+                0.745,
+                0.797
+              ],
+              "meanBusts": 0.3,
+              "atLeastMin": 0.579,
+              "atLeastStretch": 0.311,
+              "avoidableBusts": 0,
+              "forcedBusts": 300,
+              "fallbacks": 0,
+              "latency": {
+                "p50": 19.990000000000002,
+                "p95": 311.6152499999997,
+                "p99": 394.06030999999973,
+                "max": 1362.65
+              }
+            },
+            "vsBest": {
+              "games": 1000,
+              "meanDiff": 72.45,
+              "ci": [
+                12.8,
+                133.1
+              ],
+              "wins": 345,
+              "ties": 347,
+              "losses": 308
+            },
+            "vsBaseline": {
+              "games": 1000,
+              "meanDiff": 72.45,
+              "ci": [
+                13.15,
+                132.15
+              ],
+              "wins": 345,
+              "ties": 347,
+              "losses": 308
+            }
+          },
+          "validation": {
+            "candidate": {
+              "games": 1000,
+              "failed": 0,
+              "mean": 8739.15,
+              "meanCI": [
+                8651.05,
+                8825.75
+              ],
+              "median": 8900,
+              "p10": 7100,
+              "p90": 10200,
+              "zeroBustShare": 0.765,
+              "zeroBustCI": [
+                0.738,
+                0.791
+              ],
+              "meanBusts": 0.317,
+              "atLeastMin": 0.566,
+              "atLeastStretch": 0.294,
+              "avoidableBusts": 0,
+              "forcedBusts": 317,
+              "fallbacks": 0,
+              "latency": {
+                "p50": 20.3885,
+                "p95": 318.82725,
+                "p99": 399.75895000000014,
+                "max": 600.484
+              }
+            },
+            "vsBest": {
+              "games": 1000,
+              "meanDiff": -26.25,
+              "ci": [
+                -93.3,
+                39.3
+              ],
+              "wins": 322,
+              "ties": 366,
+              "losses": 312
+            },
+            "vsBaseline": {
+              "games": 1000,
+              "meanDiff": -26.25,
+              "ci": [
+                -92.45,
+                41.2
+              ],
+              "wins": 322,
+              "ties": 366,
+              "losses": 312
+            }
+          }
+        }
+      },
+      "promoted": false,
+      "reasons": [
+        "average vs current best not supported: +23.1 (95 % CI -21.5 … +68.4)",
+        "P10 7,100 below baseline 7,150"
+      ],
+      "finishedAt": "2026-09-24T15:19:17.839Z"
+    },
+    {
+      "round": 3,
+      "candidate": "safeall@nodes=32000+holdsPly=2",
+      "hypothesis": "In the no-bust engine s weakest games both STAYs are gone before the first forced bust (weakest 10 %: 2.00 STAYs used, only forced busts, first bust around card 35). The search considers every STAY only at the first reply (innerHoldsMaxPly 1); deeper in the tree it assumes a STAY is used only when forced, so it undervalues keeping a STAY for later. Searching every STAY at the second reply ply as well should improve STAY timing and cut forced busts.",
+      "change": "SearchConfig.innerHoldsMaxPly 1 -> 2; everything else = the round-2 candidate safeall@nodes=32000",
+      "devBatch": "dev-r3",
+      "against": "p4",
+      "results": {
+        "candidate": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8817.55,
+          "meanCI": [
+            8758.225,
+            8875.65
+          ],
+          "median": 8925,
+          "p10": 7200,
+          "p90": 10300,
+          "zeroBustShare": 0.78,
+          "zeroBustCI": [
+            0.7615,
+            0.798
+          ],
+          "meanBusts": 0.284,
+          "atLeastMin": 0.5815,
+          "atLeastStretch": 0.3125,
+          "avoidableBusts": 0,
+          "forcedBusts": 568,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 21.1285,
+            "p95": 358.56884999999994,
+            "p99": 451.8712000000001,
+            "max": 1016444.384
+          }
+        },
+        "best": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8809.275,
+          "meanCI": [
+            8754.225,
+            8864
+          ],
+          "median": 8900,
+          "p10": 7200,
+          "p90": 10300,
+          "zeroBustShare": 0.7395,
+          "zeroBustCI": [
+            0.72,
+            0.7585
+          ],
+          "meanBusts": 0.4135,
+          "atLeastMin": 0.5625,
+          "atLeastStretch": 0.2895,
+          "avoidableBusts": 400,
+          "forcedBusts": 427,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 6.2509999999999994,
+            "p95": 58.28974999999997,
+            "p99": 75.11583999999998,
+            "max": 231.619
+          }
+        },
+        "baseline": {
+          "games": 2000,
+          "failed": 0,
+          "mean": 8809.275,
+          "meanCI": [
+            8754.225,
+            8864
+          ],
+          "median": 8900,
+          "p10": 7200,
+          "p90": 10300,
+          "zeroBustShare": 0.7395,
+          "zeroBustCI": [
+            0.72,
+            0.7585
+          ],
+          "meanBusts": 0.4135,
+          "atLeastMin": 0.5625,
+          "atLeastStretch": 0.2895,
+          "avoidableBusts": 400,
+          "forcedBusts": 427,
+          "fallbacks": 0,
+          "latency": {
+            "p50": 6.2509999999999994,
+            "p95": 58.28974999999997,
+            "p99": 75.11583999999998,
+            "max": 231.619
+          }
+        },
+        "vsBest": {
+          "games": 2000,
+          "meanDiff": 8.275,
+          "ci": [
+            -37.6,
+            53.325
+          ],
+          "wins": 694,
+          "ties": 635,
+          "losses": 671
+        },
+        "vsBaseline": {
+          "games": 2000,
+          "meanDiff": 8.275,
+          "ci": [
+            -37.525,
+            53.15
+          ],
+          "wins": 694,
+          "ties": 635,
+          "losses": 671
+        },
+        "perBatch": {
+          "dev-r3": {
+            "candidate": {
+              "games": 1000,
+              "failed": 0,
+              "mean": 8859.2,
+              "meanCI": [
+                8780.85,
+                8934.6
+              ],
+              "median": 8950,
+              "p10": 7345,
+              "p90": 10300,
+              "zeroBustShare": 0.793,
+              "zeroBustCI": [
+                0.767,
+                0.818
+              ],
+              "meanBusts": 0.264,
+              "atLeastMin": 0.585,
+              "atLeastStretch": 0.313,
+              "avoidableBusts": 0,
+              "forcedBusts": 264,
+              "fallbacks": 0,
+              "latency": {
+                "p50": 21.822,
+                "p95": 369.7167,
+                "p99": 452.60895999999997,
+                "max": 667.35
+              }
+            },
+            "vsBest": {
+              "games": 1000,
+              "meanDiff": 6.05,
+              "ci": [
+                -56.95,
+                68.6
+              ],
+              "wins": 349,
+              "ties": 323,
+              "losses": 328
+            },
+            "vsBaseline": {
+              "games": 1000,
+              "meanDiff": 6.05,
+              "ci": [
+                -56.4,
+                66.5
+              ],
+              "wins": 349,
+              "ties": 323,
+              "losses": 328
+            }
+          },
+          "validation": {
+            "candidate": {
+              "games": 1000,
+              "failed": 0,
+              "mean": 8775.9,
+              "meanCI": [
+                8689.5,
+                8860.6
+              ],
+              "median": 8900,
+              "p10": 7050,
+              "p90": 10300,
+              "zeroBustShare": 0.767,
+              "zeroBustCI": [
+                0.741,
+                0.792
+              ],
+              "meanBusts": 0.304,
+              "atLeastMin": 0.578,
+              "atLeastStretch": 0.312,
+              "avoidableBusts": 0,
+              "forcedBusts": 304,
+              "fallbacks": 0,
+              "latency": {
+                "p50": 20.456,
+                "p95": 346.7953999999999,
+                "p99": 450.57439999999957,
+                "max": 1016444.384
+              }
+            },
+            "vsBest": {
+              "games": 1000,
+              "meanDiff": 10.5,
+              "ci": [
+                -55.3,
+                77.4
+              ],
+              "wins": 345,
+              "ties": 312,
+              "losses": 343
+            },
+            "vsBaseline": {
+              "games": 1000,
+              "meanDiff": 10.5,
+              "ci": [
+                -55.9,
+                78.5
+              ],
+              "wins": 345,
+              "ties": 312,
+              "losses": 343
+            }
+          }
+        }
+      },
+      "promoted": false,
+      "reasons": [
+        "average vs current best not supported: +8.3 (95 % CI -37.6 … +53.3)"
+      ],
+      "finishedAt": "2026-09-24T16:59:54.644Z",
+      "seconds": 5179.154792333
+    }
+  ],
+  "currentBest": "p4",
+  "plateau": 3,
+  "frozen": {
+    "engine": "safeall@nodes=32000+holdsPly=2",
+    "frozenAt": "2026-09-24T17:00:34.446Z",
+    "reason": "plateau stop after round 3; no candidate promoted; frozen by the predeclared rule (strongest SAFE candidate by pooled dev+validation mean) for an informational final evaluation",
+    "promoted": false,
+    "codeHash": "0491ef97c15b28f58c1c5ba62070b1e59b71106d7368446d8558c91b9da15472",
+    "specHash": "641354b62fb5403bbc9d92f5bb482213e3d23a473bebe0210b159c299866b36b"
+  },
+  "final": {
+    "engine": "safeall@nodes=32000+holdsPly=2",
+    "baseline": "p4",
+    "batch": {
+      "name": "final",
+      "file": "sim-results/campaign/decks/final.json",
+      "masterSeed": 940000000,
+      "count": 1000,
+      "setHash": "b0d5be66d40b6bb72ae70590abac0d0cc502d546cb6ebf1c5024267bc38e2b35"
+    },
+    "candidate": {
+      "games": 1000,
+      "failed": 0,
+      "mean": 8788.45,
+      "meanCI": [
+        8706.85,
+        8866.9
+      ],
+      "median": 8900,
+      "p10": 7095,
+      "p90": 10300,
+      "zeroBustShare": 0.759,
+      "zeroBustCI": [
+        0.733,
+        0.785
+      ],
+      "meanBusts": 0.313,
+      "atLeastMin": 0.572,
+      "atLeastStretch": 0.292,
+      "avoidableBusts": 0,
+      "forcedBusts": 313,
+      "fallbacks": 0,
+      "latency": {
+        "p50": 36.95,
+        "p95": 601.5614499999998,
+        "p99": 730.87501,
+        "max": 978.164
+      }
+    },
+    "baselineSummary": {
+      "games": 1000,
+      "failed": 0,
+      "mean": 8774.7,
+      "meanCI": [
+        8697.55,
+        8849.85
+      ],
+      "median": 8900,
+      "p10": 7195,
+      "p90": 10250,
+      "zeroBustShare": 0.732,
+      "zeroBustCI": [
+        0.705,
+        0.759
+      ],
+      "meanBusts": 0.422,
+      "atLeastMin": 0.553,
+      "atLeastStretch": 0.291,
+      "avoidableBusts": 188,
+      "forcedBusts": 234,
+      "fallbacks": 0,
+      "latency": {
+        "p50": 10.771,
+        "p95": 96.405,
+        "p99": 117.85806,
+        "max": 360.28
+      }
+    },
+    "paired": {
+      "games": 1000,
+      "meanDiff": 13.75,
+      "ci": [
+        -46.85,
+        76.9
+      ],
+      "wins": 365,
+      "ties": 303,
+      "losses": 332
+    },
+    "verdict": {
+      "minimumObserved": true,
+      "minimumSupported": false,
+      "stretchObserved": false,
+      "zeroBustTarget": false,
+      "baselineImprovement": false,
+      "weakGameProtection": false,
+      "zeroBustNotBelowBaseline": true,
+      "legality": true,
+      "latency": true,
+      "noAvoidableBusts": true
+    },
+    "legality": {
+      "games": 1000,
+      "problems": []
+    },
+    "finishedAt": "2026-09-24T17:43:06.399Z",
+    "elapsedMinutes": 202.16225,
+    "withinBudget": true
+  },
+  "stopReason": "plateau: 3 consecutive rounds without an accepted improvement",
+  "notes": [
+    "baseline batch: 3 decisions (games 112, 242, 541 in worker threads 0, 1, 3) took 94.4 s each at the same wall-clock moment – a machine-wide pause (idle sleep / load), not engine work; every other decision of that run was under 0.85 s. Later runs are wrapped in caffeinate -i.",
+    "reference p4safe on dev-r1: mean 8,805, zero-bust 80.0 %, P10 7,100, vs baseline -59.5 (-83.5 … -36.9)",
+    "reference p4safe on validation: mean 8,698, zero-bust 76.3 %, P10 6,950, vs baseline -67.3 (-103.8 … -34.0)",
+    "recheck p4@validation: all 1000 games reproduced exactly under engine code 0491ef97c15b – the saved run stays valid",
+    "freeze: safeall@nodes=32000+holdsPly=2 – no candidate was promoted; strongest SAFE candidate by pooled dev+validation mean: round 1 safeall 8,762 (vs baseline -52.9) · round 2 safeall@nodes=32000 8,785 (vs baseline +23.1) · round 3 safeall@nodes=32000+holdsPly=2 8,818 (vs baseline +8.3)",
+    "leakage check p4: 16 deck pairs, 566 decisions compared, 0 difference(s)",
+    "leakage check safeall@nodes=32000+holdsPly=2: 16 deck pairs, 566 decisions compared, 0 difference(s)",
+    "INCIDENT: the Mac slept 2026-09-24 11:54:45-12:58:11 EDT (lid closed; caffeinate -i does not prevent clamshell sleep) during round 3 (candidate on validation). Scores are unaffected (node and state budgets, no time limits). One decision in that run recorded 1,016 s of latency = the sleep; p50/p95/p99 unaffected. The 63 min count against the 6-h budget.",
+    "MACHINE STATE AT THE FINAL: run on AC power with the battery at 8-25 % (it had nearly run out). The machine was about 1.65x slower than during the rounds: the baseline p4 had p95 96 ms in the final vs 56-58 ms in rounds 1-3. The final latency figures (candidate p95 602 ms) are from that slowed machine.",
+    "LEAKAGE: the first leakage check after the freeze defaulted to the current best (p4, not the frozen candidate) - fixed; re-run on the frozen candidate: 16 deck pairs (8 sharing 42-50 cards, i.e. the exact-endgame and pre-solve paths), 566 decisions compared, 0 differences.",
+    "TOOLING CHANGES DURING THE CAMPAIGN (after rounds 2 and 3, from two read-only adversarial reviews): run fingerprints (engine code + definition) with refusal of stale runs and recheck/reproduce commands; legality replay of every candidate game through the app engine (round 3 and the final; rounds 1-2 relied on verify-rules); the PLAN freeze rule implemented literally (it had defaulted to the current best); final run-once and pinned to the frozen code; abandoned rounds do not move the plateau counter; failed-game stand-ins keep moves aligned. p4@validation (reused by every round) was rechecked under the changed code: 1000/1000 games identical.",
+    "reproduce safeall@nodes=32000+holdsPly=2@final: 1000 of 1000 games identical, move lists identical in 1000 (engine code 0491ef97c15b; saved run made under 0491ef97c15b; 1,076 s)",
+    "CORRECTIONS (fact-check of the report): the baseline-run stall hit 3 decisions (94.4 s each, games 112/242/541), not 1; the round-3 lid-close sleep inflated 44 decisions (120-1,016 s, about seven sleep episodes x 5-7 threads), not 1 - p95 358.6 ms with them vs 357.9 ms without; the endgame leakage pairs share 42-49 cards (not 42-50); the frozen candidate's leakage check ran AFTER the final (and the first export) - the pre-final check was on p4 by mistake.",
+    "reproduce p4@final: 1000 of 1000 games identical (engine code 0491ef97c15b; saved run made under 0491ef97c15b; 480 s)"
+  ],
+  "inProgress": null
+}

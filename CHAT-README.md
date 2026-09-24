@@ -391,36 +391,63 @@ risk-aware tie-break repeated phase 6's trade almost exactly: fewer busts (0.31 
 runs (+7 pp) for about 61 points per game. Criteria were written down before the runs
 (`sim-results/replay-phase7/ACCEPTANCE.md`), the numbers are in `REPORT.md` beside it.
 
-### Open review findings for the phase-7 history work — NOT yet fixed (pick these up next)
+### Review findings for the phase-7 history work — FIXED (2026-09-24, not committed)
 
-An adversarial review of the new code was running when the work was paused for the hand-off. These were
-reported and are worth fixing before the feature is considered finished. They are listed worst first;
-the first two are the ones that can actually lose data.
+All seven findings above were fixed on branch `phase7-history-fixes`, each with a regression test that failed
+before its fix (`src/tests/replayFindings.test.ts`). Two further adversarial review rounds of the fixes found
+more (lost-card races around reloads, two tabs, deletion, stuck statuses); those were fixed too, and every one
+of the 12 round-3 findings has its own test, checked by reverting its fix and watching the test fail
+("mutation check": 12 of 12 fail). The test for round-3 finding #3 exposed one more bug, fixed the same day:
+NEW GAME pressed while a restored copy was still being read back archived an untouched copy as a phantom record.
 
-1. **`adopt()` races `hydrateFromDb()`** (src/replay/historyService.ts, around the `adopt` / `hydrateFromDb`
-   pair). After a refresh, the idle save can run BEFORE the stored record has been read back, writing a
-   record whose `decisions`, `journal` and `corrections` are empty over the good one – while the UI says
-   "Saved to History". Fix: do not `save()` in `adopt()`; save only once hydration has settled.
-2. **Two tabs on one profile share the active game id** (the `twentyone.recording.v1` key). The stale tab's
-   `visibilitychange` flush can overwrite the newer record with fewer moves. Cheap guard: before a write,
-   read the stored record and refuse to replace one that is AHEAD of ours (more moves / higher revision).
-3. **`stopPractice()` relabels the game in progress as `source: 'real'`** (src/hooks/gameStore.ts), so a
-   practice hand can land in the real-game averages. Fix: `setSource` should only take effect when no game
-   is being recorded (`id === null`); a game that started as practice stays practice.
-4. **Corrupt stored rows are skipped by `replayDb.list()` before the export sees them**, so
-   `manifest.omitted` and the "Left out of the archive" card can never fire, although both promise the
-   opposite. Fix: wire `OpenOptions.onCorrupt` through the recorder, surface the count in History, and pass
-   the omissions into `buildExportBundle`.
-5. **After a correction the recorded `risk` block still describes the ENGINE's move**, though the schema
-   documents it as "after the applied move" (src/replay/recorder.ts, `withCorrection`). Fix: recompute the
-   perfect-run probability for the corrected state and null the chain fields (they described the other move).
-6. **`engineErrors` is never reset between games**, so later records inherit an earlier game's count
-   (`resetForNewGame`). One-line fix.
-7. **Undoing a game back to an empty board leaves an orphan IN_PROGRESS record** that NEW GAME never closes
-   out (`buildCurrent` falls back to `lastBuilt`). Fix: when the active game becomes empty, delete its
-   record and clear the active id – nothing was played.
-8. Also unfixed by design, worth a decision: the app keeps the manually typed real scores (Results screen)
-   and the engine-calculated history separate. There is no per-game "what the real table said" field yet.
+In short, the recorder now: never writes before the stored copy has been read back; guards every write
+(compare-and-set on the stored revision, so a stale tab cannot roll a newer record back); keeps a per-tab
+mark so a reload can tell its own board from another tab's; keeps practice games practice; lists unreadable rows
+in the archive manifest; records the risk of the move actually applied (and the engine's own decision again after
+tapping back to its column); resets per-game counters; deletes the record when a game is undone to empty; keeps
+a game deleted from History deleted without silencing a copy that branched from it; never shows "Saved" for a
+change that is not stored yet; keeps an earlier game whose copy could not be read listed, downloadable and
+retryable after NEW GAME; and flushes the reload session before each history write.
+
+Still a product decision, not a bug: the manually typed real scores (Results screen) and the engine-calculated
+history stay separate; there is no per-game "what the real table said" field yet.
+
+## Turn 22 — "run an automated engine-improvement campaign" (2026-09-24)
+
+You asked for a predeclared, resumable campaign: minimum average 8,750, stretch 9,500, no deliberate busts, no rule
+changes, paired fresh decks, one untouched final test, 6-hour budget, honest reporting. It is built
+(`scripts/campaign/`), it ran, and the full report is **`sim-results/campaign/REPORT.md`**.
+
+* **Result: nothing was promoted, and the app keeps Optimal = `optimal-4`.** Three rounds, each one focused change on
+  the no-deliberate-bust engine:
+  1. the rule enforced inside the look-ahead too: −53 vs the current engine
+  2. 4 × search nodes: +23, not significant
+  3. every STAY searched 2 plies deep: +8, not significant
+
+  The plateau rule stopped tuning after round 3.
+* **Final test** (1,000 decks generated after the freeze, run once): frozen no-bust candidate 8,788 vs current engine
+  8,775, **+13.8 (95 % CI −46.9 … +76.9), a tie**. The candidate made 0 deliberate busts vs 188, averaged 0.31 busts
+  per game vs 0.42, had 75.9 % bust-free games vs 73.2 %, and lost 5 games to the 3rd bust vs 12. It was lower in the
+  weak tail (P10 7,095 vs 7,195) and used more compute: 4.5 × on average, 6 × at p95 (0.6 s per move on this Mac).
+  On the same 1,000 validation decks, 4 × the search nodes changed nothing; the round-to-round swings came mostly from
+  which development decks were drawn.
+* **Targets:**
+  * 8,750 reached on the final decks, but not statistically supported (the current engine also averages 8,775 there)
+  * 9,500 not reached
+  * the 95 % bust-free target was far off for every engine tried (73–78 %)
+* **Checks:**
+  * the round-3 and final candidate games (3,000) were replayed through the app's game engine with 0 problems; rounds
+    1–2 relied on the 400-game rules check
+  * the leakage check found 0 differences, endgame included. It ran on the frozen candidate only after the final (the
+    pre-final check hit the current engine by mistake)
+  * determinism: both final runs re-played from scratch reproduce 1,000 of 1,000 games (every move identical for the
+    candidate), and the reused validation run of the current engine reproduced 1,000 of 1,000 under the changed code
+  * two independent adversarial reviews of the tooling and the history code: 23 findings, all fixed
+* **Incidents:** the Mac slept for an hour with the lid closed during round 3 (scores unaffected), and the final ran
+  on a nearly empty battery (latency figures from a slower machine). Both are noted in the checkpoint.
+* ZIP with all 1,000 final replays, CSV, timing, failure cases and decks:
+  `sim-results/campaign/21-campaign-final-2026-09-24.zip`.
+* Tests: 443 passed (+1 expected fail); build passes. Nothing is committed.
 
 ## What is still open
 
@@ -452,3 +479,4 @@ the first two are the ones that can actually lose data.
 | Tests | `npm test` |
 | Phase-5 lab notebook (every run, every verdict) | `sim-results/optimal/NOTES.md` |
 | Phase-6 report (safety first, 1,000 fresh decks, your 11,000 game) | `sim-results/safe1000/REPORT.md` |
+| Engine-improvement campaign (plan, rounds, final test, ZIP) | `sim-results/campaign/REPORT.md` · `npx tsx scripts/campaign/campaign.ts status` |

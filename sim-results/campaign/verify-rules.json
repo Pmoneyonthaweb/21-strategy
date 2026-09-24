@@ -1,0 +1,54 @@
+{
+  "checkedGames": 400,
+  "engines": [
+    "p4",
+    "p4safe"
+  ],
+  "problems": [],
+  "rulesVersion": "r130489e2",
+  "rules": {
+    "deckComposition": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      16
+    ],
+    "columnCount": 4,
+    "score21": 400,
+    "scoreThreeSevens": 600,
+    "scoreFiveCard": 800,
+    "scoreFiveCard21": 1000,
+    "perfectDeckBonus": 1000,
+    "stacking": {
+      "mode": "HIGHEST_ONLY",
+      "threeSevensPlus21": false,
+      "fiveCard21PlusFiveCard": false,
+      "fiveCard21Plus21": false
+    },
+    "fiveCardCount": 5,
+    "maxLives": 3,
+    "maxHolds": 2,
+    "bustClearsColumn": true,
+    "perfectBonusRequiresNoHolds": false,
+    "streakFormula": "ON_A_ROLL",
+    "streakBonusTable": [
+      0,
+      250,
+      500,
+      1000
+    ],
+    "streakBeyondTable": "REPEAT_LAST",
+    "streak": {
+      "resetOnNonScoringCard": true,
+      "resetOnBust": true,
+      "resetOnHold": false
+    }
+  },
+  "at": "2026-09-24T14:20:13.778Z"
+}

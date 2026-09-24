@@ -90,6 +90,11 @@ export class EndgameSolver {
    * A solver instance serves exactly one penalty (its memo holds values of that objective only).
    */
   readonly bustPenalty: number;
+  /**
+   * NO AVOIDABLE BUST inside the solve (campaign round 1): at every decision, a play that busts is not considered
+   * while a non-busting play or a STAY-then-play exists – the values are those of the policy that is actually played.
+   */
+  readonly noAvoidableBust: boolean;
   private readonly perfectRequiresNoHolds: boolean;
   private readonly maxHolds: number;
   private readonly resetOnBust: boolean;
@@ -146,9 +151,10 @@ export class EndgameSolver {
 
   constructor(
     readonly cr: CompactRules,
-    opts: { memoSizeLog2?: number; maxCards?: number; lowLevels?: number; smallMemoLog2?: number; smallLevels?: number; bustPenalty?: number } = {},
+    opts: { memoSizeLog2?: number; maxCards?: number; lowLevels?: number; smallMemoLog2?: number; smallLevels?: number; bustPenalty?: number; noAvoidableBust?: boolean } = {},
   ) {
     this.bustPenalty = opts.bustPenalty ?? 0;
+    this.noAvoidableBust = opts.noAvoidableBust ?? false;
     this.smallLevels = opts.smallLevels ?? 3;
     const smallSize = 1 << (opts.smallMemoLog2 ?? 18);
     this.smallMask = smallSize - 1;
@@ -474,6 +480,13 @@ export class EndgameSolver {
     const nc = this.nc;
     let best = -Infinity;
     let hasEmpty = false;
+    // With the no-avoidable-bust rule: a busting play is skipped whenever a safe action exists (a STAY left makes
+    // "STAY t, play t" safe on any lane; otherwise some lane must take the card).
+    let skipBusts = false;
+    if (this.noAvoidableBust) {
+      if (holds > 0) skipBusts = true;
+      else for (let t = 0; t < nc; t++) if (!(this.T.flags[cols[t]! * NUM_RANKS + r]! & F_BUST)) { skipBusts = true; break; }
+    }
     // plain plays (lanes with the same representative are the same move)
     for (let t = 0; t < nc; t++) {
       const code = cols[t]!;
@@ -482,6 +495,7 @@ export class EndgameSolver {
       let dup = false;
       for (let p = 0; p < t; p++) if (rep[cols[p]!] === rc) { dup = true; break; }
       if (dup) continue;
+      if (skipBusts && this.T.flags[code * NUM_RANKS + r]! & F_BUST) continue;
       const v = this.place(r, t, code, nAfter, maskAfter, deckKey, holds, busts, streak);
       if (v > best) best = v;
     }
@@ -510,6 +524,7 @@ export class EndgameSolver {
       const savedH = hcode;
       cols[h] = 0;
       for (let t = 0; t < nc; t++) {
+        if (skipBusts && this.T.flags[cols[t]! * NUM_RANKS + r]! & F_BUST) continue;
         const v = this.place(r, t, cols[t]!, nAfter, maskAfter, deckKey, holds - 1, busts, 0);
         if (v > best) best = v;
       }
@@ -650,21 +665,32 @@ export class EndgameSolver {
   }
 }
 
-const solvers = new WeakMap<CompactRules, Map<number, EndgameSolver>>();
+let solvers = new WeakMap<CompactRules, Map<number | string, EndgameSolver>>();
+
+/**
+ * Forget every shared solver (and its memo). The memo outlives choosers, so within one process an endgame decision can
+ * depend on which games were solved before (a budget-limited solve may finish only because earlier games filled the
+ * memo). Tools that compare two games decision by decision (the campaign's leakage check) reset it before each game.
+ */
+export function resetEndgameSolvers(): void {
+  solvers = new WeakMap();
+}
 
 /** One shared solver (and memo) per rule set. */
 /** One solver (and memo) per rule set AND objective: a memo filled under one bust penalty is wrong under another. */
-export function endgameSolverFor(cr: CompactRules, memoSizeLog2 = 20, bustPenalty = 0): EndgameSolver | null {
+export function endgameSolverFor(cr: CompactRules, memoSizeLog2 = 20, bustPenalty = 0, noAvoidableBust = false): EndgameSolver | null {
   if (!EndgameSolver.supports(cr)) return null;
   let byPenalty = solvers.get(cr);
   if (!byPenalty) {
     byPenalty = new Map();
     solvers.set(cr, byPenalty);
   }
-  let s = byPenalty.get(bustPenalty);
+  // one solver (and memo) per objective: the penalty AND the move rule both change every value
+  const key = noAvoidableBust ? `${bustPenalty}|safe` : bustPenalty;
+  let s = byPenalty.get(key);
   if (!s) {
-    s = new EndgameSolver(cr, { memoSizeLog2, bustPenalty });
-    byPenalty.set(bustPenalty, s);
+    s = new EndgameSolver(cr, { memoSizeLog2, bustPenalty, noAvoidableBust });
+    byPenalty.set(key, s);
   }
   return s;
 }
