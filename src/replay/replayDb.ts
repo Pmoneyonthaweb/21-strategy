@@ -22,17 +22,89 @@
  *    `null` is not a valid IndexedDB key, so an index scan would silently hide every record whose
  *    save time is unknown. The index exists for date-range queries that do not need those rows.
  */
-import { REPLAY_SCHEMA_VERSION, normaliseReplay, type ReplayRecord } from './schema';
+import { REPLAY_SCHEMA_VERSION, commonPrefixLength, normaliseReplay, type ReplayRecord } from './schema';
 
 export interface ReplayDb {
   readonly kind: 'indexeddb' | 'memory';
-  /** Newest first (by savedAt, then gameId). */
+  /** Newest first (by savedAt, then gameId). Rows that no longer parse are skipped – see `scan()` for them. */
   list(): Promise<readonly ReplayRecord[]>;
+  /** Every stored row: the readable ones (as `list()`) AND the unreadable ones, by id and reason. Nothing is dropped. */
+  scan(): Promise<ReplayScan>;
   get(gameId: string): Promise<ReplayRecord | null>;
   /** Resolves ONLY when the write transaction COMPLETES. Rejects (never silently) on quota/abort/blocked. */
   put(record: ReplayRecord): Promise<void>;
+  /**
+   * Guarded write, in ONE readwrite transaction: read the stored row, apply `guardDecision`, write only if it
+   * allows. `base` is the stored revision the caller last wrote or read back (null: it could not read it). A
+   * newer copy with moves the caller does not have is never rolled back, a deleted record is never written back,
+   * and a row this build cannot read is never overwritten. Resolves on transaction completion, like `put`.
+   */
+  putGuarded(record: ReplayRecord, base: number | null): Promise<GuardedWrite>;
+  /** Guarded delete: only a row the caller has seen (stored revision <= base), or no row at all. */
+  deleteGuarded(gameId: string, base: number | null): Promise<GuardedWrite>;
   delete(gameId: string): Promise<void>;
   close(): void;
+}
+
+export interface UnreadableRow {
+  readonly gameId: string | null;
+  readonly reason: string;
+}
+
+export interface ReplayScan {
+  /** Newest first, exactly what `list()` returns. */
+  readonly records: readonly ReplayRecord[];
+  readonly unreadable: readonly UnreadableRow[];
+}
+
+export type GuardedWrite =
+  /** `revision` is the revision actually written (it can be raised above the caller's, see guardDecision); null for a delete. */
+  | { readonly done: true; readonly revision: number | null }
+  | { readonly done: false; readonly storedRevision: number | null; readonly storedMoves: number | null; readonly reason: string };
+
+type Decision = { readonly allow: true; readonly revision: number | null } | { readonly allow: false; readonly refusal: GuardedWrite };
+
+/**
+ * THE WRITE RULE for one game's row, judged on what is stored (`stored`: the raw row, undefined when absent), what
+ * would be written (`record`, null for a delete) and `base` – the stored revision the writer last wrote or read back
+ * (null: the writer could not read it, so it knows nothing about the row).
+ *
+ *  - Nothing stored: allowed – unless the writer had already seen a stored copy (base > 0): then the record was
+ *    DELETED (from History, in this or another tab) and must not come back.
+ *  - A stored row this build cannot read: refused, always (it may come from a newer version).
+ *  - stored.revision <= base: allowed – the writer has seen everything that is stored.
+ *  - Whatever is written, a stored revision never goes DOWN: other tabs' checks depend on it only rising.
+ *  - stored.revision > base (someone else wrote since): a write is still allowed when the stored moves are a prefix
+ *    of the written moves – the other writer added no move this writer lacks (e.g. a tab that only reopened the
+ *    game). The written revision is then raised above the stored one. Otherwise refused: the stored copy has moves
+ *    this writer does not have, and rolling them back would lose play.
+ *  - base null: allowed only when nothing is stored.
+ */
+export function guardDecision(stored: unknown, record: ReplayRecord | null, base: number | null): Decision {
+  if (stored === undefined || stored === null) {
+    if (base !== null && base > 0) {
+      return refuse(null, null, 'this game was deleted from History (in this or another tab or window), so it is not written back');
+    }
+    return { allow: true, revision: record ? record.revision : null };
+  }
+  const current = normaliseReplay(stored);
+  if (current === null) return refuse(null, null, `the stored copy of this game cannot be read by this version (${corruptReason(stored)}), so it is left untouched`);
+  if (base === null) {
+    return refuse(current.revision, current.moves.length, 'the saved copy of this game could not be read back after the reload, so it was not overwritten – Retry reads it again');
+  }
+  if (current.revision <= base) return { allow: true, revision: record ? Math.max(record.revision, current.revision + 1) : null };
+  if (record !== null && commonPrefixLength(current.moves, record.moves) === current.moves.length) {
+    return { allow: true, revision: Math.max(record.revision, current.revision + 1) };
+  }
+  return refuse(
+    current.revision,
+    current.moves.length,
+    `a newer copy of this game with moves this tab does not have was saved from another tab or window (revision ${current.revision}, ${current.moves.length} moves; this tab last saw revision ${base}), so it was not overwritten – download this tab's version to keep it`,
+  );
+}
+
+function refuse(storedRevision: number | null, storedMoves: number | null, reason: string): Decision {
+  return { allow: false, refusal: { done: false, storedRevision, storedMoves, reason } };
 }
 
 export interface OpenOptions {
@@ -152,6 +224,9 @@ function indexedDbReplays(db: IDBDatabase, options: OpenOptions): ReplayDb {
     list(): Promise<readonly ReplayRecord[]> {
       return readInTransaction<unknown[]>(db, 'Listing saved replays', (store) => store.getAll()).then((rows) => usable(rows, onCorrupt).sort(byNewestFirst));
     },
+    scan(): Promise<ReplayScan> {
+      return readInTransaction<unknown[]>(db, 'Listing saved replays', (store) => store.getAll()).then((rows) => partition(rows, onCorrupt));
+    },
     get(gameId: string): Promise<ReplayRecord | null> {
       return readInTransaction<unknown>(db, `Reading replay ${gameId}`, (store) => store.get(gameId)).then((row) => (row === undefined ? null : oneUsable(row, onCorrupt)));
     },
@@ -159,6 +234,14 @@ function indexedDbReplays(db: IDBDatabase, options: OpenOptions): ReplayDb {
       const problem = keyProblem(record);
       if (problem !== null) return Promise.reject(problem);
       return writeInTransaction(db, `Saving replay ${record.gameId}`, (store) => store.put(record), hook);
+    },
+    putGuarded(record: ReplayRecord, base: number | null): Promise<GuardedWrite> {
+      const problem = keyProblem(record);
+      if (problem !== null) return Promise.reject(problem);
+      return guardedWriteInTransaction(db, `Saving replay ${record.gameId}`, record.gameId, record, base, hook);
+    },
+    deleteGuarded(gameId: string, base: number | null): Promise<GuardedWrite> {
+      return guardedWriteInTransaction(db, `Deleting replay ${gameId}`, gameId, null, base, hook);
     },
     delete(gameId: string): Promise<void> {
       return writeInTransaction(db, `Deleting replay ${gameId}`, (store) => store.delete(gameId), hook);
@@ -253,6 +336,71 @@ function writeInTransaction(db: IDBDatabase, what: string, run: (store: IDBObjec
   });
 }
 
+/**
+ * A compare-and-set write: read the stored row, decide, and (only if allowed) write – all inside ONE readwrite
+ * transaction, so no other tab can slip a write in between. Resolves on `oncomplete` like `writeInTransaction`;
+ * when the guard refuses, the transaction simply completes without a write and the result carries the reason.
+ */
+function guardedWriteInTransaction(db: IDBDatabase, what: string, gameId: string, record: ReplayRecord | null, base: number | null, hook: WriteHook | null): Promise<GuardedWrite> {
+  return new Promise<GuardedWrite>((resolve, reject) => {
+    let transaction: IDBTransaction;
+    try {
+      transaction = db.transaction(REPLAY_STORE_NAME, 'readwrite');
+    } catch (error) {
+      reject(new Error(`${what} failed before it started: ${describeError(error)}`));
+      return;
+    }
+    let failure: Error | null = null;
+    let outcome: GuardedWrite = { done: true, revision: null };
+    transaction.onerror = () => {
+      failure ??= new Error(`${what} failed: ${describeError(transaction.error)}`);
+    };
+    transaction.onabort = () => reject(failure ?? new Error(`${what} was aborted before it committed: ${describeError(transaction.error)}`));
+    transaction.oncomplete = () => resolve(outcome);
+    let store: IDBObjectStore;
+    let read: IDBRequest;
+    try {
+      store = transaction.objectStore(REPLAY_STORE_NAME);
+      read = store.get(gameId);
+    } catch (error) {
+      failure = new Error(`${what} failed: ${describeError(error)}`);
+      abortQuietly(transaction);
+      reject(failure);
+      return;
+    }
+    read.onerror = () => {
+      failure ??= new Error(`${what} failed while reading the stored copy: ${describeError(read.error)}`);
+    };
+    read.onsuccess = () => {
+      const decision = guardDecision(read.result as unknown, record, base);
+      if (!decision.allow) {
+        outcome = decision.refusal; // no write: the transaction completes untouched
+        return;
+      }
+      outcome = { done: true, revision: decision.revision };
+      let request: IDBRequest;
+      try {
+        request = record === null ? store.delete(gameId) : store.put(decision.revision === record.revision ? record : { ...record, revision: decision.revision });
+      } catch (error) {
+        failure = new Error(`${what} failed: ${describeError(error)}`);
+        abortQuietly(transaction);
+        return;
+      }
+      request.onerror = () => {
+        failure ??= new Error(`${what} failed: ${describeError(request.error)}`);
+      };
+      if (hook !== null) {
+        try {
+          hook(transaction);
+        } catch (error) {
+          failure ??= new Error(`${what} failed: ${describeError(error)}`);
+          abortQuietly(transaction);
+        }
+      }
+    };
+  });
+}
+
 function abortQuietly(transaction: IDBTransaction): void {
   try {
     transaction.abort();
@@ -265,39 +413,63 @@ function abortQuietly(transaction: IDBTransaction): void {
 // The in-memory implementation (same semantics, no IndexedDB)
 // ---------------------------------------------------------------------------
 
-export function createMemoryReplayDb(seed: readonly ReplayRecord[] = []): ReplayDb {
-  const rows = new Map<string, ReplayRecord>();
+export function createMemoryReplayDb(seed: readonly unknown[] = []): ReplayDb {
+  // RAW rows, read back through the same normalisation as IndexedDB: a row this build cannot read is skipped by
+  // list/get and reported by scan() exactly as the IndexedDB implementation does – never served as a record.
+  const rows = new Map<string, unknown>();
   for (const candidate of seed) {
-    const record = normaliseReplay(candidate);
-    if (record !== null) rows.set(record.gameId, structuredClone(record));
+    const id = storedId(candidate);
+    if (id === null) continue; // no key: it could never be read back (IndexedDB would refuse it too)
+    rows.set(id, structuredClone(candidate));
   }
   let closed = false;
   const closedProblem = (): Error | null => (closed ? new Error('This replay database is closed: reopen it before reading or writing.') : null);
+  const store = (gameId: string, value: unknown): Error | null => {
+    try {
+      // Same cloning rules as IndexedDB: a value that cannot be cloned is not stored, and says so.
+      rows.set(gameId, structuredClone(value));
+      return null;
+    } catch (error) {
+      return new Error(`Saving replay ${gameId} failed: ${describeError(error)}`);
+    }
+  };
   return {
     kind: 'memory',
     list(): Promise<readonly ReplayRecord[]> {
       const problem = closedProblem();
       if (problem !== null) return Promise.reject(problem);
-      return Promise.resolve([...rows.values()].map((record) => structuredClone(record)).sort(byNewestFirst));
+      return Promise.resolve(usable([...rows.values()], null).sort(byNewestFirst));
+    },
+    scan(): Promise<ReplayScan> {
+      const problem = closedProblem();
+      if (problem !== null) return Promise.reject(problem);
+      return Promise.resolve(partition([...rows.values()], null));
     },
     get(gameId: string): Promise<ReplayRecord | null> {
       const problem = closedProblem();
       if (problem !== null) return Promise.reject(problem);
       const found = rows.get(gameId);
-      return Promise.resolve(found === undefined ? null : structuredClone(found));
+      return Promise.resolve(found === undefined ? null : oneUsable(found, null));
     },
     put(record: ReplayRecord): Promise<void> {
+      const problem = closedProblem() ?? keyProblem(record) ?? store(record.gameId, record);
+      return problem !== null ? Promise.reject(problem) : Promise.resolve();
+    },
+    putGuarded(record: ReplayRecord, base: number | null): Promise<GuardedWrite> {
       const problem = closedProblem() ?? keyProblem(record);
       if (problem !== null) return Promise.reject(problem);
-      let stored: ReplayRecord;
-      try {
-        // Same cloning rules as IndexedDB: a record that cannot be cloned is not stored, and says so.
-        stored = structuredClone(record);
-      } catch (error) {
-        return Promise.reject(new Error(`Saving replay ${record.gameId} failed: ${describeError(error)}`));
-      }
-      rows.set(stored.gameId, stored);
-      return Promise.resolve();
+      const decision = guardDecision(rows.get(record.gameId), record, base);
+      if (!decision.allow) return Promise.resolve(decision.refusal);
+      const failed = store(record.gameId, decision.revision === record.revision ? record : { ...record, revision: decision.revision });
+      return failed !== null ? Promise.reject(failed) : Promise.resolve({ done: true, revision: decision.revision });
+    },
+    deleteGuarded(gameId: string, base: number | null): Promise<GuardedWrite> {
+      const problem = closedProblem();
+      if (problem !== null) return Promise.reject(problem);
+      const decision = guardDecision(rows.get(gameId), null, base);
+      if (!decision.allow) return Promise.resolve(decision.refusal);
+      rows.delete(gameId);
+      return Promise.resolve({ done: true, revision: null });
     },
     delete(gameId: string): Promise<void> {
       const problem = closedProblem();
@@ -324,6 +496,22 @@ function byNewestFirst(a: ReplayRecord, b: ReplayRecord): number {
   }
   if (a.gameId === b.gameId) return 0;
   return a.gameId < b.gameId ? 1 : -1;
+}
+
+/** Readable rows newest first, and every unreadable row by id and reason (also reported through `onCorrupt`). */
+function partition(rows: readonly unknown[], onCorrupt: CorruptListener | null): ReplayScan {
+  const records: ReplayRecord[] = [];
+  const unreadable: UnreadableRow[] = [];
+  for (const row of rows) {
+    const record = normaliseReplay(row);
+    if (record === null) {
+      reportCorrupt(row, onCorrupt);
+      unreadable.push({ gameId: storedId(row), reason: corruptReason(row) });
+      continue;
+    }
+    records.push(record);
+  }
+  return { records: records.sort(byNewestFirst), unreadable };
 }
 
 /** Every row that still parses, in stored order. A row that does not is reported and skipped - never thrown on. */

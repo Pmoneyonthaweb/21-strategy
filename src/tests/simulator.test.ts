@@ -49,6 +49,8 @@ function fakeGame(score: number): GameResult {
     firstBustCard: 0,
     decisionUs: 0,
     maxDecisionUs: 0,
+    latencyUs: [],
+    moves: null,
     fallbacks: 0,
     failed: false,
   };

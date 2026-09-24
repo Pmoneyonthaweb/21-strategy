@@ -276,6 +276,38 @@ export function summaryOf(game: GameState, extra: { readonly corrections: number
 }
 
 /** True when the game has no actions at all – such a session is never written to history. */
+/**
+ * Two recorded moves are the same card ENTRY: same kind, card and entry time. A correction keeps all three and changes
+ * only the placement, so this is what identifies a game and its moves; `sameMove` adds the placement.
+ */
+export function sameEntry(a: ActionRecord, b: ActionRecord): boolean {
+  return a.kind === b.kind && a.incomingCard === b.incomingCard && a.timestamp === b.timestamp;
+}
+
+/** Two recorded moves are the same move: same entry (kind, card, time) and the same placement. */
+export function sameMove(a: ActionRecord, b: ActionRecord): boolean {
+  return sameEntry(a, b) && JSON.stringify(a.actualMove) === JSON.stringify(b.actualMove);
+}
+
+/** How many leading card ENTRIES two move lists share (placements may differ – see `sameEntry`). */
+export function commonEntryPrefixLength(a: readonly ActionRecord[], b: readonly ActionRecord[]): number {
+  const n = Math.min(a.length, b.length);
+  let i = 0;
+  while (i < n && sameEntry(a[i]!, b[i]!)) i++;
+  return i;
+}
+
+/**
+ * How many leading moves two move lists share. 0 with both nonempty means two DIFFERENT games; equal to the
+ * shorter length means one continues the other; anything in between means they share a start and then branch.
+ */
+export function commonPrefixLength(a: readonly ActionRecord[], b: readonly ActionRecord[]): number {
+  const n = Math.min(a.length, b.length);
+  let i = 0;
+  while (i < n && sameMove(a[i]!, b[i]!)) i++;
+  return i;
+}
+
 export function isEmptyGame(game: GameState): boolean {
   return game.actionHistory.length === 0 && game.cardsProcessed === 0;
 }

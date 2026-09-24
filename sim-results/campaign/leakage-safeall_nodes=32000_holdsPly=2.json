@@ -1,0 +1,7 @@
+{
+  "engine": "safeall@nodes=32000+holdsPly=2",
+  "pairs": 16,
+  "decisionsCompared": 566,
+  "problems": [],
+  "at": "2026-09-24T17:45:28.476Z"
+}

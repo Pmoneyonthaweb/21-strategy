@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import type { GameState, Rank } from '../types/game';
 import { GAME_RULES } from '../config/gameRules';
+import { OPTIMAL_ENGINE } from '../config/optimalEngine';
 import { applyCard, applyStandaloneHold, createInitialState } from '../engine/gameEngine';
 import { createRng, shuffledDeck } from '../engine/cards';
 import { normaliseReplay, type ReplayRecord } from '../replay/schema';
@@ -92,7 +93,7 @@ describe('a played game is saved automatically and survives a reload', () => {
     const withSearch = record.decisions.find((d) => d && d.searchSource !== null);
     expect(withSearch?.engine).toBe('v2');
     expect(withSearch?.retrievalMs).not.toBeNull();
-    expect(record.environment.engineId).toBe('optimal-4');
+    expect(record.environment.engineId).toBe(OPTIMAL_ENGINE.id); // follows the config, not a literal
     expect(record.environment.rulesVersion).toBeTruthy();
 
     // reopen the app on the same device: same storage, same database
@@ -259,9 +260,14 @@ describe('storage failures are never reported as success', () => {
     kind: 'memory',
     list: async () => [],
     get: async () => null,
+    scan: async () => ({ records: [], unreadable: [] }),
     put: async () => {
       throw new Error('QuotaExceededError: the transaction was aborted');
     },
+    putGuarded: async () => {
+      throw new Error('QuotaExceededError: the transaction was aborted');
+    },
+    deleteGuarded: async () => ({ done: true, revision: null }),
     delete: async () => undefined,
     close: () => undefined,
   };

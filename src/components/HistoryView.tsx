@@ -16,7 +16,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ActionRecord } from '../types/game';
 import { gameStore, useHistoryStatus } from '../hooks/gameStore';
-import { buildExportBundle, replayDocument, replayFileName } from '../replay/exportBundle';
+import { replayDocument, replayFileName } from '../replay/exportBundle';
 import type { BundleOmission } from '../replay/exportBundle';
 import { downloadFile } from '../lib/download';
 import type { ReplayOutcome, ReplayRecord, ReplaySource } from '../replay/schema';
@@ -121,15 +121,18 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
   const [zipNote, setZipNote] = useState<string | null>(null);
   const [zipError, setZipError] = useState<string | null>(null);
   const [omitted, setOmitted] = useState<readonly BundleOmission[]>([]);
+  /** Stored rows this version cannot read: not listed below, but never hidden either (and named in the archive). */
+  const [unreadable, setUnreadable] = useState<readonly BundleOmission[]>([]);
 
   // Read-only and idempotent: StrictMode's second run simply reads the same list again, and `alive`
   // makes sure the mount that is still on screen is the one that sets the state.
   useEffect(() => {
     let alive = true;
-    gameStore.history.list().then(
-      (list) => {
+    gameStore.history.scan().then(
+      (scan) => {
         if (!alive) return;
-        setRecords(list);
+        setRecords(scan.records);
+        setUnreadable(scan.unreadable);
         setLoadError(null);
       },
       (error: unknown) => {
@@ -157,15 +160,18 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
     setRowError(ok ? null : 'The browser would not take the file – the game is still saved here.');
   };
 
-  /** Always EVERY saved game, never just the filtered view: an archive that quietly skipped games would be a trap. */
+  /**
+   * Always EVERY saved game, never just the filtered view: an archive that quietly skipped games would be a trap.
+   * Built from a fresh read of storage, so rows that cannot be read land in the manifest's `omitted` list.
+   */
   const downloadAll = async () => {
-    if (zipping || all.length === 0) return;
+    if (zipping || all.length + unreadable.length === 0) return;
     setZipping(true);
     setZipError(null);
     setZipNote(null);
     setOmitted([]);
     try {
-      const bundle = await buildExportBundle(all, { at: Date.now() });
+      const bundle = await gameStore.history.buildArchive(Date.now());
       const ok = downloadFile(bundle.fileName, bundle.bytes, ZIP_MIME);
       setOmitted(bundle.omitted);
       if (ok) setZipNote(`${bundle.fileName} · ${bundle.included} ${plural(bundle.included, 'game', 'games')} in one archive.`);
@@ -191,6 +197,15 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
     );
   };
 
+  const downloadUnsaved = (gameId: string) => {
+    const rec = gameStore.history.unsavedRecord(gameId);
+    if (rec === null) {
+      setRowError('That game is no longer waiting to be saved.');
+      return;
+    }
+    downloadOne(rec);
+  };
+
   const downloadInProgress = () => {
     const rec = gameStore.history.buildCurrent();
     if (rec === null) {
@@ -214,7 +229,7 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
             ? 'Reading saved games…'
             : `${all.length} ${plural(all.length, 'game', 'games')} saved · every game is kept here automatically`}
         </span>
-        <button type="button" className="btn btn--sm btn--primary" disabled={zipping || all.length === 0} onClick={() => void downloadAll()}>
+        <button type="button" className="btn btn--sm btn--primary" disabled={zipping || all.length + unreadable.length === 0} onClick={() => void downloadAll()}>
           {zipping ? 'Building the ZIP…' : `Download all (${all.length} ${plural(all.length, 'game', 'games')})`}
         </button>
       </div>
@@ -229,6 +244,14 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
       )}
       {zipNote && <p className="lab__hint">Downloaded {zipNote}</p>}
       {zipError && <p className="lab__error">{zipError}</p>}
+      {unreadable.length > 0 && omitted.length === 0 && (
+        <section className="lab__card">
+          <h3>{unreadable.length} saved {plural(unreadable.length, 'game', 'games')} could not be read</h3>
+          <p className="lab__hint">
+            {plural(unreadable.length, 'It was', 'They were')} saved by a different version of the app or damaged in storage, so {plural(unreadable.length, 'it is', 'they are')} not listed below. Nothing was deleted, and Download all names {plural(unreadable.length, 'it', 'them')} in the archive&rsquo;s manifest.
+          </p>
+        </section>
+      )}
       {omitted.length > 0 && (
         <section className="lab__card">
           <h3>Left out of the archive</h3>
@@ -259,6 +282,34 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
             </button>
             <button type="button" className="btn btn--sm" onClick={downloadInProgress}>
               Download replay
+            </button>
+          </div>
+        </section>
+      )}
+
+      {status.unsaved.length > 0 && (
+        <section className="lab__card">
+          <h3>
+            {status.unsaved.length} earlier {plural(status.unsaved.length, 'game was', 'games were')} not saved
+          </h3>
+          <p className="lab__hint">Each is still complete in memory in this tab. Retry saves it again; Download keeps a copy whatever happens.</p>
+          <ul className="lab__strategies">
+            {status.unsaved.map((u) => (
+              <li key={u.gameId}>
+                <span className="hist__game">
+                  <small className="lab__error">{u.message}</small>
+                </span>
+                <span className="lab__sactions hist__actions">
+                  <button type="button" className="btn btn--sm" onClick={() => downloadUnsaved(u.gameId)}>
+                    Download replay
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="lab__actions">
+            <button type="button" className="btn btn--sm btn--primary" onClick={() => gameStore.history.retry()}>
+              Retry
             </button>
           </div>
         </section>
@@ -384,6 +435,9 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
                       type="button"
                       className={`btn btn--sm${confirmId === rec.gameId ? ' hist__confirm' : ''}`}
                       onClick={() => remove(rec.gameId)}
+                      // the game still being played would only come back with its next card: finish it or start a new one first
+                      disabled={!gameStore.history.deletable(rec.gameId)}
+                      title={gameStore.history.deletable(rec.gameId) ? undefined : 'Still being played – finish it or start a new game to delete it'}
                     >
                       {confirmId === rec.gameId ? 'Confirm delete' : 'Delete'}
                     </button>

@@ -84,6 +84,12 @@ function nodesMeaning(source: ReplayDecision['searchSource']): ReplayDecision['n
   return null;
 }
 
+/** P(Perfect survives) after a state: the model's estimate, 0 once the Perfect bonus is lost, null with no state. */
+function perfectAfter(afterState: GameState | null, rules: GameRules): { readonly p: number | null; readonly method: string | null } {
+  const p = afterState && afterState.perfectRunStillPossible ? perfectChance(afterState, rules) : afterState ? 0 : null;
+  return { p, method: p === null ? null : PERFECT_METHOD };
+}
+
 /**
  * Snapshot one live decision. `afterState` is the state the applied move produced – its perfect-run
  * probability is the risk estimate recorded with the decision.
@@ -93,7 +99,6 @@ export function decisionFrom(moveIndex: number, rec: Recommendation, afterState:
   const source = search?.source ?? null;
   const pondered = source === 'ponder';
   const best = rec.alternatives[0];
-  const perfect = afterState && afterState.perfectRunStillPossible ? perfectChance(afterState, rules) : afterState ? 0 : null;
   return {
     moveIndex,
     engine: rec.engine,
@@ -123,15 +128,23 @@ export function decisionFrom(moveIndex: number, rec: Recommendation, afterState:
     engineThrew: search ? false : rec.fellBack,
     alternatives: alternativesOf(rec),
     reasons: [...rec.reasons],
-    risk: riskFromChain(best?.chain ?? null, { p: perfect, method: perfect === null ? null : PERFECT_METHOD }),
+    risk: riskFromChain(best?.chain ?? null, perfectAfter(afterState, rules)),
     endgame: rec.endgame ? { expectedRemaining: rec.endgame.expectedRemaining, planRows: rec.endgame.plan.length } : null,
   };
 }
 
-/** The same decision after the player moved the card somewhere else. The search still describes the recommendation. */
-export function withCorrection(decision: ReplayDecision | null, applied: CardMove): ReplayDecision | null {
+/**
+ * The same decision after the player moved the card somewhere else. The search fields still describe the
+ * RECOMMENDATION (that is what the engine said), but `risk` is documented as "after the applied move", so it is
+ * recomputed for `afterState` – the state the correction produced: the perfect-run estimate of that state, and no
+ * chain numbers (the engine computed those for the board ITS move would have left, not this one). With no state
+ * given the old risk block cannot be trusted either, so it is dropped rather than kept.
+ */
+export function withCorrection(decision: ReplayDecision | null, applied: CardMove, afterState: GameState | null, rules: GameRules = GAME_RULES): ReplayDecision | null {
   if (!decision) return null;
-  return { ...decision, appliedMove: applied, actionSource: 'player-corrected' };
+  // tapped away and back again: the card now sits where the engine recommended
+  const backToRecommended = decision.recommendedMove !== null && JSON.stringify(decision.recommendedMove) === JSON.stringify(applied);
+  return { ...decision, appliedMove: applied, actionSource: backToRecommended ? 'engine-auto' : 'player-corrected', risk: afterState ? riskFromChain(null, perfectAfter(afterState, rules)) : null };
 }
 
 /** A standalone Hold has no engine decision – record the action source and nothing else. */

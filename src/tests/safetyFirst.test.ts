@@ -260,6 +260,64 @@ describe('safety-first exact endgame', () => {
   });
 });
 
+describe('campaign round 1 – the no-avoidable-bust rule inside the exact endgame', () => {
+  it('the solver with noAvoidableBust matches brute force with the same rule on random positions (and differs from the unrestricted solve)', () => {
+    const solver = new EndgameSolver(cr, { memoSizeLog2: 16, noAvoidableBust: true });
+    const free = new EndgameSolver(cr, { memoSizeLog2: 16 });
+    const rng = createRng(90_210);
+    const buf = new Int32Array(64);
+    let differs = 0;
+    for (let t = 0; t < 60; t++) {
+      const k = 3 + Math.floor(rng() * 3);
+      const T = cr.table;
+      const codes = [0, ...T.reachable.filter((x) => T.count[x]! <= 4)];
+      const s = createCompactState(4);
+      for (let i = 0; i < 4; i++) s.cols[i] = codes[Math.floor(rng() * codes.length)]!;
+      const pool: number[] = [];
+      for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < cr.rules.deckComposition[r]!; i++) pool.push(r);
+      for (let i = 0; i < k; i++) {
+        const j = Math.floor(rng() * pool.length);
+        s.deck[pool[j]!]!++;
+        pool.splice(j, 1);
+      }
+      s.holds = Math.floor(rng() * 3);
+      s.holdsUsed = 2 - s.holds;
+      s.busts = Math.floor(rng() * 3);
+      s.streak = Math.floor(rng() * 4);
+      let r = 0;
+      do r = Math.floor(rng() * NUM_RANKS);
+      while (s.deck[r] === 0);
+      s.deck[r]!--;
+      s.n = k - 1;
+      const n = enumerateMoves(s, r, 3, cr, buf);
+      const moves = buf.subarray(0, n);
+      const ref = referenceValues(s, r, moves, cr, true, 0, true);
+      const res = solver.solve(s, r, moves);
+      expect(res.telemetry.complete).toBe(true);
+      for (let i = 0; i < n; i++) expect(Math.abs(res.values[i]! - ref[i]!)).toBeLessThan(1e-6);
+      const plain = free.solve(s, r, moves);
+      if (Array.from(moves, (_, i) => Math.abs(plain.values[i]! - res.values[i]!)).some((d) => d > 1e-6)) differs++;
+    }
+    expect(differs).toBeGreaterThan(0);
+  });
+
+  it('a searcher with safetyInner gets its own solver (memo) – never the unrestricted one', () => {
+    expect(endgameSolverFor(cr, 20, 0, true)).not.toBe(endgameSolverFor(cr, 20, 0, false));
+    expect(endgameSolverFor(cr, 20, 0, true)).toBe(endgameSolverFor(cr, 20, 0, true));
+  });
+
+  it('safeall makes no avoidable bust in full games', () => {
+    const ctx = makeEvalContext(STRATEGY_WEIGHTS, GAME_RULES);
+    const choose = makeChooser('value-search', ctx, 2, undefined, model, { ...SAFE_TEST, safetyInner: true });
+    const deck = new Uint8Array(52);
+    for (let g = 0; g < 3; g++) {
+      shuffledDeckIndices(createRng(deriveSeed(55_555, g)), GAME_RULES, deck);
+      const res = simulateGame(deck, choose, ctx);
+      expect(res.avoidableBusts).toBe(0);
+    }
+  });
+});
+
 describe('models and rules', () => {
   it('a phase-5 model trained under the old rewards is refused; the untagged production model loads (it predates tagging)', () => {
     const tagged = STRATEGY_MODELS['optimal-lin-v1'];

@@ -80,6 +80,8 @@ export interface SimConfig {
    * Used for a pre-generated, hashed test set. The POLICY never sees this array – only the dealt card and its state.
    */
   readonly decks?: readonly (readonly number[])[];
+  /** Keep every game's move codes (compactGame move encoding) – for replay exports of evaluation runs. */
+  readonly captureMoves?: boolean;
 }
 
 export interface GameResult {
@@ -125,6 +127,13 @@ export interface GameResult {
   /** Policy decision time: total and maximum per game, in microseconds (wall clock of the chooser). */
   decisionUs: number;
   maxDecisionUs: number;
+  /**
+   * Per-decision LATENCY in µs: the chooser's wall clock MINUS the simulated idle endgame pre-solve (which the app runs
+   * in the background between two cards, not while the player waits for the recommendation).
+   */
+  latencyUs: number[];
+  /** The move played for each card (compactGame move codes), when SimConfig.captureMoves is set. */
+  moves: number[] | null;
   /** Decisions answered by the one-ply fallback because the search did not complete depth 1. */
   fallbacks: number;
   /** The game threw (engine error) – it is recorded, never silently dropped. */
@@ -269,6 +278,7 @@ export function simulateGame(
   ctx: EvalContext,
   s: CompactState = createCompactState(ctx.cr.rules.columnCount),
   onStep?: (r: number, move: number, s: CompactState) => void,
+  captureMoves = false,
 ): GameResult {
   const cr = ctx.cr;
   resetCompactForNewGame(s, cr.rules);
@@ -306,6 +316,8 @@ export function simulateGame(
     firstBustCard: 0,
     decisionUs: 0,
     maxDecisionUs: 0,
+    latencyUs: [],
+    moves: captureMoves ? [] : null,
     fallbacks: 0,
     failed: false,
   };
@@ -331,11 +343,14 @@ export function simulateGame(
     const r = order[i]!;
     s.deck[r]!--;
     s.n--;
+    const ponder0 = SEARCH_COUNTERS.ponderUs;
     const t0 = now();
     const m = choose(s, r);
     const us = Math.round((now() - t0) * 1000);
     res.decisionUs += us;
     if (us > res.maxDecisionUs) res.maxDecisionUs = us;
+    res.latencyUs.push(Math.max(0, us - (SEARCH_COUNTERS.ponderUs - ponder0)));
+    res.moves?.push(m);
     if (moveHold(m) >= 0) res.holdCardsRemainingSum += s.n + 1;
     // safety accounting BEFORE the move is applied: did the chosen action bust, and did a non-busting one exist?
     const hold = moveHold(m);
@@ -445,6 +460,10 @@ export interface SimAccumulator {
   hist: Int32Array;
   /** Optional per-game records (RECORD_SIZE ints per game) for top/bottom-game analysis. */
   records: Int32Array | null;
+  /** Every decision's latency (µs, idle pre-solve excluded) in game order – for latency percentiles. */
+  latencyUs: number[];
+  /** Per-game move codes, in game order, when SimConfig.captureMoves is set. */
+  moves: number[][] | null;
 }
 
 export function newAccumulator(recordCapacity = 0): SimAccumulator {
@@ -487,6 +506,8 @@ export function newAccumulator(recordCapacity = 0): SimAccumulator {
     decisions: 0,
     hist: new Int32Array(SCORE_HIST_BINS),
     records: recordCapacity > 0 ? new Int32Array(recordCapacity * RECORD_SIZE) : null,
+    latencyUs: [],
+    moves: null,
   };
 }
 
@@ -559,6 +580,8 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
   acc.sumLongestStreak += g.longestStreak;
   acc.decisions += g.cardsProcessed;
   acc.hist[Math.min(SCORE_HIST_BINS - 1, Math.max(0, Math.round(g.score)))]!++;
+  for (const us of g.latencyUs) acc.latencyUs.push(us);
+  if (g.moves) (acc.moves ??= []).push(g.moves);
 }
 
 export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumulator {
@@ -570,6 +593,8 @@ export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumula
       out.records.set(p.records.subarray(0, p.games * RECORD_SIZE), recOffset);
       recOffset += p.games * RECORD_SIZE;
     }
+    for (const us of p.latencyUs) out.latencyUs.push(us);
+    if (p.moves) (out.moves ??= []).push(...p.moves);
     out.sumPts21 += p.sumPts21;
     out.sumPts777 += p.sumPts777;
     out.sumPtsFive += p.sumPtsFive;
@@ -804,10 +829,11 @@ export function runSimulation(
     } else shuffledDeckIndices(createRng(deriveSeed(config.seed, first + g)), rules, deck);
     let result: GameResult;
     try {
-      result = simulateGame(deck, choose, ctx, s);
+      result = simulateGame(deck, choose, ctx, s, undefined, config.captureMoves === true);
     } catch (e) {
       // an engine error is a FAILED game: recorded (score 0, failed = 1) so paired runs stay aligned and it is reported
-      result = { ...simulateGame(new Uint8Array(0), () => 0, ctx, s), failed: true };
+      // (an empty move list when moves are captured, so per-game moves stay aligned with the games; never "completed")
+      result = { ...simulateGame(new Uint8Array(0), () => 0, ctx, s, undefined, config.captureMoves === true), failed: true, completed: false, perfect: false };
       console.error(`[sim] game ${first + g} failed:`, e instanceof Error ? e.message : e);
     }
     accumulate(acc, result);

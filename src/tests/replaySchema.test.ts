@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GAME_RULES } from '../config/gameRules';
+import { OPTIMAL_ENGINE } from '../config/optimalEngine';
 import { applyCard, createInitialState } from '../engine/gameEngine';
 import { buildRecord, environmentSnapshot, journalEntry } from '../replay/recorder';
 import { REPLAY_SCHEMA_VERSION, isEmptyGame, normaliseReplay, outcomeOf, summaryOf } from '../replay/schema';
@@ -50,7 +51,7 @@ describe('the replay record round-trips through JSON', () => {
     expect(back!.decisions).toHaveLength(2);
     expect(back!.summary.finalScore).toBe(original.summary.finalScore);
     expect(back!.environment.rulesVersion).toBe(original.environment.rulesVersion);
-    expect(back!.environment.engineId).toBe('optimal-4');
+    expect(back!.environment.engineId).toBe(OPTIMAL_ENGINE.id); // follows the config: a literal breaks on every engine version bump
     expect(back!.journal[0]!.type).toBe('GAME_START');
   });
 

@@ -105,6 +105,12 @@ export interface SearchConfig {
    */
   readonly ponderModel?: { readonly missRate: number; readonly syncNodeBudget: number; readonly syncTacticalFactor: number };
   /**
+   * NO AVOIDABLE BUST EVERYWHERE (campaign round 1): apply the `safetyFilter` rule at every decision node inside the
+   * search tree and in the exact endgame solver, not only at the root. Without it the search values future positions
+   * as if a deliberate bust were still available later – an escape the rule then forbids.
+   */
+  readonly safetyInner?: boolean;
+  /**
    * SAFETY FIRST (phase 6). The search maximises  E[final score] − bustPenalty × E[further busts]:
    *   · every bust inside the tree (and inside the exact endgame solver) costs `bustPenalty` points on top of its
    *     real consequences (lost life, lost Perfect bonus, game over on the third);
@@ -315,7 +321,9 @@ const ABORT: unique symbol = Symbol('search-abort');
  * Per-thread counters for benchmarks: decisions the simulation search could not answer with a completed
  * depth-1 search and answered with the one-ply value instead (`fallbacks`).
  */
-export const SEARCH_COUNTERS = { fallbacks: 0 };
+/** Process-wide counters for the simulator: search fallbacks, and the time spent on the SIMULATED idle endgame pre-solve
+ * (µs) – that work runs between cards in the app, so it is not part of a decision's latency. */
+export const SEARCH_COUNTERS = { fallbacks: 0, ponderUs: 0 };
 const MAX_PLY = 64;
 const POW17: number[] = Array.from({ length: NUM_RANKS }, (_, i) => 17 ** i);
 /**
@@ -380,7 +388,7 @@ export class SearchV2 {
     this.bustPenalty = this.relative ? (cfg.bustPenalty ?? 0) : 0;
     this.safetyLeaf = this.bustPenalty > 0 && cfg.safetyLeaf === true;
     // The exact solver works with future points, which only equals the objective when it is linear.
-    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty) : null;
+    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty, cfg.safetyInner === true) : null;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
     this.codeIndex = new Int32Array(1024).fill(-1);
@@ -477,10 +485,32 @@ export class SearchV2 {
     // Strategic STAY: shallow reply plies consider every Hold, deeper ones only forced Holds.
     const holdPolicy = ply <= this.cfg.innerHoldsMaxPly ? this.allHolds : this.holdPolicy;
     const k = enumerateMoves(s, r, holdPolicy, this.cr, buf);
+    // With safetyInner a busting reply is not considered while a safe reply exists. A STAY left always allows
+    // "STAY t, play t" (it may be absent from `buf` under the forced-only STAY policy), so it counts as safe too.
+    let skipBusts = false;
+    if (this.cfg.safetyInner) {
+      if (s.holds > 0) skipBusts = true;
+      else {
+        const T = this.cr.table;
+        for (let i = 0; i < k; i++) {
+          const m = buf[i]!;
+          if (!(T.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * NUM_RANKS + r]! & F_BUST)) { skipBusts = true; break; }
+        }
+      }
+    }
     let best = -Infinity;
     for (let i = 0; i < k; i++) {
-      const v = this.moveValue(s, r, buf[i]!, depth - 1, ply + 1, ext);
+      const m = buf[i]!;
+      if (skipBusts && this.cr.table.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * NUM_RANKS + r]! & F_BUST) continue;
+      const v = this.moveValue(s, r, m, depth - 1, ply + 1, ext);
       if (v > best) best = v;
+    }
+    if (best === -Infinity) {
+      // every enumerated reply busts but a STAY exists that the forced-only policy did not list: fall back to all replies
+      for (let i = 0; i < k; i++) {
+        const v = this.moveValue(s, r, buf[i]!, depth - 1, ply + 1, ext);
+        if (v > best) best = v;
+      }
     }
     return best;
   }
@@ -825,7 +855,9 @@ export class SearchV2 {
     const w = this.ponderState;
     copyCompact(s, w);
     compactApply(w, r, moveHold(m), moveTarget(m), this.cr);
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (!STEP.gameOver) this.endgameSolver.stateValue(w, Infinity, eg.ponderExpanded);
+    SEARCH_COUNTERS.ponderUs += Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) * 1000);
     return m;
   }
 

@@ -88,6 +88,8 @@ const SF_SEARCH: SearchConfig = { ...P4_SEARCH, nodeBudget: 4_300, bustPenalty: 
  * the mandatory safety rule (no avoidable immediate bust, same tie-breaks), no bust penalty, phase-4 budgets.
  */
 const P4SAFE_SEARCH: SearchConfig = { ...P4_SEARCH, bustPenalty: 0, safetyLeaf: false, safetyFilter: true, tieEpsilon: 1 };
+/** Campaign round 1: p4safe with the no-avoidable-bust rule applied inside the search tree and the exact endgame too. */
+const SAFEALL_SEARCH: SearchConfig = { ...P4SAFE_SEARCH, safetyInner: true };
 
 export type EngineSpec = Pick<SimConfig, 'policy' | 'depth' | 'weights' | 'policyRules' | 'model' | 'search' | 'dynamic'> & { readonly label: string };
 
@@ -147,6 +149,11 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       }
       if (k === 'filter') {
         search.safetyFilter = Number(v) > 0;
+        continue;
+      }
+      if (k === 'inner') {
+        // the no-avoidable-bust rule inside the search tree and the exact endgame (not only at the root)
+        search.safetyInner = Number(v) > 0;
         continue;
       }
       if (k === 'tie') {
@@ -260,6 +267,8 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       return { label: `sf · safety-first candidate (λ ${SF_DEFAULT_LAMBDA}/bust, leaf risk, no avoidable bust, 4,300 nodes = equal time)`, policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: SF_SEARCH };
     case 'p4safe':
       return { label: 'p4safe · phase-4 policy, corrected rewards + no avoidable bust (Optimal from phase 6 until 2026-09-21)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4SAFE_SEARCH };
+    case 'safeall':
+      return { label: 'safeall · p4safe + the no-avoidable-bust rule inside the search tree and the exact endgame', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: SAFEALL_SEARCH };
     case 'optimal':
       return { label: 'Optimal · shipped engine (= p4: corrected rules, no bust filter, pre-searched in the background)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
     case 'p5t':

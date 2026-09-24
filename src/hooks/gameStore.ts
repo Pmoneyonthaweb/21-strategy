@@ -168,7 +168,8 @@ class GameStore {
   private readonly model = optimalModel();
   /** Always the Optimal engine; an engine exception falls back to the fast heuristic instead of dropping the card. */
   /** Automatic game history: every nonempty game is saved with its full replay (off the input path). */
-  readonly history = new HistoryRecorder();
+  // the saved session is flushed right before every history write: the board on disk never lags its history record
+  readonly history = new HistoryRecorder({ beforeWrite: () => this.flushPersist() });
   private readonly recommend: Recommender = createOptimalRecommender({
     model: this.model,
     onEngineError: (error) => {
@@ -499,6 +500,7 @@ class GameStore {
   }
 
   stopPractice(): void {
+    // Labels the NEXT game real. The game in progress keeps the label it started with (a practice game stays practice).
     this.history.setSource('real');
     this.publish({ ...this.snap, practice: null });
   }
@@ -543,7 +545,9 @@ class GameStore {
       durationMs: Math.min(t.durationMs, Date.now() - t.startedAt),
     };
     this.publish({ ...this.snap, timer: null, timerSummary: summary });
-    this.history.noteTimerExpired(g);
+    // STOP and a finished deck also end the timer here; only a countdown that really reached zero on a game still in
+    // play is "the timer expired" in the record.
+    if (Date.now() - t.startedAt >= t.durationMs && !g.gameOver) this.history.noteTimerExpired(g);
     if (settingsStore.get().feedback) feedback('hold');
   }
 

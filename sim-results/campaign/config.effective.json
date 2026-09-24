@@ -1,0 +1,24 @@
+{
+  "minMean": 8750,
+  "stretchMean": 9500,
+  "zeroBustTarget": 0.95,
+  "latencyP95MaxMs": 1000,
+  "baselineGames": 1000,
+  "devGamesPerRound": 1000,
+  "validationGames": 1000,
+  "finalGames": 1000,
+  "maxRounds": 10,
+  "plateauRounds": 3,
+  "budgetHours": 6,
+  "finalReserveMinutes": 45,
+  "threads": 7,
+  "bootstrapResamples": 10000,
+  "bootstrapSeed": 20260924,
+  "baselineEngine": "p4",
+  "seeds": {
+    "baseline": 924000000,
+    "validation": 925000000,
+    "devBase": 926000000,
+    "final": 940000000
+  }
+}
