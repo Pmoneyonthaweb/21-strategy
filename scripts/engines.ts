@@ -89,7 +89,7 @@ const SF_SEARCH: SearchConfig = { ...P4_SEARCH, nodeBudget: 4_300, bustPenalty: 
  */
 const P4SAFE_SEARCH: SearchConfig = { ...P4_SEARCH, bustPenalty: 0, safetyLeaf: false, safetyFilter: true, tieEpsilon: 1 };
 
-export type EngineSpec = Pick<SimConfig, 'policy' | 'depth' | 'weights' | 'policyRules' | 'model' | 'search' | 'dynamic'> & { readonly label: string };
+export type EngineSpec = Pick<SimConfig, 'policy' | 'depth' | 'weights' | 'policyRules' | 'model' | 'search' | 'dynamic' | 'mistakeRate'> & { readonly label: string };
 
 function model(name: string) {
   const m = STRATEGY_MODELS[name];
@@ -177,6 +177,13 @@ function applyGapScale(search: Record<string, unknown>, f: number): void {
  * gapscale scales the root's absolute-point thresholds (a search control for pcard sweeps).
  */
 export function engineSpec(name: string, modelOverride?: string): EngineSpec {
+  // Opponent modelling (Triumph study): "slip25:p4" = engine p4 whose move is replaced by a random plain placement
+  // on 25 % of the cards (a human slip). Works with any engine, including ones without a search configuration.
+  const slip = /^slip(\d{1,2}):(.+)$/.exec(name);
+  if (slip) {
+    const base = engineSpec(slip[2]!, modelOverride);
+    return { ...base, mistakeRate: Number(slip[1]) / 100, label: `${base.label} + ${slip[1]} % random slips` };
+  }
   const at = name.indexOf('@');
   if (at >= 0) {
     const base = engineSpec(name.slice(0, at), modelOverride);
@@ -354,6 +361,10 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       return { label: 'Classic NEW (V1 d2, streak-aware weights)', policy: 'expectimax-live', depth: 2, weights: STRATEGY_WEIGHTS };
     case 'fast-old':
       return { label: 'Fast OLD (V1 heuristic, streak-unaware)', policy: 'fast', weights: PRE_STREAK_WEIGHTS, policyRules: NO_STREAK };
+    case 'greedy':
+      return { label: 'Greedy novice (closest to 21 without busting, STAY only when forced)', policy: 'greedy' };
+    case 'random':
+      return { label: 'Random placements', policy: 'random' };
     case 'fast-new':
       return { label: 'Fast NEW (V1 heuristic, streak-aware)', policy: 'fast', weights: STRATEGY_WEIGHTS };
     case 'A':

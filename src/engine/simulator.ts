@@ -80,6 +80,12 @@ export interface SimConfig {
    * Used for a pre-generated, hashed test set. The POLICY never sees this array – only the dealt card and its state.
    */
   readonly decks?: readonly (readonly number[])[];
+  /**
+   * Opponent modelling (Triumph head-to-head study): after the policy has decided, with this probability the move is
+   * replaced by a uniformly random plain placement (no STAY) – a "human slip". Drawn from the per-game policy RNG, so
+   * runs stay reproducible and independent of the thread split. 0 / absent = the policy exactly.
+   */
+  readonly mistakeRate?: number;
 }
 
 export interface GameResult {
@@ -246,6 +252,7 @@ export function savedRecords(
 export type Chooser = (s: CompactState, r: number) => number;
 
 const RANDOM_BUF = new Int32Array(64);
+const MISTAKE_BUF = new Int32Array(64);
 
 export function makeChooser(
   policy: PolicyId,
@@ -938,7 +945,17 @@ export function runSimulation(
   // The policy's own randomness (only the 'random' baseline uses it) is also derived per game
   // index, so a run split across workers gives exactly the same result as a single-threaded one.
   let policyRng: () => number = Math.random;
-  const choose = makeChooser(config.policy, policyCtx, config.depth ?? 2, () => policyRng(), config.model, config.search, config.dynamic);
+  const decide = makeChooser(config.policy, policyCtx, config.depth ?? 2, () => policyRng(), config.model, config.search, config.dynamic);
+  const mistakeRate = config.mistakeRate ?? 0;
+  const choose: Chooser =
+    mistakeRate > 0
+      ? (st, r) => {
+          const m = decide(st, r);
+          if (policyRng() >= mistakeRate) return m;
+          const k = enumerateMoves(st, r, 0, ctx.cr, MISTAKE_BUF);
+          return MISTAKE_BUF[Math.floor(policyRng() * k)]!;
+        }
+      : decide;
   const s = createCompactState(rules.columnCount);
   const acc = newAccumulator(config.keepRecords ? config.games : 0);
   const start = now();
