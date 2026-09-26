@@ -117,9 +117,11 @@ export interface GameResult {
   /** Σ cards remaining (incl. the incoming card) at each Hold – for "when is STAY used". */
   holdCardsRemainingSum: number;
   /**
-   * CARD FLOW – where the 52 cards went: into a lane that then scored (scored), into a lane that busted
-   * (busted, the busting card included), out of the game with a STAY (held), or still sitting in a lane
-   * when the deck ran out (stranded). Together they account for every card processed.
+   * CARD FLOW – where the 52 cards went: into a lane that then cleared by scoring (scored – counted on the clear
+   * itself, whatever the clear paid), into a lane that busted (busted, the busting card included), out of the game
+   * with a STAY (held), or still sitting in a lane when the deck (or the lives) ran out (stranded). Every card
+   * processed is in exactly one of the four: scored + busted + held + stranded = cardsProcessed, and the cards
+   * never dealt (the game ended on the last bust) make up the rest of the deck.
    */
   cardsScored: number;
   cardsBusted: number;
@@ -140,7 +142,12 @@ export interface GameResult {
   failed: boolean;
 }
 
-/** Per-game record layout (Int32 per field) kept when SimConfig.keepRecords is set. */
+/**
+ * Per-game record layout (Int32 per field) kept when SimConfig.keepRecords is set. New fields are only ever
+ * APPENDED: saved files carry their own `recordFields`, and readers of saved records must take the stride from
+ * that list (see savedRecords), never from the current RECORD_SIZE – files in sim-results/ were saved with 12, 17,
+ * 19 or 26 fields per game.
+ */
 export const RECORD_FIELDS = [
   'score',
   'busts',
@@ -168,8 +175,73 @@ export const RECORD_FIELDS = [
   'maxDecisionUs',
   'fallbacks',
   'failed',
+  // card flow (appended in phase 11; files written before have at most the 26 fields above)
+  'cardsScored',
+  'cardsStranded',
+  'cardsHeld',
+  'cardsBusted',
 ] as const;
 export const RECORD_SIZE = RECORD_FIELDS.length;
+export type RecordField = (typeof RECORD_FIELDS)[number];
+
+/** Read access to per-game records SAVED in a results file, using the FILE's own field list as the layout. */
+export interface SavedRecords {
+  readonly fields: readonly string[];
+  /** Ints per game = the file's recordFields.length (not the current RECORD_SIZE). */
+  readonly stride: number;
+  readonly games: number;
+  has(field: string): boolean;
+  /** Column index of a field; throws when the file does not carry it. */
+  col(field: string): number;
+  /** One field of one game; throws a RangeError when `game` is not an integer in 0 … games − 1. */
+  get(game: number, field: string): number;
+  /** One field for every game. */
+  column(field: string): number[];
+}
+
+/**
+ * Wrap saved per-game records (`recordFields` + flat `records` of a pairedBenchmark / simulate --records file).
+ * Old files store fewer fields per game, so the stride always comes from the file. `what` names the source in errors.
+ */
+export function savedRecords(
+  recordFields: readonly string[] | null | undefined,
+  records: ArrayLike<number> | null | undefined,
+  what = 'saved records',
+): SavedRecords {
+  if (!recordFields || recordFields.length === 0) throw new Error(`${what}: no recordFields (saved without per-game records?)`);
+  if (!records) throw new Error(`${what}: no per-game records`);
+  const fields = recordFields;
+  const stride = fields.length;
+  if (records.length % stride !== 0) {
+    throw new Error(`${what}: ${records.length} record values is not a multiple of the file's ${stride} recordFields`);
+  }
+  const index = new Map<string, number>();
+  fields.forEach((f, i) => index.set(f, i));
+  const col = (field: string): number => {
+    const i = index.get(field);
+    if (i === undefined) throw new Error(`${what}: record field "${field}" missing (the file has ${stride} fields: ${fields.join(', ')})`);
+    return i;
+  };
+  const games = records.length / stride;
+  const base = (game: number): number => {
+    if (!Number.isInteger(game) || game < 0 || game >= games) {
+      throw new RangeError(`${what}: game ${game} is out of range (the records hold ${games} games: 0 … ${games - 1})`);
+    }
+    return game * stride;
+  };
+  return {
+    fields,
+    stride,
+    games,
+    has: (field) => index.has(field),
+    col,
+    get: (game, field) => records[base(game) + col(field)]!,
+    column: (field) => {
+      const c = col(field);
+      return Array.from({ length: games }, (_, g) => records[g * stride + c]!);
+    },
+  };
+}
 
 export type Chooser = (s: CompactState, r: number) => number;
 
@@ -324,6 +396,7 @@ export function simulateGame(
   };
   const rules = cr.rules;
   const T = cr.table;
+  const laneCards = new Int32Array(s.cols.length);
   const fallbacksBefore = SEARCH_COUNTERS.fallbacks;
   let chain = 0; // length of the scoring chain currently alive
   let lastType = 0; // hand type of the most recent scoring card (0 = 21, 1 = 777, 2 = five-card, 3 = five-card 21)
@@ -358,16 +431,25 @@ export function simulateGame(
       else res.unavoidableBusts++;
       if (res.firstBustCard === 0) res.firstBustCard = i + 1;
     }
+    compactApply(s, r, hold, tgt, cr);
     {
-      // card flow: a STAY removes the held lane's cards; the card then lands in the (possibly emptied) target
-      if (hold >= 0) res.cardsHeld += T.count[s.cols[hold]!]!;
-      const code = hold === tgt ? 0 : s.cols[tgt]!;
-      const at = code * NUM_RANKS + r;
-      if (T.flags[at]! & F_BUST) {
-        if (rules.bustClearsColumn) res.cardsBusted += T.count[code]! + 1;
-      } else if (T.points[at]! > 0) res.cardsScored += T.count[code]! + 1;
+      // CARD FLOW, from the move's own outcome (STEP). laneCards[c] = cards in lane c not yet accounted for.
+      // A STAY throws the held lane's cards away; the card then lands in the (possibly emptied) target lane.
+      if (hold >= 0) {
+        res.cardsHeld += laneCards[hold]!;
+        laneCards[hold] = 0;
+      }
+      if (STEP.bust) {
+        // the lane's cards AND the busting card are lost (under bustClearsColumn = false the dead lane stays on the
+        // board, but its cards are already counted here and every later card on it busts again)
+        res.cardsBusted += laneCards[tgt]! + 1;
+        laneCards[tgt] = 0;
+      } else if (STEP.scored) {
+        // a scoring clear, whatever it paid (a rule variant may pay 0 for a hand and still clear the lane)
+        res.cardsScored += laneCards[tgt]! + 1;
+        laneCards[tgt] = 0;
+      } else laneCards[tgt]!++;
     }
-    compactApply(s, r, moveHold(m), moveTarget(m), cr);
     if (onStep) onStep(r, m, s);
     res.cardsProcessed = i + 1;
     if (s.streak > res.longestStreak) res.longestStreak = s.streak;
@@ -405,7 +487,7 @@ export function simulateGame(
     if (STEP.gameOver) break;
   }
   // cards still in a lane when the deck ran out (or the lives did) scored nothing
-  for (let c = 0; c < s.cols.length; c++) res.cardsStranded += T.count[s.cols[c]!]!;
+  for (let c = 0; c < laneCards.length; c++) res.cardsStranded += laneCards[c]!;
   closeChain();
   res.fallbacks = SEARCH_COUNTERS.fallbacks - fallbacksBefore;
   res.score = s.score;
@@ -557,6 +639,10 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
     rec[o + 23] = g.maxDecisionUs;
     rec[o + 24] = g.fallbacks;
     rec[o + 25] = g.failed ? 1 : 0;
+    rec[o + 26] = g.cardsScored;
+    rec[o + 27] = g.cardsStranded;
+    rec[o + 28] = g.cardsHeld;
+    rec[o + 29] = g.cardsBusted;
   }
   acc.sumScoringEvents += g.scoringEvents;
   acc.sumIsolated += g.isolatedScores;

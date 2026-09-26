@@ -6,7 +6,7 @@
  */
 
 import type { Column, ColumnEvaluation, ScoreType } from '../types/game';
-import { GAME_RULES, streakRule, type GameRules } from '../config/gameRules';
+import { GAME_RULES, checkResearchBonusPerClearedCard, streakRule, type GameRules } from '../config/gameRules';
 import { bestTotal, isSoft, summarizeColumn, type ColumnSummary } from './handEvaluator';
 
 /** Priority used when combinations are EXCLUSIVE and two have equal points. */
@@ -82,6 +82,12 @@ export function resolveColumnSummary(s: ColumnSummary, rules: GameRules = GAME_R
   }
   let points = 0;
   for (const t of scores) points += pointsFor(t, rules);
+  // RESEARCH, policy-only (absent from GAME_RULES): every card of a scoring clear is worth X more in the policy's eyes.
+  // Added AFTER the highest-award choice, so it never changes which combination is awarded (all share one card count).
+  // Validated (integer, 0 … RESEARCH_BONUS_PER_CARD_MAX) so the Int32 column table and this function agree exactly and
+  // no scoring clear drops to ≤ 0 points; the column table is built from here, so bad rules throw before any search.
+  const perCard = rules.researchBonusPerClearedCard;
+  if (perCard !== undefined) points += checkResearchBonusPerClearedCard(perCard) * s.cardCount;
   return { ...base, busted: false, scores, points, clears: true };
 }
 

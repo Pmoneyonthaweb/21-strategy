@@ -12,7 +12,7 @@
  *   E            D + strategic STAY (all Holds searched at the first reply)
  *   F / new      E + special-hand-in-chain features   ← the NEW engine
  */
-import { GAME_RULES, HISTORICAL_PHASE5_RULES, withRules } from '../src/config/gameRules';
+import { GAME_RULES, HISTORICAL_PHASE5_RULES, RESEARCH_BONUS_PER_CARD_MAX, checkResearchBonusPerClearedCard, withRules } from '../src/config/gameRules';
 import { PRE_STREAK_WEIGHTS, STRATEGY_WEIGHTS } from '../src/config/strategyWeights';
 import { makeChooser, type Chooser, type ExpertSpec, type SimConfig } from '../src/engine/simulator';
 import { REGIMES, type RegimeId } from '../src/engine/dynamicMode';
@@ -119,9 +119,62 @@ const BELIEVED_HAND_POINTS: Record<string, 'score21' | 'scoreFiveCard' | 'scoreF
 };
 
 /**
+ * Policy-only RESEARCH knobs (phase 11, "use every card"), carried on the POLICY's rules exactly like the believed hand
+ * values above and composing with them: pcard = X extra points for every card of a scoring clear
+ * (GameRules.researchBonusPerClearedCard), so the engine decides as if a card thrown away by a STAY, lost in a bust or
+ * stranded at the end cost X. Every game is still SCORED with REAL_RULES (which never carry the key).
+ * Parsed strictly: "pcard=<digits>" exactly once per engine name, 0 … RESEARCH_BONUS_PER_CARD_MAX (no fractions – the
+ * column table is Int32; no negatives – clears at ≤ 0 points read as non-scoring; see gameRules.ts).
+ *
+ * CONFOUND – the tilt changes how much the engine SEARCHES, not only what it wants. The root thresholds easyGap (300),
+ * closeGap (100), rootPruneMargin (300) and tieEpsilon (25) are absolute points tuned to real values; the tilt adds
+ * 3X–5X to every clear inside the tree, so the gaps between root moves widen and a tilted engine stops deepening more
+ * often. Measured on the same 113 pre-endgame positions (optimal's own games on TRAIN decks 900,000–900,002, 8,000-node
+ * root searches; early stops / mean completed depth / mean nodes / mean best-minus-second gap):
+ *   optimal                      39 / 1.76 / 5,756 / 226
+ *   pcard=60                     48 / 1.63 / 5,037 / 270      + gapscale=1.2    44 / 1.69 / 5,322
+ *   pcard=150                    51 / 1.59 / 4,662 / 341      + gapscale=1.5    42 / 1.70 / 5,391   (gapscale=2: 26 / 1.85 / 6,581)
+ *   pcard=400                    68 / 1.49 / 3,760 / 561      + gapscale=2.33   39 / 1.73 / 5,493
+ * so gapscale ≈ 1 + X/300 roughly restores production's search effort (a 3-deck calibration, not a law). The extra
+ * search does not always change a move: on TRAIN 900,000–900,005 pcard=150 and pcard=150+gapscale=1.5 played the same
+ * moves in all 6 games (90 against 61 early stops).
+ * A sweep over X must therefore carry control arms, e.g.
+ *   optimal, optimal@pcard=X, optimal@pcard=X+gapscale=<1+X/300>   (thresholds scaled – see `gapscale` below)
+ *   optimal@easy=inf, optimal@pcard=X+easy=inf                     (no early stop in either arm)
+ * or "wrong objective" cannot be told apart from "less search".
+ */
+const POLICY_RESEARCH_KNOBS: Record<string, 'researchBonusPerClearedCard'> = {
+  pcard: 'researchBonusPerClearedCard',
+};
+
+/**
+ * Play-style beliefs (engine tournament): what the POLICY believes the streak and the perfect deck pay. s2 / s3 / s4 =
+ * the bonus for the 2nd / 3rd / 4th consecutive clear (entries of streakBonusTable), perfect = the perfect-deck bonus.
+ * "s4=1500" plays as a chain hunter, "perfect=2000" guards the no-bust run harder, "perfect=500" worries less about
+ * busts. Every game is still SCORED with REAL_RULES. Like pcard, inflated values also widen the root's point gaps
+ * (see gapscale).
+ */
+const BELIEVED_STREAK_ENTRY: Record<string, number> = { s2: 1, s3: 2, s4: 3 };
+
+/**
+ * `gapscale=<f>` (f > 0, finite): multiplies every ABSOLUTE-POINT threshold of the root search by f – confidence
+ * easyGap and closeGap, rootPruneMargin and tieEpsilon (unset = the search's default 1) – after all other overrides,
+ * whatever their order. A search control for belief tilts such as pcard, whose root values are inflated; it changes no
+ * belief and no budget. gapscale=1 is the identity.
+ */
+function applyGapScale(search: Record<string, unknown>, f: number): void {
+  const conf = search.confidence as { easyGap: number; closeGap: number; closeBoost: number } | undefined;
+  if (conf) search.confidence = { ...conf, easyGap: conf.easyGap * f, closeGap: conf.closeGap * f };
+  if (typeof search.rootPruneMargin === 'number') search.rootPruneMargin = search.rootPruneMargin * f;
+  search.tieEpsilon = ((search.tieEpsilon as number | undefined) ?? 1) * f;
+}
+
+/**
  * `name` may carry search overrides for sensitivity runs: "new@exact=12+nodes=16000"
  * (exact = endgame-exact threshold, nodes = node budget, ext = scoring extensions,
  * holdsPly = deepest ply at which every STAY is searched, tactical = tactical budget factor).
+ * Policy-belief overrides (p21 / p5 / p521 / p777, pcard) change only the rules the POLICY decides with;
+ * gapscale scales the root's absolute-point thresholds (a search control for pcard sweeps).
  */
 export function engineSpec(name: string, modelOverride?: string): EngineSpec {
   const at = name.indexOf('@');
@@ -131,6 +184,8 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
     const search: Record<string, unknown> = { ...base.search };
     let modelData = base.model;
     const believed: Record<string, number> = {};
+    let believedStreak: number[] | null = null;
+    let gapScale: number | undefined;
     for (const kv of name.slice(at + 1).split('+')) {
       const [k, v] = kv.split('=');
       if (k && k in BELIEVED_HAND_POINTS) {
@@ -138,6 +193,31 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         // engine treat a 21 of 2–4 cards as a heavy loss, i.e. it only takes one when every other move busts
         if (v === undefined || Number.isNaN(Number(v))) throw new Error(`Bad hand-points override "${kv}"`);
         believed[BELIEVED_HAND_POINTS[k]!] = Number(v);
+        continue;
+      }
+      if (k && (Object.hasOwn(BELIEVED_STREAK_ENTRY, k) || k === 'perfect')) {
+        if (v === undefined || v.trim() === '' || !Number.isFinite(Number(v))) throw new Error(`Bad style override "${kv}"`);
+        if (k === 'perfect') believed.perfectDeckBonus = Number(v);
+        else {
+          believedStreak ??= [...(base.policyRules ?? GAME_RULES).streakBonusTable];
+          believedStreak[BELIEVED_STREAK_ENTRY[k]!] = Number(v);
+        }
+        continue;
+      }
+      if (k && Object.hasOwn(POLICY_RESEARCH_KNOBS, k)) {
+        // "pcard=150": the POLICY decides as if every card that ends in a scoring clear were worth 150 more.
+        // Strict: exactly one "=", decimal digits only (no "0x10", " 5", "1e3", "1.5", "-50"), given once, in range.
+        const field = POLICY_RESEARCH_KNOBS[k]!;
+        if (kv.split('=').length !== 2 || v === undefined || !/^\d+$/.test(v)) throw new Error(`Bad research override "${kv}" (want ${k}=<integer 0…${RESEARCH_BONUS_PER_CARD_MAX}>)`);
+        if (Object.hasOwn(believed, field)) throw new Error(`Research override "${k}" given twice in "${name}"`);
+        believed[field] = checkResearchBonusPerClearedCard(Number(v));
+        continue;
+      }
+      if (k === 'gapscale') {
+        const f = Number(v);
+        if (kv.split('=').length !== 2 || v === undefined || !/^\d+(\.\d+)?$/.test(v) || !(f > 0)) throw new Error(`Bad gap scale "${kv}" (want gapscale=<decimal number > 0>)`);
+        if (gapScale !== undefined) throw new Error(`"gapscale" given twice in "${name}"`);
+        gapScale = f;
         continue;
       }
       if (k === 'm') {
@@ -226,7 +306,14 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.depthSchedule = [[Number(v), 99], ...schedule];
       }
     }
-    const policyRules = Object.keys(believed).length > 0 ? withRules({ ...(base.policyRules ?? GAME_RULES), ...believed }) : base.policyRules;
+    // root thresholds scaled last, so "easy=400+gapscale=2" and "gapscale=2+easy=400" both give 800
+    if (gapScale !== undefined) applyGapScale(search, gapScale);
+    // ONE rule set for the policy carrying every override (believed hand values AND research knobs such as pcard), on top of
+    // whatever the base engine already believes; the game itself is scored with REAL_RULES
+    const policyRules =
+      Object.keys(believed).length > 0 || believedStreak
+        ? withRules({ ...(base.policyRules ?? GAME_RULES), ...believed, ...(believedStreak ? { streakBonusTable: believedStreak } : {}) })
+        : base.policyRules;
     return { ...base, model: modelData, search: search as unknown as SearchConfig, policyRules, label: `${base.label} [${name.slice(at + 1)}]` };
   }
   if (name.startsWith('dyn:')) {

@@ -139,6 +139,45 @@ export interface GameRules {
     /** ASSUMPTION: a Hold does not affect the streak. */
     readonly resetOnHold: boolean;
   };
+
+  // ---- Research knobs (POLICY-ONLY – never part of the real game) -----------
+  /**
+   * RESEARCH, POLICY-ONLY: extra points the scoring engine adds to a scoring clear for EVERY card in the cleared lane
+   * (a 3-card 21 = score21 + 3 × X, a five-card 21 = scoreFiveCard21 + 5 × X). A bust gets nothing. It exists so a
+   * benchmark engine can decide "as if every card that ends in a scoring clear were worth X more" – i.e. as if cards
+   * thrown away by a STAY, lost in a bust or stranded at the end of the deck cost X each (scripts/engines.ts
+   * `@pcard=<X>`, set on the policy's rules only; every game is still SCORED with GAME_RULES).
+   * NEVER set in GAME_RULES – not even as 0 / undefined: rulesVersion hashes the key set, so adding the key would change
+   * the production rules version (src/tests/cardUsageTilt.test.ts pins it). Absent = no bonus.
+   * Must be an INTEGER in [0, RESEARCH_BONUS_PER_CARD_MAX] (why: see there); anything else throws when the rules are
+   * first scored (checkResearchBonusPerClearedCard, called by scoringEngine.resolveColumnSummary).
+   * Research caveat: the value only changes what the policy BELIEVES, but the search's root thresholds (easyGap,
+   * closeGap, rootPruneMargin, tieEpsilon) are absolute points, so a tilted policy also searches differently (stops
+   * early more often). Benchmark sweeps control for that with `gapscale=` / `easy=inf` arms (scripts/engines.ts).
+   */
+  readonly researchBonusPerClearedCard?: number;
+}
+
+/**
+ * Largest accepted GameRules.researchBonusPerClearedCard. The value must be a NON-NEGATIVE INTEGER no larger than this:
+ *  - integer: the compact column table stores points in an Int32Array (columnTable.ts), so a fraction would be cut off
+ *    per HAND (X = 0.3 gives a 3-card 21 no bonus at all, 400.9 → 400) while evaluateColumn / resolveColumnSummary kept
+ *    it – the search, the exact solver and the features would each see a different bonus;
+ *  - non-negative: with X < 0 short clears fall to 0 points or below (X = −150: a 3-card 21 = −50), and every leaf and
+ *    feature test that means "this card scores" is written as `points > 0` (features, valueNet, chainReadiness,
+ *    boardEvaluator, laneTables, the endgame solver's streak canon), so those clears would silently count as
+ *    non-scoring placements. With X ≥ 0 every scoring clear keeps at least its real award;
+ *  - ≤ 10,000: ten times the largest real award per card, far past any sensible research value, and the largest table
+ *    entry (5 × 10,000 + 1,000) stays far inside Int32.
+ */
+export const RESEARCH_BONUS_PER_CARD_MAX = 10_000;
+
+/** Returns `x` when it is a valid researchBonusPerClearedCard (see RESEARCH_BONUS_PER_CARD_MAX), throws otherwise. */
+export function checkResearchBonusPerClearedCard(x: unknown): number {
+  if (typeof x !== 'number' || !Number.isInteger(x) || x < 0 || x > RESEARCH_BONUS_PER_CARD_MAX) {
+    throw new RangeError(`researchBonusPerClearedCard must be an integer from 0 to ${RESEARCH_BONUS_PER_CARD_MAX}, got ${String(x)}`);
+  }
+  return x;
 }
 
 export const GAME_RULES: GameRules = {
