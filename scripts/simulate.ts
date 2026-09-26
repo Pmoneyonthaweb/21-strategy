@@ -14,7 +14,8 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { availableParallelism } from 'node:os';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import {
   finalizeStats,
@@ -43,6 +44,14 @@ export function arg(name: string, def?: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : def;
 }
 
+/**
+ * Worker bootstrap: the worker registers tsx itself, then imports this file. `execArgv: ['--import', 'tsx']` alone
+ * does not give worker threads tsx's resolver on Node 22 (every extensionless import fails there); this form works
+ * on Node 22 and on the newer versions the project was built with.
+ */
+const TSX_API = pathToFileURL(createRequire(import.meta.url).resolve('tsx/esm/api')).href;
+const WORKER_BOOT = `import(${JSON.stringify(TSX_API)}).then(({ register }) => { register(); return import(${JSON.stringify(import.meta.url)}); })`;
+
 export async function runParallel(config: SimConfig, threads = Math.max(1, availableParallelism() - 1)): Promise<SimAccumulator> {
   const per = Math.ceil(config.games / threads);
   const jobs: Promise<SimAccumulator>[] = [];
@@ -53,7 +62,7 @@ export async function runParallel(config: SimConfig, threads = Math.max(1, avail
     const job: Job = { kind: 'sim', config: { ...config, startIndex: start, games } };
     jobs.push(
       new Promise((resolve, reject) => {
-        const w = new Worker(fileURLToPath(import.meta.url), { workerData: job, execArgv: ['--import', 'tsx'] });
+        const w = new Worker(WORKER_BOOT, { eval: true, workerData: job });
         // NOTE: the worker exits by itself after posting; calling w.terminate() here crashed Node on
         // Windows (0xC0000005) when it raced the worker's own exit.
         w.once('message', (acc: SimAccumulator) => resolve(acc));

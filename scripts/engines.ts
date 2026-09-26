@@ -108,6 +108,17 @@ const SEARCH_OVERRIDES: Record<string, keyof SearchConfig> = {
 };
 
 /**
+ * Hand-value overrides for the rules the POLICY decides with (phase 10, five-card chase): p21 = a 21 of 2–4 cards,
+ * p5 = a five-card hand under 21, p521 = a five-card 21, p777 = 7-7-7. Every game is still scored with REAL_RULES.
+ */
+const BELIEVED_HAND_POINTS: Record<string, 'score21' | 'scoreFiveCard' | 'scoreFiveCard21' | 'scoreThreeSevens'> = {
+  p21: 'score21',
+  p5: 'scoreFiveCard',
+  p521: 'scoreFiveCard21',
+  p777: 'scoreThreeSevens',
+};
+
+/**
  * `name` may carry search overrides for sensitivity runs: "new@exact=12+nodes=16000"
  * (exact = endgame-exact threshold, nodes = node budget, ext = scoring extensions,
  * holdsPly = deepest ply at which every STAY is searched, tactical = tactical budget factor).
@@ -119,8 +130,16 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
     if (!base.search) throw new Error(`Engine "${name.slice(0, at)}" has no search configuration to override`);
     const search: Record<string, unknown> = { ...base.search };
     let modelData = base.model;
+    const believed: Record<string, number> = {};
     for (const kv of name.slice(at + 1).split('+')) {
       const [k, v] = kv.split('=');
+      if (k && k in BELIEVED_HAND_POINTS) {
+        // what the POLICY believes a hand pays (the game is still SCORED with the real rules): "p21=-2000" makes the
+        // engine treat a 21 of 2–4 cards as a heavy loss, i.e. it only takes one when every other move busts
+        if (v === undefined || Number.isNaN(Number(v))) throw new Error(`Bad hand-points override "${kv}"`);
+        believed[BELIEVED_HAND_POINTS[k]!] = Number(v);
+        continue;
+      }
       if (k === 'm') {
         modelData = model(v ?? ''); // per-engine value model: "p4s@m=streak-long-v1"
         continue;
@@ -207,7 +226,8 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.depthSchedule = [[Number(v), 99], ...schedule];
       }
     }
-    return { ...base, model: modelData, search: search as unknown as SearchConfig, label: `${base.label} [${name.slice(at + 1)}]` };
+    const policyRules = Object.keys(believed).length > 0 ? withRules({ ...(base.policyRules ?? GAME_RULES), ...believed }) : base.policyRules;
+    return { ...base, model: modelData, search: search as unknown as SearchConfig, policyRules, label: `${base.label} [${name.slice(at + 1)}]` };
   }
   if (name.startsWith('dyn:')) {
     // DYNAMIC mode experiments: "dyn:<REGIME>:<expert>[~<REGIME>:<expert>…]" – the named expert decides in that
