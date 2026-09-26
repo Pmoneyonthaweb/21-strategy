@@ -15,6 +15,7 @@ import {
   newOptimalGame,
   normaliseResults,
   saveResults,
+  outcomeOf,
   summariseResults,
   zTest,
   type RealGame,
@@ -181,5 +182,30 @@ describe('filter + statistics: engines are never mixed in the simulation compari
     expect(low.z).toBeCloseTo(-5, 9);
     expect(low.p).toBeLessThan(0.001);
     expect(zTest(9000, sim.mean, 0, 10)).toEqual({ z: 0, p: 1 });
+  });
+});
+
+describe('win / loss record (outcomeOf, summariseResults)', () => {
+  const g = (score: number, opponent: number | null) => newOptimalGame(score, opponent, '', new Date(2026, 8, 26, 12, score));
+  it('classifies each game and counts the record, ties apart', () => {
+    expect(outcomeOf(g(9000, 8200))).toBe('WIN');
+    expect(outcomeOf(g(8000, 8200))).toBe('LOSS');
+    expect(outcomeOf(g(8200, 8200))).toBe('TIE');
+    expect(outcomeOf(g(8200, null))).toBeNull();
+    const s = summariseResults([g(9000, 8200), g(8000, 8200), g(8200, 8200), g(7000, null), g(9500, 9000)]);
+    expect(s.withOpp).toBe(4);
+    expect([s.wins, s.losses, s.ties]).toEqual([2, 1, 1]);
+    expect(s.winRate).toBe(0.5); // a tie is not a win
+    expect(s.avgMargin).toBe((800 - 200 + 0 + 500) / 4);
+    expect(s.roll10WinRate).toBe(0.5);
+  });
+  it('the rolling win rate uses the last 10 games that have an opponent', () => {
+    const games = [...Array.from({ length: 10 }, () => g(5000, 9000)), ...Array.from({ length: 10 }, () => g(9000, 5000))];
+    const s = summariseResults(games);
+    expect(s.wins).toBe(10);
+    expect(s.losses).toBe(10);
+    expect(s.winRate).toBe(0.5);
+    expect(s.roll10WinRate).toBe(1);
+    expect(summariseResults([g(7000, null)]).roll10WinRate).toBeNull();
   });
 });

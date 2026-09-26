@@ -96,7 +96,10 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
             <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. mis-tapped twice" />
           </label>
         </div>
-        <p className="lab__hint">Saved as played with the {OPTIMAL_ENGINE.label} engine.</p>
+        <p className="lab__hint">
+          Saved as played with the {OPTIMAL_ENGINE.label} engine. Tip: the game-over screen has the same box – enter the opponent's score there and the
+          game is recorded as a win or loss straight away.
+        </p>
         <div className="lab__actions">
           <button type="button" className="btn btn--primary" disabled={score.trim() === ''} onClick={add}>
             Save game
@@ -150,12 +153,28 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
                 </td>
               </tr>
               {stats.oppMean !== null && (
-                <tr>
-                  <td>Opponent average · win rate</td>
-                  <td>
-                    {f0(stats.oppMean)} · {pct(stats.winRate ?? 0)} ({stats.withOpp} games)
-                  </td>
-                </tr>
+                <>
+                  <tr>
+                    <td>Record (W–L{stats.ties ? '–T' : ''})</td>
+                    <td>
+                      <b>
+                        {stats.wins}–{stats.losses}
+                        {stats.ties ? `–${stats.ties}` : ''}
+                      </b>{' '}
+                      · win rate <b>{pct(stats.winRate ?? 0)}</b> ({stats.withOpp} games with an opponent)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Last 10 with an opponent</td>
+                    <td>{stats.roll10WinRate === null ? '—' : `${pct(stats.roll10WinRate)} won`}</td>
+                  </tr>
+                  <tr>
+                    <td>Opponent average · my margin</td>
+                    <td>
+                      {f0(stats.oppMean)} · {stats.avgMargin === null ? '—' : `${stats.avgMargin >= 0 ? '+' : ''}${f0(stats.avgMargin)}`} per game
+                    </td>
+                  </tr>
+                </>
               )}
             </tbody>
           </table>

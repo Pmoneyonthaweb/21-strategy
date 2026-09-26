@@ -1,9 +1,84 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import type { GameState } from '../types/game';
 import { gameStore, type TimerSummary } from '../hooks/gameStore';
 import type { HistoryStatus } from '../replay/historyService';
+import { loadResults, newOptimalGame, outcomeOf, saveResults, summariseResults, type Outcome } from '../hooks/realResults';
 
 const f0 = (n: number) => Math.round(n).toLocaleString('en-US');
+const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
+
+function browserStorage(): Storage | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * "Record this game" on the game-over sheet: the opponent's score (optional) → the game goes into Real results
+ * (localStorage, the same list the Results view edits) and the sheet shows WON / LOST / TIED plus the running record.
+ * One save per finished game: the form resets when a different game ends.
+ */
+function RecordResult({ score, gameKey }: { score: number; gameKey: string }) {
+  const [opponent, setOpponent] = useState('');
+  const [saved, setSaved] = useState<{ outcome: Outcome | null; wins: number; losses: number; ties: number; winRate: number | null } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setOpponent('');
+    setSaved(null);
+    setFailed(false);
+  }, [gameKey]);
+  const store = browserStorage();
+  if (!store) return null;
+  const opp = opponent.trim() === '' ? null : Number(opponent);
+  const oppValid = opp === null || (Number.isFinite(opp) && opp >= 0);
+  const save = () => {
+    if (!oppValid) return;
+    try {
+      const games = loadResults(store);
+      const g = newOptimalGame(score, opp, '');
+      const next = [...games, g];
+      saveResults(store, next);
+      const s = summariseResults(next);
+      setSaved({ outcome: outcomeOf(g), wins: s.wins, losses: s.losses, ties: s.ties, winRate: s.winRate });
+    } catch {
+      setFailed(true);
+    }
+  };
+  if (saved) {
+    const label = saved.outcome === 'WIN' ? 'WON' : saved.outcome === 'LOSS' ? 'LOST' : saved.outcome === 'TIE' ? 'TIED' : 'SAVED';
+    return (
+      <div className="sheet__record" role="status">
+        <span className={`sheet__outcome is-${(saved.outcome ?? 'none').toLowerCase()}`}>{label}</span>
+        <span>
+          Saved to Real results
+          {saved.wins + saved.losses + saved.ties > 0 && ` · record ${saved.wins}–${saved.losses}${saved.ties ? `–${saved.ties}` : ''} · win rate ${pct(saved.winRate ?? 0)}`}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="sheet__record">
+      <label>
+        Opponent's score
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          value={opponent}
+          onChange={(e) => setOpponent(e.target.value)}
+          placeholder="e.g. 8200"
+          aria-label="Opponent's score"
+        />
+      </label>
+      <button type="button" className="btn btn--sm btn--primary" disabled={!oppValid} onClick={save}>
+        {opp === null ? 'Save score' : opp < score ? 'Save as WIN' : opp > score ? 'Save as LOSS' : 'Save as TIE'}
+      </button>
+      {failed && <span className="is-failed">Could not save (browser storage blocked).</span>}
+    </div>
+  );
+}
 
 export const GameOverSheet = memo(function GameOverSheet({
   game,
@@ -71,6 +146,7 @@ export const GameOverSheet = memo(function GameOverSheet({
             <span>best streak</span>
           </div>
         </div>
+        <RecordResult score={game.currentScore} gameKey={`${game.cardsProcessed}:${game.currentScore}:${game.bustsUsed}:${game.holdsUsed}`} />
         <div className="sheet__save">
           {saveStatus.phase === 'saved' && <span className="is-saved">Saved to History</span>}
           {saveStatus.phase === 'pending' && <span>Saving…</span>}

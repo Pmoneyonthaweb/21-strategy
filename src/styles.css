@@ -2051,6 +2051,57 @@ kbd {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.sheet__record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  font-size: 12px;
+  color: var(--muted);
+}
+.sheet__record label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.sheet__record input {
+  width: 120px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line-2);
+  background: var(--bg, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+}
+.sheet__record .is-failed {
+  flex-basis: 100%;
+  text-align: center;
+  color: var(--danger);
+}
+.sheet__outcome {
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+}
+.sheet__outcome.is-win {
+  color: var(--accent);
+}
+.sheet__outcome.is-loss {
+  color: var(--danger);
+}
 .sheet__save .is-saved {
   color: var(--accent);
 }

@@ -134,8 +134,24 @@ export interface ResultsStats {
   readonly ge9: number;
   readonly ge10: number;
   readonly oppMean: number | null;
+  /** Wins ÷ games with an opponent score (a tie is not a win). */
   readonly winRate: number | null;
   readonly withOpp: number;
+  readonly wins: number;
+  readonly losses: number;
+  readonly ties: number;
+  /** Mean of (my score − opponent) over games with an opponent score. */
+  readonly avgMargin: number | null;
+  /** Wins ÷ opponent games among the last 10 games that have an opponent score. */
+  readonly roll10WinRate: number | null;
+}
+
+export type Outcome = 'WIN' | 'LOSS' | 'TIE';
+
+/** The outcome of a recorded game against its opponent score, or null when no opponent score was recorded. */
+export function outcomeOf(g: Pick<RealGame, 'score' | 'opponent'>): Outcome | null {
+  if (g.opponent === null) return null;
+  return g.score > g.opponent ? 'WIN' : g.score < g.opponent ? 'LOSS' : 'TIE';
 }
 
 function median(xs: readonly number[]): number {
@@ -153,8 +169,16 @@ export function summariseResults(games: readonly RealGame[]): ResultsStats {
     return s.length ? s.reduce((a, b) => a + b, 0) / s.length : null;
   };
   const withOpp = games.filter((g) => g.opponent !== null);
-  const wins = withOpp.filter((g) => g.score > (g.opponent as number)).length;
+  const wins = withOpp.filter((g) => outcomeOf(g) === 'WIN').length;
+  const losses = withOpp.filter((g) => outcomeOf(g) === 'LOSS').length;
+  const ties = withOpp.length - wins - losses;
+  const last10 = withOpp.slice(-10);
   return {
+    wins,
+    losses,
+    ties,
+    avgMargin: withOpp.length ? withOpp.reduce((a, g) => a + g.score - (g.opponent as number), 0) / withOpp.length : null,
+    roll10WinRate: last10.length ? last10.filter((g) => outcomeOf(g) === 'WIN').length / last10.length : null,
     n,
     mean,
     median: median(scores),
