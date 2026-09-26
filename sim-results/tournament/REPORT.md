@@ -116,3 +116,11 @@ code versions (determinism check).
 npx tsx scripts/pairedBenchmark.ts --engines optimal,p4open,p4,p4safe --set validation --start 470000 --games 1000 --threads 4 --out final.json
 npx tsx scripts/leaderboard.ts --ref optimal --files sim-results/fivecard-phase10/screen-300.json,sim-results/tournament/stage1-T1.json,sim-results/tournament/stage1-T2.json
 ```
+
+## Provenance
+
+Stage-1 batches ran from frozen copies of the code: phase-10 run at 84999db (+ the uncommitted leaderboard-free
+tree), T1 at 5f43ba1, T2 at 2b7d53b, the final at da4b85f. 2b7d53b was a local benchmark commit (not pushed): the
+phase-11 knobs before their review fixes plus the style knobs. Every T2 engine name builds a field-for-field
+identical engine in the pushed commit 4e89cc0, and production's 300 per-deck scores are identical between the
+phase-10 and T2 runs; the reviewers re-ran decks at HEAD and reproduced the stored scores exactly.
