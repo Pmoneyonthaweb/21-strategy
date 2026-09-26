@@ -468,6 +468,28 @@ that, decisions still stay inside the designed budget (worst case 37 ms vs 35 ms
 Card usage did not move for any idea — the points are in grouping cards into consecutive clears, not in using
 more of them. Report: sim-results/cardflow-phase9/REPORT.md.
 
+## Turn 24 — five-card chase, "use all 52 cards", and a 26-engine tournament (2026-09-26, cloud session)
+
+*You:* **"think of a bunch of ideas to get a very high score… what if we only got 5 card 21's… run 300 games"**
+→ Phase 10. The engine was told five-card hands were worth more (or short 21s less, or nothing) and played 300
+paired decks. Every version lost: −160 to −740 points/game; refusing short 21s altogether averaged ~2,000 (all
+lives lost in every game). A deck can hold at most five five-card hands, and the tens need short 21s.
+`sim-results/fivecard-phase10/REPORT.md`
+
+*You:* **"think really hard, the best mathematical way… to use all 52 cards and leave no cards on the table"**
+→ Phase 11, built and adversarially reviewed by a 12-agent workflow. Prediction is exactly card counting (a fair
+shuffle leaves nothing else); the best play is the Bellman equation, solved exactly for the last 12 cards (from
+52 it would take ~13 CPU-years). A game that scores all 52 cards has exactly one shape (fifteen 3-card 21s +
+Ace-ten + a five-card 14); even with the whole order known only ~24 % of decks allow it; the engine never did
+it. Rewarding card use made the engine use 0.4 more cards and score less. `sim-results/fullclear-phase11/REPORT.md`
+
+*You:* **"test a bunch of engines and strategys and give me the best one out of all"**
+→ Tournament: 26 engines on the same 300 decks, top 3 to a 1,000-deck final on fresh decks, rules committed
+before any result. Winner by average: `p4open` (production without the no-avoidable-bust rule), 8,814 vs 8,765,
++48.9 (95 % CI +7.9 … +89.9), fewer bad games, but 3 pp fewer Perfect decks and deliberate late busts. It does not
+pass the pre-declared bar, so production is unchanged — a score-vs-no-bust choice for you.
+`sim-results/tournament/REPORT.md`
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model

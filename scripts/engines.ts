@@ -390,8 +390,9 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
     case 'optimal':
       return { label: 'Optimal · shipped engine (optimal-6: p4 + no avoidable bust at every ply + exact endgame from 12 cards)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
     case 'p4open':
-      // the phase-4/7 production policy, kept as the control: same search, no safety rule at all
-      return { label: 'p4open · the engine shipped until 2026-09-25 (no bust filter)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, safetyFilter: false, innerSafeMoves: false, safetyTieBreak: false } };
+      // production's search with the safety rule switched off (the control for the rule). NOT the engine shipped until
+      // 2026-09-25: that was optimal-4 = `p4` (10-card endgame). Highest average of the 2026-09-26 tournament.
+      return { label: 'p4open · optimal-6 search without the no-avoidable-bust rule (12-card endgame; never shipped)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, safetyFilter: false, innerSafeMoves: false, safetyTieBreak: false } };
     case 'p5t':
       return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
     case 'p5':

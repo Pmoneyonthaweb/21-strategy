@@ -222,6 +222,22 @@ on fresh paired decks (sim-results/cardflow-phase9/REPORT.md):
 None of them changed how many cards get used (44.5–44.6 for every engine). The deck is already used close
 to its practical limit; the points are in how cards are grouped into consecutive clears.
 
+### Five-card chase, all 52 cards, and a 26-engine tournament (2026-09-26)
+
+- **Going for five-card 21s instead of short 21s loses** at every strength (−160 to −740 points/game; "never
+  make a short 21" averages ~2,000 — third bust in 300 of 300 games). A deck holds at most five five-card hands,
+  and the sixteen tens need the fast short 21s. `sim-results/fivecard-phase10/REPORT.md`
+- **Using all 52 cards is almost never possible.** A game that scores every card must be exactly fifteen 3-card
+  21s + one Ace-and-ten + one five-card hand of 14. Even knowing the whole order in advance, only ~24–27 % of
+  decks allow it (best average 50.9 cards); the engine scores ~44.9 and never all 52. Rewarding card use costs
+  points. Prediction beyond exact card counting is impossible with a fair shuffle.
+  `sim-results/fullclear-phase11/REPORT.md`
+- **Tournament (26 engines, 300 decks, then a 1,000-deck final):** the highest average is `p4open` — production
+  with the "never bust when a safe move exists" rule switched off: +48.9 points/game (95 % CI +7.9 … +89.9) and
+  fewer bad games, but 3 pp fewer Perfect decks and ~0.2 deliberate busts per game. It does not pass the
+  pre-declared bar (safety limits, Bonferroni by a hair), so production is unchanged; switching is your call.
+  `sim-results/tournament/REPORT.md`
+
 ## Game history, replays and downloads
 
 **Every game you play is saved automatically** – no button to press. Menu ☰ → **History** lists them newest
