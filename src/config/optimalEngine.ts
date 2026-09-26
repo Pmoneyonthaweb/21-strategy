@@ -69,27 +69,27 @@ export interface OptimalEngine {
  * The price of dropping the no-bust rule: 0.39 instead of 0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
  */
 export const OPTIMAL_ENGINE: OptimalEngine = {
-  id: 'optimal-4',
+  id: 'optimal-5',
   label: 'Optimal',
   modelName: 'streak-full-v2',
   timeBudgetMs: 28,
   description:
-    'The highest ESTIMATED expected final score – a learned value estimate + look-ahead search, an exact solver for the last 10 cards, and the next decision pre-searched in the background. It may recommend a bust when that scores more over the rest of the deck. "Optimal" is a product name, not a claim that the game is solved',
-  /** This policy (benchmark engine `p4`) on the predeclared 10,000-deck final, corrected rules (sim-results/paired/final-h2h-fresh-10k.json). */
+    'The highest ESTIMATED expected final score that never busts when a safe move exists – a learned value estimate + look-ahead search, an exact solver for the last 10 cards, and the next decision pre-searched in the background. Busts still happen when every legal move busts. "Optimal" is a product name, not a claim that the game is solved',
+/** This policy on the predeclared 1,000-deck final (sim-results/streak-phase8/final-1000.json). */
   sim: {
-    set: 'VALIDATION 310,000–319,999 (10,000 fresh decks)',
-    games: 10_000,
-    mean: 8803,
-    sd: 1248.6,
+    set: 'VALIDATION 430,000–430,999 (1,000 fresh decks)',
+    games: 1_000,
+    mean: 8789,
+    sd: 1258.7,
     median: 8900,
-    p10: 7200,
-    p25: 8050,
+    p10: 7150,
+    p25: 8150,
     p75: 9550,
-    p90: 10300,
-    atLeast8k: 0.766,
-    atLeast9k: 0.481,
-    atLeast10k: 0.157,
-    perfectRate: 0.75,
+    p90: 10250,
+    atLeast8k: 0.783,
+    atLeast9k: 0.464,
+    atLeast10k: 0.152,
+    perfectRate: 0.782,
   },
 };
 

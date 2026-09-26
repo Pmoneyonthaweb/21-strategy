@@ -412,6 +412,9 @@ export interface SimAccumulator {
   maxScore: number;
   gamesWithBust: number;
   sumBusts: number;
+  /** Busts the engine chose although a non-busting action existed, and busts where every action busted. */
+  sumAvoidableBusts: number;
+  sumUnavoidableBusts: number;
   perfect: number;
   completed: number;
   outOfLives: number;
@@ -456,6 +459,8 @@ export function newAccumulator(recordCapacity = 0): SimAccumulator {
     maxScore: -Infinity,
     gamesWithBust: 0,
     sumBusts: 0,
+    sumAvoidableBusts: 0,
+    sumUnavoidableBusts: 0,
     perfect: 0,
     completed: 0,
     outOfLives: 0,
@@ -547,6 +552,8 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
   if (g.score > acc.maxScore) acc.maxScore = g.score;
   if (g.busts > 0) acc.gamesWithBust++;
   acc.sumBusts += g.busts;
+  acc.sumAvoidableBusts += g.avoidableBusts;
+  acc.sumUnavoidableBusts += g.unavoidableBusts;
   if (g.perfect) acc.perfect++;
   if (g.completed) acc.completed++;
   else acc.outOfLives++;
@@ -596,6 +603,8 @@ export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumula
     out.maxScore = Math.max(out.maxScore, p.maxScore);
     out.gamesWithBust += p.gamesWithBust;
     out.sumBusts += p.sumBusts;
+    out.sumAvoidableBusts += p.sumAvoidableBusts;
+    out.sumUnavoidableBusts += p.sumUnavoidableBusts;
     out.perfect += p.perfect;
     out.completed += p.completed;
     out.outOfLives += p.outOfLives;
@@ -646,6 +655,9 @@ export interface SimStats {
   /** Fraction of games with at least one bust. */
   bustRate: number;
   avgBusts: number;
+  /** Busts per game the engine chose although a safe action existed – the number a "never bust avoidably" policy must drive to 0. */
+  avgAvoidableBusts: number;
+  avgUnavoidableBusts: number;
   perfectRate: number;
   /** Fraction of games that reached the end of the deck (did not run out of lives). */
   completionRate: number;
@@ -741,6 +753,8 @@ export function finalizeStats(acc: SimAccumulator, deckSize = 52): SimStats {
     },
     bustRate: acc.gamesWithBust / n,
     avgBusts: acc.sumBusts / n,
+    avgAvoidableBusts: acc.sumAvoidableBusts / n,
+    avgUnavoidableBusts: acc.sumUnavoidableBusts / n,
     perfectRate: acc.perfect / n,
     completionRate: acc.completed / n,
     avgDeckProcessed: acc.sumCards / n / deckSize,

@@ -418,6 +418,37 @@ Checks after the fixes: 394 tests + 1 expected fail across 26 files, typecheck a
 flows were driven again in the browser (NEW GAME archives the outgoing game, undo-to-empty removes the
 record and clears the active marker, the live row cannot be deleted).
 
+## Turn 22 — "get 9,000+ while keeping streaks and not busting" (2026-09-25)
+
+You sent `21-Streak-Engine-Research.md`. Its central claim checked out against the code: production was
+busting **0.20 times per game avoidably** — a safe move existed and the search took the bust anyway — and
+the only no-avoidable-bust guard in the app protected the fallback engine, which never runs.
+
+**What shipped: `optimal-5`.** The no-avoidable-bust rule now applies on the input path, in the
+background pre-search, and — this is the part that mattered — **inside the search tree**, so the engine
+no longer plans lines that depend on a bust it would refuse when the position actually arrives. The
+phase-6 attempt applied the rule at the root only and cost 53 points/game; applied consistently it scored
+13 points/game better than that on screening, and on the 1,000-deck final:
+
+| On 1,000 fresh decks | optimal-4 | optimal-5 |
+|---|---:|---:|
+| Average | 8,813 | 8,789 (−24.9, 95 % CI −68 … +18) |
+| Avoidable busts / game | 0.20 | **0.00** |
+| Busts / game | 0.39 | 0.29 |
+| Perfect (no-bust) decks | 75.2 % | **78.2 %** |
+| Decks completed | 98.6 % | **99.2 %** |
+| Games ≥ 9,000 | 46.7 % | 46.4 % |
+
+The score difference cannot be told apart from zero at this sample size; the safety gain is clear.
+Live latency is unchanged: p50 0.07 ms, p95 0.25 ms, p99 1.9 ms, 94 % of decisions answered from the
+background pre-search.
+
+**What did NOT work, reported rather than buried:** pricing busts at 250 points (−29.7 on screening),
+and a safe tie-break alone, which looked like +12.3 on 300 decks and came back −21.5 on 1,000 — noise.
+**No engine tried in phases 4–8 has moved the AVERAGE to 9,000**; ~8,800 with 9,000+ in about 46 % of
+games is where this engine sits. The README now has a "How 9,000+ games are actually won" section with
+the rule-derived reasons (streak maths, the four-clear ceiling, flexible finishers, the tens problem).
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model

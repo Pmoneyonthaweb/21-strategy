@@ -79,6 +79,21 @@ export interface SearchConfig {
    */
   readonly confidence?: { readonly easyGap: number; readonly closeGap: number; readonly closeBoost: number };
   /**
+   * SAFETY, split into its two halves (phase 8) so they can be measured separately:
+   *  - `safetyTieBreak`: ONLY the near-tie preference of `safetyFilter` (keep the STAY, then the board on which
+   *    more remaining cards have a safe landing) without banning anything. The engine may still bust on purpose
+   *    when the search really values it higher; it just stops doing so for a rounding difference.
+   *    Defaults to `safetyFilter`, so existing configurations behave exactly as before.
+   *  - `innerSafeMoves`: apply the admissible-action rule INSIDE the tree as well, not only at the root. Without
+   *    it a filtered engine plans lines that rely on a bust it will refuse to take when that position arrives
+   *    (the root filter is applied again there), so its own search over-values those lines. The all-busting case
+   *    is exempt at every ply, exactly as at the root.
+   * The exact endgame solver keeps its complete move list: its values are exact under the scoring rules, and its
+   * ROOT choice already comes from the filtered list.
+   */
+  readonly safetyTieBreak?: boolean;
+  readonly innerSafeMoves?: boolean;
+  /**
    * Drop root / reply moves that are provably never better under the rules: "STAY lane h, play lane t ≠ h"
    * (a STAY has no effect until a card is placed on the emptied lane, so it can always be postponed to
    * that moment) and any STAY while an empty lane exists. Only when a STAY does not reset the streak.
@@ -247,6 +262,24 @@ export const NO_AVOIDABLE_BUST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' 
 };
 
 /**
+ * THE SHIPPED SAFETY RULE (phase 8, engine `optimal-5`). The phase-6 version above was applied at the ROOT only, so
+ * the search still planned lines that depend on a bust the same rule would refuse when that position arrived; it lost
+ * 53 points/game. Applying the rule at every ply as well ("inner") removes that inconsistency, and a wider tie window
+ * (25 points instead of 1) lets a genuinely equal move prefer the safer board.
+ *
+ * Measured on 1,000 fresh decks (VALIDATION 430,000–430,999, sim-results/streak-phase8/final-1000.json) against the
+ * unrestricted engine: AVOIDABLE busts 0.20 → 0.00 per game, all busts 0.39 → 0.29, Perfect runs 75.2 % → 78.2 %,
+ * decks completed 98.6 % → 99.2 %, for −24.9 points/game (95 % CI −68.0 … +18.3 – a cost that is not distinguishable
+ * from zero at this sample size). The root-only phase-6 configuration scored 13 points/game WORSE than this one on
+ * the 300-deck screening, which is the consistency argument showing up in the numbers.
+ */
+export const SAFE_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' | 'tieEpsilon'> = {
+  safetyFilter: true,
+  innerSafeMoves: true,
+  tieEpsilon: 25,
+};
+
+/**
  * BACKGROUND PRE-SEARCH of the Optimal engine. While the player places a card, the next decision is pre-searched in
  * a Web Worker for every rank that can arrive (most copies first), with EXACTLY the configuration that was evaluated
  * as benchmark engine `p4` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) maximising the
@@ -259,10 +292,10 @@ export const NO_AVOIDABLE_BUST: Pick<SearchConfig, 'bustPenalty' | 'safetyLeaf' 
  * 310,000–319,999) it beat the phase-4 engine that plans with the old +500 4th-clear bonus 755 : 704, +8.6 points/game
  * (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
  */
-export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, endgame: undefined };
+export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...SAFE_STREAK, endgame: undefined };
 
 /** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
-export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH };
+export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH, ...SAFE_STREAK };
 
 /**
  * The Optimal engine AS SIMULATIONS RUN IT (benchmark engine `optimal`, the in-app Simulation Lab): the background
@@ -343,6 +376,7 @@ export class SearchV2 {
   private readonly persistent: boolean;
   /** Safety-first objective (see SearchConfig.bustPenalty); 0 = pure expected score. */
   readonly bustPenalty: number;
+  private readonly innerSafe: boolean;
   private readonly safetyLeaf: boolean;
   private lastRootCards = -1;
   private readonly endgameSolver: EndgameSolver | null;
@@ -381,6 +415,9 @@ export class SearchV2 {
     this.safetyLeaf = this.bustPenalty > 0 && cfg.safetyLeaf === true;
     // The exact solver works with future points, which only equals the objective when it is linear.
     this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty) : null;
+    // Constant for the lifetime of the searcher, so the transposition key needs no extra bit (searchers are
+    // cached per (model, rules, whole config) – see strategyEngineV2Live.searcherFor).
+    this.innerSafe = cfg.innerSafeMoves === true;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
     this.codeIndex = new Int32Array(1024).fill(-1);
@@ -476,7 +513,9 @@ export class SearchV2 {
     const buf = this.moveBufs[ply]!;
     // Strategic STAY: shallow reply plies consider every Hold, deeper ones only forced Holds.
     const holdPolicy = ply <= this.cfg.innerHoldsMaxPly ? this.allHolds : this.holdPolicy;
-    const k = enumerateMoves(s, r, holdPolicy, this.cr, buf);
+    const enumerated = enumerateMoves(s, r, holdPolicy, this.cr, buf);
+    // The same admissible-action rule the root uses, so the tree never plans on a bust the engine would refuse.
+    const k = this.innerSafe ? this.dropBustingMoves(s, r, buf, enumerated) : enumerated;
     let best = -Infinity;
     for (let i = 0; i < k; i++) {
       const v = this.moveValue(s, r, buf[i]!, depth - 1, ply + 1, ext);
@@ -707,7 +746,15 @@ export class SearchV2 {
    */
   rootMoveList(s: CompactState, r: number, out: Int32Array): number {
     const k = enumerateMoves(s, r, this.allHolds, this.cr, out);
-    if (!this.cfg.safetyFilter) return k;
+    return this.cfg.safetyFilter ? this.dropBustingMoves(s, r, out, k) : k;
+  }
+
+  /**
+   * Remove the moves that bust immediately – unless every move busts (locally unavoidable) or none does, in which
+   * case the list is returned untouched. Never returns an empty list: a position with no safe action must still
+   * produce a move, and the caller must still be able to choose the least bad bust.
+   */
+  private dropBustingMoves(s: CompactState, r: number, out: Int32Array, k: number): number {
     const T = this.cr.table;
     let safe = 0;
     for (let i = 0; i < k; i++) {
@@ -733,7 +780,7 @@ export class SearchV2 {
   pickBest(s: CompactState, r: number, moves: ArrayLike<number>, values: ArrayLike<number>): number {
     let best = 0;
     for (let i = 1; i < moves.length; i++) if (values[i]! > values[best]!) best = i;
-    if (!this.cfg.safetyFilter) return best;
+    if (!(this.cfg.safetyTieBreak ?? this.cfg.safetyFilter)) return best;
     const eps = this.cfg.tieEpsilon ?? 1;
     let pick = best;
     let pickKey = this.tieKey(s, r, moves[best]!);

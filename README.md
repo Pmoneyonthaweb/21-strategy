@@ -123,6 +123,89 @@ Settings saved by earlier builds (strategy mode SCORE / SAFE / HIGH-ROLL / Class
 time budget, custom weights) are migrated once on load: the display preferences are kept, everything else is
 dropped, the saved game is not touched. Results recorded with an earlier engine are listed as "Legacy".
 
+## How 9,000+ games are actually won
+
+Every number here comes from `src/config/gameRules.ts` and from paired benchmarks in `sim-results/`,
+not from intuition. The engine plays this way already; this section is so you can see why.
+
+### The points are in the streak, not in the hands
+
+| What you clear | Base |
+|---|---:|
+| 21 | 400 |
+| Three sevens | 600 |
+| Five cards without busting | 800 |
+| Five cards making 21 | 1,000 |
+| Finishing the deck without a bust | 1,000 |
+
+Only the highest category pays. What changes a game is the **consecutive-clear bonus**: the 2nd clear in
+a row pays +250, the 3rd +500, the 4th +1,000.
+
+- Four 21s scattered through the deck: **1,600**.
+- The same four 21s on four consecutive cards: **3,350**.
+
+That gap — 1,750 points of pure streak bonus — is the difference between a 7,500 game and a 9,500 game.
+A STAY does **not** break a streak. Any card that does not clear a lane does.
+
+### Four in a row is the ceiling
+
+Each clear empties its lane, and a single card cannot clear an empty lane, so every clear in one run uses
+a different lane. After four, the board is empty and the run is over by construction. Plan runs of three
+to four, then rebuild — chasing a fifth is chasing something the rules do not offer.
+
+### Lane roles: narrow finishers and flexible finishers
+
+A four-card lane whose minimum total (aces as 1) is **11 or less** cannot bust on any card: even a ten
+keeps it at 21 or under, and the fifth card pays at least 800. That is a **flexible finisher** — it
+scores on *any* rank.
+
+A lane sitting on 11 with two cards is a **narrow finisher**: only a ten completes it.
+
+The rule that extends chains: **spend the narrow lane first, keep the flexible one.** With C1 = [5,6] and
+C2 = [2,2,3,4] and a ten arriving, playing the ten into C1 (21, 400 + streak) keeps C2 able to clear on
+whatever comes next; playing it into C2 (a 1,000-point five-card 21) scores more right now and leaves the
+next card needing a specific rank. Over those two cards the first line is worth 2,700 against 1,500 on
+nine of the ten possible follow-ups — and the same 2,900 on the tenth.
+
+### The tens decide the busts
+
+Sixteen of the 52 cards are worth ten. A lane at 12 or more can never take one again. When three lanes
+are ten-dead and your Holds are gone, the next ten costs a life — that is where almost every bust in a
+good game comes from. Keep at least one lane that can still accept a ten, and count how many are left.
+
+### Holds are for congestion, not for comfort
+
+You get two. A Hold empties a lane without scoring and without breaking the streak. Spending one early
+because a lane "looks high" removes the escape you will need later; hoarding both to the end wastes them.
+Use one when a lane is ten-dead, the deck still holds many tens, and nothing else can absorb the next one.
+
+### What "no busting" really costs
+
+A bust is not always a mistake: it empties the lane, which is why the engine sometimes takes one on
+purpose. But it costs a life and the 1,000-point perfect-deck bonus. Measured over 10,000 fresh decks,
+the shipped engine busts 0.39 times per game and about half of those are avoidable — it chose a bust
+although a safe action existed.
+
+A perfect no-bust deck cannot be guaranteed: a legal deck can open with thirteen ten-valued cards, four
+lanes hold eight and two Holds absorb four more, so the thirteenth forces a bust. What can be guaranteed
+is never busting when a safe action exists.
+
+### What the engine does now (optimal-5, 2026-09-25)
+
+Since 2026-09-25 the production engine **never busts when a safe move exists** – at the root, inside its
+own search tree, and in the background pre-search. Measured on 1,000 fresh decks it has NO avoidable
+busts, does not raise the ≥ 9,000 rate, and costs a difference in score that cannot be told apart from
+zero at that sample size (sim-results/streak-phase8/REPORT.md):
+
+| On 1,000 fresh decks | until 2026-09-25 (optimal-4) | now (optimal-5) |
+|---|---:|---:|
+| Average score | 8,813 | 8,789 (−24.9, 95 % CI −68 … +18) |
+| Avoidable busts / game | 0.20 | **0.00** |
+| Busts / game | 0.39 | 0.29 |
+| Decks finished with no bust | 75.2 % | **78.2 %** |
+| Decks completed | 98.6 % | **99.2 %** |
+| Games ≥ 9,000 | 46.7 % | 46.4 % |
+
 ## Game history, replays and downloads
 
 **Every game you play is saved automatically** – no button to press. Menu ☰ → **History** lists them newest

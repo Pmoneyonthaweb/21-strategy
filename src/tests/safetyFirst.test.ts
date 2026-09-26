@@ -32,7 +32,7 @@ const model = STRATEGY_MODELS['streak-full-v2']!;
 const SF_TEST: SearchConfig = { ...DEFAULT_SIM_SEARCH, nodeBudget: 600, bustPenalty: 3000, safetyLeaf: true, safetyFilter: true, tieEpsilon: 1, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
 /** The no-avoidable-bust policy (`p4safe`, production until 2026-09-21, research since) with small budgets. */
 const SAFE_TEST: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, ...NO_AVOIDABLE_BUST, nodeBudget: 600, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
-/** The PRODUCTION Optimal configuration (optimal-4: expected score, no bust filter) with small budgets. */
+/** The PRODUCTION Optimal configuration (optimal-5: expected score, no avoidable bust at any ply) with small budgets. */
 const PROD_TEST: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 600, endgame: { maxCards: 6, maxExpanded: 200_000, ponderExpanded: 0 } };
 
 const code = (s: string) => columnToCode(cards(s));
@@ -165,18 +165,35 @@ describe('safety rule: no avoidable immediate bust', () => {
     }
   });
 
-  it('production Optimal (optimal-4) is the plain expected-score objective: no bust filter, no bust penalty (pre-search and input path)', () => {
+  it('production Optimal (optimal-5) never offers an avoidable bust – on the input path AND in the pre-search, at the root AND inside the tree', () => {
     for (const cfg of [OPTIMAL_PONDER_SEARCH, OPTIMAL_LIVE_SEARCH]) {
-      expect(cfg.safetyFilter ?? false).toBe(false);
+      // the safety rule is a MOVE rule, not a points penalty: the objective stays expected final score
+      expect(cfg.safetyFilter).toBe(true);
+      expect(cfg.innerSafeMoves).toBe(true);
+      expect(cfg.tieEpsilon).toBe(25);
       expect(cfg.bustPenalty ?? 0).toBe(0);
       expect(cfg.safetyLeaf ?? false).toBe(false);
     }
-    // production therefore keeps a busting lane among the candidates when a safe one exists (the search decides)
+    // the two configurations must stay identical in these fields, or every pre-searched decision is discarded
+    expect(OPTIMAL_LIVE_SEARCH.safetyFilter).toBe(OPTIMAL_PONDER_SEARCH.safetyFilter);
+    expect(OPTIMAL_LIVE_SEARCH.innerSafeMoves).toBe(OPTIMAL_PONDER_SEARCH.innerSafeMoves);
+    // a card that busts two lanes while a STAY exists: production drops the busting lanes
     const s = board(['T,T', 'T,9', '5', ''], 1, 4);
     const buf0 = new Int32Array(64);
     const prodSearch = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 600 });
     const k0 = prodSearch.rootMoveList(s, 4, buf0);
-    expect(Array.from(buf0.subarray(0, k0)).some((m) => busts(s, 4, m))).toBe(true);
+    expect(k0).toBeGreaterThan(0);
+    expect(Array.from(buf0.subarray(0, k0)).some((m) => busts(s, 4, m))).toBe(false);
+  });
+
+  it('a position where EVERY move busts still returns moves (the rule never leaves the engine without a card to place)', () => {
+    // four lanes on 20 and no Holds: a ten busts everywhere, so the filter must stand down
+    const s = board(['T,T', 'T,T', 'T,T', 'T,T'], 0, 9);
+    const prodSearch = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 600 });
+    const buf = new Int32Array(64);
+    const k = prodSearch.rootMoveList(s, 9, buf);
+    expect(k).toBeGreaterThan(0);
+    expect(Array.from(buf.subarray(0, k)).every((m) => busts(s, 9, m))).toBe(true);
   });
 
   it('the no-avoidable-bust rule itself (p4safe config): a card that busts two lanes with a STAY left – the busting lanes are never offered', () => {

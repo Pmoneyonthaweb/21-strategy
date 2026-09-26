@@ -188,10 +188,14 @@ describe('the shipped pre-search takes the benchmarked decisions of the promoted
     expect(compared).toBeGreaterThan(10);
   });
 
-  it('the benchmark engine `optimal` has exactly the configuration that was evaluated as `p4` (optimal-4)', async () => {
+  it('the benchmark engine `optimal` is exactly `p4` plus the shipped safety rule (optimal-5)', async () => {
     const { engineSpec } = await import('../../scripts/engines');
+    const { SAFE_STREAK } = await import('../engine/strategyEngineV2');
     const norm = (x: object) => JSON.stringify(Object.fromEntries(Object.entries(x).sort()));
-    expect(norm(engineSpec('optimal').search!)).toBe(norm(engineSpec('p4').search!));
+    expect(norm(engineSpec('optimal').search!)).toBe(norm({ ...engineSpec('p4').search!, ...SAFE_STREAK }));
+    // and the control engine is the policy that shipped before it, with no safety rule at all
+    expect(engineSpec('p4open').search!.safetyFilter).toBe(false);
+    expect(engineSpec('p4open').search!.innerSafeMoves).toBe(false);
     expect(engineSpec('optimal').policyRules).toBeUndefined();
     expect(engineSpec('p4').policyRules).toBeUndefined();
     expect(engineSpec('optimal').model!.name).toBe(model.name);
