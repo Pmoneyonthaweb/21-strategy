@@ -305,7 +305,24 @@ export const SAFE_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
  * 310,000–319,999) it beat the phase-4 engine that plans with the old +500 4th-clear bonus 755 : 704, +8.6 points/game
  * (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
  */
-export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...SAFE_STREAK, endgame: undefined };
+/**
+ * PRODUCTION SINCE 2026-09-26 (optimal-7): the no-avoidable-bust rule is OFF again. The engine tournament (26 engines
+ * screened on 300 decks, top 3 on 1,000 fresh decks, VALIDATION 470,000–470,999) found this configuration – benchmark
+ * engine `p4open`, i.e. optimal-6 with the rule switched off – the highest-scoring of all: +48.9 points/game
+ * (95 % CI +7.9 … +89.9, 198 : 150 on the decks that differed), 11 instead of 26 games under 6,000, at the price of
+ * 3.1 pp fewer Perfect decks and ≈ 0.2 deliberate busts per game (almost all late, after both STAYs are spent, used as
+ * a third STAY to empty a clogged lane). Pooled with the independent phase-8 test the rule costs ≈ 37 points/game.
+ * `tieEpsilon` stays at 25 so this configuration is field-for-field the benchmarked `p4open` (it is inert while the
+ * safety tie-break is off). sim-results/tournament/REPORT.md.
+ */
+export const OPEN_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' | 'safetyTieBreak' | 'tieEpsilon'> = {
+  safetyFilter: false,
+  innerSafeMoves: false,
+  safetyTieBreak: false,
+  tieEpsilon: 25,
+};
+
+export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...OPEN_STREAK, endgame: undefined };
 
 /** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
 /**
@@ -327,7 +344,7 @@ export const OPTIMAL_PONDER_UNTIL_CARDS = 10;
 
 export const OPTIMAL_LIVE_SEARCH: SearchConfig = {
   ...DEFAULT_LIVE_SEARCH,
-  ...SAFE_STREAK,
+  ...OPEN_STREAK,
   endgame: { ...DEFAULT_LIVE_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS },
 };
 

@@ -297,10 +297,13 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safePlayExists = true;
   const reasons: string[] = [];
   if (bestImm.bust) {
+    // Since optimal-7 a bust can be DELIBERATE (a safe column exists): say so, instead of claiming there was no safe column.
     reasons.push(
-      s.holds > 0
-        ? `Bust accepted in C${bestMove.column + 1} (−1 life): the search values keeping the Hold higher`
-        : `No safe column and no Holds left – bust C${bestMove.column + 1} (−1 life)`,
+      safePlayExists
+        ? `Bust C${bestMove.column + 1} on purpose (−1 life): emptying this column is valued above every safe placement${s.holds > 0 ? ' and above spending a Hold' : ''}`
+        : s.holds > 0
+          ? `Bust accepted in C${bestMove.column + 1} (−1 life): every column busts on this card and the search values keeping the Hold higher`
+          : `No safe column and no Holds left – bust C${bestMove.column + 1} (−1 life)`,
     );
   }
   if (bestMove.type === 'HOLD_AND_PLAY') {

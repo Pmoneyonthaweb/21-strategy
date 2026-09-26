@@ -188,16 +188,17 @@ describe('the shipped pre-search takes the benchmarked decisions of the promoted
     expect(compared).toBeGreaterThan(10);
   });
 
-  it('the benchmark engine `optimal` is exactly `p4` plus the shipped safety rule and the 12-card exact endgame (optimal-6)', async () => {
+  it('the benchmark engine `optimal` is exactly `p4` with the 12-card exact endgame and no safety rule (optimal-7 = the tournament\'s p4open); `optimal6` adds the rule', async () => {
     const { engineSpec } = await import('../../scripts/engines');
-    const { SAFE_STREAK, OPTIMAL_ENDGAME_CARDS } = await import('../engine/strategyEngineV2');
+    const { SAFE_STREAK, OPEN_STREAK, OPTIMAL_ENDGAME_CARDS } = await import('../engine/strategyEngineV2');
     const norm = (x: object) => JSON.stringify(Object.fromEntries(Object.entries(x).sort()));
     const p4 = engineSpec('p4').search!;
     expect(OPTIMAL_ENDGAME_CARDS).toBe(12);
-    expect(norm(engineSpec('optimal').search!)).toBe(norm({ ...p4, ...SAFE_STREAK, endgame: { ...p4.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } }));
-    // and the control engine is the policy that shipped before it, with no safety rule at all
-    expect(engineSpec('p4open').search!.safetyFilter).toBe(false);
-    expect(engineSpec('p4open').search!.innerSafeMoves).toBe(false);
+    expect(norm(engineSpec('optimal').search!)).toBe(norm({ ...p4, ...OPEN_STREAK, endgame: { ...p4.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } }));
+    expect(norm(engineSpec('p4open').search!)).toBe(norm(engineSpec('optimal').search!));
+    expect(norm(engineSpec('optimal6').search!)).toBe(norm({ ...p4, ...SAFE_STREAK, endgame: { ...p4.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } }));
+    expect(engineSpec('optimal').search!.safetyFilter).toBe(false);
+    expect(engineSpec('optimal').search!.innerSafeMoves).toBe(false);
     expect(engineSpec('optimal').policyRules).toBeUndefined();
     expect(engineSpec('p4').policyRules).toBeUndefined();
     expect(engineSpec('optimal').model!.name).toBe(model.name);

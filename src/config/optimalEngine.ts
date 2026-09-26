@@ -74,28 +74,37 @@ export interface OptimalEngine {
  *    +8.6 points/game (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
  * The price of dropping the no-bust rule: 0.39 instead of 0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
  */
+/*
+ * SINCE 2026-09-26, evening (id optimal-7): the "never bust when a safe move exists" rule of optimal-5/6 is switched OFF
+ * again – the engine tournament (26 engines on 300 decks, then the top 3 on 1,000 fresh decks, VALIDATION
+ * 470,000–470,999) found that configuration (benchmark `p4open`) the highest-scoring of all: 8,814 vs 8,765, paired
+ * +48.9 (95 % CI +7.9 … +89.9), 198 : 150 on the decks that differed, 11 instead of 26 games under 6,000. The price:
+ * Perfect decks 75.0 % instead of 78.1 % and ≈ 0.19 deliberate busts per game, almost all late (median card 42) with
+ * both STAYs spent – a bust used as a third STAY. Chosen by the user after the report (sim-results/tournament/REPORT.md);
+ * the pre-declared tournament rule alone would have kept optimal-6, because it required no avoidable busts.
+ */
 export const OPTIMAL_ENGINE: OptimalEngine = {
-  id: 'optimal-6',
+  id: 'optimal-7',
   label: 'Optimal',
   modelName: 'streak-full-v2',
   timeBudgetMs: 28,
   description:
-    'The highest ESTIMATED expected final score that never busts when a safe move exists – a learned value estimate + look-ahead search, an exact solver for the last 12 cards, and the next decision pre-searched in the background. Busts still happen when every legal move busts. "Optimal" is a product name, not a claim that the game is solved',
-/** This policy on the predeclared 1,000-deck final (sim-results/cardflow-phase9/final-1000.json, engine optimal@eg=12). */
+    'The highest ESTIMATED expected final score – a learned value estimate + look-ahead search, an exact solver for the last 12 cards, and the next decision pre-searched in the background. It may bust on purpose (about one game in five, usually late with both Holds spent) when emptying a lane is worth more than any safe placement. "Optimal" is a product name, not a claim that the game is solved',
+  /** This policy on the tournament final (sim-results/tournament/final-1000.json, engine p4open). */
   sim: {
-    set: 'VALIDATION 450,000–450,999 (1,000 fresh decks)',
+    set: 'VALIDATION 470,000–470,999 (1,000 fresh decks)',
     games: 1_000,
-    mean: 8737,
-    sd: 1362.7,
+    mean: 8814,
+    sd: 1241.9,
     median: 8900,
-    p10: 7000,
-    p25: 7950,
-    p75: 9550,
+    p10: 7250,
+    p25: 8100,
+    p75: 9650,
     p90: 10300,
-    atLeast8k: 0.75,
-    atLeast9k: 0.475,
-    atLeast10k: 0.161,
-    perfectRate: 0.756,
+    atLeast8k: 0.777,
+    atLeast9k: 0.496,
+    atLeast10k: 0.159,
+    perfectRate: 0.75,
   },
 };
 

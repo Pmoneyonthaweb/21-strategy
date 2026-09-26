@@ -235,8 +235,27 @@ to its practical limit; the points are in how cards are grouped into consecutive
 - **Tournament (26 engines, 300 decks, then a 1,000-deck final):** the highest average is `p4open` — production
   with the "never bust when a safe move exists" rule switched off: +48.9 points/game (95 % CI +7.9 … +89.9) and
   fewer bad games, but 3 pp fewer Perfect decks and ~0.2 deliberate busts per game. It does not pass the
-  pre-declared bar (safety limits, Bonferroni by a hair), so production is unchanged; switching is your call.
+  pre-declared bar (safety limits, Bonferroni by a hair), so it was put to the user as a score-vs-no-bust choice.
   `sim-results/tournament/REPORT.md`
+
+### What the engine does now (optimal-7, 2026-09-26 evening)
+
+The user chose the higher average: production is the tournament winner. It is optimal-6 with the "never bust
+when a safe move exists" rule switched **off** – same value model, same search, same 12-card exact endgame,
+same speed. Measured on the 1,000-deck final (VALIDATION 470,000–470,999):
+
+| | optimal-6 (until 2026-09-26) | **optimal-7 (now)** |
+|---|---:|---:|
+| Average score | 8,765 | **8,814** (+48.9, 95 % CI +7.9 … +89.9) |
+| Decks won : lost (of 348 that differed) | 150 | **198** |
+| Games under 6,000 | 26 | **11** |
+| Perfect (no-bust) decks | **78.1 %** | 75.0 % |
+| Busts / game (deliberate) | **0.29 (0.00)** | 0.40 (0.19) |
+| ≥ 9,000 / ≥ 10,000 | 49.9 % / 15.5 % | 49.6 % / 15.9 % |
+
+Its deliberate busts come late (median card 42), almost always with both Holds spent, and act as a third Hold
+that empties a clogged lane; the app now says so ("Bust C3 on purpose") instead of claiming there was no safe
+column. The rule-on build stays available as benchmark engine `optimal6`.
 
 ## Game history, replays and downloads
 

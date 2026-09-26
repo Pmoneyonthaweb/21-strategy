@@ -106,6 +106,7 @@ const LEGACY_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['optimal-3', 'Optimal (no-bust build)'],
   ['optimal-4', 'Optimal (deliberate busts allowed)'],
   ['optimal-5', 'Optimal (10-card exact endgame)'],
+  ['optimal-6', 'Optimal (never busts when a safe move exists)'],
 ]);
 
 /** "Optimal", or "Legacy · <whatever the entry says it was played with>". */

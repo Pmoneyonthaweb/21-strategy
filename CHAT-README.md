@@ -487,8 +487,21 @@ it. Rewarding card use made the engine use 0.4 more cards and score less. `sim-r
 → Tournament: 26 engines on the same 300 decks, top 3 to a 1,000-deck final on fresh decks, rules committed
 before any result. Winner by average: `p4open` (production without the no-avoidable-bust rule), 8,814 vs 8,765,
 +48.9 (95 % CI +7.9 … +89.9), fewer bad games, but 3 pp fewer Perfect decks and deliberate late busts. It does not
-pass the pre-declared bar, so production is unchanged — a score-vs-no-bust choice for you.
+pass the pre-declared bar, so it was put to you as a score-vs-no-bust choice.
 `sim-results/tournament/REPORT.md`
+
+*You:* **"So what do you think now, what was the best engine and the one with a high win rate"** → `p4open`: it wins
+57 % of the decks that differ against production, 66–68 % against the other finalists, and has fewer bad games;
+recommended. **"Give me full detailed analytics"** → the threshold table (≥ 9,000 ≈ 50 %, ≥ 10,000 ≈ 16 %, under
+6,000 1.1 % vs 2.6 %), score composition, hands, busts, card flow. **"make a simulator test for players that use
+Triumph"** → a 10-level opponent ladder on 500 decks (`sim-results/triumph/head-to-head.md`): we beat a novice
+99.6 %, a player who slips on 5 % of cards 69 %, a strong engine 50 % (17 % ties), a near-perfect player 50/50;
+against a fixed opponent score: 8,000 → 77 %, 9,000 → 50 %, 10,000 → 15 %.
+
+*You:* **"also with the new engine, update our app and run it"** → production is now **optimal-7** = the tournament
+winner (rule off; `src/engine/strategyEngineV2.ts` OPEN_STREAK, `src/config/optimalEngine.ts`); the bust explanation
+tells the truth about deliberate busts; the rule-on build stays as benchmark engine `optimal6`; a full deck was
+played in the browser.
 
 ## What is still open
 
