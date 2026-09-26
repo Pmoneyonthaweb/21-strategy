@@ -1,0 +1,463 @@
+{
+ "set": "VALIDATION",
+ "startIndex": 470000,
+ "games": 500,
+ "ours": {
+  "optimal": {
+   "random": {
+    "same": {
+     "win": 1,
+     "tie": 0,
+     "loss": 0,
+     "withTies": 1,
+     "margin": 8407.4
+    },
+    "other": {
+     "win": 0.999964,
+     "tie": 0.000004,
+     "loss": 0.000032000000000032,
+     "withTies": 0.999966
+    }
+   },
+   "greedy": {
+    "same": {
+     "win": 0.996,
+     "tie": 0,
+     "loss": 0.004,
+     "withTies": 0.996,
+     "margin": 4840
+    },
+    "other": {
+     "win": 0.989168,
+     "tie": 0.000492,
+     "loss": 0.010340000000000016,
+     "withTies": 0.989414
+    }
+   },
+   "fast-new": {
+    "same": {
+     "win": 0.716,
+     "tie": 0.026,
+     "loss": 0.258,
+     "withTies": 0.729,
+     "margin": 892.5
+    },
+    "other": {
+     "win": 0.694388,
+     "tie": 0.01198,
+     "loss": 0.293632,
+     "withTies": 0.700378
+    }
+   },
+   "classic-new": {
+    "same": {
+     "win": 0.622,
+     "tie": 0.05,
+     "loss": 0.328,
+     "withTies": 0.647,
+     "margin": 412.3
+    },
+    "other": {
+     "win": 0.5991,
+     "tie": 0.014176,
+     "loss": 0.38672399999999996,
+     "withTies": 0.606188
+    }
+   },
+   "p3": {
+    "same": {
+     "win": 0.504,
+     "tie": 0.17,
+     "loss": 0.326,
+     "withTies": 0.589,
+     "margin": 180.3
+    },
+    "other": {
+     "win": 0.539244,
+     "tie": 0.014836,
+     "loss": 0.44592,
+     "withTies": 0.546662
+    }
+   },
+   "slip20:p4": {
+    "same": {
+     "win": 0.96,
+     "tie": 0.002,
+     "loss": 0.038,
+     "withTies": 0.961,
+     "margin": 3784.4
+    },
+    "other": {
+     "win": 0.945068,
+     "tie": 0.00258,
+     "loss": 0.052351999999999954,
+     "withTies": 0.946358
+    }
+   },
+   "slip10:p4": {
+    "same": {
+     "win": 0.822,
+     "tie": 0.032,
+     "loss": 0.146,
+     "withTies": 0.838,
+     "margin": 1861.9
+    },
+    "other": {
+     "win": 0.806492,
+     "tie": 0.0076,
+     "loss": 0.18590799999999996,
+     "withTies": 0.810292
+    }
+   },
+   "slip5:p4": {
+    "same": {
+     "win": 0.694,
+     "tie": 0.102,
+     "loss": 0.204,
+     "withTies": 0.745,
+     "margin": 961.5
+    },
+    "other": {
+     "win": 0.688028,
+     "tie": 0.011448,
+     "loss": 0.300524,
+     "withTies": 0.693752
+    }
+   },
+   "slip3:p4": {
+    "same": {
+     "win": 0.578,
+     "tie": 0.216,
+     "loss": 0.206,
+     "withTies": 0.686,
+     "margin": 650.6
+    },
+    "other": {
+     "win": 0.631148,
+     "tie": 0.013164,
+     "loss": 0.355688,
+     "withTies": 0.63773
+    }
+   },
+   "p4": {
+    "same": {
+     "win": 0.21,
+     "tie": 0.61,
+     "loss": 0.18,
+     "withTies": 0.515,
+     "margin": 27.4
+    },
+    "other": {
+     "win": 0.501564,
+     "tie": 0.01636,
+     "loss": 0.48207599999999995,
+     "withTies": 0.509744
+    }
+   }
+  },
+  "p4open": {
+   "random": {
+    "same": {
+     "win": 1,
+     "tie": 0,
+     "loss": 0,
+     "withTies": 1,
+     "margin": 8403.1
+    },
+    "other": {
+     "win": 0.999992,
+     "tie": 0,
+     "loss": 0.000008000000000008,
+     "withTies": 0.999992
+    }
+   },
+   "greedy": {
+    "same": {
+     "win": 0.998,
+     "tie": 0,
+     "loss": 0.002,
+     "withTies": 0.998,
+     "margin": 4835.7
+    },
+    "other": {
+     "win": 0.990672,
+     "tie": 0.00044,
+     "loss": 0.008888000000000007,
+     "withTies": 0.990892
+    }
+   },
+   "fast-new": {
+    "same": {
+     "win": 0.732,
+     "tie": 0.018,
+     "loss": 0.25,
+     "withTies": 0.741,
+     "margin": 888.2
+    },
+    "other": {
+     "win": 0.689452,
+     "tie": 0.012404,
+     "loss": 0.29814399999999996,
+     "withTies": 0.695654
+    }
+   },
+   "classic-new": {
+    "same": {
+     "win": 0.632,
+     "tie": 0.036,
+     "loss": 0.332,
+     "withTies": 0.65,
+     "margin": 408
+    },
+    "other": {
+     "win": 0.593312,
+     "tie": 0.014212,
+     "loss": 0.39247600000000005,
+     "withTies": 0.600418
+    }
+   },
+   "p3": {
+    "same": {
+     "win": 0.498,
+     "tie": 0.194,
+     "loss": 0.308,
+     "withTies": 0.595,
+     "margin": 176
+    },
+    "other": {
+     "win": 0.534236,
+     "tie": 0.014924,
+     "loss": 0.45084,
+     "withTies": 0.541698
+    }
+   },
+   "slip20:p4": {
+    "same": {
+     "win": 0.958,
+     "tie": 0.004,
+     "loss": 0.038,
+     "withTies": 0.96,
+     "margin": 3780.1
+    },
+    "other": {
+     "win": 0.946732,
+     "tie": 0.0027,
+     "loss": 0.050567999999999946,
+     "withTies": 0.948082
+    }
+   },
+   "slip10:p4": {
+    "same": {
+     "win": 0.81,
+     "tie": 0.042,
+     "loss": 0.148,
+     "withTies": 0.831,
+     "margin": 1857.6
+    },
+    "other": {
+     "win": 0.805076,
+     "tie": 0.00784,
+     "loss": 0.18708400000000003,
+     "withTies": 0.808996
+    }
+   },
+   "slip5:p4": {
+    "same": {
+     "win": 0.664,
+     "tie": 0.148,
+     "loss": 0.188,
+     "withTies": 0.738,
+     "margin": 957.2
+    },
+    "other": {
+     "win": 0.68446,
+     "tie": 0.011488,
+     "loss": 0.304052,
+     "withTies": 0.690204
+    }
+   },
+   "slip3:p4": {
+    "same": {
+     "win": 0.54,
+     "tie": 0.296,
+     "loss": 0.164,
+     "withTies": 0.688,
+     "margin": 646.3
+    },
+    "other": {
+     "win": 0.626824,
+     "tie": 0.013312,
+     "loss": 0.35986399999999996,
+     "withTies": 0.63348
+    }
+   },
+   "p4": {
+    "same": {
+     "win": 0.078,
+     "tie": 0.874,
+     "loss": 0.048,
+     "withTies": 0.515,
+     "margin": 23.1
+    },
+    "other": {
+     "win": 0.496384,
+     "tie": 0.016584,
+     "loss": 0.487032,
+     "withTies": 0.504676
+    }
+   }
+  }
+ },
+ "fixed": {
+  "5000": {
+   "optimal": {
+    "beat": 0.994,
+    "tie": 0
+   },
+   "p4open": {
+    "beat": 0.994,
+    "tie": 0
+   }
+  },
+  "5500": {
+   "optimal": {
+    "beat": 0.984,
+    "tie": 0.002
+   },
+   "p4open": {
+    "beat": 0.99,
+    "tie": 0
+   }
+  },
+  "6000": {
+   "optimal": {
+    "beat": 0.98,
+    "tie": 0
+   },
+   "p4open": {
+    "beat": 0.986,
+    "tie": 0
+   }
+  },
+  "6500": {
+   "optimal": {
+    "beat": 0.968,
+    "tie": 0.002
+   },
+   "p4open": {
+    "beat": 0.98,
+    "tie": 0
+   }
+  },
+  "7000": {
+   "optimal": {
+    "beat": 0.934,
+    "tie": 0.002
+   },
+   "p4open": {
+    "beat": 0.936,
+    "tie": 0.004
+   }
+  },
+  "7500": {
+   "optimal": {
+    "beat": 0.866,
+    "tie": 0.014
+   },
+   "p4open": {
+    "beat": 0.862,
+    "tie": 0.012
+   }
+  },
+  "8000": {
+   "optimal": {
+    "beat": 0.768,
+    "tie": 0.008
+   },
+   "p4open": {
+    "beat": 0.76,
+    "tie": 0.012
+   }
+  },
+  "8500": {
+   "optimal": {
+    "beat": 0.648,
+    "tie": 0.004
+   },
+   "p4open": {
+    "beat": 0.624,
+    "tie": 0.016
+   }
+  },
+  "9000": {
+   "optimal": {
+    "beat": 0.496,
+    "tie": 0.016
+   },
+   "p4open": {
+    "beat": 0.488,
+    "tie": 0.01
+   }
+  },
+  "9500": {
+   "optimal": {
+    "beat": 0.282,
+    "tie": 0.024
+   },
+   "p4open": {
+    "beat": 0.282,
+    "tie": 0.02
+   }
+  },
+  "10000": {
+   "optimal": {
+    "beat": 0.146,
+    "tie": 0.01
+   },
+   "p4open": {
+    "beat": 0.146,
+    "tie": 0.01
+   }
+  },
+  "10500": {
+   "optimal": {
+    "beat": 0.048,
+    "tie": 0.01
+   },
+   "p4open": {
+    "beat": 0.046,
+    "tie": 0.012
+   }
+  },
+  "11000": {
+   "optimal": {
+    "beat": 0.016,
+    "tie": 0.002
+   },
+   "p4open": {
+    "beat": 0.014,
+    "tie": 0.002
+   }
+  },
+  "11500": {
+   "optimal": {
+    "beat": 0.002,
+    "tie": 0
+   },
+   "p4open": {
+    "beat": 0.002,
+    "tie": 0
+   }
+  },
+  "12000": {
+   "optimal": {
+    "beat": 0.002,
+    "tie": 0
+   },
+   "p4open": {
+    "beat": 0.002,
+    "tie": 0
+   }
+  }
+ }
+}
