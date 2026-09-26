@@ -119,8 +119,9 @@ npx tsx scripts/leaderboard.ts --ref optimal --files sim-results/fivecard-phase1
 
 ## Provenance
 
-Stage-1 batches ran from frozen copies of the code: phase-10 run at 84999db (+ the uncommitted leaderboard-free
-tree), T1 at 5f43ba1, T2 at 2b7d53b, the final at da4b85f. 2b7d53b was a local benchmark commit (not pushed): the
+Stage-1 batches: the phase-10 run was launched at 84999db (its JSON records 9a17552, the HEAD when the file was
+written; no engine code changed between the two), T1 ran at 5f43ba1, T2 at 2b7d53b and the final at da4b85f, each
+from a frozen copy of the code. 2b7d53b was a local benchmark commit (not pushed): the
 phase-11 knobs before their review fixes plus the style knobs. Every T2 engine name builds a field-for-field
 identical engine in the pushed commit 4e89cc0, and production's 300 per-deck scores are identical between the
 phase-10 and T2 runs; the reviewers re-ran decks at HEAD and reproduced the stored scores exactly.
