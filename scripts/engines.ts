@@ -149,6 +149,16 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.safetyFilter = Number(v) > 0;
         continue;
       }
+      if (k === 'sink') {
+        // five-card sink shaping: points per flexible-finisher lane at every leaf
+        search.sinkBonus = Number(v);
+        continue;
+      }
+      if (k === 'chain') {
+        // choice-aware chain readiness instead of the greedy "fire" policy
+        search.chainChoice = Number(v) > 0;
+        continue;
+      }
       if (k === 'inner') {
         // apply the no-avoidable-bust rule inside the tree as well, not only at the root
         search.innerSafeMoves = Number(v) > 0;
@@ -271,7 +281,7 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
     case 'p4safe':
       return { label: 'p4safe · phase-4 policy, corrected rewards + no avoidable bust (Optimal from phase 6 until 2026-09-21)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4SAFE_SEARCH };
     case 'optimal':
-      return { label: 'Optimal · shipped engine (optimal-5: p4 + no avoidable bust at every ply, safer near-ties)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
+      return { label: 'Optimal · shipped engine (optimal-6: p4 + no avoidable bust at every ply + exact endgame from 12 cards)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
     case 'p4open':
       // the phase-4/7 production policy, kept as the control: same search, no safety rule at all
       return { label: 'p4open · the engine shipped until 2026-09-25 (no bust filter)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, safetyFilter: false, innerSafeMoves: false, safetyTieBreak: false } };

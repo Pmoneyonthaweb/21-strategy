@@ -16,7 +16,7 @@ import { optimalModel } from '../config/optimalEngine';
 import { rankIndex } from '../engine/cards';
 import { compactFromGame } from '../engine/compactGame';
 import { PonderCache, ponderKey, ponderSignature, ponderStateKey, toPonderState, wantsPonder } from '../engine/ponderCore';
-import { DEFAULT_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH } from '../engine/strategyEngineV2';
+import { OPTIMAL_PONDER_SEARCH, OPTIMAL_PONDER_UNTIL_CARDS } from '../engine/strategyEngineV2';
 import type { PrecomputedSearch } from '../engine/strategyEngineV2Live';
 import type { PonderRequest, PonderResponse } from '../workers/ponderProtocol';
 
@@ -45,7 +45,7 @@ export interface PonderStats {
   readonly totalPositionMs: number;
 }
 
-const ENDGAME_MAX_CARDS = DEFAULT_LIVE_SEARCH.endgame?.maxCards ?? 0;
+const ENDGAME_MAX_CARDS = OPTIMAL_PONDER_UNTIL_CARDS;
 const now: () => number = typeof performance !== 'undefined' ? () => performance.now() : () => Date.now();
 
 function defaultFactory(): PonderWorkerLike | null {

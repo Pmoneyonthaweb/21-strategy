@@ -22,7 +22,7 @@ import { F_BUST, NUM_RANKS } from './columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 import { TranspositionTable } from './transpositionTable';
 import { LEAF, modelFuture, modelFutureAndHazard, stateValue, type ValueModel } from './valueModel';
-import { computeChainStats } from './chainReadiness';
+import { CHAIN_POLICY, computeChainStats } from './chainReadiness';
 import { endgameSolverFor, type EndgameSolver, type NextCardPlan } from './endgameSolver';
 
 export type InnerHoldPolicy = 'FORCED_ONLY' | 'ALL';
@@ -93,6 +93,19 @@ export interface SearchConfig {
    */
   readonly safetyTieBreak?: boolean;
   readonly innerSafeMoves?: boolean;
+  /**
+   * PHASE 9 RESEARCH – five-card SINK shaping. Adds `sinkBonus` points to every search leaf for each lane built
+   * as a flexible finisher (4 cards with a hard total ≤ 11: it clears on ANY next card, for 800 or 1,000) and half
+   * that for each lane one low card away from it (3 cards, hard total ≤ 8). A shaping term on top of the learned
+   * value, not part of the score: it tests whether the model under-values building low cards into five-card hands.
+   * Not applied inside the exact endgame solver, whose values stay exact.
+   */
+  readonly sinkBonus?: number;
+  /**
+   * PHASE 9 RESEARCH – choice-aware chain readiness (see chainReadiness.CHAIN_POLICY). The learned model was fitted to
+   * the greedy chain statistics, so this changes what its chain features measure without refitting it.
+   */
+  readonly chainChoice?: boolean;
   /**
    * Drop root / reply moves that are provably never better under the rules: "STAY lane h, play lane t ≠ h"
    * (a STAY has no effect until a card is placed on the emptied lane, so it can always be postponed to
@@ -284,7 +297,7 @@ export const SAFE_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
  * a Web Worker for every rank that can arrive (most copies first), with EXACTLY the configuration that was evaluated
  * as benchmark engine `p4` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) maximising the
  * expected final score under the corrected rules. No bust filter: a bust is chosen when the search values it higher.
- * The exact endgame (≤ 10 cards) is pre-solved on the main thread.
+ * The exact endgame (≤ OPTIMAL_ENDGAME_CARDS = 12 cards since optimal-6) is pre-solved on the main thread.
  *
  * Chosen 2026-09-21 ("the actual best one that wins the majority of the time"): the only engine with a winning
  * head-to-head record against every other candidate. On 2,000 fresh decks it beat the no-bust engine 184 : 76
@@ -295,14 +308,35 @@ export const SAFE_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
 export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...SAFE_STREAK, endgame: undefined };
 
 /** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
-export const OPTIMAL_LIVE_SEARCH: SearchConfig = { ...DEFAULT_LIVE_SEARCH, ...SAFE_STREAK };
+/**
+ * EXACT ENDGAME WINDOW of the Optimal engine (phase 9). The phase-4 solver took over with 10 cards left; starting at 12
+ * was the one "use all the cards" idea that held up: +20.0 points/game on 1,000 fresh paired decks (95 % CI +7.3 … +32.7,
+ * VALIDATION 450,000–450,999) after +18.8 on a separate 300-deck screening – the lanes that would be stranded at the end
+ * are planned exactly for two more cards. Everything that decides "is this position in the endgame" reads this.
+ */
+export const OPTIMAL_ENDGAME_CARDS = 12;
+
+/**
+ * The background worker keeps pre-searching until this many cards remain – i.e. ALSO in the first two cards of the
+ * exact-endgame window. The live path tries the exact solve first; when it has not finished at the player's pace, the
+ * pre-searched answer is used instead of a synchronous input-path search. That is also what the simulation assumes
+ * (an unfinished solve falls back to the full node budget), and it keeps the input path fast: with the worker
+ * stopping at 12, 41 of 1,560 decisions (2.6 %) fell to a 33 ms synchronous search instead of 7.
+ */
+export const OPTIMAL_PONDER_UNTIL_CARDS = 10;
+
+export const OPTIMAL_LIVE_SEARCH: SearchConfig = {
+  ...DEFAULT_LIVE_SEARCH,
+  ...SAFE_STREAK,
+  endgame: { ...DEFAULT_LIVE_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS },
+};
 
 /**
  * The Optimal engine AS SIMULATIONS RUN IT (benchmark engine `optimal`, the in-app Simulation Lab): the background
  * pre-search configuration + the simulation endgame budgets (40,000 states per decision, 2,000,000 while "idle").
  * Deterministic: a node budget instead of a clock, so the same deck always gives the same game.
  */
-export const OPTIMAL_SIM_SEARCH: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, endgame: DEFAULT_SIM_SEARCH.endgame };
+export const OPTIMAL_SIM_SEARCH: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, endgame: { ...DEFAULT_SIM_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } };
 
 /**
  * PHASE 5 research candidate (NOT shipped): a 4 × larger pre-search budget with a persistent table and deeper
@@ -377,6 +411,23 @@ export class SearchV2 {
   /** Safety-first objective (see SearchConfig.bustPenalty); 0 = pure expected score. */
   readonly bustPenalty: number;
   private readonly innerSafe: boolean;
+  private readonly sinkBonus: number;
+  private readonly chainChoice: boolean;
+
+  /** Lanes built as five-card sinks: 4 cards with hard total ≤ 11 count 1, 3 cards with hard total ≤ 8 count ½. */
+  private sinkScore(cols: Int32Array): number {
+    const T = this.cr.table;
+    let v = 0;
+    for (let c = 0; c < cols.length; c++) {
+      const code = cols[c]!;
+      if (code === 0) continue;
+      const cnt = T.count[code]!;
+      const hard = T.hard[code]!;
+      if (cnt === 4 && hard <= 11) v += 1;
+      else if (cnt === 3 && hard <= 8) v += 0.5;
+    }
+    return v;
+  }
   private readonly safetyLeaf: boolean;
   private lastRootCards = -1;
   private readonly endgameSolver: EndgameSolver | null;
@@ -418,6 +469,8 @@ export class SearchV2 {
     // Constant for the lifetime of the searcher, so the transposition key needs no extra bit (searchers are
     // cached per (model, rules, whole config) – see strategyEngineV2Live.searcherFor).
     this.innerSafe = cfg.innerSafeMoves === true;
+    this.sinkBonus = cfg.sinkBonus ?? 0;
+    this.chainChoice = cfg.chainChoice === true;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
     this.codeIndex = new Int32Array(1024).fill(-1);
@@ -485,6 +538,7 @@ export class SearchV2 {
         modelFutureAndHazard(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
         leaf = LEAF.value - this.bustPenalty * LEAF.hazard;
       } else leaf = modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
+      if (this.sinkBonus !== 0) leaf += this.sinkBonus * this.sinkScore(s.cols);
       this.tt.set(k1, k2, leaf);
       return leaf;
     }
@@ -561,6 +615,8 @@ export class SearchV2 {
    * `deadlineMs` = absolute performance.now() deadline (Infinity = node budget only).
    */
   search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs): SearchResultV2 {
+    // the chain policy is process-wide state: every search sets it to its OWN configuration before evaluating
+    CHAIN_POLICY.choice = this.chainChoice;
     const t0 = now();
     if (!this.persistent || root.n > this.lastRootCards) this.tt.clear();
     else this.tt.resetStats();
@@ -925,6 +981,7 @@ export class SearchV2 {
     const score = s.score;
     compactApply(s, r, hold, target, this.cr);
     let v = stateValue(this.vm, s, this.cr, STEP.gameOver);
+    if (this.sinkBonus !== 0 && !STEP.gameOver) v += this.sinkBonus * this.sinkScore(s.cols);
     if (this.bustPenalty > 0) {
       if (STEP.bust) v -= this.bustPenalty;
       if (this.safetyLeaf && !STEP.gameOver && s.n > 0) {

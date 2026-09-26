@@ -61,6 +61,8 @@ const rows: [string, (s: SimStats) => string][] = [
   ['Bust rate (games with a bust)', (s) => pct(s.bustRate)],
   ['Busts / game', (s) => f2(s.avgBusts)],
   ['— avoidable / unavoidable', (s) => `${f2(s.avgAvoidableBusts)} / ${f2(s.avgUnavoidableBusts)}`],
+  ['Cards scored / game', (s) => f2(s.avgCardsScored)],
+  ['Cards stranded / held / busted', (s) => `${f2(s.avgCardsStranded)} / ${f2(s.avgCardsHeld)} / ${f2(s.avgCardsBusted)}`],
   ['Normal 21s / game', (s) => f2(s.avg21s)],
   ['Five-card hands / game', (s) => f2(s.avgFiveCards)],
   ['Five-card 21s / game', (s) => f2(s.avgFiveCard21s)],

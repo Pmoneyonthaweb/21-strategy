@@ -116,6 +116,15 @@ export interface GameResult {
   isolatedByType: [number, number, number, number];
   /** Σ cards remaining (incl. the incoming card) at each Hold – for "when is STAY used". */
   holdCardsRemainingSum: number;
+  /**
+   * CARD FLOW – where the 52 cards went: into a lane that then scored (scored), into a lane that busted
+   * (busted, the busting card included), out of the game with a STAY (held), or still sitting in a lane
+   * when the deck ran out (stranded). Together they account for every card processed.
+   */
+  cardsScored: number;
+  cardsBusted: number;
+  cardsHeld: number;
+  cardsStranded: number;
   /** Busts chosen although a non-busting play or STAY-then-play existed (a safety violation). */
   avoidableBusts: number;
   /** Busts where every legal action busted (locally unavoidable). */
@@ -301,6 +310,10 @@ export function simulateGame(
     bonusByType: [0, 0, 0, 0],
     isolatedByType: [0, 0, 0, 0],
     holdCardsRemainingSum: 0,
+    cardsScored: 0,
+    cardsBusted: 0,
+    cardsHeld: 0,
+    cardsStranded: 0,
     avoidableBusts: 0,
     unavoidableBusts: 0,
     firstBustCard: 0,
@@ -345,6 +358,15 @@ export function simulateGame(
       else res.unavoidableBusts++;
       if (res.firstBustCard === 0) res.firstBustCard = i + 1;
     }
+    {
+      // card flow: a STAY removes the held lane's cards; the card then lands in the (possibly emptied) target
+      if (hold >= 0) res.cardsHeld += T.count[s.cols[hold]!]!;
+      const code = hold === tgt ? 0 : s.cols[tgt]!;
+      const at = code * NUM_RANKS + r;
+      if (T.flags[at]! & F_BUST) {
+        if (rules.bustClearsColumn) res.cardsBusted += T.count[code]! + 1;
+      } else if (T.points[at]! > 0) res.cardsScored += T.count[code]! + 1;
+    }
     compactApply(s, r, moveHold(m), moveTarget(m), cr);
     if (onStep) onStep(r, m, s);
     res.cardsProcessed = i + 1;
@@ -382,6 +404,8 @@ export function simulateGame(
     res.ptsPerfect += STEP.perfectBonus;
     if (STEP.gameOver) break;
   }
+  // cards still in a lane when the deck ran out (or the lives did) scored nothing
+  for (let c = 0; c < s.cols.length; c++) res.cardsStranded += T.count[s.cols[c]!]!;
   closeChain();
   res.fallbacks = SEARCH_COUNTERS.fallbacks - fallbacksBefore;
   res.score = s.score;
@@ -414,6 +438,10 @@ export interface SimAccumulator {
   sumBusts: number;
   /** Busts the engine chose although a non-busting action existed, and busts where every action busted. */
   sumAvoidableBusts: number;
+  sumCardsScored: number;
+  sumCardsBusted: number;
+  sumCardsHeld: number;
+  sumCardsStranded: number;
   sumUnavoidableBusts: number;
   perfect: number;
   completed: number;
@@ -461,6 +489,10 @@ export function newAccumulator(recordCapacity = 0): SimAccumulator {
     sumBusts: 0,
     sumAvoidableBusts: 0,
     sumUnavoidableBusts: 0,
+    sumCardsScored: 0,
+    sumCardsBusted: 0,
+    sumCardsHeld: 0,
+    sumCardsStranded: 0,
     perfect: 0,
     completed: 0,
     outOfLives: 0,
@@ -554,6 +586,10 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
   acc.sumBusts += g.busts;
   acc.sumAvoidableBusts += g.avoidableBusts;
   acc.sumUnavoidableBusts += g.unavoidableBusts;
+  acc.sumCardsScored += g.cardsScored;
+  acc.sumCardsBusted += g.cardsBusted;
+  acc.sumCardsHeld += g.cardsHeld;
+  acc.sumCardsStranded += g.cardsStranded;
   if (g.perfect) acc.perfect++;
   if (g.completed) acc.completed++;
   else acc.outOfLives++;
@@ -605,6 +641,10 @@ export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumula
     out.sumBusts += p.sumBusts;
     out.sumAvoidableBusts += p.sumAvoidableBusts;
     out.sumUnavoidableBusts += p.sumUnavoidableBusts;
+    out.sumCardsScored += p.sumCardsScored;
+    out.sumCardsBusted += p.sumCardsBusted;
+    out.sumCardsHeld += p.sumCardsHeld;
+    out.sumCardsStranded += p.sumCardsStranded;
     out.perfect += p.perfect;
     out.completed += p.completed;
     out.outOfLives += p.outOfLives;
@@ -658,6 +698,11 @@ export interface SimStats {
   /** Busts per game the engine chose although a safe action existed – the number a "never bust avoidably" policy must drive to 0. */
   avgAvoidableBusts: number;
   avgUnavoidableBusts: number;
+  /** Card flow per game: scored / busted / held (STAY) / stranded at the end. */
+  avgCardsScored: number;
+  avgCardsBusted: number;
+  avgCardsHeld: number;
+  avgCardsStranded: number;
   perfectRate: number;
   /** Fraction of games that reached the end of the deck (did not run out of lives). */
   completionRate: number;
@@ -755,6 +800,10 @@ export function finalizeStats(acc: SimAccumulator, deckSize = 52): SimStats {
     avgBusts: acc.sumBusts / n,
     avgAvoidableBusts: acc.sumAvoidableBusts / n,
     avgUnavoidableBusts: acc.sumUnavoidableBusts / n,
+    avgCardsScored: acc.sumCardsScored / n,
+    avgCardsBusted: acc.sumCardsBusted / n,
+    avgCardsHeld: acc.sumCardsHeld / n,
+    avgCardsStranded: acc.sumCardsStranded / n,
     perfectRate: acc.perfect / n,
     completionRate: acc.completed / n,
     avgDeckProcessed: acc.sumCards / n / deckSize,

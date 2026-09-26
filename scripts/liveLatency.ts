@@ -29,7 +29,7 @@ import { createOptimalRecommender } from '../src/engine/optimalRecommender';
 import { ponderSteps, wantsPonder } from '../src/engine/ponderCore';
 import { createSession, enterCard } from '../src/engine/session';
 import { recommendMove } from '../src/engine/strategyEngine';
-import { createSearchV2, DEFAULT_LIVE_SEARCH, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH } from '../src/engine/strategyEngineV2';
+import { createSearchV2, DEFAULT_LIVE_SEARCH, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_PONDER_UNTIL_CARDS } from '../src/engine/strategyEngineV2';
 import { ponderEndgame, type PrecomputedSearch } from '../src/engine/strategyEngineV2Live';
 import { loadValueModel, type ValueModelData } from '../src/engine/valueModel';
 import { STRATEGY_MODELS } from '../src/strategies/index';
@@ -96,14 +96,14 @@ for (let g = -1; g < games; g++) {
     if (session.game.gameOver) break;
     // ---- between two cards ----
     const s = compactFromGame(session.game, null, GAME_RULES);
-    if (s.n <= (DEFAULT_LIVE_SEARCH.endgame?.maxCards ?? 0) && endgamePonderMs > 0) {
+    if (s.n <= (liveSearch.endgame?.maxCards ?? 0) && endgamePonderMs > 0) {
       const p0 = performance.now();
       ponderEndgame(session.game, { model, search: liveSearch }, endgamePonderMs);
       if (g >= 0) endgameMs.push(performance.now() - p0);
     }
     pending = new Map();
     pendingFor = null;
-    if (ponderSearcher && wantsPonder(s, DEFAULT_LIVE_SEARCH.endgame?.maxCards ?? 0)) {
+    if (ponderSearcher && wantsPonder(s, OPTIMAL_PONDER_UNTIL_CARDS)) {
       // the worker's full job is timed (background cost); only what finished within the player's think time is usable
       const p0 = performance.now();
       for (const step of ponderSteps(ponderSearcher, s)) {

@@ -72,6 +72,17 @@ export const CHAIN: ChainStats = {
 };
 
 const PREMIUM = F_T5 | F_T521 | F_T777;
+
+/**
+ * CHAIN POLICY (phase 9 research). `choice: false` is the historical "fire" policy: every revealed rank is
+ * scored in the lane that pays most RIGHT NOW. `choice: true` picks, for every revealed rank, the lane that
+ * maximises the expected chain value over the modelled horizon – the points now PLUS what the lanes left
+ * standing can still score on the next cards. It is the difference between spending a flexible finisher
+ * (a lane that scores on any card) on a card a narrow lane could have taken, and keeping it.
+ * The output fields keep their meaning (probabilities and expected points of the next 1–3 cards scoring),
+ * only the policy they are measured under changes. A searcher sets this for the duration of its search.
+ */
+export const CHAIN_POLICY = { choice: false };
 const MAX_LANES = 8;
 /**
  * Per rank: the lanes where that rank scores, best-paying first (ties: lowest lane index).
@@ -138,6 +149,12 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
     } else if (T.soft[code] === 0 && T.total[code]! >= 12) {
       C.deadLanes++;
     }
+  }
+
+  if (CHAIN_POLICY.choice) {
+    choiceAwareChain(cols, deck, n, streak, cr, levels);
+    C.redundancy = Math.max(0, laneRankSum - C.scoringRanks);
+    return C;
   }
 
   // ---- chain probabilities (exact, deck updated recursively) --------------------------------
@@ -207,4 +224,124 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
   }
   C.redundancy = Math.max(0, laneRankSum - C.scoringRanks);
   return C;
+}
+
+/** Points now plus the streak bonus for the `pos`-th consecutive score from here (pos = 1, 2, 3). */
+function paid(cols: Int32Array, lane: number, r: number, streak: number, pos: number, cr: CompactRules): number {
+  const i = cols[lane]! * NUM_RANKS + r;
+  return cr.table.points[i]! + cr.streakBonusAt(streak + pos, i);
+}
+
+/**
+ * Expected value of the best continuation from level `level` (2 or 3) onward, the lanes in `mask` already
+ * cleared and the ranks `dr1` / `dr2` already drawn. At the last modelled level the best lane is simply the
+ * best immediate payer (there is nothing left to keep a lane for).
+ */
+function continuation(level: number, mask: number, dr1: number, dr2: number, cols: Int32Array, deck: Int32Array, n: number, streak: number, cr: CompactRules, levels: number): number {
+  const left = n - (level - 1);
+  if (left <= 0 || level > levels) return 0;
+  const inv = 1 / left;
+  let total = 0;
+  for (let r = 0; r < NUM_RANKS; r++) {
+    const c = laneCount[r]!;
+    if (c === 0) continue;
+    let k = deck[r]!;
+    if (r === dr1) k--;
+    if (level === 3 && r === dr2) k--;
+    if (k <= 0) continue;
+    const o = r * MAX_LANES;
+    let best = -1;
+    for (let j = 0; j < c; j++) {
+      const lane = laneOrder[o + j]!;
+      if (mask & (1 << lane)) continue;
+      let v = paid(cols, lane, r, streak, level, cr);
+      if (level < levels) v += continuation(level + 1, mask | (1 << lane), dr1, r, cols, deck, n, streak, cr, levels);
+      if (v > best) best = v;
+    }
+    if (best >= 0) total += k * inv * best;
+  }
+  return total;
+}
+
+/** The lane (of those not in `mask`) where rank r should score at `level`, maximising now + continuation; -1 if none. */
+function chooseLane(level: number, r: number, mask: number, dr1: number, cols: Int32Array, deck: Int32Array, n: number, streak: number, cr: CompactRules, levels: number): number {
+  const c = laneCount[r]!;
+  const o = r * MAX_LANES;
+  let best = -1;
+  let bestV = -1;
+  for (let j = 0; j < c; j++) {
+    const lane = laneOrder[o + j]!;
+    if (mask & (1 << lane)) continue;
+    let v = paid(cols, lane, r, streak, level, cr);
+    if (level < levels && n > level) v += continuation(level + 1, mask | (1 << lane), level === 1 ? r : dr1, r, cols, deck, n, streak, cr, levels);
+    if (v > bestV) {
+      bestV = v;
+      best = lane;
+    }
+  }
+  return best;
+}
+
+/** Fill the chain probabilities of CHAIN under the choice-aware policy (see CHAIN_POLICY). */
+function choiceAwareChain(cols: Int32Array, deck: Int32Array, n: number, streak: number, cr: CompactRules, levels: number): void {
+  const C = CHAIN;
+  const T = cr.table;
+  const invN = 1 / n;
+  const inv2 = n > 1 ? 1 / (n - 1) : 0;
+  const inv3 = n > 2 ? 1 / (n - 2) : 0;
+  for (let r1 = 0; r1 < NUM_RANKS; r1++) {
+    if (laneCount[r1] === 0) continue;
+    const k1 = deck[r1]!;
+    C.scoringOutCards += k1;
+    C.scoringRanks++;
+    const l1 = chooseLane(1, r1, 0, -1, cols, deck, n, streak, cr, levels);
+    const i1 = cols[l1]! * NUM_RANKS + r1;
+    const w1 = k1 * invN;
+    C.p1 += w1;
+    C.ePts1 += w1 * T.points[i1]!;
+    C.eBonus1 += w1 * cr.streakBonusAt(streak + 1, i1);
+    if (levels < 2 || n < 2) continue;
+    const m1 = 1 << l1;
+    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+      if (laneCount[r2] === 0) continue;
+      const k2 = r2 === r1 ? deck[r2]! - 1 : deck[r2]!;
+      if (k2 <= 0) continue;
+      const l2 = chooseLane(2, r2, m1, r1, cols, deck, n, streak, cr, levels);
+      if (l2 < 0) continue;
+      const i2 = cols[l2]! * NUM_RANKS + r2;
+      const w2 = w1 * k2 * inv2;
+      C.p2 += w2;
+      C.ePts2 += w2 * T.points[i2]!;
+      C.eBonus2 += w2 * cr.streakBonusAt(streak + 2, i2);
+      if (levels < 3 || n < 3) continue;
+      const m2 = m1 | (1 << l2);
+      for (let r3 = 0; r3 < NUM_RANKS; r3++) {
+        const c3 = laneCount[r3]!;
+        if (c3 === 0) continue;
+        let k3 = deck[r3]!;
+        if (r3 === r1) k3--;
+        if (r3 === r2) k3--;
+        if (k3 <= 0) continue;
+        // last modelled level: the best immediate payer among the lanes still standing
+        const o3 = r3 * MAX_LANES;
+        let l3 = -1;
+        let v3 = -1;
+        for (let j = 0; j < c3; j++) {
+          const lane = laneOrder[o3 + j]!;
+          if (m2 & (1 << lane)) continue;
+          const v = paid(cols, lane, r3, streak, 3, cr);
+          if (v > v3) {
+            v3 = v;
+            l3 = lane;
+          }
+        }
+        if (l3 < 0) continue;
+        const i3 = cols[l3]! * NUM_RANKS + r3;
+        const w3 = w2 * k3 * inv3;
+        C.p3 += w3;
+        C.ePts3 += w3 * T.points[i3]!;
+        C.eBonus3 += w3 * cr.streakBonusAt(streak + 3, i3);
+      }
+    }
+  }
 }

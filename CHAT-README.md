@@ -449,6 +449,25 @@ and a safe tie-break alone, which looked like +12.3 on 300 decks and came back �
 games is where this engine sits. The README now has a "How 9,000+ games are actually won" section with
 the rule-derived reasons (streak maths, the four-clear ceiling, flexible finishers, the tens problem).
 
+## Turn 23 — "use all the cards": test all three ideas (2026-09-26)
+
+Measured first: the engine already scores ~44.5 of 52 cards; ~7 go unused, mostly structurally (STAYs,
+lanes mid-build when the deck ends, the odd bust). Then all three ideas, criteria written first, screened on
+300 fresh decks and finalised on 1,000 more:
+
+| | 1,000-deck paired result | verdict |
+|---|---|---|
+| five-card sink shaping | +0.8 (CI −30.7 … +32.4) — screening's +33 did not replicate | dropped |
+| choice-aware chain readiness | −9.3 (CI −36.4 … +17.9) — correct and cheap, but the model was fitted to the old numbers | dropped |
+| **exact endgame from 12 cards** | **+20.0 (CI +7.3 … +32.7)**, 72 : 38 on games that differed, replicated (+18.8 in screening) | **shipped as optimal-6** |
+| all three combined | +11.3 (CI −25.8 … +48.5) | dropped |
+
+Shipping the endgame change needed one fix found by measuring the live app: the background worker has to keep
+pre-searching positions with 11–12 cards left, or unfinished solves fall to a weaker synchronous search. With
+that, decisions still stay inside the designed budget (worst case 37 ms vs 35 ms before; p99 29.5 ms).
+Card usage did not move for any idea — the points are in grouping cards into consecutive clears, not in using
+more of them. Report: sim-results/cardflow-phase9/REPORT.md.
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model

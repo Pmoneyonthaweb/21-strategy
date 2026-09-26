@@ -12,7 +12,7 @@ import type { GameEvent, GameState, Rank } from '../types/game';
 import { GAME_RULES } from '../config/gameRules';
 import { optimalModel } from '../config/optimalEngine';
 import { createOptimalRecommender, setPrecomputedLookup } from '../engine/optimalRecommender';
-import { DEFAULT_LIVE_SEARCH, OPTIMAL_LIVE_SEARCH } from '../engine/strategyEngineV2';
+import { OPTIMAL_LIVE_SEARCH } from '../engine/strategyEngineV2';
 import { PonderClient } from './ponderClient';
 import { ponderEndgame } from '../engine/strategyEngineV2Live';
 import {
@@ -265,7 +265,7 @@ class GameStore {
 
   /** Few enough cards left for the exact endgame solver (the only thing main-thread pondering prepares). */
   private inEndgameRange(game: GameState): boolean {
-    const maxCards = DEFAULT_LIVE_SEARCH.endgame?.maxCards ?? 0;
+    const maxCards = OPTIMAL_LIVE_SEARCH.endgame?.maxCards ?? 0;
     const left = game.remainingDeck.reduce((a, b) => a + b, 0);
     return !game.gameOver && left > 1 && left <= maxCards;
   }

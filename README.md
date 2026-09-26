@@ -206,6 +206,22 @@ zero at that sample size (sim-results/streak-phase8/REPORT.md):
 | Decks completed | 98.6 % | **99.2 %** |
 | Games ≥ 9,000 | 46.7 % | 46.4 % |
 
+### Using all the cards (optimal-6, 2026-09-26)
+
+Where the deck goes, measured on every benchmark since phase 9: about **44.5 of 52 cards are scored**.
+The rest are structural — ~3.5 removed by the two STAYs that exist to prevent busts, ~2.7 left in lanes
+that are mid-build when the deck ends, ~1 lost to busts. Three ideas to use more of the deck were tested
+on fresh paired decks (sim-results/cardflow-phase9/REPORT.md):
+
+| Idea | 1,000-deck result | Kept? |
+|---|---|---|
+| Steer low cards into five-card "sink" lanes | +0.8 points/game (CI −31 … +32) | no |
+| Choose chain lanes to keep flexible finishers | −9.3 points/game (CI −36 … +18) | no |
+| **Solve the last 12 cards exactly instead of 10** | **+20.0 points/game (CI +7.3 … +32.7)** | **yes** |
+
+None of them changed how many cards get used (44.5–44.6 for every engine). The deck is already used close
+to its practical limit; the points are in how cards are grouped into consecutive clears.
+
 ## Game history, replays and downloads
 
 **Every game you play is saved automatically** – no button to press. Menu ☰ → **History** lists them newest

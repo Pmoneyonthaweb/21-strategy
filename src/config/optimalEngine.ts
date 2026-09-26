@@ -4,7 +4,7 @@
  * distribution the results tracker compares real games against.
  *
  * "Optimal" is a PRODUCT NAME. The engine maximises the EXPECTED final score with a learned value
- * estimate and a time-limited search; only the last 10 cards are solved exactly. It is not a claim
+ * estimate and a time-limited search; only the last 12 cards are solved exactly. It is not a claim
  * that the game is mathematically solved, and nothing in the UI may word it that way.
  *
  * There are no user-selectable modes, engines, models, depths or budgets any more. The older engines
@@ -52,7 +52,13 @@ export interface OptimalEngine {
 }
 
 /*
- * WHAT "Optimal" IS (since 2026-09-21, id optimal-4). The phase-4 engine – learned value `streak-full-v2` + look-ahead
+ * SINCE 2026-09-26 (id optimal-6): the same engine, two changes, both measured on fresh paired decks –
+ *  · never bust when a safe move exists, applied inside the search tree as well as at the root (optimal-5, phase 8);
+ *  · the exact endgame solver takes over with 12 cards left instead of 10 (phase 9): +20.0 points/game on 1,000 decks
+ *    (95 % CI +7.3 … +32.7), after +18.8 on a separate 300-deck screening. The other two "use all the cards" ideas
+ *    (five-card sink shaping, choice-aware chain readiness) did not hold up – sim-results/cardflow-phase9/REPORT.md.
+ *
+ * WHAT "Optimal" WAS (2026-09-21 to 2026-09-25, id optimal-4). The phase-4 engine – learned value `streak-full-v2` + look-ahead
  * search + exact solver for the last 10 cards – maximising the expected final score under the corrected rules
  * (4th consecutive clear +1,000). No bust filter: when the search values a bust higher (for example emptying a
  * clogged lane late in the deck) it recommends it. The next decision is pre-searched in a Web Worker (instant
@@ -69,27 +75,27 @@ export interface OptimalEngine {
  * The price of dropping the no-bust rule: 0.39 instead of 0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
  */
 export const OPTIMAL_ENGINE: OptimalEngine = {
-  id: 'optimal-5',
+  id: 'optimal-6',
   label: 'Optimal',
   modelName: 'streak-full-v2',
   timeBudgetMs: 28,
   description:
-    'The highest ESTIMATED expected final score that never busts when a safe move exists – a learned value estimate + look-ahead search, an exact solver for the last 10 cards, and the next decision pre-searched in the background. Busts still happen when every legal move busts. "Optimal" is a product name, not a claim that the game is solved',
-/** This policy on the predeclared 1,000-deck final (sim-results/streak-phase8/final-1000.json). */
+    'The highest ESTIMATED expected final score that never busts when a safe move exists – a learned value estimate + look-ahead search, an exact solver for the last 12 cards, and the next decision pre-searched in the background. Busts still happen when every legal move busts. "Optimal" is a product name, not a claim that the game is solved',
+/** This policy on the predeclared 1,000-deck final (sim-results/cardflow-phase9/final-1000.json, engine optimal@eg=12). */
   sim: {
-    set: 'VALIDATION 430,000–430,999 (1,000 fresh decks)',
+    set: 'VALIDATION 450,000–450,999 (1,000 fresh decks)',
     games: 1_000,
-    mean: 8789,
-    sd: 1258.7,
+    mean: 8737,
+    sd: 1362.7,
     median: 8900,
-    p10: 7150,
-    p25: 8150,
+    p10: 7000,
+    p25: 7950,
     p75: 9550,
-    p90: 10250,
-    atLeast8k: 0.783,
-    atLeast9k: 0.464,
-    atLeast10k: 0.152,
-    perfectRate: 0.782,
+    p90: 10300,
+    atLeast8k: 0.75,
+    atLeast9k: 0.475,
+    atLeast10k: 0.161,
+    perfectRate: 0.756,
   },
 };
 
