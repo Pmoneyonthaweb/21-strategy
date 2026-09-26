@@ -1,0 +1,8738 @@
+{
+ "generated": "2026-09-26T16:26:41+00:00",
+ "question": "Highest score when the 52-card order and every placement are chosen freely (exact ILP + replayed witness).",
+ "method": "scipy.optimize.milp (HiGHS) over clear groups / non-clearing lane contents / bust groups enumerated from the column table by scripts/dreamDeck.ts groups",
+ "deck": [
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  4,
+  16
+ ],
+ "rules": {
+  "columnCount": 4,
+  "maxHolds": 2,
+  "maxLives": 3,
+  "perfectDeckBonus": 1000,
+  "streakBonusTable": [
+   0,
+   250,
+   500,
+   1000
+  ],
+  "score21": 400,
+  "scoreThreeSevens": 600,
+  "scoreFiveCard": 800,
+  "scoreFiveCard21": 1000
+ },
+ "chainBonus": {
+  "1": 0,
+  "2": 250,
+  "3": 750,
+  "4": 1750
+ },
+ "counts": {
+  "clearGroups": 501,
+  "laneContents": 513,
+  "bustGroups": 1097
+ },
+ "optimum": 15650,
+ "variants": {
+  "a": {
+   "name": "the real game (≤ 2 STAYs, no bust)",
+   "description": "Any 52-card order, any placements, the real rules.",
+   "realGame": true,
+   "solution": {
+    "status": "optimal",
+    "objective": "score",
+    "objectiveValue": 15650,
+    "score": 15650,
+    "basePoints": 7400,
+    "streakBonus": 7250,
+    "perfectBonus": 1000,
+    "clears": 18,
+    "chains": {
+     "fours": 4,
+     "remainder": 2
+    },
+    "stays": 0,
+    "staysAllowed": 2,
+    "dumpLanes": 1,
+    "dumpedCards": 1,
+    "dumpedPips": 2,
+    "bustCount": 0,
+    "bustedCards": 0,
+    "freeDumps": {},
+    "structure": {
+     "5": 0,
+     "521": 0,
+     "777": 1,
+     "BJ": 4,
+     "21x3": 12,
+     "21x4": 1
+    },
+    "groups": [
+     {
+      "key": "1,0,0,0,0,0,0,0,0,1",
+      "label": "A-T",
+      "kind": "BJ",
+      "base": 400,
+      "hard": 11,
+      "soft": true,
+      "count": 4
+     },
+     {
+      "key": "0,1,0,0,0,0,0,0,1,1",
+      "label": "2-9-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "0,0,1,0,0,0,0,1,0,1",
+      "label": "3-8-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,3,0,0,0,0,1,0",
+      "label": "4-4-4-9",
+      "kind": "21x4",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,1,0,0,1,0,0,1",
+      "label": "4-7-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,1,1,0,0,0,1",
+      "label": "5-6-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,0,0,0,3,0,0,0",
+      "label": "7-7-7",
+      "kind": "777",
+      "base": 600,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     }
+    ],
+    "dumps": [
+     {
+      "key": "0,1,0,0,0,0,0,0,0,0",
+      "label": "2",
+      "size": 1,
+      "hard": 2,
+      "count": 1
+     }
+    ],
+    "busts": [],
+    "perRank": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     16
+    ],
+    "solveTimeMs": 1178.7,
+    "mipGap": 0,
+    "mipNodes": 1,
+    "dualBound": 15650.000000000053,
+    "variables": 2127,
+    "constraints": 13
+   },
+   "witness": {
+    "order": "AAAATTTT29292938TTTT383838444TTT947565656TTTT5677T72",
+    "steps": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 2,
+      "card": "A",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 3,
+      "card": "A",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 4,
+      "card": "A",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 5,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 6,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 7,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 8,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 9,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 10,
+      "card": "9",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 11,
+      "card": "2",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 12,
+      "card": "9",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 13,
+      "card": "2",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 14,
+      "card": "9",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 16,
+      "card": "8",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 17,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 18,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 19,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 20,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 21,
+      "card": "3",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 22,
+      "card": "8",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 23,
+      "card": "3",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 24,
+      "card": "8",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 25,
+      "card": "3",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 26,
+      "card": "8",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 27,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 29,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 30,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 31,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 32,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 33,
+      "card": "9",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 34,
+      "card": "4",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 35,
+      "card": "7",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 37,
+      "card": "6",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 42,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 43,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 44,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 45,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 46,
+      "card": "5",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 47,
+      "card": "6",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 49,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 50,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     },
+     {
+      "index": 51,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     },
+     {
+      "index": 52,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 6
+     }
+    ],
+    "compact": {
+     "score": 15650,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 18,
+     "basePoints": 7400,
+     "streakBonus": 7250,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "gameEngine": {
+     "score": 15650,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 18,
+     "basePoints": 7400,
+     "streakBonus": 7250,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "matchesIlp": true,
+    "table": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 2,
+      "card": "A",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 3,
+      "card": "A",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 4,
+      "card": "A",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 5,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR AT",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 6,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR AT",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 7,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR AT",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 8,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR AT",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 9,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 10,
+      "card": "9",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 11,
+      "card": "2",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 12,
+      "card": "9",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 13,
+      "card": "2",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 14,
+      "card": "9",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 16,
+      "card": "8",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 17,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 29T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 18,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 29T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 19,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 29T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 20,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 38T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 21,
+      "card": "3",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 22,
+      "card": "8",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 23,
+      "card": "3",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 24,
+      "card": "8",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 25,
+      "card": "3",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 26,
+      "card": "8",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 27,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "44",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 29,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "444",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 30,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 38T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 31,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 38T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 32,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 38T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 33,
+      "card": "9",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 4449",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 34,
+      "card": "4",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 35,
+      "card": "7",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "47",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 37,
+      "card": "6",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 42,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 47T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 43,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 56T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 44,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 56T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 45,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 56T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 46,
+      "card": "5",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 47,
+      "card": "6",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "7",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 49,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "77",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 50,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 56T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 51,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 777",
+      "points": 850,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 52,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 1000,
+      "streak": 0,
+      "phase": "end-dump"
+     }
+    ]
+   }
+  },
+  "b": {
+   "name": "no STAY",
+   "description": "As (a) but the two STAYs may not be used.",
+   "realGame": true,
+   "solution": {
+    "status": "optimal",
+    "objective": "score",
+    "objectiveValue": 15650,
+    "score": 15650,
+    "basePoints": 7400,
+    "streakBonus": 7250,
+    "perfectBonus": 1000,
+    "clears": 18,
+    "chains": {
+     "fours": 4,
+     "remainder": 2
+    },
+    "stays": 0,
+    "staysAllowed": 0,
+    "dumpLanes": 1,
+    "dumpedCards": 1,
+    "dumpedPips": 2,
+    "bustCount": 0,
+    "bustedCards": 0,
+    "freeDumps": {},
+    "structure": {
+     "5": 0,
+     "521": 0,
+     "777": 1,
+     "BJ": 4,
+     "21x3": 12,
+     "21x4": 1
+    },
+    "groups": [
+     {
+      "key": "1,0,0,0,0,0,0,0,0,1",
+      "label": "A-T",
+      "kind": "BJ",
+      "base": 400,
+      "hard": 11,
+      "soft": true,
+      "count": 4
+     },
+     {
+      "key": "0,1,0,0,0,0,0,0,1,1",
+      "label": "2-9-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "0,0,1,2,0,0,0,0,0,1",
+      "label": "3-4-4-T",
+      "kind": "21x4",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,1,0,0,0,0,1,0,1",
+      "label": "3-8-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "0,0,0,1,0,0,1,0,0,1",
+      "label": "4-7-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,1,0,0,0,1,1,0",
+      "label": "4-8-9",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,1,1,0,0,0,1",
+      "label": "5-6-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,0,0,0,3,0,0,0",
+      "label": "7-7-7",
+      "kind": "777",
+      "base": 600,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     }
+    ],
+    "dumps": [
+     {
+      "key": "0,1,0,0,0,0,0,0,0,0",
+      "label": "2",
+      "size": 1,
+      "hard": 2,
+      "count": 1
+     }
+    ],
+    "busts": [],
+    "perRank": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     16
+    ],
+    "solveTimeMs": 2798.1,
+    "mipGap": 0,
+    "mipNodes": 49,
+    "dualBound": 15650.000000000027,
+    "variables": 2127,
+    "constraints": 13
+   },
+   "witness": {
+    "order": "AAAATTTT292929344TTTT38383847TTTT485656569TTT5677T72",
+    "steps": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 2,
+      "card": "A",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 3,
+      "card": "A",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 4,
+      "card": "A",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 5,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 6,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 7,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 8,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 9,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 10,
+      "card": "9",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 11,
+      "card": "2",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 12,
+      "card": "9",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 13,
+      "card": "2",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 14,
+      "card": "9",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 16,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 17,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 18,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 19,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 20,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 21,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 22,
+      "card": "3",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 23,
+      "card": "8",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 24,
+      "card": "3",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 25,
+      "card": "8",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 26,
+      "card": "3",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 27,
+      "card": "8",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 29,
+      "card": "7",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 30,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 31,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 32,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 33,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 34,
+      "card": "4",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 35,
+      "card": "8",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 37,
+      "card": "6",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 42,
+      "card": "9",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 43,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 44,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 45,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 46,
+      "card": "5",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 47,
+      "card": "6",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 49,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 50,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     },
+     {
+      "index": 51,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     },
+     {
+      "index": 52,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 6
+     }
+    ],
+    "compact": {
+     "score": 15650,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 18,
+     "basePoints": 7400,
+     "streakBonus": 7250,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "gameEngine": {
+     "score": 15650,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 18,
+     "basePoints": 7400,
+     "streakBonus": 7250,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "matchesIlp": true,
+    "table": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 2,
+      "card": "A",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 3,
+      "card": "A",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 4,
+      "card": "A",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 5,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR AT",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 6,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR AT",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 7,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR AT",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 8,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR AT",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 9,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 10,
+      "card": "9",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 11,
+      "card": "2",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 12,
+      "card": "9",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 13,
+      "card": "2",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 14,
+      "card": "9",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 16,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "34",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 17,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "344",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 18,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 29T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 19,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 29T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 20,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 29T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 21,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 344T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 22,
+      "card": "3",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 23,
+      "card": "8",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 24,
+      "card": "3",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 25,
+      "card": "8",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 26,
+      "card": "3",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 27,
+      "card": "8",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 29,
+      "card": "7",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "47",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 30,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 38T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 31,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 38T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 32,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 38T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 33,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 47T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 34,
+      "card": "4",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 35,
+      "card": "8",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "48",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 37,
+      "card": "6",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 42,
+      "card": "9",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 489",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 43,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 56T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 44,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 56T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 45,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 56T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 46,
+      "card": "5",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 47,
+      "card": "6",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "7",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 49,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "77",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 50,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 56T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 51,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 777",
+      "points": 850,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 52,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 1000,
+      "streak": 0,
+      "phase": "end-dump"
+     }
+    ]
+   }
+  },
+  "c": {
+   "name": "every card must score",
+   "description": "No card may be stranded, thrown away or busted (the phase-11 full clearance; must give 15,400).",
+   "realGame": true,
+   "solution": {
+    "status": "optimal",
+    "objective": "score",
+    "objectiveValue": 15400,
+    "score": 15400,
+    "basePoints": 7400,
+    "streakBonus": 7000,
+    "perfectBonus": 1000,
+    "clears": 17,
+    "chains": {
+     "fours": 4,
+     "remainder": 1
+    },
+    "stays": 0,
+    "staysAllowed": 0,
+    "dumpLanes": 0,
+    "dumpedCards": 0,
+    "dumpedPips": 0,
+    "bustCount": 0,
+    "bustedCards": 0,
+    "freeDumps": {},
+    "structure": {
+     "5": 1,
+     "521": 0,
+     "777": 1,
+     "BJ": 1,
+     "21x3": 14,
+     "21x4": 0
+    },
+    "groups": [
+     {
+      "key": "1,1,1,2,0,0,0,0,0,0",
+      "label": "A-2-3-4-4",
+      "kind": "5",
+      "base": 800,
+      "hard": 14,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "1,0,0,0,0,0,0,0,0,1",
+      "label": "A-T",
+      "kind": "BJ",
+      "base": 400,
+      "hard": 11,
+      "soft": true,
+      "count": 1
+     },
+     {
+      "key": "0,1,0,0,0,0,0,0,1,1",
+      "label": "2-9-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "0,0,1,0,0,0,0,1,0,1",
+      "label": "3-8-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "0,0,0,1,0,0,1,0,0,1",
+      "label": "4-7-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,1,0,0,0,1,1,0",
+      "label": "4-8-9",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,1,1,0,0,0,1",
+      "label": "5-6-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,0,0,0,3,0,0,0",
+      "label": "7-7-7",
+      "kind": "777",
+      "base": 600,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "1,0,0,0,0,0,0,0,0,2",
+      "label": "T-T-A",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 2
+     }
+    ],
+    "dumps": [],
+    "busts": [],
+    "perRank": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     16
+    ],
+    "solveTimeMs": 343.3,
+    "mipGap": 0,
+    "mipNodes": 1,
+    "dualBound": 15400.000000000002,
+    "variables": 2127,
+    "constraints": 13
+   },
+   "witness": {
+    "order": "A234A29294TTT29383838TTTT47485656T9TT565677TTTT7ATTA",
+    "steps": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 2,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 3,
+      "card": "3",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 4,
+      "card": "4",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 5,
+      "card": "A",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 6,
+      "card": "2",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 7,
+      "card": "9",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 8,
+      "card": "2",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 9,
+      "card": "9",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 10,
+      "card": "4",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 11,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 12,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 13,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 14,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 15,
+      "card": "9",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 16,
+      "card": "3",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 17,
+      "card": "8",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 18,
+      "card": "3",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 19,
+      "card": "8",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 20,
+      "card": "3",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 21,
+      "card": "8",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 22,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 23,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 24,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 25,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 26,
+      "card": "4",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 27,
+      "card": "7",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 29,
+      "card": "8",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 30,
+      "card": "5",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 31,
+      "card": "6",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 32,
+      "card": "5",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 33,
+      "card": "6",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 34,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 35,
+      "card": "9",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 36,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 37,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 42,
+      "card": "7",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 43,
+      "card": "7",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 44,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 45,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 46,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 47,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 49,
+      "card": "A",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 50,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 51,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 52,
+      "card": "A",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     }
+    ],
+    "compact": {
+     "score": 15400,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 17,
+     "basePoints": 7400,
+     "streakBonus": 7000,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "gameEngine": {
+     "score": 15400,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 17,
+     "basePoints": 7400,
+     "streakBonus": 7000,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "matchesIlp": true,
+    "table": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 2,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 3,
+      "card": "3",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A23",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 4,
+      "card": "4",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A234",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 5,
+      "card": "A",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 6,
+      "card": "2",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 7,
+      "card": "9",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 8,
+      "card": "2",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 9,
+      "card": "9",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 10,
+      "card": "4",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR A2344",
+      "points": 800,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 11,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR AT",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 12,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 29T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 13,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 29T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 14,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 15,
+      "card": "9",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 16,
+      "card": "3",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 17,
+      "card": "8",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 18,
+      "card": "3",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 19,
+      "card": "8",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 20,
+      "card": "3",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 21,
+      "card": "8",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 22,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 29T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 23,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 38T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 24,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 38T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 25,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 38T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 26,
+      "card": "4",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 27,
+      "card": "7",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "47",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 29,
+      "card": "8",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "48",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 30,
+      "card": "5",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 31,
+      "card": "6",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 32,
+      "card": "5",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 33,
+      "card": "6",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 34,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 47T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 35,
+      "card": "9",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 489",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 36,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 56T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 37,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 56T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 42,
+      "card": "7",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "7",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 43,
+      "card": "7",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "77",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 44,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "T",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 45,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "TT",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 46,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 56T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 47,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 56T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 777",
+      "points": 1100,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 49,
+      "card": "A",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR TTA",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 50,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "T",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 51,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "TT",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 52,
+      "card": "A",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR TTA",
+      "points": 1400,
+      "streak": 1,
+      "phase": "fire"
+     }
+    ]
+   }
+  },
+  "d": {
+   "name": "deliberate busts allowed (≤ 2)",
+   "description": "A bust throws away a non-clearing lane content plus the busting card and forfeits the 1,000 Perfect bonus.",
+   "realGame": true,
+   "solution": {
+    "status": "optimal",
+    "objective": "score",
+    "objectiveValue": 15650,
+    "score": 15650,
+    "basePoints": 7400,
+    "streakBonus": 7250,
+    "perfectBonus": 1000,
+    "clears": 18,
+    "chains": {
+     "fours": 4,
+     "remainder": 2
+    },
+    "stays": 0,
+    "staysAllowed": 2,
+    "dumpLanes": 1,
+    "dumpedCards": 1,
+    "dumpedPips": 2,
+    "bustCount": 0,
+    "bustedCards": 0,
+    "freeDumps": {},
+    "structure": {
+     "5": 0,
+     "521": 0,
+     "777": 1,
+     "BJ": 4,
+     "21x3": 12,
+     "21x4": 1
+    },
+    "groups": [
+     {
+      "key": "1,0,0,0,0,0,0,0,0,1",
+      "label": "A-T",
+      "kind": "BJ",
+      "base": 400,
+      "hard": 11,
+      "soft": true,
+      "count": 4
+     },
+     {
+      "key": "0,1,0,0,0,0,0,0,1,1",
+      "label": "2-9-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "0,0,1,0,0,0,0,1,0,1",
+      "label": "3-8-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,3,0,0,0,0,1,0",
+      "label": "4-4-4-9",
+      "kind": "21x4",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,1,0,0,1,0,0,1",
+      "label": "4-7-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,1,1,0,0,0,1",
+      "label": "5-6-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,0,0,0,3,0,0,0",
+      "label": "7-7-7",
+      "kind": "777",
+      "base": 600,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     }
+    ],
+    "dumps": [
+     {
+      "key": "0,1,0,0,0,0,0,0,0,0",
+      "label": "2",
+      "size": 1,
+      "hard": 2,
+      "count": 1
+     }
+    ],
+    "busts": [],
+    "perRank": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     16
+    ],
+    "solveTimeMs": 2013.2,
+    "mipGap": 0,
+    "mipNodes": 25,
+    "dualBound": 15650,
+    "variables": 2127,
+    "constraints": 14
+   },
+   "witness": {
+    "order": "AAAATTTT29292938TTTT383838444TTT947565656TTTT5677T72",
+    "steps": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 2,
+      "card": "A",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 3,
+      "card": "A",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 4,
+      "card": "A",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 5,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 6,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 7,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 8,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 9,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 10,
+      "card": "9",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 11,
+      "card": "2",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 12,
+      "card": "9",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 13,
+      "card": "2",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 14,
+      "card": "9",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 16,
+      "card": "8",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 17,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 18,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 19,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 20,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 21,
+      "card": "3",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 22,
+      "card": "8",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 23,
+      "card": "3",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 24,
+      "card": "8",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 25,
+      "card": "3",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 26,
+      "card": "8",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 27,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 29,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 30,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 31,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 32,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 33,
+      "card": "9",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 34,
+      "card": "4",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 35,
+      "card": "7",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 37,
+      "card": "6",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 42,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 43,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 44,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 45,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 46,
+      "card": "5",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 47,
+      "card": "6",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 49,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 50,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     },
+     {
+      "index": 51,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     },
+     {
+      "index": 52,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 6
+     }
+    ],
+    "compact": {
+     "score": 15650,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 18,
+     "basePoints": 7400,
+     "streakBonus": 7250,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "gameEngine": {
+     "score": 15650,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 18,
+     "basePoints": 7400,
+     "streakBonus": 7250,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "matchesIlp": true,
+    "table": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 2,
+      "card": "A",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 3,
+      "card": "A",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 4,
+      "card": "A",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 5,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR AT",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 6,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR AT",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 7,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR AT",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 8,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR AT",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 9,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 10,
+      "card": "9",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 11,
+      "card": "2",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 12,
+      "card": "9",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 13,
+      "card": "2",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 14,
+      "card": "9",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 16,
+      "card": "8",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 17,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 29T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 18,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 29T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 19,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 29T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 20,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 38T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 21,
+      "card": "3",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 22,
+      "card": "8",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 23,
+      "card": "3",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 24,
+      "card": "8",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 25,
+      "card": "3",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 26,
+      "card": "8",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 27,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "44",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 29,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "444",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 30,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 38T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 31,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 38T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 32,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 38T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 33,
+      "card": "9",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 4449",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 34,
+      "card": "4",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 35,
+      "card": "7",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "47",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 37,
+      "card": "6",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 42,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 47T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 43,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 56T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 44,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 56T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 45,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 56T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 46,
+      "card": "5",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 47,
+      "card": "6",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "7",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 49,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "77",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 50,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 56T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 51,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 777",
+      "points": 850,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 52,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 1000,
+      "streak": 0,
+      "phase": "end-dump"
+     }
+    ]
+   }
+  },
+  "d*": {
+   "name": "relaxation: any cards vanish for free, no Perfect",
+   "description": "Upper bound for EVERY game with at least one bust (including a 3rd bust that ends the game and discards the rest of the deck).",
+   "realGame": false,
+   "solution": {
+    "status": "optimal",
+    "objective": "score",
+    "objectiveValue": 14650,
+    "score": 14650,
+    "basePoints": 7400,
+    "streakBonus": 7250,
+    "perfectBonus": 0,
+    "clears": 18,
+    "chains": {
+     "fours": 4,
+     "remainder": 2
+    },
+    "stays": 0,
+    "staysAllowed": 2,
+    "dumpLanes": 0,
+    "dumpedCards": 0,
+    "dumpedPips": 0,
+    "bustCount": 0,
+    "bustedCards": 0,
+    "freeDumps": {
+     "2": 1
+    },
+    "structure": {
+     "5": 0,
+     "521": 0,
+     "777": 1,
+     "BJ": 4,
+     "21x3": 12,
+     "21x4": 1
+    },
+    "groups": [
+     {
+      "key": "1,0,0,0,0,0,0,0,0,1",
+      "label": "A-T",
+      "kind": "BJ",
+      "base": 400,
+      "hard": 11,
+      "soft": true,
+      "count": 4
+     },
+     {
+      "key": "0,1,0,0,0,0,0,0,1,1",
+      "label": "2-9-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "0,0,1,0,0,0,0,1,0,1",
+      "label": "3-8-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,3,0,0,0,0,1,0",
+      "label": "4-4-4-9",
+      "kind": "21x4",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,1,0,0,1,0,0,1",
+      "label": "4-7-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,1,1,0,0,0,1",
+      "label": "5-6-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,0,0,0,3,0,0,0",
+      "label": "7-7-7",
+      "kind": "777",
+      "base": 600,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     }
+    ],
+    "dumps": [],
+    "busts": [],
+    "perRank": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     16
+    ],
+    "solveTimeMs": 3047.6,
+    "mipGap": 0,
+    "mipNodes": 33,
+    "dualBound": 14649.999999999975,
+    "variables": 2127,
+    "constraints": 14
+   }
+  },
+  "e": {
+   "name": "no five-card hands",
+   "description": "Only 21s (2, 3 or 4 cards) and 7-7-7.",
+   "realGame": true,
+   "solution": {
+    "status": "optimal",
+    "objective": "score",
+    "objectiveValue": 15650,
+    "score": 15650,
+    "basePoints": 7400,
+    "streakBonus": 7250,
+    "perfectBonus": 1000,
+    "clears": 18,
+    "chains": {
+     "fours": 4,
+     "remainder": 2
+    },
+    "stays": 0,
+    "staysAllowed": 2,
+    "dumpLanes": 1,
+    "dumpedCards": 1,
+    "dumpedPips": 2,
+    "bustCount": 0,
+    "bustedCards": 0,
+    "freeDumps": {},
+    "structure": {
+     "5": 0,
+     "521": 0,
+     "777": 1,
+     "BJ": 4,
+     "21x3": 12,
+     "21x4": 1
+    },
+    "groups": [
+     {
+      "key": "1,0,0,0,0,0,0,0,0,1",
+      "label": "A-T",
+      "kind": "BJ",
+      "base": 400,
+      "hard": 11,
+      "soft": true,
+      "count": 4
+     },
+     {
+      "key": "0,1,0,0,0,0,0,0,1,1",
+      "label": "2-9-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "0,0,1,0,0,0,0,1,0,1",
+      "label": "3-8-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,3,0,0,0,0,1,0",
+      "label": "4-4-4-9",
+      "kind": "21x4",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,1,0,0,1,0,0,1",
+      "label": "4-7-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,1,1,0,0,0,1",
+      "label": "5-6-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 4
+     },
+     {
+      "key": "0,0,0,0,0,0,3,0,0,0",
+      "label": "7-7-7",
+      "kind": "777",
+      "base": 600,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     }
+    ],
+    "dumps": [
+     {
+      "key": "0,1,0,0,0,0,0,0,0,0",
+      "label": "2",
+      "size": 1,
+      "hard": 2,
+      "count": 1
+     }
+    ],
+    "busts": [],
+    "perRank": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     16
+    ],
+    "solveTimeMs": 36.6,
+    "mipGap": 0,
+    "mipNodes": 1,
+    "dualBound": 15650,
+    "variables": 2127,
+    "constraints": 13
+   },
+   "witness": {
+    "order": "AAAATTTT29292938TTTT383838444TTT947565656TTTT5677T72",
+    "steps": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 2,
+      "card": "A",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 3,
+      "card": "A",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 4,
+      "card": "A",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 5,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 6,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 7,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 8,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 9,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 10,
+      "card": "9",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 11,
+      "card": "2",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 12,
+      "card": "9",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 13,
+      "card": "2",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 14,
+      "card": "9",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 16,
+      "card": "8",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 17,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 18,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 19,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 20,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 21,
+      "card": "3",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 22,
+      "card": "8",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 23,
+      "card": "3",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 24,
+      "card": "8",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 25,
+      "card": "3",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 26,
+      "card": "8",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 27,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 29,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 30,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 31,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 32,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 33,
+      "card": "9",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 34,
+      "card": "4",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 35,
+      "card": "7",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 37,
+      "card": "6",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 4
+     },
+     {
+      "index": 42,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 43,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 44,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 45,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 4
+     },
+     {
+      "index": 46,
+      "card": "5",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 47,
+      "card": "6",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 49,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 5
+     },
+     {
+      "index": 50,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     },
+     {
+      "index": 51,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 5
+     },
+     {
+      "index": 52,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 6
+     }
+    ],
+    "compact": {
+     "score": 15650,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 18,
+     "basePoints": 7400,
+     "streakBonus": 7250,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "gameEngine": {
+     "score": 15650,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 18,
+     "basePoints": 7400,
+     "streakBonus": 7250,
+     "perfectBonus": 1000,
+     "staysUsed": 0,
+     "longestStreak": 4
+    },
+    "matchesIlp": true,
+    "table": [
+     {
+      "index": 1,
+      "card": "A",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 2,
+      "card": "A",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 3,
+      "card": "A",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 4,
+      "card": "A",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 5,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR AT",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 6,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR AT",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 7,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR AT",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 8,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR AT",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 9,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 10,
+      "card": "9",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 11,
+      "card": "2",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 12,
+      "card": "9",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 13,
+      "card": "2",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 14,
+      "card": "9",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "29",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 16,
+      "card": "8",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 17,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 29T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 18,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 29T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 19,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 29T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 20,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 38T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 21,
+      "card": "3",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 22,
+      "card": "8",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 23,
+      "card": "3",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 24,
+      "card": "8",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 25,
+      "card": "3",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "3",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 26,
+      "card": "8",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "38",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 27,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "44",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 29,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "444",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 30,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 38T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 31,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 38T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 32,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 38T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 33,
+      "card": "9",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 4449",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 34,
+      "card": "4",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 35,
+      "card": "7",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "47",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 37,
+      "card": "6",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 38,
+      "card": "5",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 40,
+      "card": "5",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 41,
+      "card": "6",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 42,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 47T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 43,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 56T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 44,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 56T",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 45,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 56T",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 46,
+      "card": "5",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 47,
+      "card": "6",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "56",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 48,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "7",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 49,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "77",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 50,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 56T",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 51,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 777",
+      "points": 850,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 52,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 1000,
+      "streak": 0,
+      "phase": "end-dump"
+     }
+    ]
+   }
+  },
+  "f": {
+   "name": "maximum number of five-card 21s (4)",
+   "description": "The best game that contains as many five-card 21s as the deck allows.",
+   "realGame": true,
+   "solution": {
+    "status": "optimal",
+    "objective": "score",
+    "objectiveValue": 12250,
+    "score": 12250,
+    "basePoints": 7000,
+    "streakBonus": 4250,
+    "perfectBonus": 1000,
+    "clears": 11,
+    "chains": {
+     "fours": 2,
+     "remainder": 3
+    },
+    "stays": 2,
+    "staysAllowed": 2,
+    "dumpLanes": 6,
+    "dumpedCards": 12,
+    "dumpedPips": 119,
+    "bustCount": 0,
+    "bustedCards": 0,
+    "freeDumps": {},
+    "structure": {
+     "5": 0,
+     "521": 4,
+     "777": 1,
+     "BJ": 1,
+     "21x3": 5,
+     "21x4": 0
+    },
+    "groups": [
+     {
+      "key": "1,1,1,0,1,0,0,0,0,1",
+      "label": "A-2-3-T-5",
+      "kind": "521",
+      "base": 1000,
+      "hard": 21,
+      "soft": false,
+      "count": 3
+     },
+     {
+      "key": "1,0,0,0,0,0,0,0,0,1",
+      "label": "A-T",
+      "kind": "BJ",
+      "base": 400,
+      "hard": 11,
+      "soft": true,
+      "count": 1
+     },
+     {
+      "key": "0,1,1,1,0,2,0,0,0,0",
+      "label": "2-3-4-6-6",
+      "kind": "521",
+      "base": 1000,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,1,0,0,1,0,0,1",
+      "label": "4-7-T",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,1,0,0,0,1,1,0",
+      "label": "4-8-9",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 2
+     },
+     {
+      "key": "0,0,0,0,1,0,0,2,0,0",
+      "label": "5-8-8",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,0,2,0,0,1,0",
+      "label": "6-6-9",
+      "kind": "21x3",
+      "base": 400,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,0,0,3,0,0,0",
+      "label": "7-7-7",
+      "kind": "777",
+      "base": 600,
+      "hard": 21,
+      "soft": false,
+      "count": 1
+     }
+    ],
+    "dumps": [
+     {
+      "key": "0,0,0,0,0,0,0,0,1,1",
+      "label": "9-T",
+      "size": 2,
+      "hard": 19,
+      "count": 1
+     },
+     {
+      "key": "0,0,0,0,0,0,0,0,0,2",
+      "label": "T-T",
+      "size": 2,
+      "hard": 20,
+      "count": 5
+     }
+    ],
+    "busts": [],
+    "perRank": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     4,
+     16
+    ],
+    "solveTimeMs": 262.6,
+    "mipGap": 0,
+    "mipNodes": 1,
+    "dualBound": 12250.000000000391,
+    "variables": 2127,
+    "constraints": 14
+   },
+   "witness": {
+    "order": "9TTTA23TA23TA23TA555T23464748486T99586677897TTTTTTTT",
+    "steps": [
+     {
+      "index": 1,
+      "card": "9",
+      "lane": 0,
+      "stay": -1,
+      "phase": "stay-dump",
+      "chain": 0
+     },
+     {
+      "index": 2,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "stay-dump",
+      "chain": 0
+     },
+     {
+      "index": 3,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "stay-dump",
+      "chain": 0
+     },
+     {
+      "index": 4,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "stay-dump",
+      "chain": 0
+     },
+     {
+      "index": 5,
+      "card": "A",
+      "lane": 0,
+      "stay": 0,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 6,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 7,
+      "card": "3",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 8,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 9,
+      "card": "A",
+      "lane": 1,
+      "stay": 1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 10,
+      "card": "2",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 11,
+      "card": "3",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 12,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 13,
+      "card": "A",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 14,
+      "card": "2",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 16,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 17,
+      "card": "A",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 1
+     },
+     {
+      "index": 18,
+      "card": "5",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 19,
+      "card": "5",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 20,
+      "card": "5",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 21,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 1
+     },
+     {
+      "index": 22,
+      "card": "2",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 23,
+      "card": "3",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 24,
+      "card": "4",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 25,
+      "card": "6",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 26,
+      "card": "4",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 27,
+      "card": "7",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 29,
+      "card": "8",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 30,
+      "card": "4",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 31,
+      "card": "8",
+      "lane": 3,
+      "stay": -1,
+      "phase": "build",
+      "chain": 2
+     },
+     {
+      "index": 32,
+      "card": "6",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 33,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 34,
+      "card": "9",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 35,
+      "card": "9",
+      "lane": 3,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 2
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 37,
+      "card": "8",
+      "lane": 0,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 38,
+      "card": "6",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 1,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 40,
+      "card": "7",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 41,
+      "card": "7",
+      "lane": 2,
+      "stay": -1,
+      "phase": "build",
+      "chain": 3
+     },
+     {
+      "index": 42,
+      "card": "8",
+      "lane": 0,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 43,
+      "card": "9",
+      "lane": 1,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 44,
+      "card": "7",
+      "lane": 2,
+      "stay": -1,
+      "phase": "fire",
+      "chain": 3
+     },
+     {
+      "index": 45,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 4
+     },
+     {
+      "index": 46,
+      "card": "T",
+      "lane": 0,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 4
+     },
+     {
+      "index": 47,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 4
+     },
+     {
+      "index": 48,
+      "card": "T",
+      "lane": 1,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 4
+     },
+     {
+      "index": 49,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 4
+     },
+     {
+      "index": 50,
+      "card": "T",
+      "lane": 2,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 4
+     },
+     {
+      "index": 51,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 4
+     },
+     {
+      "index": 52,
+      "card": "T",
+      "lane": 3,
+      "stay": -1,
+      "phase": "end-dump",
+      "chain": 4
+     }
+    ],
+    "compact": {
+     "score": 12250,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 11,
+     "basePoints": 7000,
+     "streakBonus": 4250,
+     "perfectBonus": 1000,
+     "staysUsed": 2,
+     "longestStreak": 4
+    },
+    "gameEngine": {
+     "score": 12250,
+     "cardsPlaced": 52,
+     "busts": 0,
+     "clears": 11,
+     "basePoints": 7000,
+     "streakBonus": 4250,
+     "perfectBonus": 1000,
+     "staysUsed": 2,
+     "longestStreak": 4
+    },
+    "matchesIlp": true,
+    "table": [
+     {
+      "index": 1,
+      "card": "9",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "9",
+      "points": 0,
+      "streak": 0,
+      "phase": "stay-dump"
+     },
+     {
+      "index": 2,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "9T",
+      "points": 0,
+      "streak": 0,
+      "phase": "stay-dump"
+     },
+     {
+      "index": 3,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "T",
+      "points": 0,
+      "streak": 0,
+      "phase": "stay-dump"
+     },
+     {
+      "index": 4,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "TT",
+      "points": 0,
+      "streak": 0,
+      "phase": "stay-dump"
+     },
+     {
+      "index": 5,
+      "card": "A",
+      "lane": 0,
+      "action": "STAY L1 → PLAY L1",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 6,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 7,
+      "card": "3",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A23",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 8,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "A23T",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 9,
+      "card": "A",
+      "lane": 1,
+      "action": "STAY L2 → PLAY L2",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 10,
+      "card": "2",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "A2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 11,
+      "card": "3",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "A23",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 12,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "A23T",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 13,
+      "card": "A",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 14,
+      "card": "2",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "A2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 15,
+      "card": "3",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "A23",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 16,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "A23T",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 17,
+      "card": "A",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "A",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 18,
+      "card": "5",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR A23T5",
+      "points": 1000,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 19,
+      "card": "5",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR A23T5",
+      "points": 1250,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 20,
+      "card": "5",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR A23T5",
+      "points": 1500,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 21,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR AT",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 22,
+      "card": "2",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 23,
+      "card": "3",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "23",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 24,
+      "card": "4",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "234",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 25,
+      "card": "6",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "2346",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 26,
+      "card": "4",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 27,
+      "card": "7",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "47",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 28,
+      "card": "4",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 29,
+      "card": "8",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "48",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 30,
+      "card": "4",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "4",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 31,
+      "card": "8",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "48",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 32,
+      "card": "6",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 23466",
+      "points": 1000,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 33,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 47T",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 34,
+      "card": "9",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 489",
+      "points": 900,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 35,
+      "card": "9",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "CLEAR 489",
+      "points": 1400,
+      "streak": 4,
+      "phase": "fire"
+     },
+     {
+      "index": 36,
+      "card": "5",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "5",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 37,
+      "card": "8",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "58",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 38,
+      "card": "6",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "6",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 39,
+      "card": "6",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "66",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 40,
+      "card": "7",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "7",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 41,
+      "card": "7",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "77",
+      "points": 0,
+      "streak": 0,
+      "phase": "build"
+     },
+     {
+      "index": 42,
+      "card": "8",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "CLEAR 588",
+      "points": 400,
+      "streak": 1,
+      "phase": "fire"
+     },
+     {
+      "index": 43,
+      "card": "9",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "CLEAR 669",
+      "points": 650,
+      "streak": 2,
+      "phase": "fire"
+     },
+     {
+      "index": 44,
+      "card": "7",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "CLEAR 777",
+      "points": 1100,
+      "streak": 3,
+      "phase": "fire"
+     },
+     {
+      "index": 45,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "T",
+      "points": 0,
+      "streak": 0,
+      "phase": "end-dump"
+     },
+     {
+      "index": 46,
+      "card": "10",
+      "lane": 0,
+      "action": "PLAY L1",
+      "laneAfter": "TT",
+      "points": 0,
+      "streak": 0,
+      "phase": "end-dump"
+     },
+     {
+      "index": 47,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "T",
+      "points": 0,
+      "streak": 0,
+      "phase": "end-dump"
+     },
+     {
+      "index": 48,
+      "card": "10",
+      "lane": 1,
+      "action": "PLAY L2",
+      "laneAfter": "TT",
+      "points": 0,
+      "streak": 0,
+      "phase": "end-dump"
+     },
+     {
+      "index": 49,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "T",
+      "points": 0,
+      "streak": 0,
+      "phase": "end-dump"
+     },
+     {
+      "index": 50,
+      "card": "10",
+      "lane": 2,
+      "action": "PLAY L3",
+      "laneAfter": "TT",
+      "points": 0,
+      "streak": 0,
+      "phase": "end-dump"
+     },
+     {
+      "index": 51,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "T",
+      "points": 0,
+      "streak": 0,
+      "phase": "end-dump"
+     },
+     {
+      "index": 52,
+      "card": "10",
+      "lane": 3,
+      "action": "PLAY L4",
+      "laneAfter": "TT",
+      "points": 1000,
+      "streak": 0,
+      "phase": "end-dump"
+     }
+    ]
+   }
+  }
+ },
+ "fiveCard21Sweep": [
+  {
+   "fiveCard21s": 0,
+   "score": 15650,
+   "clears": 18,
+   "basePoints": 7400,
+   "streakBonus": 7250,
+   "structure": {
+    "5": 0,
+    "521": 0,
+    "777": 1,
+    "BJ": 4,
+    "21x3": 12,
+    "21x4": 1
+   },
+   "dumpedCards": 1,
+   "solveTimeMs": 389.7
+  },
+  {
+   "fiveCard21s": 1,
+   "score": 15600,
+   "clears": 17,
+   "basePoints": 7600,
+   "streakBonus": 7000,
+   "structure": {
+    "5": 0,
+    "521": 1,
+    "777": 1,
+    "BJ": 4,
+    "21x3": 11,
+    "21x4": 0
+   },
+   "dumpedCards": 3,
+   "solveTimeMs": 253.4
+  },
+  {
+   "fiveCard21s": 2,
+   "score": 14400,
+   "clears": 15,
+   "basePoints": 7400,
+   "streakBonus": 6000,
+   "structure": {
+    "5": 0,
+    "521": 2,
+    "777": 1,
+    "BJ": 3,
+    "21x3": 9,
+    "21x4": 0
+   },
+   "dumpedCards": 6,
+   "solveTimeMs": 277.6
+  },
+  {
+   "fiveCard21s": 3,
+   "score": 13450,
+   "clears": 13,
+   "basePoints": 7200,
+   "streakBonus": 5250,
+   "structure": {
+    "5": 0,
+    "521": 3,
+    "777": 1,
+    "BJ": 4,
+    "21x3": 5,
+    "21x4": 0
+   },
+   "dumpedCards": 11,
+   "solveTimeMs": 116
+  },
+  {
+   "fiveCard21s": 4,
+   "score": 12250,
+   "clears": 11,
+   "basePoints": 7000,
+   "streakBonus": 4250,
+   "structure": {
+    "5": 0,
+    "521": 4,
+    "777": 1,
+    "BJ": 1,
+    "21x3": 5,
+    "21x4": 0
+   },
+   "dumpedCards": 12,
+   "solveTimeMs": 262.6
+  }
+ ],
+ "structureRanks": [
+  {
+   "rank": 1,
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 15650,
+   "score": 15650,
+   "basePoints": 7400,
+   "streakBonus": 7250,
+   "perfectBonus": 1000,
+   "clears": 18,
+   "chains": {
+    "fours": 4,
+    "remainder": 2
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 1,
+   "dumpedCards": 1,
+   "dumpedPips": 2,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 0,
+    "777": 1,
+    "BJ": 4,
+    "21x3": 12,
+    "21x4": 1
+   },
+   "groups": [
+    {
+     "key": "1,0,0,0,0,0,0,0,0,1",
+     "label": "A-T",
+     "kind": "BJ",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 4
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,3,0,0,0,0,1,0",
+     "label": "4-4-4-9",
+     "kind": "21x4",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,1,0,0,0,0,0,0,0,0",
+     "label": "2",
+     "size": 1,
+     "hard": 2,
+     "count": 1
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 1032.2,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 15650.000000000053,
+   "variables": 2127,
+   "constraints": 13
+  },
+  {
+   "rank": 2,
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 15600,
+   "score": 15600,
+   "basePoints": 7600,
+   "streakBonus": 7000,
+   "perfectBonus": 1000,
+   "clears": 17,
+   "chains": {
+    "fours": 4,
+    "remainder": 1
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 3,
+   "dumpedCards": 3,
+   "dumpedPips": 23,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 1,
+    "777": 1,
+    "BJ": 4,
+    "21x3": 11,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "1,0,0,0,0,0,0,0,0,1",
+     "label": "A-T",
+     "kind": "BJ",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 4
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,1,3,0,1,0,0,0,0",
+     "label": "3-4-4-4-6",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,0,0,1,0,0,0,0,0",
+     "label": "5",
+     "size": 1,
+     "hard": 5,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,0,1,0,0",
+     "label": "8",
+     "size": 1,
+     "hard": 8,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,0,0,0,1",
+     "label": "T",
+     "size": 1,
+     "hard": 10,
+     "count": 1
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 531.2,
+   "mipGap": 0,
+   "mipNodes": 0,
+   "dualBound": 15600,
+   "variables": 2218,
+   "constraints": 26
+  },
+  {
+   "rank": 3,
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 15600,
+   "score": 15600,
+   "basePoints": 7600,
+   "streakBonus": 7000,
+   "perfectBonus": 1000,
+   "clears": 17,
+   "chains": {
+    "fours": 4,
+    "remainder": 1
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 2,
+   "dumpedCards": 2,
+   "dumpedPips": 13,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 1,
+    "777": 1,
+    "BJ": 3,
+    "21x3": 12,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "1,1,0,2,0,0,0,0,0,1",
+     "label": "A-2-4-T-4",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "1,0,0,0,0,0,0,0,0,1",
+     "label": "A-T",
+     "kind": "BJ",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 3
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,0,1,0,0,0,0,0,0",
+     "label": "4",
+     "size": 1,
+     "hard": 4,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,0,0,1,0",
+     "label": "9",
+     "size": 1,
+     "hard": 9,
+     "count": 1
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 2035.9,
+   "mipGap": 0,
+   "mipNodes": 17,
+   "dualBound": 15600,
+   "variables": 2218,
+   "constraints": 27
+  }
+ ],
+ "extras": {
+  "clears19": {
+   "name": "19 clears in the real game (expected infeasible)",
+   "status": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+   "solveTimeMs": 86.4,
+   "score": null
+  },
+  "maxClearsFreeDumps": {
+   "name": "maximum clears when any card may vanish (objective = clears)",
+   "status": "optimal",
+   "objective": "clears",
+   "objectiveValue": 18,
+   "score": 14450,
+   "basePoints": 7200,
+   "streakBonus": 7250,
+   "perfectBonus": 0,
+   "clears": 18,
+   "chains": {
+    "fours": 4,
+    "remainder": 2
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 0,
+   "dumpedCards": 0,
+   "dumpedPips": 0,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {
+    "2": 1
+   },
+   "structure": {
+    "5": 0,
+    "521": 0,
+    "777": 0,
+    "BJ": 4,
+    "21x3": 13,
+    "21x4": 1
+   },
+   "groups": [
+    {
+     "key": "1,0,0,0,0,0,0,0,0,1",
+     "label": "A-T",
+     "kind": "BJ",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 4
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,1,0,1,1,1,0,0,0",
+     "label": "3-5-6-7",
+     "kind": "21x4",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,1,0,0,0,1,1,0",
+     "label": "4-8-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    }
+   ],
+   "dumps": [],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 717.6,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 18,
+   "variables": 2127,
+   "constraints": 14
+  },
+  "no777": {
+   "name": "best game without 7-7-7",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 15450,
+   "score": 15450,
+   "basePoints": 7200,
+   "streakBonus": 7250,
+   "perfectBonus": 1000,
+   "clears": 18,
+   "chains": {
+    "fours": 4,
+    "remainder": 2
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 1,
+   "dumpedCards": 1,
+   "dumpedPips": 2,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 0,
+    "777": 0,
+    "BJ": 3,
+    "21x3": 15,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "1,0,0,0,2,0,0,0,0,0",
+     "label": "A-5-5",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 1
+    },
+    {
+     "key": "1,0,0,0,0,0,0,0,0,1",
+     "label": "A-T",
+     "kind": "BJ",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 3
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 2
+    },
+    {
+     "key": "0,0,0,0,0,2,0,0,1,0",
+     "label": "6-6-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,1,0,0,0,0,0,0,0,0",
+     "label": "2",
+     "size": 1,
+     "hard": 2,
+     "count": 1
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 2008.8,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 15450.000000000011,
+   "variables": 2127,
+   "constraints": 13
+  },
+  "noBJ": {
+   "name": "best game without the 2-card A+T",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 15200,
+   "score": 15200,
+   "basePoints": 7200,
+   "streakBonus": 7000,
+   "perfectBonus": 1000,
+   "clears": 16,
+   "chains": {
+    "fours": 4,
+    "remainder": 0
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 2,
+   "dumpedCards": 2,
+   "dumpedPips": 14,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 1,
+    "777": 1,
+    "BJ": 0,
+    "21x3": 14,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "1,0,0,1,0,1,0,0,0,0",
+     "label": "A-4-6",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 1
+    },
+    {
+     "key": "0,1,1,2,0,0,0,1,0,0",
+     "label": "2-3-4-4-8",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "1,0,0,0,0,0,0,0,0,2",
+     "label": "T-T-A",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,0,0,1,0,0,0,0,0",
+     "label": "5",
+     "size": 1,
+     "hard": 5,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,0,0,1,0",
+     "label": "9",
+     "size": 1,
+     "hard": 9,
+     "count": 1
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 2044.4,
+   "mipGap": 0,
+   "mipNodes": 102,
+   "dualBound": 15200.00000001757,
+   "variables": 2127,
+   "constraints": 13
+  },
+  "no21x4": {
+   "name": "best game without a 4-card 21",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 15600,
+   "score": 15600,
+   "basePoints": 7600,
+   "streakBonus": 7000,
+   "perfectBonus": 1000,
+   "clears": 17,
+   "chains": {
+    "fours": 4,
+    "remainder": 1
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 2,
+   "dumpedCards": 3,
+   "dumpedPips": 23,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 1,
+    "777": 1,
+    "BJ": 4,
+    "21x3": 11,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "1,0,0,0,0,0,0,0,0,1",
+     "label": "A-T",
+     "kind": "BJ",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 4
+    },
+    {
+     "key": "0,2,0,2,0,0,0,0,1,0",
+     "label": "2-2-4-4-9",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 2
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,1,0,0,0,1,1,0",
+     "label": "4-8-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,1,0,0,0,0,0,0,0",
+     "label": "3",
+     "size": 1,
+     "hard": 3,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,0,0,0,2",
+     "label": "T-T",
+     "size": 2,
+     "hard": 20,
+     "count": 1
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 2389.9,
+   "mipGap": 0,
+   "mipNodes": 41,
+   "dualBound": 15600.000000000004,
+   "variables": 2127,
+   "constraints": 13
+  },
+  "only3card21s": {
+   "name": "best game with only 3-card hands (3-card 21s and 7-7-7)",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 14800,
+   "score": 14800,
+   "basePoints": 6800,
+   "streakBonus": 7000,
+   "perfectBonus": 1000,
+   "clears": 17,
+   "chains": {
+    "fours": 4,
+    "remainder": 1
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 1,
+   "dumpedCards": 1,
+   "dumpedPips": 3,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 0,
+    "777": 0,
+    "BJ": 0,
+    "21x3": 17,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "2,0,0,0,0,0,0,0,1,0",
+     "label": "A-A-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 1
+    },
+    {
+     "key": "1,1,0,0,0,0,0,1,0,0",
+     "label": "A-2-8",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 1
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "1,0,0,0,0,0,0,0,0,2",
+     "label": "T-T-A",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,1,0,0,0,0,0,0,0",
+     "label": "3",
+     "size": 1,
+     "hard": 3,
+     "count": 1
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 76.1,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 14800,
+   "variables": 2127,
+   "constraints": 13
+  },
+  "noStreakRule": {
+   "name": "best game if the streak paid nothing (rule variant)",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 8600,
+   "score": 8600,
+   "basePoints": 7600,
+   "streakBonus": 0,
+   "perfectBonus": 1000,
+   "clears": 17,
+   "chains": {
+    "fours": 4,
+    "remainder": 1
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 2,
+   "dumpedCards": 3,
+   "dumpedPips": 23,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 1,
+    "777": 1,
+    "BJ": 4,
+    "21x3": 11,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "1,0,0,0,0,0,0,0,0,1",
+     "label": "A-T",
+     "kind": "BJ",
+     "base": 400,
+     "hard": 11,
+     "soft": true,
+     "count": 4
+    },
+    {
+     "key": "0,1,1,2,0,0,0,1,0,0",
+     "label": "2-3-4-4-8",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 3
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 4
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,0,1,0,0,0,0,0,0",
+     "label": "4",
+     "size": 1,
+     "hard": 4,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,0,0,1,1",
+     "label": "9-T",
+     "size": 2,
+     "hard": 19,
+     "count": 1
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 403.5,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 8600,
+   "variables": 2127,
+   "constraints": 13
+  },
+  "fiveCard21x5FreeDumps": {
+   "name": "5 five-card 21s when any card may vanish (feasibility of the hands alone)",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 9900,
+   "score": 9900,
+   "basePoints": 6400,
+   "streakBonus": 3500,
+   "perfectBonus": 0,
+   "clears": 8,
+   "chains": {
+    "fours": 2,
+    "remainder": 0
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 0,
+   "dumpedCards": 0,
+   "dumpedPips": 0,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {
+    "6": 1,
+    "7": 1,
+    "9": 1,
+    "T": 15
+   },
+   "structure": {
+    "5": 0,
+    "521": 5,
+    "777": 1,
+    "BJ": 0,
+    "21x3": 2,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "2,0,1,0,0,0,0,2,0,0",
+     "label": "A-A-3-8-8",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 2
+    },
+    {
+     "key": "0,2,0,2,0,0,0,0,1,0",
+     "label": "2-2-4-4-9",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,1,0,2,1,0,0,0,0",
+     "label": "2-3-5-5-6",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,1,2,2,0,0,0,0,0",
+     "label": "3-4-4-5-5",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,2,0,0,1,0",
+     "label": "6-6-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 314.4,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 9900,
+   "variables": 2127,
+   "constraints": 15
+  },
+  "fiveCard21x5": {
+   "name": "5 five-card 21s in the real game",
+   "status": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+   "solveTimeMs": 86.9,
+   "score": null
+  },
+  "maxFiveCardHands": {
+   "name": "maximum five-card hands of any kind in the real game (objective = five-card hands)",
+   "status": "optimal",
+   "objective": "fives",
+   "objectiveValue": 4,
+   "score": 12250,
+   "basePoints": 7000,
+   "streakBonus": 4250,
+   "perfectBonus": 1000,
+   "clears": 11,
+   "chains": {
+    "fours": 2,
+    "remainder": 3
+   },
+   "stays": 2,
+   "staysAllowed": 2,
+   "dumpLanes": 6,
+   "dumpedCards": 11,
+   "dumpedPips": 109,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 4,
+    "777": 1,
+    "BJ": 0,
+    "21x3": 6,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "2,0,0,1,1,0,0,0,0,1",
+     "label": "A-A-4-T-5",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "1,1,0,1,0,1,0,1,0,0",
+     "label": "A-2-4-6-8",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "1,0,2,1,0,0,0,0,0,1",
+     "label": "A-3-3-T-4",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,2,0,0,2,0,1,0,0,0",
+     "label": "2-2-5-5-7",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 2
+    },
+    {
+     "key": "0,0,0,1,0,0,0,1,1,0",
+     "label": "4-8-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,1,1,0,0,0,1",
+     "label": "5-6-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,2,0,0,1,0",
+     "label": "6-6-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,0,0,0,0,0,0,1,0",
+     "label": "9",
+     "size": 1,
+     "hard": 9,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,0,0,0,2",
+     "label": "T-T",
+     "size": 2,
+     "hard": 20,
+     "count": 5
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 136.2,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 4,
+   "variables": 2127,
+   "constraints": 13
+  },
+  "bestWithMaxFiveCardHands": {
+   "name": "best game with 4 five-card hands of any kind",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 12250,
+   "score": 12250,
+   "basePoints": 7000,
+   "streakBonus": 4250,
+   "perfectBonus": 1000,
+   "clears": 11,
+   "chains": {
+    "fours": 2,
+    "remainder": 3
+   },
+   "stays": 2,
+   "staysAllowed": 2,
+   "dumpLanes": 6,
+   "dumpedCards": 11,
+   "dumpedPips": 109,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 4,
+    "777": 1,
+    "BJ": 0,
+    "21x3": 6,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "1,1,1,0,1,0,0,0,0,1",
+     "label": "A-2-3-T-5",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 2
+    },
+    {
+     "key": "1,0,0,3,0,0,0,1,0,0",
+     "label": "A-4-4-4-8",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,2,0,0,2,0,1,0,0,0",
+     "label": "2-2-5-5-7",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,1,0,0,0,0,1,0,1",
+     "label": "3-8-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 2
+    },
+    {
+     "key": "0,0,0,1,0,0,0,1,1,0",
+     "label": "4-8-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,2,0,0,1,0",
+     "label": "6-6-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 2
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "1,0,0,0,0,0,0,0,0,2",
+     "label": "T-T-A",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,0,0,0,0,0,0,1,0",
+     "label": "9",
+     "size": 1,
+     "hard": 9,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,0,0,0,2",
+     "label": "T-T",
+     "size": 2,
+     "hard": 20,
+     "count": 5
+    }
+   ],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 282.1,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 12250,
+   "variables": 2127,
+   "constraints": 14
+  },
+  "fiveHandsAnyKindX5": {
+   "name": "5 five-card hands of any kind in the real game",
+   "status": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+   "solveTimeMs": 85.8,
+   "score": null
+  },
+  "fiveHandsAnyKindX5Busts2": {
+   "name": "5 five-card hands of any kind with up to 2 deliberate busts",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 9900,
+   "score": 9900,
+   "basePoints": 6400,
+   "streakBonus": 3500,
+   "perfectBonus": 0,
+   "clears": 8,
+   "chains": {
+    "fours": 2,
+    "remainder": 0
+   },
+   "stays": 2,
+   "staysAllowed": 2,
+   "dumpLanes": 6,
+   "dumpedCards": 12,
+   "dumpedPips": 112,
+   "bustCount": 2,
+   "bustedCards": 6,
+   "freeDumps": {},
+   "structure": {
+    "5": 0,
+    "521": 5,
+    "777": 1,
+    "BJ": 0,
+    "21x3": 2,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "2,0,1,0,0,1,0,0,0,1",
+     "label": "A-A-3-T-6",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "1,0,1,2,0,0,0,0,1,0",
+     "label": "A-3-4-4-9",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,3,0,0,0,1,0,0,1,0",
+     "label": "2-2-2-6-9",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,1,1,0,2,0,0,0,0",
+     "label": "2-3-4-6-6",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,1,0,0,0,0,0,2,0",
+     "label": "3-9-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,1,0,0,1,0,0,1",
+     "label": "4-7-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "1,0,0,0,4,0,0,0,0,0",
+     "label": "5-5-5-A-5",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [
+    {
+     "key": "0,0,0,0,0,0,0,2,0,0",
+     "label": "8-8",
+     "size": 2,
+     "hard": 16,
+     "count": 2
+    },
+    {
+     "key": "0,0,0,0,0,0,0,0,0,2",
+     "label": "T-T",
+     "size": 2,
+     "hard": 20,
+     "count": 4
+    }
+   ],
+   "busts": [
+    {
+     "key": "0,0,0,0,0,0,0,0,0,3",
+     "label": "T-T-T",
+     "size": 3,
+     "hard": 30,
+     "count": 2
+    }
+   ],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 1007.9,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 9900,
+   "variables": 2127,
+   "constraints": 15
+  },
+  "fiveHandsAnyKindX5FreeDumps": {
+   "name": "5 five-card hands of any kind when any card may vanish (only a game ended by a 3rd bust can do that)",
+   "status": "optimal",
+   "objective": "score",
+   "objectiveValue": 9900,
+   "score": 9900,
+   "basePoints": 6400,
+   "streakBonus": 3500,
+   "perfectBonus": 0,
+   "clears": 8,
+   "chains": {
+    "fours": 2,
+    "remainder": 0
+   },
+   "stays": 0,
+   "staysAllowed": 2,
+   "dumpLanes": 0,
+   "dumpedCards": 0,
+   "dumpedPips": 0,
+   "bustCount": 0,
+   "bustedCards": 0,
+   "freeDumps": {
+    "6": 1,
+    "7": 1,
+    "9": 1,
+    "T": 15
+   },
+   "structure": {
+    "5": 0,
+    "521": 5,
+    "777": 1,
+    "BJ": 0,
+    "21x3": 2,
+    "21x4": 0
+   },
+   "groups": [
+    {
+     "key": "2,0,1,0,0,0,0,2,0,0",
+     "label": "A-A-3-8-8",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 2
+    },
+    {
+     "key": "0,2,0,2,0,0,0,0,1,0",
+     "label": "2-2-4-4-9",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,1,0,2,1,0,0,0,0",
+     "label": "2-3-5-5-6",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,1,0,0,0,0,0,0,1,1",
+     "label": "2-9-T",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,1,2,2,0,0,0,0,0",
+     "label": "3-4-4-5-5",
+     "kind": "521",
+     "base": 1000,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,2,0,0,1,0",
+     "label": "6-6-9",
+     "kind": "21x3",
+     "base": 400,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    },
+    {
+     "key": "0,0,0,0,0,0,3,0,0,0",
+     "label": "7-7-7",
+     "kind": "777",
+     "base": 600,
+     "hard": 21,
+     "soft": false,
+     "count": 1
+    }
+   ],
+   "dumps": [],
+   "busts": [],
+   "perRank": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    16
+   ],
+   "solveTimeMs": 379.5,
+   "mipGap": 0,
+   "mipNodes": 1,
+   "dualBound": 9900,
+   "variables": 2127,
+   "constraints": 15
+  }
+ },
+ "totalSolveTimeMs": 24607.8,
+ "python": "3.11.15",
+ "scipy": "1.17.1"
+}

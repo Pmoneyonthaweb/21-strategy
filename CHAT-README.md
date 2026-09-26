@@ -500,8 +500,16 @@ against a fixed opponent score: 8,000 → 77 %, 9,000 → 50 %, 10,000 → 15 %.
 
 *You:* **"also with the new engine, update our app and run it"** → production is now **optimal-7** = the tournament
 winner (rule off; `src/engine/strategyEngineV2.ts` OPEN_STREAK, `src/config/optimalEngine.ts`); the bust explanation
-tells the truth about deliberate busts; the rule-on build stays as benchmark engine `optimal6`; a full deck was
-played in the browser.
+tells the truth about deliberate busts; the rule-on build stays as benchmark engine `optimal6`; seven full decks
+were played in Chromium against the dev server with no errors.
+
+*You:* **"knowing all the cards in the deck, think of the best way to get the highest score with all 52 cards… then
+mathematically figure out how we can get the highest score by making great setups"** → Phase 12 (three tracks, each
+adversarially reviewed). The dream game is **15,650** — 18 clears in four chains of four plus a pair, one card stranded
+on purpose, no Hold, no bust; all 52 cards scored caps at 15,400 and five-card 21s only lower it. Perfect foresight
+of a real deck's order: 13,148 average, 4,358 above the engine, 87 % of it chains of four. Exact setup mathematics
+(ten-lanes 32 %, short lanes 8 %, finishers 100 %; chain-of-four odds per board; keep the sure lane for last) and the
+engine's measured behaviour on 215 decks. `sim-results/dream/REPORT.md`.
 
 ## What is still open
 

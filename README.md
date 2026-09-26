@@ -257,6 +257,19 @@ Its deliberate busts come late (median card 42), almost always with both Holds s
 that empties a clogged lane; the app now says so ("Bust C3 on purpose") instead of claiming there was no safe
 column. The rule-on build stays available as benchmark engine `optimal6`.
 
+### The dream game, the foresight ceiling, and great setups (phase 12, 2026-09-26)
+
+- **The highest score the rules allow, choosing the order of all 52 cards and every placement, is 15,650**: 18 clears
+  (4 blackjacks, 12 ten-plus-pair 21s, 4-4-4-9, 7-7-7) in four chains of four plus a closing pair, one card stranded
+  on purpose — proved optimal by an exact integer programme and replayed through both engines
+  (`sim-results/dream/dream-deck.md`). Scoring all 52 cards caps a game at 15,400; five-card 21s lower the optimum.
+- **Knowing a real deck's order but not choosing it** is worth 13,148 on average (97 decks), 4,358 more than the
+  engine — 87 % of the gap is chains of four (2.6 per deck vs 0.14) (`clairvoyant.md`).
+- **Setups, exactly:** a ten-lane fires 32 %, any other short lane 8 %, a 4-card lane at hard ≤ 11 always; four narrow
+  lanes complete a chain of four 0.19 % of the time, a flexible finisher + ten-lane + two narrow 5.9 %, two finishers +
+  ten-lane 28 %; keep the sure lane for last (greedy firing halves the streak points). The engine has all four lanes
+  armed on 13 % of decisions and fires all four 2.2 % of those times (`setups.md`, `REPORT.md`).
+
 ## Game history, replays and downloads
 
 **Every game you play is saved automatically** – no button to press. Menu ☰ → **History** lists them newest
