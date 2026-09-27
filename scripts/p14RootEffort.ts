@@ -7,8 +7,10 @@
  * inflates or deflates root values changes how much is SEARCHED, not only what is preferred (scripts/engines.ts, pcard
  * study). For every engine this script asks the searcher – the same `search()` the simulation, the worker pre-search and
  * the live input path use – from the opponent's recorded positions with more than 12 cards to come
- * (sim-results/opponent/v1..v5.json, ≈ 190 genuine choices) and reports: early stops, close-decision boosts, mean
- * completed depth, mean nodes, mean and median best-minus-second gap. Deterministic (node budgets), single-threaded.
+ * (sim-results/opponent/v1..v5.json: 181 positions with ≥ 13 cards to come and more than one admissible move) and
+ * reports: early stops, close-decision boosts, mean completed depth, mean nodes, mean and median best-minus-second gap.
+ * Deterministic (node budgets), single-threaded, ≈ 20 s per engine. Results for production and the three named leaf
+ * candidates: sim-results/opponent/p14-leaf-root-effort.txt (the knobs move the effort by at most a few decisions).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import type { CardMove, Rank } from '../src/types/game';

@@ -16,7 +16,7 @@ import { CHAIN_POLICY, computeChainStats } from '../engine/chainReadiness';
 import { packSummary } from '../engine/columnTable';
 import { summarizeColumn } from '../engine/handEvaluator';
 import { finalizeStats, runSimulation } from '../engine/simulator';
-import { OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH } from '../engine/strategyEngineV2';
+import { OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_SIM_SEARCH, OPTIMAL_WORKER_SEARCH } from '../engine/strategyEngineV2';
 
 const cr = getCompactRules(GAME_RULES);
 const code = (cards: Rank[]) => (cards.length ? packSummary(summarizeColumn(cards)) : 0);
@@ -51,8 +51,9 @@ describe('choice-aware chain readiness', () => {
     expect(OPTIMAL_PONDER_SEARCH.chainChoice ?? false).toBe(false);
     expect(OPTIMAL_LIVE_SEARCH.sinkBonus ?? 0).toBe(0);
     expect(OPTIMAL_PONDER_SEARCH.sinkBonus ?? 0).toBe(0);
-    // phase-14 leaf-value knobs: absent from both production configurations (research only)
-    for (const cfg of [OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH]) {
+    // phase-14 leaf-value knobs: ABSENT (not merely 0 / 1) from every production configuration – the live input path,
+    // the background pre-search, the worker and the simulation; research only
+    for (const cfg of [OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_WORKER_SEARCH, OPTIMAL_SIM_SEARCH]) {
       expect(cfg.fourLowBonus ?? 0).toBe(0);
       expect(cfg.fourMidBonus ?? 0).toBe(0);
       expect(cfg.leafFutureScale ?? 1).toBe(1);

@@ -323,6 +323,9 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       const field = SEARCH_OVERRIDES[k ?? ''];
       if (!field || v === undefined || Number.isNaN(Number(v))) throw new Error(`Bad search override "${kv}" (${Object.keys(SEARCH_OVERRIDES).join(', ')})`);
       search[field] = Number(v);
+      // phase-14 leaf knobs: fail at parse time with the knob's own name (the searcher would refuse them later anyway)
+      if (field === 'leafFutureScale' && !(Number(v) > 0 && Number(v) <= 1)) throw new Error(`Bad leaf future scale "${kv}" (want gamma=<number in (0, 1]>)`);
+      if ((field === 'fourLowBonus' || field === 'fourMidBonus') && !Number.isFinite(Number(v))) throw new Error(`Bad leaf bonus "${kv}" (want ${k}=<finite number of points>)`);
       if (k === 'exact') {
         // The full-depth endgame lives in the depth schedule (first entry = "solve to the end when ≤ N cards remain").
         const schedule = (base.search.depthSchedule as readonly (readonly [number, number])[]).filter(([, d]) => d < 60);

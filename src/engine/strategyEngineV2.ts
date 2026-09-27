@@ -102,10 +102,25 @@ export interface SearchConfig {
    */
   readonly sinkBonus?: number;
   /**
-   * PHASE 14 RESEARCH – LEAF-VALUE KNOBS (opponent study, decision classes A and B). All three shape the value of a
-   * search LEAF only – they never enter the tree rewards, the root's banked score or the exact endgame solver, whose
-   * values stay exact; like `sinkBonus` they are cached in the transposition table with the leaf and are constant for
-   * the searcher's lifetime, so they need no key bit. Unset / 0 / 1 = production bit for bit.
+   * PHASE 14 RESEARCH – LEAF-VALUE KNOBS (opponent study, decision classes A and B). Opt-in research tools, NOT
+   * production: absent from every OPTIMAL_* configuration (phase9.test.ts pins that); unset / 0 / 1 = production bit
+   * for bit (p14LeafKnobs.test.ts; `optimal` still scores 42,800 / 221 / 0 in scripts/opponentMatch.ts).
+   * MEASURED 2026-09-27 (sim-results/opponent/p14-leaf-*.json; benchmark engines leaf4 / leaf4x / leaf18 in
+   * scripts/engines.ts): the best point of the 36-point grid, four=200+four18=100+gamma=0.9, MATCHED HIM on his five
+   * decks – 44,950 to production's 42,800, 226 of his 260 moves, 4 of his 11 clearly-better decisions – and LOST on
+   * 200 fresh paired decks (VALIDATION 490,000–490,199): −103.5 ± 65.7 points/game against the frozen production
+   * baseline, perfect decks 82 % → 79 %; four=200+four18=200+gamma=0.95: −100.3 ± 70.6, perfect 77 %. Nothing promoted.
+   *
+   * All three shape the value of a search LEAF only – they never enter the tree rewards, the root's banked score, the
+   * exact endgame solver (whose values stay exact, so inside the 12-card window they change nothing) or the live path's
+   * depth-0 "instant" list (valueAfterMove); the simulation's depth-0 fallback (oneStep) mirrors the leaf. Like
+   * `sinkBonus` they are cached in the transposition table with the leaf and are constant for the searcher's lifetime,
+   * so they need no key bit. They are future-point terms: a search without relative values refuses them (an error, not
+   * a silent no-op). Root values stay absolute points, so the root thresholds (easyGap 300 / closeGap 100 /
+   * rootPruneMargin 300 / tieEpsilon 25) are NOT rescaled: gamma < 1 compresses the future part of every root gap and
+   * the bonuses shift it. Measured on the opponent's 181 recorded mid-game positions the search effort barely moves
+   * (scripts/p14RootEffort.ts, sim-results/opponent/p14-leaf-root-effort.txt: early stops 53 → 52–53, close boosts
+   * 62 → 65–66, mean completed depth 1.70 → 1.70–1.71, median root gap 131 → 114–127 points).
    *  - `fourLowBonus`: +X points per lane holding exactly 4 cards with a HARD total ≤ 12 (Ace counted as 1 – the hard
    *    total is what the fifth card has to fit under, so it is the exact criterion: such a lane clears on every rank
    *    with value ≤ 21 − hard, i.e. on all 10 ranks at hard ≤ 11 and on 9 of 10 at hard 12, for 800 or 1,000). A soft
@@ -499,7 +514,8 @@ export class SearchV2 {
   /** Phase-14 leaf-value knobs (SearchConfig.fourLowBonus / fourMidBonus / leafFutureScale); 0 / 0 / 1 = production. */
   private readonly fourLowBonus: number;
   private readonly fourMidBonus: number;
-  private readonly leafScale: number;
+  private readonly leafFutureScale: number;
+  /** True when a four-card bonus is non-zero (the leaf then scans the lanes). */
   private readonly leafShaping: boolean;
   /** Four-card lane bonus of a board: `fourLowBonus` per lane with 4 cards and hard total ≤ 12, `fourMidBonus` per lane with 4 cards and hard 13–18. */
   private fourCardBonus(cols: Int32Array): number {
@@ -556,12 +572,15 @@ export class SearchV2 {
     // cached per (model, rules, whole config) – see strategyEngineV2Live.searcherFor).
     this.innerSafe = cfg.innerSafeMoves === true;
     this.sinkBonus = cfg.sinkBonus ?? 0;
-    // phase-14 leaf knobs: future-only terms, so they exist only with relative (future-point) values
-    this.fourLowBonus = this.relative ? (cfg.fourLowBonus ?? 0) : 0;
-    this.fourMidBonus = this.relative ? (cfg.fourMidBonus ?? 0) : 0;
-    this.leafScale = this.relative ? (cfg.leafFutureScale ?? 1) : 1;
-    if (!(this.leafScale > 0 && this.leafScale <= 1)) throw new Error(`leafFutureScale must be in (0, 1], got ${this.leafScale}`);
+    // phase-14 leaf knobs: future-point terms, defined only for a search in relative values – refused otherwise, so a
+    // research sweep can never report "no effect" for a knob that was silently ignored
+    this.fourLowBonus = cfg.fourLowBonus ?? 0;
+    this.fourMidBonus = cfg.fourMidBonus ?? 0;
+    this.leafFutureScale = cfg.leafFutureScale ?? 1;
+    if (!Number.isFinite(this.fourLowBonus) || !Number.isFinite(this.fourMidBonus)) throw new Error(`fourLowBonus / fourMidBonus must be finite, got ${this.fourLowBonus} / ${this.fourMidBonus}`);
+    if (!(this.leafFutureScale > 0 && this.leafFutureScale <= 1)) throw new Error(`leafFutureScale must be in (0, 1], got ${this.leafFutureScale}`);
     this.leafShaping = this.fourLowBonus !== 0 || this.fourMidBonus !== 0;
+    if ((this.leafShaping || this.leafFutureScale !== 1) && !this.relative) throw new Error('fourLowBonus / fourMidBonus / leafFutureScale need relative values (a linear model, relativeValues not false)');
     this.chainChoice = cfg.chainChoice === true;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
@@ -628,8 +647,8 @@ export class SearchV2 {
       let leaf: number;
       if (this.safetyLeaf) {
         modelFutureAndHazard(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
-        leaf = this.leafScale * LEAF.value - this.bustPenalty * LEAF.hazard;
-      } else leaf = this.leafScale * modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
+        leaf = this.leafFutureScale * LEAF.value - this.bustPenalty * LEAF.hazard;
+      } else leaf = this.leafFutureScale * modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
       if (this.sinkBonus !== 0) leaf += this.sinkBonus * this.sinkScore(s.cols);
       if (this.leafShaping) leaf += this.fourCardBonus(s.cols);
       this.tt.set(k1, k2, leaf);
@@ -1077,8 +1096,9 @@ export class SearchV2 {
     const score = s.score;
     compactApply(s, r, hold, target, this.cr);
     let v = stateValue(this.vm, s, this.cr, STEP.gameOver);
-    // phase-14 leaf knobs, mirrored from the search leaf: the future part (stateValue − banked, linear profiles) is scaled
-    if (this.leafScale !== 1 && !STEP.gameOver && s.n > 0) v = s.score + this.leafScale * (v - s.score);
+    // phase-14 leaf knobs, mirrored from the search leaf: the future part (stateValue − banked, linear profiles) is scaled,
+    // the immediate reward (already inside s.score) is not
+    if (this.leafFutureScale !== 1 && !STEP.gameOver && s.n > 0) v = s.score + this.leafFutureScale * (v - s.score);
     if (this.sinkBonus !== 0 && !STEP.gameOver) v += this.sinkBonus * this.sinkScore(s.cols);
     if (this.leafShaping && !STEP.gameOver && s.n > 0) v += this.fourCardBonus(s.cols);
     if (this.bustPenalty > 0) {
