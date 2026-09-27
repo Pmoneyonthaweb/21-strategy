@@ -39,7 +39,19 @@ import {
 } from '../coach/practiceLedger';
 import type { ChallengerId, ChallengerInfo, ForesightBudget } from '../coach/types';
 
-const FORESIGHT_BUDGET: ForesightBudget = { maxStates: 6_000_000, maxMs: 90_000 };
+/**
+ * Foresight budgets. The exact DP needs ~4M states on an easy deck and up to ~50M (≈ 560 MB) on a hard one, so the
+ * first pass uses a budget a phone can afford and reports a lower bound when it runs out; "Search deeper" re-runs
+ * only the foresight with a desktop-sized budget.
+ */
+const DEEP_FORESIGHT_BUDGET: ForesightBudget = { maxStates: 60_000_000, maxMs: 300_000 };
+/** ~16 bytes per state: 6M states ≈ 100 MB (any phone), 24M ≈ 400 MB (a desktop or a phone with ≥ 4 GB reported). */
+function defaultForesightBudget(): ForesightBudget {
+  const mem = typeof navigator !== 'undefined' ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory : undefined;
+  const roomy = mem === undefined ? typeof window !== 'undefined' && window.innerWidth >= 900 : mem >= 4;
+  return roomy ? { maxStates: 24_000_000, maxMs: 120_000 } : { maxStates: 6_000_000, maxMs: 90_000 };
+}
+const FORESIGHT_BUDGET: ForesightBudget = defaultForesightBudget();
 const ORACLE_BUDGET_MS = 3000;
 /** A real result counts as the same game when its score matches and it was saved within this window of the game's end. */
 const MATCH_WINDOW_MS = 2 * 60 * 60 * 1000;
@@ -256,6 +268,21 @@ export function CoachView({ onBack }: { onBack: () => void }) {
     if (busy) return;
     start('analyse', 'Starting…', 1);
     analyseRecord(rec, null).then(() => finish(null), finish);
+  };
+
+  /** Re-run only the perfect-foresight search with the desktop budget; everything else in the analysis is kept. */
+  const deepenForesight = (rec: ReplayRecord) => {
+    if (busy) return;
+    const existing = analysisFor(analysesRef.current, rec.gameId);
+    if (!existing) return;
+    const { deck } = deckOfReplay(rec);
+    start('analyse', `${f0(rec.summary.finalScore)} · ${whenLabel(rec)} · deeper foresight search (up to ${Math.round(DEEP_FORESIGHT_BUDGET.maxMs / 1000)} s, needs a desktop's memory)…`, 1);
+    setBusy((b) => (b ? { ...b, gameId: rec.gameId } : b));
+    track(runForesight(deck, DEEP_FORESIGHT_BUDGET))
+      .then((foresight) => {
+        persistAnalyses(upsertAnalysis(analysesRef.current, { ...existing, foresight, analysedAt: Date.now() }));
+        finish(null);
+      }, finish);
   };
 
   const analyseAll = (list: readonly ReplayRecord[]) => {
@@ -522,7 +549,15 @@ export function CoachView({ onBack }: { onBack: () => void }) {
                             <>
                               {a.foresight.complete ? '' : '≥ '}
                               {f0(a.foresight.score)} <Delta value={a.foresight.score - a.myScore} />
-                              {!a.foresight.complete && <small> · budget ran out, lower bound</small>}
+                              {!a.foresight.complete && (
+                                <small>
+                                  {' '}
+                                  · budget ran out, lower bound{' '}
+                                  <button type="button" className="btn btn--sm" disabled={busy !== null} onClick={() => deepenForesight(rec)}>
+                                    Search deeper
+                                  </button>
+                                </small>
+                              )}
                             </>
                           ) : (
                             <small>—</small>
