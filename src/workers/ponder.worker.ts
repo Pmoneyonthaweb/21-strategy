@@ -1,6 +1,7 @@
 /**
  * BACKGROUND PONDERING worker (see engine/ponderCore.ts). Receives the position before the next card,
- * pre-searches the next decision for every rank that can arrive, and posts one result per rank.
+ * pre-searches the next decision for every rank that can arrive – inside the 12-card window with the exact
+ * endgame solver (OPTIMAL_WORKER_SEARCH, phase 13) – and posts one result per rank.
  *
  *   main → worker : { type: 'ponder', id, state }   – newest request wins; older work stops at the next step
  *                   { type: 'cancel', id }
@@ -15,7 +16,7 @@ import { GAME_RULES } from '../config/gameRules';
 import { optimalModel } from '../config/optimalEngine';
 import { getCompactRules } from '../engine/compactGame';
 import { fromPonderState, ponderSteps, type PonderState } from '../engine/ponderCore';
-import { createSearchV2, OPTIMAL_PONDER_SEARCH, type SearchV2 } from '../engine/strategyEngineV2';
+import { createSearchV2, OPTIMAL_WORKER_SEARCH, type SearchV2 } from '../engine/strategyEngineV2';
 import { loadValueModel } from '../engine/valueModel';
 import type { PonderRequest, PonderResponse } from './ponderProtocol';
 
@@ -26,7 +27,7 @@ let current = 0;
 let broken = false;
 
 function getSearcher(): SearchV2 {
-  if (!searcher) searcher = createSearchV2(loadValueModel(optimalModel()), getCompactRules(GAME_RULES), OPTIMAL_PONDER_SEARCH);
+  if (!searcher) searcher = createSearchV2(loadValueModel(optimalModel()), getCompactRules(GAME_RULES), OPTIMAL_WORKER_SEARCH);
   return searcher;
 }
 

@@ -162,6 +162,8 @@ export interface PrecomputedSearch {
   readonly depth: number;
   readonly nodes: number;
   readonly timeMs: number;
+  /** True when `values` are the exact endgame solver's (phase 13): the live path takes them as the EXACT endgame. */
+  readonly exact?: boolean;
 }
 
 export interface RecommendV2Options {
@@ -226,8 +228,18 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     // everything the solver did stays memoised for the next card.
     const eg = cfg.endgame;
     const expandedBefore = search.endgameStats.expanded;
-    const egValues = eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE) : null;
-    if (egValues) {
+    const pre = options.precomputed;
+    // the worker already solved this decision exactly (phase 13): no solve on the input path at all
+    const preExact = usablePrecomputed(pre, moves) && pre.exact === true && eg !== undefined && s.n + 1 <= eg.maxCards;
+    const egValues = !preExact && eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE) : null;
+    if (preExact) {
+      values = Float64Array.from(pre!.values);
+      depth = s.n + 1;
+      exact = true;
+      endgameExact = true;
+      telemetry = { ...telemetry, nodes: pre!.nodes, timeMs: pre!.timeMs, tactical: true };
+      source = 'endgame';
+    } else if (egValues) {
       values = egValues;
       depth = s.n + 1;
       exact = true;

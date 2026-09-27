@@ -4,8 +4,9 @@
  *
  * Between two cards the player is busy placing the last one; the engine is idle. The ponder worker
  * pre-searches the NEXT decision for every rank that can still arrive (most copies first) with
- * OPTIMAL_PONDER_SEARCH – more nodes than the input path can afford. When the card is entered, the
- * pre-searched values for exactly that position and card are used instead of searching now.
+ * OPTIMAL_WORKER_SEARCH – more nodes than the input path can afford, and inside the exact-endgame window
+ * (≤ 12 cards) the EXACT solver's values (phase 13). When the card is entered, the pre-searched values for
+ * exactly that position and card are used instead of searching now; exact ones are the exact endgame.
  *
  * IDENTITY. A result is keyed on the complete position BEFORE the card – lanes in their actual order
  * (move codes are lane indices, so lanes must not be sorted here), all ten deck counts, cards left,
@@ -21,6 +22,8 @@ import { copyCompact, createCompactState, type CompactState } from './compactGam
 import type { SearchConfig, SearchV2 } from './strategyEngineV2';
 import type { PrecomputedSearch } from './strategyEngineV2Live';
 import type { ValueModelData } from './valueModel';
+
+const now: () => number = typeof performance !== 'undefined' ? () => performance.now() : () => Date.now();
 
 /** Everything a result depends on besides the position: model, rules, search configuration. */
 export function ponderSignature(model: ValueModelData, rules: GameRules, cfg: SearchConfig): string {
@@ -66,14 +69,16 @@ export function fromPonderState(p: PonderState, out: CompactState = createCompac
 }
 
 /**
- * Should this position (before the next card) be pondered by the worker? Not when the game is over or
- * nearly over, and not inside the exact-endgame range, which the main-thread endgame ponder owns.
+ * Should this position (before the next card) be pondered by the worker? Every position with a decision
+ * still to come – outside the exact-endgame window the pre-search, inside it the exact solve (phase 13; until
+ * then the worker stopped at 10 cards and the main-thread slices owned the endgame). Not with one card left
+ * (nothing to choose after it) and not after the game.
  */
-export function wantsPonder(s: CompactState, endgameMaxCards: number): boolean {
-  return s.n > endgameMaxCards && s.n > 1;
+export function wantsPonder(s: CompactState): boolean {
+  return s.n > 1;
 }
 
-/** Bounded map of pre-searched decisions; when two results arrive for one key the deeper one is kept. */
+/** Bounded map of pre-searched decisions; when two results arrive for one key the exact one, else the deeper one, is kept. */
 export class PonderCache {
   private readonly map = new Map<string, PrecomputedSearch>();
   constructor(private readonly capacity = 64) {}
@@ -88,7 +93,7 @@ export class PonderCache {
 
   set(key: string, value: PrecomputedSearch): void {
     const old = this.map.get(key);
-    if (old && (old.depth > value.depth || (old.depth === value.depth && old.nodes >= value.nodes))) return;
+    if (old && !value.exact && (old.exact || old.depth > value.depth || (old.depth === value.depth && old.nodes >= value.nodes))) return;
     this.map.delete(key);
     this.map.set(key, value);
     while (this.map.size > this.capacity) this.map.delete(this.map.keys().next().value!);
@@ -109,6 +114,12 @@ export interface PonderStep {
  * steps, so a newer position cancels the rest). Ranks with more copies left come first – they are the
  * likelier next card. A rank with a single distinct move needs no search and yields nothing.
  * Values are expected FINAL scores (the banked score included), exactly what the live path expects.
+ *
+ * EXACT ENDGAME (phase 13): when the searcher has an endgame configuration and the position is inside its
+ * window, each rank is first given to the exact solver, with ONE budget of newly expanded states for the whole
+ * position (the configuration's maxExpanded; the likelier ranks come first). A rank the solver finishes yields
+ * its exact values flagged `exact`; when the budget is spent, or the solve does not finish, the rank gets the
+ * ordinary pre-search. Whatever the solver expanded stays in its memo for the next card.
  */
 export function* ponderSteps(searcher: SearchV2, state: CompactState, nodeBudget: number = searcher.cfg.nodeBudget): Generator<PonderStep> {
   const order: number[] = [];
@@ -116,6 +127,8 @@ export function* ponderSteps(searcher: SearchV2, state: CompactState, nodeBudget
   order.sort((a, b) => state.deck[b]! - state.deck[a]! || a - b);
   const work = createCompactState(state.cols.length);
   const buf = new Int32Array(64);
+  const eg = searcher.cfg.endgame;
+  let statesLeft = eg && state.n <= eg.maxCards ? eg.maxExpanded : 0;
   for (const r of order) {
     copyCompact(state, work);
     work.deck[r]!--;
@@ -123,6 +136,16 @@ export function* ponderSteps(searcher: SearchV2, state: CompactState, nodeBudget
     const k = searcher.rootMoveList(work, r, buf);
     if (k <= 1) continue;
     const moves = buf.slice(0, k);
+    if (statesLeft > 0) {
+      const t0 = now();
+      const expandedBefore = searcher.endgameStats.expanded;
+      const exact = searcher.solveEndgame(work, r, moves, Infinity, statesLeft);
+      statesLeft -= searcher.endgameStats.expanded - expandedBefore;
+      if (exact) {
+        yield { rank: r, precomputed: { moves: Array.from(moves), values: Array.from(exact), depth: work.n + 1, nodes: searcher.endgameStats.expanded - expandedBefore, timeMs: now() - t0, exact: true } };
+        continue;
+      }
+    }
     const res = searcher.search(work, r, moves, Infinity, nodeBudget);
     if (res.telemetry.depth < 1) continue;
     yield { rank: r, precomputed: { moves: Array.from(moves), values: Array.from(res.values), depth: res.telemetry.depth, nodes: res.telemetry.nodes, timeMs: res.telemetry.timeMs } };

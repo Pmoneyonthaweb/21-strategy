@@ -7,12 +7,12 @@ import { describe, expect, it } from 'vitest';
 import type { GameState, Rank } from '../types/game';
 import { GAME_RULES, withRules } from '../config/gameRules';
 import { optimalModel } from '../config/optimalEngine';
-import { rankAt, rankIndex } from '../engine/cards';
+import { createRng, rankAt, rankIndex, shuffledDeck } from '../engine/cards';
 import { compactFromGame, enumerateMoves, getCompactRules, moveHold, moveTarget } from '../engine/compactGame';
 import { PonderCache, ponderKey, ponderSignature, ponderStateKey, ponderSteps, toPonderState, fromPonderState, wantsPonder } from '../engine/ponderCore';
 import { correctLastCard, createSession, enterCard, holdColumn, newGame, undo, type SessionState } from '../engine/session';
 import { recommendMove } from '../engine/strategyEngine';
-import { createSearchV2, DEFAULT_SIM_SEARCH, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
+import { createSearchV2, OPTIMAL_ENDGAME_CARDS, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_SIM_SEARCH, OPTIMAL_WORKER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
 import type { PrecomputedSearch } from '../engine/strategyEngineV2Live';
 import { loadValueModel } from '../engine/valueModel';
 import { createOptimalRecommender } from '../engine/optimalRecommender';
@@ -44,6 +44,20 @@ function sessionAfter(k: number): { session: SessionState; next: Rank[] } {
   let session = createSession();
   for (let i = 0; i < k; i++) session = enterCard(session, order[i]!, fast);
   return { session, next: order.slice(k) };
+}
+
+/**
+ * A session after `k` cards of a SHUFFLED deck (seeded), played by the fast heuristic: real mixed late positions (the
+ * interleaved deck above ends in twelve tens). The first seed whose game is still running is used.
+ */
+function shuffledSessionAfter(k: number): { session: SessionState; next: Rank[] } {
+  for (let seed = 1; seed < 50; seed++) {
+    const order = shuffledDeck(createRng(seed));
+    let session = createSession();
+    for (let i = 0; i < k; i++) session = enterCard(session, order[i]!, fast);
+    if (!session.game.gameOver && session.game.remainingDeck.filter((c) => c > 0).length >= 3) return { session, next: order.slice(k) };
+  }
+  throw new Error('no running game found');
 }
 
 class FakeWorker implements PonderWorkerLike {
@@ -111,11 +125,30 @@ describe('ponder keys', () => {
     expect(ponderSignature(model, withRules({}), OPTIMAL_PONDER_SEARCH)).toBe(sig);
   });
 
-  it('the worker only takes positions outside the exact-endgame range', () => {
+  it('the worker takes every position with a decision still to come – the exact-endgame window included (phase 13)', () => {
     const s = compactFromGame(sessionAfter(14).session.game, null, GAME_RULES);
-    expect(wantsPonder(s, 10)).toBe(true);
-    s.n = 10;
-    expect(wantsPonder(s, 10)).toBe(false);
+    expect(wantsPonder(s)).toBe(true);
+    s.n = OPTIMAL_ENDGAME_CARDS;
+    expect(wantsPonder(s)).toBe(true);
+    s.n = 2;
+    expect(wantsPonder(s)).toBe(true);
+    s.n = 1;
+    expect(wantsPonder(s)).toBe(false);
+  });
+
+  it('the worker configuration is the benchmarked pre-search plus the 12-card exact endgame, and the client signs with it', () => {
+    expect(OPTIMAL_WORKER_SEARCH).toEqual({ ...OPTIMAL_PONDER_SEARCH, endgame: { maxCards: OPTIMAL_ENDGAME_CARDS, maxExpanded: OPTIMAL_WORKER_SEARCH.endgame!.maxExpanded } });
+    expect(OPTIMAL_WORKER_SEARCH.endgame!.maxCards).toBe(OPTIMAL_SIM_SEARCH.endgame!.maxCards);
+    expect(OPTIMAL_WORKER_SEARCH.endgame!.maxExpanded).toBeGreaterThanOrEqual(OPTIMAL_SIM_SEARCH.endgame!.ponderExpanded!);
+    // the client's key must be the worker's: a result computed under another configuration can never match
+    const w = new FakeWorker();
+    const client = new PonderClient(() => w);
+    const { session, next } = sessionAfter(15);
+    client.request(session.game);
+    const req = w.lastPonder();
+    const pre = computeFor(session.game, next[0]!);
+    w.reply({ type: 'result', id: req.id, rank: rankIndex(next[0]!), precomputed: pre });
+    expect(client.lookup(session.game, next[0]!)).toEqual(pre);
   });
 });
 
@@ -128,6 +161,12 @@ describe('PonderCache', () => {
     expect(c.get('a')!.depth).toBe(2);
     c.set('a', pc(3, 10));
     expect(c.get('a')!.depth).toBe(3);
+    // an exact result beats any search result, however deep, and is never replaced by one
+    c.set('a', { ...pc(1, 1), exact: true });
+    expect(c.get('a')!.exact).toBe(true);
+    c.set('a', pc(9, 1_000_000));
+    expect(c.get('a')!.exact).toBe(true);
+    expect(c.get('a')!.depth).toBe(1);
     c.set('b', pc(1, 1));
     c.set('c', pc(1, 1));
     c.set('d', pc(1, 1));
@@ -166,11 +205,61 @@ describe('ponderSteps', () => {
   });
 });
 
+describe('ponderSteps inside the exact-endgame window (phase 13)', () => {
+  it('yields the exact solver\'s values flagged exact, and the live path takes them as the EXACT endgame without solving on the input path', () => {
+    // 6 cards left: a cold exact solve is instant, so the test is deterministic and fast
+    const { session, next } = shuffledSessionAfter(46);
+    const s = compactFromGame(session.game, null, GAME_RULES);
+    expect(s.n).toBe(6);
+    const worker = createSearchV2(loadValueModel(model), cr, OPTIMAL_WORKER_SEARCH);
+    const steps = [...ponderSteps(worker, s)];
+    expect(steps.length).toBeGreaterThan(0);
+    const fresh = createSearchV2(loadValueModel(model), cr, OPTIMAL_SIM_SEARCH);
+    for (const st of steps) {
+      expect(st.precomputed.exact).toBe(true);
+      expect(st.precomputed.depth).toBe(s.n);
+      const after = compactFromGame(session.game, rankAt(st.rank), GAME_RULES);
+      const exact = fresh.solveEndgame(after, st.rank, Int32Array.from(st.precomputed.moves), Infinity);
+      expect(exact).not.toBeNull();
+      expect(Array.from(st.precomputed.values)).toEqual(Array.from(exact!));
+    }
+    // the live path: an exact pre-search is the exact endgame (source "endgame", exact), with the worker's telemetry
+    const card = next[0]!;
+    const step = steps.find((x) => x.rank === rankIndex(card));
+    if (step) {
+      const rec = recommendMove(session.game, card, { engine: 'v2', model, precomputed: step.precomputed, search: OPTIMAL_LIVE_SEARCH, timeBudgetMs: 0 });
+      expect(rec.search?.source).toBe('endgame');
+      expect(rec.search?.exact).toBe(true);
+      expect(rec.search?.nodes).toBe(step.precomputed.nodes);
+      let best = 0;
+      for (let i = 1; i < step.precomputed.values.length; i++) if (step.precomputed.values[i]! > step.precomputed.values[best]!) best = i;
+      expect(rec.value).toBeCloseTo(step.precomputed.values[best]!, 6);
+    }
+    // outside the window nothing is flagged exact and the values are the plain pre-search's
+    const early = compactFromGame(sessionAfter(16).session.game, null, GAME_RULES);
+    for (const st of ponderSteps(worker, early)) expect(st.precomputed.exact).toBeUndefined();
+  });
+
+  it('with the budget spent, the remaining ranks fall back to the ordinary pre-search (nothing is flagged exact)', () => {
+    const { session } = shuffledSessionAfter(40); // 12 cards left: inside the window, several ranks still to come
+    const s = compactFromGame(session.game, null, GAME_RULES);
+    expect(s.n).toBe(OPTIMAL_ENDGAME_CARDS);
+    // a 5-state budget cannot solve 11 cards (the solver checks its budget from 4 cards up); the pre-search keeps its budget
+    const tiny = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_WORKER_SEARCH, endgame: { maxCards: OPTIMAL_ENDGAME_CARDS, maxExpanded: 5 } });
+    const steps = [...ponderSteps(tiny, s)];
+    expect(steps.length).toBeGreaterThan(1);
+    expect(steps.every((st) => st.precomputed.exact === undefined && st.precomputed.depth >= 1)).toBe(true);
+    // the solver was tried once (the likeliest rank), the position's budget was then spent, and no rank was solved
+    expect(tiny.endgameStats.decisions).toBe(1);
+    expect(tiny.endgameStats.solved).toBe(0);
+  });
+});
+
 describe('the shipped pre-search takes the benchmarked decisions of the promoted engine', () => {
   it('for every rank, the move the live path picks from the pre-search is the move the benchmark engine `optimal` plays', () => {
-    // the benchmark engine = the worker configuration + the endgame budgets (identical for > 10 cards: no endgame there)
-    const bench = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_PONDER_SEARCH, endgame: DEFAULT_SIM_SEARCH.endgame });
-    const worker = createSearchV2(loadValueModel(model), cr, OPTIMAL_PONDER_SEARCH);
+    // the benchmark engine = the worker configuration with the simulation's endgame budgets (identical outside the window)
+    const bench = createSearchV2(loadValueModel(model), cr, OPTIMAL_SIM_SEARCH);
+    const worker = createSearchV2(loadValueModel(model), cr, OPTIMAL_WORKER_SEARCH);
     let compared = 0;
     for (const k of [12, 20, 28]) {
       const { session } = sessionAfter(k);
@@ -328,18 +417,21 @@ describe('PonderClient', () => {
     expect(client.lookup(session.game, next[0]!)).toBeNull();
   });
 
-  it('does not ask the worker inside the exact-endgame range or after the game', () => {
+  it('asks the worker inside the exact-endgame range too (phase 13), but not after the game', () => {
     const w = new FakeWorker();
     const client = new PonderClient(() => w);
     const { session } = sessionAfter(43);
+    expect(session.game.remainingDeck.reduce((a, b) => a + b, 0)).toBe(9);
     client.request(session.game);
-    expect(w.sent.some((m) => m.type === 'ponder')).toBe(false);
+    expect(w.sent.some((m) => m.type === 'ponder')).toBe(true);
+    expect(fromPonderState(w.lastPonder().state).n).toBe(9);
     // game over on the 3rd bust with most of the deck left
     const over = applyCard(syntheticState(['T,T', 'T,9', 'T,8', 'T,7'], { holds: 0, busts: 2 }), '5', { type: 'PLAY', column: 0 }, {}, GAME_RULES);
     if (!over.ok) throw new Error(over.error.message);
     expect(over.state.gameOver).toBe(true);
     expect(over.state.remainingDeck.reduce((a, b) => a + b, 0)).toBeGreaterThan(10);
+    const before = w.sent.length;
     client.request(over.state);
-    expect(w.sent.some((m) => m.type === 'ponder')).toBe(false);
+    expect(w.sent.slice(before).some((m) => m.type === 'ponder')).toBe(false);
   });
 });

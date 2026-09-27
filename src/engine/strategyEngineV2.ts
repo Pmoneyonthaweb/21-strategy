@@ -297,7 +297,8 @@ export const SAFE_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
  * a Web Worker for every rank that can arrive (most copies first), with EXACTLY the configuration that was evaluated
  * as benchmark engine `p4` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) maximising the
  * expected final score under the corrected rules. No bust filter: a bust is chosen when the search values it higher.
- * The exact endgame (≤ OPTIMAL_ENDGAME_CARDS = 12 cards since optimal-6) is pre-solved on the main thread.
+ * The exact endgame (≤ OPTIMAL_ENDGAME_CARDS = 12 cards since optimal-6) is pre-solved in the same worker
+ * (OPTIMAL_WORKER_SEARCH, phase 13) and, as a fallback, in short slices on the main thread.
  *
  * Chosen 2026-09-21 ("the actual best one that wins the majority of the time"): the only engine with a winning
  * head-to-head record against every other candidate. On 2,000 fresh decks it beat the no-bust engine 184 : 76
@@ -342,13 +343,27 @@ export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...S
 export const OPTIMAL_ENDGAME_CARDS = 12;
 
 /**
- * The background worker keeps pre-searching until this many cards remain – i.e. ALSO in the first two cards of the
- * exact-endgame window. The live path tries the exact solve first; when it has not finished at the player's pace, the
- * pre-searched answer is used instead of a synchronous input-path search. That is also what the simulation assumes
- * (an unfinished solve falls back to the full node budget), and it keeps the input path fast: with the worker
- * stopping at 12, 41 of 1,560 decisions (2.6 %) fell to a 33 ms synchronous search instead of 7.
+ * BUDGET of the background worker's exact pre-solve: newly expanded solver states per position (≈ 1 µs each). The
+ * same order of magnitude the simulation assumes between two cards (ponderExpanded 2,000,000), so the live engine and
+ * the benchmark engine solve – or fail to solve – the same kind of positions (a cold 11-card position ranges from
+ * 10⁵ to 8 × 10⁷ states). Ranks are pre-solved most-copies first; when the budget is spent the remaining ranks get the
+ * ordinary pre-search, and everything solved so far stays in the worker's memo, so the next card's solve resumes.
  */
-export const OPTIMAL_PONDER_UNTIL_CARDS = 10;
+export const OPTIMAL_WORKER_ENDGAME_STATES = 2_500_000;
+
+/**
+ * THE BACKGROUND WORKER'S CONFIGURATION (phase 13): the pre-search (OPTIMAL_PONDER_SEARCH – identical decisions with
+ * more than 12 cards left) plus the exact endgame inside the 12-card window. Until phase 13 the worker stopped at 10
+ * cards and the exact endgame was pre-solved on the main thread only – 8 ms slices, at most 2.5 s, starting 80 ms after
+ * the move. At the recorded player pace (1.3–2.5 s per card) that solve had NOT finished when the 12th- and 11th-from-
+ * last cards arrived in 3 of the 5 recorded games (replays: source "ponder" at cards 41–42), and the pre-searched
+ * answer cost 75 and 56 points against the provably best line (sim-results/opponent/REPORT.md). The worker has the
+ * whole interval between two cards, uninterrupted and off the UI thread; the main-thread slices remain as a fallback.
+ */
+export const OPTIMAL_WORKER_SEARCH: SearchConfig = {
+  ...OPTIMAL_PONDER_SEARCH,
+  endgame: { maxCards: OPTIMAL_ENDGAME_CARDS, maxExpanded: OPTIMAL_WORKER_ENDGAME_STATES },
+};
 
 export const OPTIMAL_LIVE_SEARCH: SearchConfig = {
   ...DEFAULT_LIVE_SEARCH,
@@ -912,11 +927,11 @@ export class SearchV2 {
    * Exact values (expected FINAL score per move) from the endgame solver, or null when the position is
    * outside its range / the objective is not linear / the solve did not finish within its budget.
    */
-  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number): Float64Array | null {
+  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, maxExpanded = this.cfg.endgame?.maxExpanded ?? Infinity): Float64Array | null {
     const eg = this.cfg.endgame;
     if (!eg || !this.endgameSolver || s.n + 1 > eg.maxCards) return null;
     this.endgameStats.decisions++;
-    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, eg.maxExpanded);
+    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, maxExpanded);
     this.endgameStats.expanded += res.telemetry.expanded;
     this.endgameStats.ms += res.telemetry.timeMs;
     if (!res.telemetry.complete) return null;

@@ -3,7 +3,8 @@
  *
  *   request(game) – after every change of the position: ask the worker to pre-search the next decision
  *   lookup(game, card) – when the card is entered: the pre-searched values for EXACTLY this position and
- *                        card, or null (then the engine searches now, as it always did)
+ *                        card, or null (then the engine searches now, as it always did); inside the 12-card
+ *                        window they are the exact solver's values (phase 13) and count as the EXACT endgame
  *
  * Staleness is impossible by construction: results are stored under the full-position key of the request
  * they belong to, results of any older request id are dropped on arrival, and the cache is cleared on
@@ -16,7 +17,7 @@ import { optimalModel } from '../config/optimalEngine';
 import { rankIndex } from '../engine/cards';
 import { compactFromGame } from '../engine/compactGame';
 import { PonderCache, ponderKey, ponderSignature, ponderStateKey, toPonderState, wantsPonder } from '../engine/ponderCore';
-import { OPTIMAL_PONDER_SEARCH, OPTIMAL_PONDER_UNTIL_CARDS } from '../engine/strategyEngineV2';
+import { OPTIMAL_WORKER_SEARCH } from '../engine/strategyEngineV2';
 import type { PrecomputedSearch } from '../engine/strategyEngineV2Live';
 import type { PonderRequest, PonderResponse } from '../workers/ponderProtocol';
 
@@ -45,7 +46,6 @@ export interface PonderStats {
   readonly totalPositionMs: number;
 }
 
-const ENDGAME_MAX_CARDS = OPTIMAL_PONDER_UNTIL_CARDS;
 const now: () => number = typeof performance !== 'undefined' ? () => performance.now() : () => Date.now();
 
 function defaultFactory(): PonderWorkerLike | null {
@@ -59,7 +59,7 @@ export class PonderClient {
   private id = 0;
   private stateKey: string | null = null;
   private readonly cache = new PonderCache(16);
-  private readonly sig = ponderSignature(optimalModel(), GAME_RULES, OPTIMAL_PONDER_SEARCH);
+  private readonly sig = ponderSignature(optimalModel(), GAME_RULES, OPTIMAL_WORKER_SEARCH);
   private pendingWhileHidden: GameState | null = null;
   private counters = { requests: 0, results: 0, hits: 0, misses: 0, errors: 0, lastDepth: 0, lastNodes: 0, completed: 0, lastPositionMs: 0, maxPositionMs: 0, totalPositionMs: 0 };
   private requestedAt = 0;
@@ -85,7 +85,7 @@ export class PonderClient {
       this.pendingWhileHidden = null; // only the newest position is ever worth pondering
       if (this.disabled || game.gameOver) return this.cancel();
       const s = compactFromGame(game, null, GAME_RULES);
-      if (!wantsPonder(s, ENDGAME_MAX_CARDS)) return this.cancel();
+      if (!wantsPonder(s)) return this.cancel();
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
         this.pendingWhileHidden = game;
         return this.cancel();
