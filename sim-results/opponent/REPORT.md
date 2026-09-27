@@ -67,6 +67,12 @@ simulation does not finish either (its budget is 2,000,000 between cards). With 
 decisions had no pre-search ready and fell to a 36–45 ms input-path search; yielding the pre-search of every rank first
 and upgrading to exact removed that (second commit on the branch).
 
+Checked in the real browser (Vite dev server, a real Web Worker): the worker answers the pre-search of every rank within
+about 130 ms of a request and then posts exact upgrades flagged exact where the solve finishes – on a 6-card position
+every rank was exact within 100 ms, and the exact value differed from the pre-search estimate by up to 900 points; a
+12-card position with two busts and all ten ranks still in the deck did not solve within the 2,500,000-state budget
+(2.6 s), so those decisions stay on the pre-search, exactly as in the simulation.
+
 ## 3. The middle game: is his edge skill or luck? (paired causal rollouts)
 
 At every decision (with more than 12 cards left) where his move and our engine's move leave DIFFERENT boards, both
