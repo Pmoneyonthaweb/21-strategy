@@ -2111,3 +2111,115 @@ kbd {
   text-align: center;
   color: var(--danger);
 }
+
+/* ---------------------------------------------------------------------------
+   Coach – what better play was worth (CoachView). Reuses the lab/hist layout.
+   --------------------------------------------------------------------------- */
+.coach__table td,
+.coach__table th {
+  white-space: nowrap;
+  vertical-align: top;
+}
+.coach__table td small,
+.coach__lines small,
+.hist__stats td small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.coach__table tr.is-running td {
+  background: rgba(56, 242, 166, 0.08);
+}
+.coach__delta.is-up {
+  color: var(--danger);
+}
+.coach__delta.is-down {
+  color: var(--accent, #38f2a6);
+}
+.coach .is-win {
+  color: var(--accent, #38f2a6);
+  font-weight: 800;
+}
+.coach .is-loss {
+  color: var(--danger);
+  font-weight: 800;
+}
+.coach__trend {
+  display: inline-flex;
+  gap: 4px;
+  letter-spacing: 0.04em;
+}
+.coach__summary {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.coach__summary h4,
+.coach h4 {
+  margin: 8px 0 6px;
+  font-size: 13px;
+}
+.coach__summary h4 small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.coach__lines {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.coach__lines li + li {
+  margin-top: 4px;
+}
+.coach__buckets {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.coach__buckets > small {
+  color: var(--muted);
+  font-weight: 700;
+}
+.coach__buckets > div {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+  margin-top: 4px;
+}
+.coach__buckets span {
+  display: grid;
+  grid-template-columns: 90px 1fr 32px;
+  align-items: center;
+  gap: 8px;
+}
+.coach__buckets span i {
+  display: block;
+  height: 8px;
+  min-width: 2px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(56, 242, 166, 0.7), rgba(56, 242, 166, 0.3));
+}
+.coach__buckets span small {
+  text-align: right;
+  color: var(--muted);
+}
+.coach__spin {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border: 2px solid var(--muted);
+  border-top-color: transparent;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: coach-spin 0.8s linear infinite;
+}
+@keyframes coach-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach__spin {
+    animation: none;
+  }
+}

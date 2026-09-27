@@ -83,6 +83,7 @@ function RecordResult({ score, gameKey }: { score: number; gameKey: string }) {
 export const GameOverSheet = memo(function GameOverSheet({
   game,
   onReplay,
+  onCoach,
   onHide,
   saveStatus,
   onRetrySave,
@@ -90,6 +91,8 @@ export const GameOverSheet = memo(function GameOverSheet({
 }: {
   game: GameState;
   onReplay: () => void;
+  /** Opens the Coach view (what better play on this deck was worth). Optional: the sheet works without it. */
+  onCoach?: () => void;
   onHide: () => void;
   /** Saving state of the automatic history. 'saved' means the write transaction completed – nothing else does. */
   saveStatus: HistoryStatus;
@@ -175,6 +178,11 @@ export const GameOverSheet = memo(function GameOverSheet({
           <button type="button" className="btn" onClick={onReplay}>
             REPLAY
           </button>
+          {onCoach && (
+            <button type="button" className="btn" onClick={onCoach}>
+              COACH
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -1,12 +1,15 @@
 /**
  * Heavy computation off the UI thread: Monte-Carlo batches, position
- * rollouts ("deep check") and latency benchmarks.
+ * rollouts ("deep check"), latency benchmarks and the Coach's side work
+ * (engine replays of a recorded deck, the perfect-foresight DP, paired practice).
  */
 import { GAME_RULES, withRules, type GameRules } from '../config/gameRules';
 import { rolloutEvaluate, runSimulation, type SimConfig } from '../engine/simulator';
 import { OPTIMAL_SIM_SEARCH } from '../engine/strategyEngineV2';
 import { optimalModel } from '../config/optimalEngine';
 import { generateBenchPositions, runDecisionBenchmark } from '../engine/benchmark';
+import { playDeck, runPracticeJob } from '../engine/engineLine';
+import { solveForesight } from '../engine/clairvoyant';
 import type { RuleOverrides, WorkerRequest, WorkerResponse } from './protocol';
 
 const ctx = self as unknown as { postMessage(msg: WorkerResponse): void; onmessage: ((e: MessageEvent<WorkerRequest>) => void) | null };
@@ -56,6 +59,23 @@ ctx.onmessage = (e: MessageEvent<WorkerRequest>) => {
         weights: job.weights,
       });
       ctx.postMessage({ type: 'bench-done', id: msg.id, result: { samples } });
+    } else if (msg.type === 'deck-replay') {
+      // the same builder as engineLine.playDeck (one source of truth for how a Coach engine is configured)
+      const line = playDeck(msg.job.engine, msg.job.deck, GAME_RULES);
+      ctx.postMessage({ type: 'deck-replay-done', id: msg.id, line });
+    } else if (msg.type === 'foresight') {
+      const result = solveForesight(msg.deck, msg.budget, GAME_RULES);
+      ctx.postMessage({ type: 'foresight-done', id: msg.id, result });
+    } else if (msg.type === 'practice') {
+      const every = Math.max(1, msg.progressEvery);
+      const result = runPracticeJob(
+        msg.job,
+        (done, total) => {
+          if (done % every === 0 || done === total) ctx.postMessage({ type: 'progress', id: msg.id, done });
+        },
+        GAME_RULES,
+      );
+      ctx.postMessage({ type: 'practice-done', id: msg.id, result });
     }
   } catch (err) {
     ctx.postMessage({ type: 'error', id: msg.id, message: err instanceof Error ? err.message : String(err) });
