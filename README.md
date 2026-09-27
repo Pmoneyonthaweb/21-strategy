@@ -333,6 +333,34 @@ below is measured (`sim-results/opponent/REPORT.md`; scripts `opponentReplay.ts`
   the middle game and equal at the end; on these five decks the margin was two-thirds luck. Beating him means the worker
   endgame (shipped) plus a value model that prices four-card low lanes the way the rollouts do.
 
+### Matching the opponent move for move – and why that is not the edge (phase 14, 2026-09-27)
+
+The follow-up question: replay his games with the engine, make it play his moves for his scores, then use that to win.
+Criteria first (`sim-results/opponent/ACCEPTANCE-2.md`), three candidate families built in parallel, everything measured
+(`sim-results/opponent/REPORT.md`, "Phase 14").
+
+- **The engine now plays like him.** `optimal@rules=abcd` (engine `p14rules`, `src/engine/laneRules.ts`) applies the four
+  decision classes from his games – a low four-card lane is an asset, cash the offered score when the alternative build is dead
+  or redundant, a non-scoring ten goes to the empty lane or a total ≤ 14, never cover the lone Ace – as deterministic root rules
+  with ≥ 13 cards to come. It reproduces **10 of his 11 clearly-better decisions and 235 of his 260 moves**, and plays his five
+  decks to 46,200 (he: 47,500; `ab:300` reaches 47,100). Production made none of the 11 and scored 42,800 on those decks.
+- **Playing like him loses on decks he never played.** On 200 fresh paired decks the full mimic is **−104.5 ± 67** per game
+  against production (perfect decks 81.5 % vs 82.0 %), the four-card-lane rules alone −65 ± 47, the leaf-value knobs that
+  reproduce 4–5 of his moves −100 ± 70; the mildest rule set (`ab:300`) is neutral (−5 ± 41). Four times the search: +74 on
+  400 decks became **+20.1 ± 24.3 on 1,000** – not distinguishable from zero. Nothing was promoted; production optimal-6 with
+  the worker endgame stays.
+- **Why both are true.** Re-running the causal rollouts with a production-strength continuation (8,000 nodes) confirms his
+  top decisions are better at those positions (+315, +275, +190, +121, +115). But the positions were selected where he
+  differed and won; rules fitted to them fire about 1.4 further times per game where they are wrong, and the total is
+  negative. His style is a set of good moves in specific spots, not a better policy.
+- **The honest standing:** production simulates 8,766 on 1,000 fresh decks; his last 50 games average 8,799 – the same
+  player within a 50-game standard error (≈ 190). His five recorded wins were the live endgame gap (fixed), a few positions,
+  and mostly the order of the cards. An edge over him has to come from the value model (a retrain with production-strength
+  labels on positions the policy avoids), not from copying his choices; every cheap re-weighting tried lost.
+- Tools kept for research (all default off, production bit-identical): `optimal@rules=<letters>[:<margin>]`,
+  `optimal@four=X+four18=Y+gamma=g`, `scripts/opponentMatch.ts` (replays his decks with any engine).
+
+
 ## Game history, replays and downloads
 
 **Every game you play is saved automatically** – no button to press. Menu ☰ → **History** lists them newest

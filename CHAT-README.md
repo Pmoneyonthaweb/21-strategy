@@ -564,6 +564,25 @@ before the 400-deck run).
 - Also: `lateBoost` search knob (`@late=<cards>x<factor>`), `opponentFit.ts --deep` (rates a candidate's moves under the
   160k-node evaluation), `liveLatency.ts` reports the exact-endgame window by source.
 
+## Turn 27 — "replay the games he played and see if it made the same moves; if not, keep working until it matches" (2026-09-27, evening)
+
+Baseline (`scripts/opponentMatch.ts`): the engine plays his five 52-card orders to 42,800 (he: 47,500), agrees with 221 of
+his 260 decisions and makes none of his 11 clearly-better moves. Criteria written first (`sim-results/opponent/ACCEPTANCE-2.md`),
+then three families in parallel worktrees, each screened on 200 fresh paired decks, the search variants confirmed on 1,000.
+
+- **Root lane rules** (`src/engine/laneRules.ts`, `optimal@rules=abcd` = `p14rules`): reproduces 10/11 clearly-better and
+  235/260 of his moves, five decks 46,200 – the requested "engine that plays like him" – and loses **−104.5 ± 67** per game on
+  fresh decks (`rules=a` −65 ± 47, `rules=ab:300` −5 ± 41).
+- **Leaf-value knobs** (`@four`, `@four18`, `@gamma`): 4–5/11 reproduced, −100 ± 70 on fresh decks.
+- **Search variants**: none reproduces any of the 11; 1,000-deck confirmation nodes=32000 +20.1 ± 24.3 (CI −28 … +68),
+  holdsPly=2 −19.3 ± 24.3. Nothing promoted.
+- **8,000-node rollouts** of the same 36 divergences: his top moves stay better in place (+315, +275, +190, +121, +115; Σ +1,281),
+  so the moves are good and the generalised rules are not – the catalogue is a selected sample.
+- Merged as opt-in research engines with tests (`p14rules`, `p14rules300`, `p14ab`, `p14ab300`, `leaf4`, `leaf4x`,
+  `leaf18`); production unchanged. Report: `sim-results/opponent/REPORT.md` (Phase 14). Correction recorded: the 160k-node
+  evaluation sides with him at 4 of the 11, not 0.
+
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model

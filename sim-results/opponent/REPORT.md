@@ -204,3 +204,123 @@ for a 1,000-deck confirmation (that resolves ≈ ±55), not a production change.
 - `compare-all.json`, `compare-deep.json` – per-card side-by-side and the 160k-node evaluation; `fit*.json` – likeness.
 - `rollout-v1..v5.json` – the paired causal rollouts (1,000 per divergence).
 - `paired-400.json` – the 400-deck paired run. `ACCEPTANCE.md` – the criteria, written before the run.
+
+
+---
+
+# Phase 14 — "replay his games with our engine; match him, then beat him" (2026-09-27, evening)
+
+The user's instruction after phase 13: replay the opponent's games with the engine, check whether it makes the same or
+very similar moves for the same scores, and if not keep working until it matches him, "so we can build an actual edge".
+Criteria were written before any candidate was tried (`ACCEPTANCE-2.md`): a candidate must reproduce ≥ 7 of his 11
+clearly-better decisions while keeping ≥ 5 of the 6 where production is clearly better, and ONLY fresh paired decks
+promote (screen 200 decks 490,000–490,199, confirm 1,000 decks 500,000–500,999, CI lower bound > 0).
+
+## 1. Where the engine stood (`scripts/opponentMatch.ts`: the engine plays his 52-card orders itself, and is asked his move from his positions)
+
+| engine | his five decks, total (his 47,500) | agrees with his 260 decisions | his 11 clearly-better moves reproduced |
+|---|---:|---:|---:|
+| production `optimal` (optimal-6) | 42,800 | 221 | 0 |
+| `optimal@nodes=32000` | 44,350 | 223 | 0 |
+| `optimal@s2=150+s3=300+s4=600` (weaker streak belief) | 42,250 | 225 | 2 |
+
+(Our five LIVE games scored 44,450 – they were played by optimal-7, the no-bust rule off.) So no: the engine did not make
+his moves, and on his decks it scored 940 per deck less than he did.
+
+## 2. What was built (three families, in parallel, each in its own worktree)
+
+Every candidate is an opt-in `@knob` on production; with the knob absent, production is bit-identical (asserted by tests).
+
+- **Root lane rules – the mimic** (`optimal@rules=abcd`, named `p14rules`; `src/engine/laneRules.ts`): the decision
+  catalogue's four classes, gated at ≥ 13 cards still to come and never inside the exact window – **A** a low four-card lane
+  is an asset (build it, keep it instead of cashing a plain five-card, keep two-card seeds low), **B** take the offered score at
+  streak 0 when the alternative build is dead (bust share ≥ 0.45, four-card ≥ 17) or a redundant ten-catcher, **C** a
+  non-scoring ten goes to the empty lane or a total ≤ 14, never a two-card 15–17, **D** never cover the lone Ace; at streak 0
+  with dense tens do not cash it for a cold 400. Applied in `pickBest`, the one root choice shared by the simulation, the
+  pre-search consumer and the live input path (tests prove live == simulation on 26 fresh positions with the rules on).
+- **Leaf-value knobs** (`@four`, `@four18`, `@gamma`; named `leaf4`, `leaf4x`, `leaf18`): +X per four-card lane at hard ≤ 12,
+  +Y per four-card 13–18, and a "bird in hand" factor on the model's future estimate – leaf only, never the solver.
+- **Search variants** (existing knobs): more nodes, deeper schedule, more extensions, more STAY plies, wider root, no easy
+  stop, bigger close boost, pure-value tie-break, more solver states.
+
+| candidate | his five decks | agrees /260 | his 11 reproduced | our 5 kept |
+|---|---:|---:|---:|---:|
+| **`optimal@rules=abcd`** | **46,200** | **235** | **10** | 5 |
+| `optimal@rules=ab:300` (only within 300 points of the best) | 47,100 | 230 | 7 | 5 |
+| `optimal@rules=a` | 46,600 | 226 | 4 | 5 |
+| `leaf4` = four=200+four18=100+gamma=0.9 | 44,950 | 226 | 4 | 5 |
+| `leaf4x` = four=200+four18=200+gamma=0.95 | 41,000 | 224 | 5 | 5 |
+| best search variant (`holdsPly=2`) | 44,550 | 221 | 0 | 5 |
+
+**The engine now plays like him.** `optimal@rules=abcd` reproduces 10 of his 11 clearly-better decisions and 235 of his 260
+moves, and plays his five decks to 46,200 (he: 47,500; `ab:300` reaches 47,100). That is the "side engine that replicates
+his strategy" – it exists, it is one command, and it is what the next question is asked of.
+
+## 3. Does playing like him win? Fresh decks say no
+
+Screen: 200 decks never used before (VALIDATION 490,000–490,199), every candidate paired deck by deck against production's
+frozen scores (`base-screen-200.json`, production mean 8,839).
+
+| candidate | mean | paired vs production | wins / ties / losses | perfect decks (production 82.0 %) |
+|---|---:|---|---|---:|
+| `rules=abcd` (the mimic) | 8,735 | **−104.5 ± 67.1** (CI −236 … +27) | 53 / 87 / 60 | 81.5 % |
+| `rules=ab:300` | 8,834 | −5.3 ± 41.2 | 29 / 138 / 33 | 82.0 % |
+| `rules=a` | 8,774 | −65.0 ± 46.7 | 15 / 163 / 22 | 81.0 % |
+| `leaf4` | 8,736 | −103.5 ± 65.7 | 51 / 88 / 61 | 79.0 % |
+| `leaf4x` | 8,739 | −100.3 ± 70.6 | 63 / 73 / 64 | 77.0 % |
+| `nodes=16000` | | −54.0 ± 47.8 | | 79.5 % |
+| `tactical=3` | | −43.5 ± 42.6 | | 80.5 % |
+| `holdsPly=2` | | +19.5 ± 47.8 | | 82.0 % |
+
+Tuning range (100 decks, 495,000–495,099, never used for selection before): `rules=ab` −2, `rules=abcd` −38, `leaf4` +54 ± 91,
+`leaf4x` +28 ± 84, `four18=100` −45 – all noise.
+
+Confirmation (1,000 decks, 500,000–500,999, paired in one process, `confirm-1000-search.json`):
+
+| engine | average | paired vs production | perfect | ≥ 9,000 | ≥ 10,000 |
+|---|---:|---|---:|---:|---:|
+| production | 8,766 | – | 75.7 % | 49.3 % | 15.8 % |
+| `optimal@nodes=32000` | 8,787 | **+20.1 ± 24.3** (CI −28 … +68) | 76.7 % | 51.1 % | 15.8 % |
+| `optimal@holdsPly=2` | 8,747 | −19.3 ± 24.3 | 75.5 % | 49.2 % | 16.7 % |
+
+**Nothing is promoted.** The full mimic loses about 105 points per game on decks he never played; the milder variants are
+within noise of production; the +74 that four times the search showed on 400 decks shrank to +20 on 1,000 and is not
+distinguishable from zero. Production optimal-6, with the worker endgame from phase 13, stays.
+
+## 4. What this means
+
+1. **Matched, measured, and not an edge.** The engine can replay his style almost move for move, and doing so is worth
+   less than production's own judgement over many decks. The positions where the paired rollouts said he was better were
+   judged with a 2,000-node continuation; re-running the same 36 divergences with an 8,000-node continuation (300 paired
+   rollouts each, rollout8k-v*.json) gives +1,281 in total and the top five hold (v3 #21 +315, v5 #12 +275, v5 #11 +190,
+   v1 #13 +121, v5 #21 +115): at THOSE positions his moves are better even against production-strength play. The rules
+   that reproduce them also fire in about 1.4 other decisions per game (b 0.53, c 0.60, d2 0.23 per game) where they are
+   not better, and the sum is negative. The catalogue positions are a selected sample (where he differed AND won), so a rule
+   fitted to them generalises badly; rules=ab:300 – the same rules allowed only within 300 points of the search value –
+   is neutral (−5 ± 41), which is the honest ceiling of copying him.
+2. **He is not a stronger player than the engine in expectation.** Production simulates 8,766 on these 1,000 decks and
+   8,737 on the earlier 1,000; his last 50 games average 8,799 – the same player within noise (a 50-game average has a
+   standard error of about 190 points). His 8 games over 10,000 in 50 (16 %) match the engine's 15.8 %.
+3. **His five wins were** the live endgame gap (fixed in phase 13), a handful of positions where his choice happened to
+   pay, and mostly the order of the cards (+2,400 of his +3,050 was hindsight).
+4. **Where a real edge could still come from:** the value model. The cheap re-weightings of four-card lanes and
+   cash-first lost; a retrained model needs production-strength labels on positions the policy avoids (hours of
+   generation; every refit so far lost points – README "Value model – built, measured, rejected"). It is the honest next
+   research project, not a knob.
+
+## 5. What to do at the table
+
+- Let the engine play its own game; do not copy his four-card-lane habit (it costs ~100 points a deck on average).
+- Give the worker its time in the last 12 cards (about two seconds per card): that is where the recordings showed the
+  live engine below its simulated self, and it is now solved in the background.
+- Expect to beat him about half the time on equal decks, more often over a session: the engine's average is his average,
+  its worst decks are fewer (0.00 avoidable busts), and its perfect-deck rate is 76–82 %.
+
+## 6. Files
+
+- `scripts/opponentMatch.ts` – his decks replayed by any engine, agreement and clearly-better counts.
+- `src/engine/laneRules.ts` (+ `src/tests/laneRules.test.ts`) – the mimic's rules; engines `p14rules`, `p14rules300`,
+  `p14ab`, `p14ab300`, or any `optimal@rules=<letters>[:<margin>]`.
+- Leaf knobs: `optimal@four=…+four18=…+gamma=…`, engines `leaf4`, `leaf4x`, `leaf18` (+ `src/tests/p14LeafKnobs.test.ts`).
+- Evidence: `p14-rules-*.json`, `p14-leaf-*.json`, `p14-search-*.json`, `base-screen-200.json`, `base-confirm-1000.json`,
+  `confirm-1000-search.json`, `match-baseline.json`, `rollout8k-v*.json`.

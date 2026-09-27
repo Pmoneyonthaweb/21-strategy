@@ -28,3 +28,10 @@
   with one command; every run's command line, deck range and output file are recorded next to the numbers.
 - A candidate that copies his moves by lookup, or that is selected on the five decks alone, is not a result.
 - Losers are reported with their numbers, not dropped.
+
+## Outcome (same day, evening)
+- Decisions: met – `optimal@rules=abcd` reproduces 10 of 11 and keeps 5 of 5 real clearly-ours positions (235/260 agreement).
+- Scores on his decks: 46,200 (within 1,300 of 47,500; `ab:300` 47,100).
+- Fresh decks: NOT met – rules=abcd −104.5 ± 67.1, rules=a −65.0 ± 46.7, rules=ab:300 −5.3 ± 41.2, leaf4 −103.5 ± 65.7,
+  leaf4x −100.3 ± 70.6 on 490,000–490,199; confirmation 500,000–500,999: nodes=32000 +20.1 ± 24.3, holdsPly=2 −19.3 ± 24.3.
+  Nothing promoted. All candidates remain as opt-in research knobs (default off; production bit-identical, asserted by tests).
