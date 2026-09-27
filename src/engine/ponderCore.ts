@@ -116,10 +116,13 @@ export interface PonderStep {
  * Values are expected FINAL scores (the banked score included), exactly what the live path expects.
  *
  * EXACT ENDGAME (phase 13): when the searcher has an endgame configuration and the position is inside its
- * window, each rank is first given to the exact solver, with ONE budget of newly expanded states for the whole
- * position (the configuration's maxExpanded; the likelier ranks come first). A rank the solver finishes yields
- * its exact values flagged `exact`; when the budget is spent, or the solve does not finish, the rank gets the
- * ordinary pre-search. Whatever the solver expanded stays in its memo for the next card.
+ * window, the ordinary pre-search of every rank is yielded FIRST (a few hundred ms for the whole position, so an
+ * answer is ready even at a fast pace), then the ranks are given to the exact solver, likeliest first, with ONE
+ * budget of newly expanded states for the whole position (the configuration's maxExpanded). A rank the solver
+ * finishes yields its exact values flagged `exact` – an upgrade the consumer's cache keeps over the pre-search.
+ * Whatever the solver expanded stays in its memo, so the next card's solve resumes instead of restarting.
+ * (Measured with the solver first: at 1.5 s per card 5 % of the window's decisions had NO pre-search ready and
+ * fell to the 28–49 ms input-path search; pre-search first, the same decisions keep their pre-searched answer.)
  */
 export function* ponderSteps(searcher: SearchV2, state: CompactState, nodeBudget: number = searcher.cfg.nodeBudget): Generator<PonderStep> {
   const order: number[] = [];
@@ -127,8 +130,6 @@ export function* ponderSteps(searcher: SearchV2, state: CompactState, nodeBudget
   order.sort((a, b) => state.deck[b]! - state.deck[a]! || a - b);
   const work = createCompactState(state.cols.length);
   const buf = new Int32Array(64);
-  const eg = searcher.cfg.endgame;
-  let statesLeft = eg && state.n <= eg.maxCards ? eg.maxExpanded : 0;
   for (const r of order) {
     copyCompact(state, work);
     work.deck[r]!--;
@@ -136,18 +137,24 @@ export function* ponderSteps(searcher: SearchV2, state: CompactState, nodeBudget
     const k = searcher.rootMoveList(work, r, buf);
     if (k <= 1) continue;
     const moves = buf.slice(0, k);
-    if (statesLeft > 0) {
-      const t0 = now();
-      const expandedBefore = searcher.endgameStats.expanded;
-      const exact = searcher.solveEndgame(work, r, moves, Infinity, statesLeft);
-      statesLeft -= searcher.endgameStats.expanded - expandedBefore;
-      if (exact) {
-        yield { rank: r, precomputed: { moves: Array.from(moves), values: Array.from(exact), depth: work.n + 1, nodes: searcher.endgameStats.expanded - expandedBefore, timeMs: now() - t0, exact: true } };
-        continue;
-      }
-    }
     const res = searcher.search(work, r, moves, Infinity, nodeBudget);
     if (res.telemetry.depth < 1) continue;
     yield { rank: r, precomputed: { moves: Array.from(moves), values: Array.from(res.values), depth: res.telemetry.depth, nodes: res.telemetry.nodes, timeMs: res.telemetry.timeMs } };
+  }
+  const eg = searcher.cfg.endgame;
+  let statesLeft = eg && state.n <= eg.maxCards ? eg.maxExpanded : 0;
+  for (const r of order) {
+    if (statesLeft <= 0) break;
+    copyCompact(state, work);
+    work.deck[r]!--;
+    work.n--;
+    const k = searcher.rootMoveList(work, r, buf);
+    if (k <= 1) continue;
+    const moves = buf.slice(0, k);
+    const t0 = now();
+    const expandedBefore = searcher.endgameStats.expanded;
+    const exact = searcher.solveEndgame(work, r, moves, Infinity, statesLeft);
+    statesLeft -= searcher.endgameStats.expanded - expandedBefore;
+    if (exact) yield { rank: r, precomputed: { moves: Array.from(moves), values: Array.from(exact), depth: work.n + 1, nodes: searcher.endgameStats.expanded - expandedBefore, timeMs: now() - t0, exact: true } };
   }
 }

@@ -206,14 +206,19 @@ describe('ponderSteps', () => {
 });
 
 describe('ponderSteps inside the exact-endgame window (phase 13)', () => {
-  it('yields the exact solver\'s values flagged exact, and the live path takes them as the EXACT endgame without solving on the input path', () => {
+  it('yields the pre-search of every rank first, then the exact solver\'s values flagged exact; the live path takes those as the EXACT endgame without solving on the input path', () => {
     // 6 cards left: a cold exact solve is instant, so the test is deterministic and fast
     const { session, next } = shuffledSessionAfter(46);
     const s = compactFromGame(session.game, null, GAME_RULES);
     expect(s.n).toBe(6);
     const worker = createSearchV2(loadValueModel(model), cr, OPTIMAL_WORKER_SEARCH);
-    const steps = [...ponderSteps(worker, s)];
-    expect(steps.length).toBeGreaterThan(0);
+    const all = [...ponderSteps(worker, s)];
+    const plain = all.filter((st) => !st.precomputed.exact);
+    const steps = all.filter((st) => st.precomputed.exact);
+    // every rank with a choice: one pre-search step first, then one exact step
+    expect(plain.length).toBeGreaterThan(0);
+    expect(steps.map((st) => st.rank)).toEqual(plain.map((st) => st.rank));
+    expect(all.indexOf(steps[0]!)).toBeGreaterThanOrEqual(plain.length);
     const fresh = createSearchV2(loadValueModel(model), cr, OPTIMAL_SIM_SEARCH);
     for (const st of steps) {
       expect(st.precomputed.exact).toBe(true);
@@ -249,6 +254,8 @@ describe('ponderSteps inside the exact-endgame window (phase 13)', () => {
     const steps = [...ponderSteps(tiny, s)];
     expect(steps.length).toBeGreaterThan(1);
     expect(steps.every((st) => st.precomputed.exact === undefined && st.precomputed.depth >= 1)).toBe(true);
+    // the pre-search of every rank came out regardless of the solver's failure
+    expect(new Set(steps.map((st) => st.rank)).size).toBe(steps.length);
     // the solver was tried once (the likeliest rank), the position's budget was then spent, and no rank was solved
     expect(tiny.endgameStats.decisions).toBe(1);
     expect(tiny.endgameStats.solved).toBe(0);
