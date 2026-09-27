@@ -138,7 +138,7 @@ export function CoachView({ onBack }: { onBack: () => void }) {
   const [busy, setBusy] = useState<Busy | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [challenger, setChallenger] = useState<ChallengerId>(CHALLENGERS[0]?.id ?? 'optimal6');
+  const [challenger, setChallenger] = useState<ChallengerId>(CHALLENGERS[0]?.id ?? 'p4open');
   const [batch, setBatch] = useState<(typeof BATCH_SIZES)[number]>(50);
   const [confirmReset, setConfirmReset] = useState(false);
 

@@ -12,7 +12,7 @@
  *       card, a miss ends the chain). Prints the tables.
  *
  *   npx tsx scripts/setupStats.ts play --start 470000 --count 80 --budget 600 --out <partial.json>
- *       Part 2: plays the production engine (benchmark name p4open = "production (optimal-7)") on VALIDATION decks
+ *       Part 2: plays the production engine (benchmark name p4open = the tournament build, production for one evening as optimal-7) on VALIDATION decks
  *       start, start+1, … (deckOf(2,000,001, i)) through a LOGGING WRAPPER that records, before every decision,
  *       computeChainStats on the true chance node (the dealt card put back into the deck) and after the move the
  *       outcome (STEP). The wrapper never changes a decision: every game's score is asserted equal to the saved p4open

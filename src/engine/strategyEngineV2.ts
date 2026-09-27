@@ -306,7 +306,10 @@ export const SAFE_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
  * (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
  */
 /**
- * PRODUCTION SINCE 2026-09-26 (optimal-7): the no-avoidable-bust rule is OFF again. The engine tournament (26 engines
+ * THE TOURNAMENT CONFIGURATION (benchmark `p4open`) – production from the evening of 2026-09-26 to the morning of
+ * 2026-09-27 as optimal-7, then set back to optimal-6 at the user's request (safety over the last ~40 points). Kept as
+ * the research / control configuration and as the Coach's "Allow deliberate busts" challenger.
+ * What the tournament found: the no-avoidable-bust rule OFF. The engine tournament (26 engines
  * screened on 300 decks, top 3 on 1,000 fresh decks, VALIDATION 470,000–470,999) found this configuration – benchmark
  * engine `p4open`, i.e. optimal-6 with the rule switched off – the highest-scoring of all: +48.9 points/game
  * (95 % CI +7.9 … +89.9, 198 : 150 on the decks that differed), 11 instead of 26 games under 6,000, at the price of
@@ -322,7 +325,12 @@ export const OPEN_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
   tieEpsilon: 25,
 };
 
-export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...OPEN_STREAK, endgame: undefined };
+/**
+ * PRODUCTION SINCE 2026-09-27 (optimal-6 again): the no-avoidable-bust rule at every ply (SAFE_STREAK). optimal-7 ran
+ * for one evening; the user chose the rule back – the measured price is ≈ 37–49 points/game for 3 pp more Perfect
+ * decks and no deliberate busts (sim-results/tournament/REPORT.md, sim-results/streak-phase8/REPORT.md).
+ */
+export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...SAFE_STREAK, endgame: undefined };
 
 /** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
 /**
@@ -344,7 +352,7 @@ export const OPTIMAL_PONDER_UNTIL_CARDS = 10;
 
 export const OPTIMAL_LIVE_SEARCH: SearchConfig = {
   ...DEFAULT_LIVE_SEARCH,
-  ...OPEN_STREAK,
+  ...SAFE_STREAK,
   endgame: { ...DEFAULT_LIVE_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS },
 };
 

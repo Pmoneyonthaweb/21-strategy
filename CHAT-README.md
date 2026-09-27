@@ -525,6 +525,21 @@ the engine line on the same deck, the exact perfect-foresight ceiling, the price
 loss; aggregates; challenger engines practising on fresh decks paired against production and replaying your decks,
 with a ledger that says when a lead is decisive. Checked in Chromium end to end (502 tests, build clean).
 
+## Turn 25 — "back track, update the engine to the previous one" · "git pull and update" (2026-09-27)
+
+Production is **optimal-6 again**: the no-avoidable-bust rule back on at every ply, 12-card exact endgame
+unchanged. Nothing new had reached `main`; the new work (Coach, win/loss record, results import, phase-12
+research) was on the other session's branch together with the optimal-7 switch, so `main` was fast-forwarded
+onto that branch and the engine flipped back surgically:
+
+- `OPTIMAL_LIVE_SEARCH` / `OPTIMAL_PONDER_SEARCH` spread SAFE_STREAK again; `OPEN_STREAK` stays as the research
+  configuration; id `optimal-6`, description and simulated distribution restored; games recorded as `optimal-7`
+  show as "Legacy · Optimal (tournament build, deliberate busts)".
+- The Coach's first challenger was "the previous engine (no-bust)" — meaningless once that IS production — so it is
+  now **"Allow deliberate busts"** (= `p4open`, the tournament build). Practice results saved under the old
+  challenger id are dropped by the ledger's normaliser; none existed on this machine.
+- Tests that pinned optimal-7 (safetyFirst, ponder identity, coach engine reproduction) pin optimal-6 again.
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model

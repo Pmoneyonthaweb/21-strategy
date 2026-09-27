@@ -75,7 +75,14 @@ export interface OptimalEngine {
  * The price of dropping the no-bust rule: 0.39 instead of 0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
  */
 /*
- * SINCE 2026-09-26, evening (id optimal-7): the "never bust when a safe move exists" rule of optimal-5/6 is switched OFF
+ * SINCE 2026-09-27 (id optimal-6 AGAIN): the user set the engine back to the "never bust when a safe move exists" rule
+ * after one evening of optimal-7. Same value model, same search, same 12-card exact endgame; the rule is on at every
+ * ply (SAFE_STREAK). What it costs, from the two independent measurements: ≈ 25 points/game (phase 8, 1,000 decks,
+ * CI −68 … +18) and ≈ 49 points/game (tournament final, 1,000 decks, CI +8 … +90) – for 78 % instead of 75 % Perfect
+ * decks and 0.29 instead of 0.40 busts per game, none of them deliberate. optimal-7 stays available as benchmark engine
+ * `p4open` and as the Coach's "Allow deliberate busts" challenger.
+ *
+ * FROM THE EVENING OF 2026-09-26 TO 2026-09-27 (id optimal-7): the "never bust when a safe move exists" rule of optimal-5/6 was switched OFF
  * again – the engine tournament (26 engines on 300 decks, then the top 3 on 1,000 fresh decks, VALIDATION
  * 470,000–470,999) found that configuration (benchmark `p4open`) the highest-scoring of all: 8,814 vs 8,765, paired
  * +48.9 (95 % CI +7.9 … +89.9), 198 : 150 on the decks that differed, 11 instead of 26 games under 6,000. The price:
@@ -84,27 +91,27 @@ export interface OptimalEngine {
  * the pre-declared tournament rule alone would have kept optimal-6, because it required no avoidable busts.
  */
 export const OPTIMAL_ENGINE: OptimalEngine = {
-  id: 'optimal-7',
+  id: 'optimal-6',
   label: 'Optimal',
   modelName: 'streak-full-v2',
   timeBudgetMs: 28,
   description:
-    'The highest ESTIMATED expected final score – a learned value estimate + look-ahead search, an exact solver for the last 12 cards, and the next decision pre-searched in the background. It may bust on purpose (about one game in five, usually late with both Holds spent) when emptying a lane is worth more than any safe placement. "Optimal" is a product name, not a claim that the game is solved',
-  /** This policy on the tournament final (sim-results/tournament/final-1000.json, engine p4open). */
+    'The highest ESTIMATED expected final score that never busts when a safe move exists – a learned value estimate + look-ahead search, an exact solver for the last 12 cards, and the next decision pre-searched in the background. Busts still happen when every legal move busts. "Optimal" is a product name, not a claim that the game is solved',
+  /** This policy on its predeclared 1,000-deck final (sim-results/cardflow-phase9/final-1000.json, engine optimal@eg=12). */
   sim: {
-    set: 'VALIDATION 470,000–470,999 (1,000 fresh decks)',
+    set: 'VALIDATION 450,000–450,999 (1,000 fresh decks)',
     games: 1_000,
-    mean: 8814,
-    sd: 1241.9,
+    mean: 8737,
+    sd: 1362.7,
     median: 8900,
-    p10: 7250,
-    p25: 8100,
-    p75: 9650,
+    p10: 7000,
+    p25: 7950,
+    p75: 9550,
     p90: 10300,
-    atLeast8k: 0.777,
-    atLeast9k: 0.496,
-    atLeast10k: 0.159,
-    perfectRate: 0.75,
+    atLeast8k: 0.75,
+    atLeast9k: 0.475,
+    atLeast10k: 0.161,
+    perfectRate: 0.756,
   },
 };
 

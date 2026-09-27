@@ -238,7 +238,24 @@ to its practical limit; the points are in how cards are grouped into consecutive
   pre-declared bar (safety limits, Bonferroni by a hair), so it was put to the user as a score-vs-no-bust choice.
   `sim-results/tournament/REPORT.md`
 
-### What the engine does now (optimal-7, 2026-09-26 evening)
+### What the engine does now (optimal-6, restored 2026-09-27)
+
+Production is **optimal-6** again: the 12-card exact endgame with the "never bust when a safe move exists"
+rule on at every ply. optimal-7 (the tournament winner, below) ran for one evening; the user chose safety back.
+The trade, from the two independent 1,000-deck measurements:
+
+| | **optimal-6 (now)** | optimal-7 (one evening) |
+|---|---:|---:|
+| Average score | 8,737 – 8,765 | 8,814 (+25 to +49 per game, depending on the deck set) |
+| Perfect (no-bust) decks | **78 %** | 75 % |
+| Busts / game, of which deliberate | **0.29, none** | 0.40, 0.19 |
+| Games ≥ 9,000 | 46–50 % | 50 % |
+
+Nothing else changed: the Coach, the win/loss record and the results import from the same branch are in. The
+tournament build stays available as benchmark engine `p4open` and as the Coach's "Allow deliberate busts"
+challenger, so the comparison can go on in practice games.
+
+### What the engine did for one evening (optimal-7, 2026-09-26 – set back the next morning)
 
 The user chose the higher average: production is the tournament winner. It is optimal-6 with the "never bust
 when a safe move exists" rule switched **off** – same value model, same search, same 12-card exact endgame,

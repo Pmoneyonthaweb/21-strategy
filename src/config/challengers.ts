@@ -5,17 +5,16 @@
  * search (OPTIMAL_SIM_SEARCH, deterministic node budgets) with ONE documented change – the test suite checks that the
  * configurations differ from production in the intended fields only.
  *
- *  optimal6      the engine shipped 2026-09-25/26 (optimal-6): production's search WITH the no-avoidable-bust rule at
- *                every ply – exactly benchmark engine `optimal6` of scripts/engines.ts (OPTIMAL_SIM_SEARCH without the
- *                explicit `safetyTieBreak: false` of OPEN_STREAK – optimal-6 left it unset, so it follows
- *                safetyFilter – plus SAFE_STREAK);
+ *  p4open        the tournament winner (production for one evening as optimal-7): production's search WITHOUT the
+ *                no-avoidable-bust rule – exactly benchmark engine `p4open` of scripts/engines.ts (OPTIMAL_SIM_SEARCH
+ *                plus OPEN_STREAK). It may bust on purpose, about one game in five, late, with both Holds spent;
  *  search2x      twice the search nodes per decision (16,000 instead of 8,000);
  *  endgame13     the exact endgame solver takes over with 13 cards left instead of 12;
  *  perfectGuard  the same search, but the POLICY believes the Perfect bonus pays 2,000 instead of 1,000 (it guards
  *                the no-bust run harder). Games are always SCORED with the real rules.
  */
 import type { ChallengerId, ChallengerInfo } from '../coach/types';
-import { OPTIMAL_SIM_SEARCH, SAFE_STREAK, type SearchConfig } from '../engine/strategyEngineV2';
+import { OPEN_STREAK, OPTIMAL_SIM_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
 import { withRules, type GameRules } from './gameRules';
 
 export interface ChallengerConfig {
@@ -26,9 +25,9 @@ export interface ChallengerConfig {
 
 export const CHALLENGERS: readonly ChallengerInfo[] = [
   {
-    id: 'optimal6',
-    label: 'Never bust on purpose',
-    description: 'The engine that shipped before the current one: it never takes a bust while a safe lane or a STAY exists.',
+    id: 'p4open',
+    label: 'Allow deliberate busts',
+    description: 'The tournament winner: identical, except that it may take a bust on purpose (about one game in five, late, with both Holds spent) when emptying a lane is worth more than any safe placement.',
     costFactor: 1,
   },
   {
@@ -56,10 +55,8 @@ const PERFECT_GUARD_RULES = withRules({ perfectDeckBonus: 2000 });
 /** Search configuration (and, for a belief challenger, the policy's rules) of a challenger. Throws on an unknown id. */
 export function challengerConfig(id: ChallengerId): ChallengerConfig {
   switch (id) {
-    case 'optimal6': {
-      const { safetyTieBreak: _open, ...open } = OPTIMAL_SIM_SEARCH;
-      return { search: { ...open, ...SAFE_STREAK } };
-    }
+    case 'p4open':
+      return { search: { ...OPTIMAL_SIM_SEARCH, ...OPEN_STREAK } };
     case 'search2x':
       return { search: { ...OPTIMAL_SIM_SEARCH, nodeBudget: OPTIMAL_SIM_SEARCH.nodeBudget * 2 } };
     case 'endgame13':

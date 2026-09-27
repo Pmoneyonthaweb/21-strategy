@@ -4,7 +4,7 @@
  *      with an exhaustive brute force on short random sequences (STAYs included), stops on its budget with a lower
  *      bound and never pays the Perfect bonus for a prefix of the deck;
  *  (b) playDeck reproduces the per-deck scores saved by the engine tournament for the production engine (`p4open`)
- *      and for the `optimal6` challenger (the file's `optimal`, which was optimal-6 at the time);
+ *      and for the `p4open` challenger (the tournament build; the file's `optimal` is optimal-6, which is production again);
  *  (c) paired practice is deterministic and its production scores are playDeck's;
  *  (d) every challenger resolves and differs from production only in its intended fields.
  */
@@ -18,7 +18,7 @@ import { solveForesight, unpackForesight } from '../engine/clairvoyant';
 import { F_BUST, NUM_RANKS } from '../engine/columnTable';
 import { compactApply, createCompactState, getCompactRules, type CompactState } from '../engine/compactGame';
 import { coachEngine, playDeck, playDeckWith, practiceDeck, runPracticeJob } from '../engine/engineLine';
-import { OPTIMAL_SIM_SEARCH, SAFE_STREAK } from '../engine/strategyEngineV2';
+import { OPTIMAL_SIM_SEARCH, OPEN_STREAK } from '../engine/strategyEngineV2';
 
 const VALIDATION_SEED = 2_000_001;
 const deckOf = (index: number) => shuffledDeckIndices(createRng(deriveSeed(VALIDATION_SEED, index)), GAME_RULES);
@@ -195,13 +195,14 @@ describe('coach · (a) solveForesight', () => {
 });
 
 describe('coach · (b) playDeck', () => {
-  it('production (`optimal`) reproduces the saved p4open scores of the tournament on decks 470000–470002', { timeout: 300_000 }, () => {
+  it('production (`optimal`, = optimal-6 again) reproduces the saved `optimal` (optimal-6) scores of the tournament on decks 470000–470002', { timeout: 300_000 }, () => {
     const t = tournament();
     expect(t.seed).toBe(VALIDATION_SEED);
-    const p4open = t.engines.find((e) => e.name === 'p4open')!;
+    const opt6 = t.engines.find((e) => e.name === 'optimal')!;
+    expect(opt6.label).toMatch(/optimal-6/);
     for (let g = 0; g < 3; g++) {
       const l = line('optimal', 470_000 + g);
-      expect(l.score, `deck ${470_000 + g}`).toBe(p4open.scores[g]);
+      expect(l.score, `deck ${470_000 + g}`).toBe(opt6.scores[g]);
       expect(l.engine).toBe('optimal');
       expect(l.cardsDealt).toBe(52);
       expect(l.moves).toHaveLength(l.cardsPlayed);
@@ -212,13 +213,13 @@ describe('coach · (b) playDeck', () => {
     }
   });
 
-  it('the `optimal6` challenger reproduces the saved `optimal` (optimal-6) scores of the same file', { timeout: 300_000 }, () => {
+  it('the `p4open` challenger (the tournament build) reproduces the saved p4open scores of the same file', { timeout: 300_000 }, () => {
     const t = tournament();
-    const opt6 = t.engines.find((e) => e.name === 'optimal')!;
-    expect(opt6.label).toMatch(/optimal-6/);
-    for (let g = 0; g < 3; g++) expect(line('optimal6', 470_000 + g).score, `deck ${470_000 + g}`).toBe(opt6.scores[g]);
+    const p4open = t.engines.find((e) => e.name === 'p4open')!;
+    for (let g = 0; g < 3; g++) expect(line('p4open', 470_000 + g).score, `deck ${470_000 + g}`).toBe(p4open.scores[g]);
     // the two engines differ on deck 470002 in the saved file, and playDeck sees the same difference
-    expect(line('optimal6', 470_002).score - line('optimal', 470_002).score).toBe(opt6.scores[2]! - t.engines.find((e) => e.name === 'p4open')!.scores[2]!);
+    const opt6 = t.engines.find((e) => e.name === 'optimal')!;
+    expect(line('p4open', 470_002).score - line('optimal', 470_002).score).toBe(p4open.scores[2]! - opt6.scores[2]!);
   });
 
   it('plays a prefix of the deck (a game that ended early) and never calls it Perfect', { timeout: 120_000 }, () => {
@@ -268,7 +269,7 @@ describe('coach · (c) paired practice', () => {
 });
 
 describe('coach · (d) challengers', () => {
-  const ids: ChallengerId[] = ['optimal6', 'search2x', 'endgame13', 'perfectGuard'];
+  const ids: ChallengerId[] = ['p4open', 'search2x', 'endgame13', 'perfectGuard'];
   const norm = (x: object) => JSON.stringify(Object.fromEntries(Object.entries(x).sort()));
 
   it('every id resolves, is listed once with a label, a description and a cost factor', () => {
@@ -295,16 +296,16 @@ describe('coach · (d) challengers', () => {
   };
 
   it('each search differs from production only in the intended fields', async () => {
-    const o6 = challengerConfig('optimal6');
-    expect(differing(o6.search)).toEqual(['innerSafeMoves', 'safetyFilter', 'safetyTieBreak']);
-    expect(o6.search.safetyFilter).toBe(true);
-    expect(o6.search.innerSafeMoves).toBe(true);
-    expect('safetyTieBreak' in o6.search).toBe(false); // optimal-6 left it unset: it follows safetyFilter
-    expect(o6.search.tieEpsilon).toBe(SAFE_STREAK.tieEpsilon);
-    expect(o6.policyRules).toBeUndefined();
-    // exactly benchmark engine `optimal6`
+    const open = challengerConfig('p4open');
+    expect(differing(open.search)).toEqual(['innerSafeMoves', 'safetyFilter', 'safetyTieBreak']);
+    expect(open.search.safetyFilter).toBe(false);
+    expect(open.search.innerSafeMoves).toBe(false);
+    expect(open.search.safetyTieBreak).toBe(false);
+    expect(open.search.tieEpsilon).toBe(OPEN_STREAK.tieEpsilon); // inert while the tie-break is off; kept so it equals the benchmarked p4open
+    expect(open.policyRules).toBeUndefined();
+    // exactly benchmark engine `p4open`; production is exactly benchmark engine `optimal`
     const { engineSpec } = await import('../../scripts/engines');
-    expect(norm(o6.search)).toBe(norm(engineSpec('optimal6').search!));
+    expect(norm(open.search)).toBe(norm(engineSpec('p4open').search!));
     expect(norm(OPTIMAL_SIM_SEARCH)).toBe(norm(engineSpec('optimal').search!));
 
     const s2 = challengerConfig('search2x');
