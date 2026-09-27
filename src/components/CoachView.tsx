@@ -722,7 +722,9 @@ export function CoachView({ onBack }: { onBack: () => void }) {
         </ul>
         <p className="lab__hint">
           {practiceLeader
-            ? `Leader on fresh decks: ${CHALLENGERS.find((c) => c.id === practiceLeader.id)?.label ?? practiceLeader.id} at ${signed(practiceLeader.verdict.meanDiff ?? 0)} per deck vs ${OPTIMAL_ENGINE.label}${practiceLeader.verdict.decisive ? ' (decisive)' : ' (not yet decisive – a lead inside its interval is noise until the interval shrinks)'}.`
+            ? (practiceLeader.verdict.meanDiff ?? 0) > 0
+              ? `Best challenger on fresh decks: ${CHALLENGERS.find((c) => c.id === practiceLeader.id)?.label ?? practiceLeader.id} at ${signed(practiceLeader.verdict.meanDiff ?? 0)} per deck vs ${OPTIMAL_ENGINE.label}${practiceLeader.verdict.decisive ? ' (decisive – it is provably ahead)' : ' (not yet decisive – a lead inside its interval is noise until the interval shrinks)'}.`
+              : `No challenger is ahead of ${OPTIMAL_ENGINE.label} yet; the closest is ${CHALLENGERS.find((c) => c.id === practiceLeader.id)?.label ?? practiceLeader.id} at ${signed(practiceLeader.verdict.meanDiff ?? 0)} per deck${practiceLeader.verdict.decisive ? ' (decisive – it is provably behind)' : ' (not yet decisive)'}.`
             : 'No practice decks yet – no leader.'}
         </p>
       </section>

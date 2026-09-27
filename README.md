@@ -257,6 +257,22 @@ Its deliberate busts come late (median card 42), almost always with both Holds s
 that empties a clogged lane; the app now says so ("Bust C3 on purpose") instead of claiming there was no safe
 column. The rule-on build stays available as benchmark engine `optimal6`.
 
+### Coach – the side engine (2026-09-27)
+
+Menu → **Coach** (and the COACH button on the game-over screen). It never touches the live input path; it works
+on recorded games and on practice decks in Web Workers, only when a button is pressed:
+
+- **Record** – W–L–T, win rate, your average vs the opponents' (from the results you enter after each game; the
+  Results view can also import a pasted list, one "me - opponent" per line).
+- **My games, analysed** – for every recorded game: what the engine scores on the very same deck ("engine line"),
+  the **perfect-foresight ceiling** for that deck (exact DP, `src/engine/clairvoyant.ts`; a lower bound with
+  "Search deeper" when the state budget runs out), the cards where you did not play the recommendation with the
+  engine's own estimate of the cost, and the exact loss over the last 10 cards. Aggregates: points left on the
+  table vs foresight, cost of deviating, the engine's own gap.
+- **Practice on the side** – a challenger engine (the old never-bust rule, twice the search, a 13-card endgame, a
+  Perfect-run guard; `src/config/challengers.ts`) plays fresh decks paired against the production engine, and can
+  replay your recorded decks; a ledger accumulates across sessions and says when a lead is decisive (95 % CI).
+
 ### The dream game, the foresight ceiling, and great setups (phase 12, 2026-09-26)
 
 - **The highest score the rules allow, choosing the order of all 52 cards and every placement, is 15,650**: 18 clears

@@ -511,6 +511,20 @@ of a real deck's order: 13,148 average, 4,358 above the engine, 87 % of it chain
 (ten-lanes 32 %, short lanes 8 %, finishers 100 %; chain-of-four odds per board; keep the sure lane for last) and the
 engine's measured behaviour on 215 decks. `sim-results/dream/REPORT.md`.
 
+*You:* **"Knowing this, do you think we can make an engine better"** → only the value model has real upside (retrain
+on foresight labels, exact chain-odds features); +50–150 plausible, a step change is not. **"Is it even possible to
+… get a high score no matter the deck"** → no: the deck caps every game (foresight itself ranges 11,900–14,050);
+organisation buys the floor (99 % above 5,000), not the ceiling. **"what is our win rate"** → the opponent-ladder
+table. **"add this to the app … track our win and loss rate"** → opponent score on the game-over screen, W–L–T
+record in Results. **43 real games from your Notes** → 19–22–2 (44 %), your average 8,547 vs opponents 8,559 —
+strong opponents; six games under 7,000 are the whole gap. Results can now import a pasted list.
+
+*You:* **"build another engine on the side that tracks our game, wins, … what we could've made with better
+decisions … runs practice games on the side"** → the **Coach** view (two builders in parallel): per recorded game
+the engine line on the same deck, the exact perfect-foresight ceiling, the priced deviations and the exact last-10
+loss; aggregates; challenger engines practising on fresh decks paired against production and replaying your decks,
+with a ledger that says when a lead is decisive. Checked in Chromium end to end (502 tests, build clean).
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model
