@@ -322,8 +322,8 @@ below is measured (`sim-results/opponent/REPORT.md`; scripts `opponentReplay.ts`
   Eleven of his moves are clearly better, six clearly worse. His edge is one idea: a low four-card lane (a 12 or an 18 of
   four cards) is an asset that scores with most of the deck and can become a five-card 21 – he builds and keeps them where
   our value model prefers a T-catcher or cashes early – and he takes a 21 when it is there.
-- **No setting of the current model copies him.** Deeper search (32,000 nodes, 20× evaluation, late boost) plays OUR move at
-  every one of those positions; belief tilts (weaker streak table, dearer 21s and five-card hands) gain at most four
+- **No setting of the current model copies him.** Deeper search (32,000 nodes, late boost) plays OUR move at every one of
+  those positions, and the 20× evaluation sides with him at only four of the eleven; belief tilts (weaker streak table, dearer 21s and five-card hands) gain at most four
   agreements out of 260. Copying his lane valuation needs a different value function, and the 36 rollout positions are the
   labelled cases to train and test it on.
 - **The predeclared 400-deck paired run (fresh VALIDATION decks 480,000–480,399):** `nodes=32000` +73.8 (SE 43, 95 % CI −11 …

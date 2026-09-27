@@ -106,8 +106,10 @@ a chain. The model's chain expectation is higher than what the rollouts deliver.
 v5 #10, v4 #40, v5 #40) the positions are near the exact window, where the deeper calculation wins.
 
 **Deeper search does not copy him.** At every one of his clearly-better positions the 32,000-node and the late-boosted
-engines still play our move. The 160,000-node evaluation (20× production) rates his moves lower than ours there as well.
-The difference is the EVALUATION, not the depth.
+engines still play our move. The 160,000-node evaluation (20× production) agrees with HIM at four of the eleven (v3 #21,
+v5 #11, v5 #29, v3 #36 – regret 0) and still prefers our move at the other seven (v5 #12, v1 #13, v5 #21, v2 #9, v2 #8,
+v1 #39, v1 #40). So part of the gap is depth the live budget cannot afford, and the larger part is the EVALUATION.
+(Correction of 2026-09-27 evening: the first version of this paragraph said the deep evaluation rejected all eleven.)
 
 ## 4. Likeness: which configuration plays most like him
 

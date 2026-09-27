@@ -556,7 +556,7 @@ before the 400-deck run).
 - **Middle game:** paired causal rollouts (`scripts/opponentRollout.ts`, 1,000 per divergence, same continuations for
   both boards) – his 36 divergent moves are worth +1,033 ± 200 over five games in expectation (+2,400 on the real orders).
   Pattern: he values low four-card lanes (12 / 18 of four cards) as assets and takes 21s when offered; our value model
-  prefers T-catchers and chain set-ups there. Deeper search does not reproduce his moves (evaluation, not depth).
+  prefers T-catchers and chain set-ups there. Deeper search does not reproduce his moves; the 160k-node evaluation sides with him at 4 of the 11 (partly depth, mostly evaluation).
 - **Likeness:** production agrees with him on 222/260 decisions (95/110 in the middle game); the best variant (weaker
   streak belief) 226/260. Nothing copies him – a mimic needs a different value function.
 - **400 decks, predeclared:** `nodes=32000` +73.8 (SE 43.4, CI −11 … +159), `late=24x8` +11.5 (SE 26.4) vs production
