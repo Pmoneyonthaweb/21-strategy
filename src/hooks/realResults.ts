@@ -95,6 +95,33 @@ export function newOptimalGame(score: number, opponent: number | null, notes: st
   return { id: now.getTime(), at: now.toISOString(), score, opponent, engine: OPTIMAL_ENGINE.id, notes };
 }
 
+/**
+ * PURE: pasted text → games, one per line, "me - opponent" (also "me vs opponent", "me, opponent", "me opponent",
+ * or just "me"). Thousands separators and stray spaces are tolerated; lines without a leading number are skipped.
+ * Returns the parsed games (my score first) and the lines it could not read, so the view can show them.
+ */
+export function parseScoreLines(text: string): { games: { score: number; opponent: number | null }[]; skipped: string[] } {
+  const games: { score: number; opponent: number | null }[] = [];
+  const skipped: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const m = /^(\d[\d,]*)(?:\s*(?:-|–|—|vs\.?|v|,|:|\/|\s)\s*(\d[\d,]*))?\s*$/i.exec(line.replace(/\s+/g, ' '));
+    if (!m) {
+      skipped.push(line);
+      continue;
+    }
+    const score = Number(m[1]!.replace(/,/g, ''));
+    const opponent = m[2] ? Number(m[2].replace(/,/g, '')) : null;
+    if (!Number.isFinite(score) || (opponent !== null && !Number.isFinite(opponent))) {
+      skipped.push(line);
+      continue;
+    }
+    games.push({ score, opponent });
+  }
+  return { games, skipped };
+}
+
 /** Display names of the modes earlier builds stored. A Map: an arbitrary stored string can never reach a prototype key. */
 const LEGACY_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['CLASSIC', 'Classic'],

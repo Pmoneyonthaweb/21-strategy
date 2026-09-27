@@ -16,6 +16,7 @@ import {
   normaliseResults,
   saveResults,
   outcomeOf,
+  parseScoreLines,
   summariseResults,
   zTest,
   type RealGame,
@@ -207,5 +208,29 @@ describe('win / loss record (outcomeOf, summariseResults)', () => {
     expect(s.winRate).toBe(0.5);
     expect(s.roll10WinRate).toBe(1);
     expect(summariseResults([g(7000, null)]).roll10WinRate).toBeNull();
+  });
+});
+
+describe('parseScoreLines (pasted lists)', () => {
+  it('reads "me - opponent" lines in the common spellings, skips what it cannot read', () => {
+    const { games, skipped } = parseScoreLines('6050 - 8950\n9,650 vs 9750\n8200-7850\n 7050 , 7050\n10000 7150\n8600\nMe vs opponent\n\nabc - 5');
+    expect(games).toEqual([
+      { score: 6050, opponent: 8950 },
+      { score: 9650, opponent: 9750 },
+      { score: 8200, opponent: 7850 },
+      { score: 7050, opponent: 7050 },
+      { score: 10000, opponent: 7150 },
+      { score: 8600, opponent: null },
+    ]);
+    expect(skipped).toEqual(['Me vs opponent', 'abc - 5']);
+  });
+  it('the 43 real games: 19 wins, 22 losses, 2 ties', () => {
+    const text = `6050 - 8950\n9650 - 9750\n8200 - 7850\n9300 - 7550\n9450 - 9500\n7200 - 8400\n12050 - 9250\n6900 - 6850\n10900 - 7750\n7750 - 8100\n7050 - 7050\n9250 - 7200\n9900 - 6600\n9900 - 9200\n9350 - 6800\n8800 - 7750\n8500 - 8600\n7750 - 10050\n11500 - 10550\n5050 - 9500\n7750 - 7550\n8450 - 9350\n8150 - 8650\n4800 - 8850\n5700 - 7650\n10000 - 7150\n10500 - 8400\n9550 - 9550\n8000 - 8950\n8250 - 10600\n9500 - 9800\n8450 - 10350\n8100 - 7550\n8450 - 9850\n9000 - 9750\n4950 - 8350\n9750 - 10050\n8400 - 8900\n8650 - 7050\n9650 - 9050\n8650 - 9750\n9700 - 5350\n8600 - 8300`;
+    const { games } = parseScoreLines(text);
+    expect(games).toHaveLength(43);
+    const s = summariseResults(games.map((g, i) => newOptimalGame(g.score, g.opponent, '', new Date(2026, 8, 27, 8, 0, i))));
+    expect([s.wins, s.losses, s.ties]).toEqual([19, 22, 2]);
+    expect(Math.round(s.mean)).toBe(8547);
+    expect(Math.round(s.oppMean!)).toBe(8559);
   });
 });

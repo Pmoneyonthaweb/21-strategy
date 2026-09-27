@@ -13,6 +13,7 @@ import {
   isOptimalGame,
   loadResults,
   newOptimalGame,
+  parseScoreLines,
   saveResults,
   summariseResults,
   zTest,
@@ -46,6 +47,8 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
   const [opponent, setOpponent] = useState('');
   const [notes, setNotes] = useState('');
   const [filter, setFilter] = useState<ResultsFilter>('ALL');
+  const [pasted, setPasted] = useState('');
+  const [pasteNote, setPasteNote] = useState<string | null>(null);
 
   const commit = (next: RealGame[]) => {
     setGames(next);
@@ -62,6 +65,17 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
     setNotes('');
   };
   const remove = (id: number) => commit(games.filter((g) => g.id !== id));
+  const parsedPaste = useMemo(() => parseScoreLines(pasted), [pasted]);
+  const importPasted = () => {
+    if (parsedPaste.games.length === 0) return;
+    // one id per game: ids key the list, so they must differ even when many games are added in the same millisecond
+    const base = Date.now();
+    const added = parsedPaste.games.map((g, i) => newOptimalGame(g.score, g.opponent, 'pasted', new Date(base + i)));
+    commit([...games, ...added]);
+    const s = summariseResults(added);
+    setPasteNote(`Added ${added.length} game${added.length === 1 ? '' : 's'}: ${s.wins}–${s.losses}${s.ties ? `–${s.ties}` : ''}${parsedPaste.skipped.length ? ` · ${parsedPaste.skipped.length} line${parsedPaste.skipped.length === 1 ? '' : 's'} skipped` : ''}.`);
+    setPasted('');
+  };
 
   const stats = useMemo(() => summariseResults(filterResults(games, filter)), [games, filter]);
   // Simulation vs reality: ONLY games played with the current production engine, whatever the filter shows.
@@ -104,6 +118,29 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
           <button type="button" className="btn btn--primary" disabled={score.trim() === ''} onClick={add}>
             Save game
           </button>
+        </div>
+      </section>
+
+      <section className="lab__card">
+        <h3>Paste a list of games</h3>
+        <p className="lab__hint">One game per line, my score first: "6050 - 8950" (or "6050 vs 8950", or just "6050"). Oldest at the top.</p>
+        <textarea
+          className="lab__paste"
+          rows={5}
+          value={pasted}
+          onChange={(e) => {
+            setPasted(e.target.value);
+            setPasteNote(null);
+          }}
+          placeholder={'6050 - 8950\n9650 - 9750\n8200 - 7850'}
+          aria-label="Pasted scores"
+        />
+        <div className="lab__actions">
+          <button type="button" className="btn btn--primary" disabled={parsedPaste.games.length === 0} onClick={importPasted}>
+            {parsedPaste.games.length === 0 ? 'Add games' : `Add ${parsedPaste.games.length} game${parsedPaste.games.length === 1 ? '' : 's'}`}
+          </button>
+          {parsedPaste.skipped.length > 0 && <span className="lab__hint">{parsedPaste.skipped.length} line{parsedPaste.skipped.length === 1 ? '' : 's'} not understood: {parsedPaste.skipped.slice(0, 3).join(' · ')}</span>}
+          {pasteNote && <span className="lab__hint">{pasteNote}</span>}
         </div>
       </section>
 
