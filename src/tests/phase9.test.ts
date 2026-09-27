@@ -59,6 +59,9 @@ describe('choice-aware chain readiness', () => {
       expect(cfg.leafFutureScale ?? 1).toBe(1);
       expect('fourLowBonus' in cfg || 'fourMidBonus' in cfg || 'leafFutureScale' in cfg).toBe(false);
     }
+    // phase 14 research: the deterministic root rules are off in production (the key is absent, not merely empty)
+    expect('laneRules' in OPTIMAL_LIVE_SEARCH).toBe(false);
+    expect('laneRules' in OPTIMAL_PONDER_SEARCH).toBe(false);
   });
 
   it('sees the flexible-finisher line on the research brief board: C1 = 5,6 (needs a ten) and C2 = 2,2,3,4 (scores on anything)', () => {
