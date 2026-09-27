@@ -102,6 +102,26 @@ export interface SearchConfig {
    */
   readonly sinkBonus?: number;
   /**
+   * PHASE 14 RESEARCH – LEAF-VALUE KNOBS (opponent study, decision classes A and B). All three shape the value of a
+   * search LEAF only – they never enter the tree rewards, the root's banked score or the exact endgame solver, whose
+   * values stay exact; like `sinkBonus` they are cached in the transposition table with the leaf and are constant for
+   * the searcher's lifetime, so they need no key bit. Unset / 0 / 1 = production bit for bit.
+   *  - `fourLowBonus`: +X points per lane holding exactly 4 cards with a HARD total ≤ 12 (Ace counted as 1 – the hard
+   *    total is what the fifth card has to fit under, so it is the exact criterion: such a lane clears on every rank
+   *    with value ≤ 21 − hard, i.e. on all 10 ranks at hard ≤ 11 and on 9 of 10 at hard 12, for 800 or 1,000). A soft
+   *    four-card lane with hard ≤ 11 would already have cleared as a 21 if its soft total were 21, so no lane is
+   *    over-counted. The opponent builds and KEEPS these (v1#13 `272A`, v5#11 `2532`); the model's direct four-card
+   *    weights net negative in phases 3–4.
+   *  - `fourMidBonus`: +Y per lane with exactly 4 cards and a hard total of 13–18 (five-card only with a low card;
+   *    the opponent's v3#21 `4257` = 18, which scores on A/2/3 with the 3 making a five-card 21).
+   *  - `leafFutureScale`: "bird in hand" – the model's FUTURE estimate at the leaf is multiplied by this factor
+   *    (0 < g ≤ 1). Immediate rewards along the tree path keep their full value, so a score banked inside the horizon
+   *    is worth relatively more than the model's chain expectation beyond it.
+   */
+  readonly fourLowBonus?: number;
+  readonly fourMidBonus?: number;
+  readonly leafFutureScale?: number;
+  /**
    * PHASE 9 RESEARCH – choice-aware chain readiness (see chainReadiness.CHAIN_POLICY). The learned model was fitted to
    * the greedy chain statistics, so this changes what its chain features measure without refitting it.
    */
@@ -476,6 +496,24 @@ export class SearchV2 {
     }
     return v;
   }
+  /** Phase-14 leaf-value knobs (SearchConfig.fourLowBonus / fourMidBonus / leafFutureScale); 0 / 0 / 1 = production. */
+  private readonly fourLowBonus: number;
+  private readonly fourMidBonus: number;
+  private readonly leafScale: number;
+  private readonly leafShaping: boolean;
+  /** Four-card lane bonus of a board: `fourLowBonus` per lane with 4 cards and hard total ≤ 12, `fourMidBonus` per lane with 4 cards and hard 13–18. */
+  private fourCardBonus(cols: Int32Array): number {
+    const T = this.cr.table;
+    let v = 0;
+    for (let c = 0; c < cols.length; c++) {
+      const code = cols[c]!;
+      if (code === 0 || T.count[code] !== 4) continue;
+      const hard = T.hard[code]!;
+      if (hard <= 12) v += this.fourLowBonus;
+      else if (hard <= 18) v += this.fourMidBonus;
+    }
+    return v;
+  }
   private readonly safetyLeaf: boolean;
   private lastRootCards = -1;
   private readonly endgameSolver: EndgameSolver | null;
@@ -518,6 +556,12 @@ export class SearchV2 {
     // cached per (model, rules, whole config) – see strategyEngineV2Live.searcherFor).
     this.innerSafe = cfg.innerSafeMoves === true;
     this.sinkBonus = cfg.sinkBonus ?? 0;
+    // phase-14 leaf knobs: future-only terms, so they exist only with relative (future-point) values
+    this.fourLowBonus = this.relative ? (cfg.fourLowBonus ?? 0) : 0;
+    this.fourMidBonus = this.relative ? (cfg.fourMidBonus ?? 0) : 0;
+    this.leafScale = this.relative ? (cfg.leafFutureScale ?? 1) : 1;
+    if (!(this.leafScale > 0 && this.leafScale <= 1)) throw new Error(`leafFutureScale must be in (0, 1], got ${this.leafScale}`);
+    this.leafShaping = this.fourLowBonus !== 0 || this.fourMidBonus !== 0;
     this.chainChoice = cfg.chainChoice === true;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
@@ -584,9 +628,10 @@ export class SearchV2 {
       let leaf: number;
       if (this.safetyLeaf) {
         modelFutureAndHazard(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
-        leaf = LEAF.value - this.bustPenalty * LEAF.hazard;
-      } else leaf = modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
+        leaf = this.leafScale * LEAF.value - this.bustPenalty * LEAF.hazard;
+      } else leaf = this.leafScale * modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
       if (this.sinkBonus !== 0) leaf += this.sinkBonus * this.sinkScore(s.cols);
+      if (this.leafShaping) leaf += this.fourCardBonus(s.cols);
       this.tt.set(k1, k2, leaf);
       return leaf;
     }
@@ -1032,7 +1077,10 @@ export class SearchV2 {
     const score = s.score;
     compactApply(s, r, hold, target, this.cr);
     let v = stateValue(this.vm, s, this.cr, STEP.gameOver);
+    // phase-14 leaf knobs, mirrored from the search leaf: the future part (stateValue − banked, linear profiles) is scaled
+    if (this.leafScale !== 1 && !STEP.gameOver && s.n > 0) v = s.score + this.leafScale * (v - s.score);
     if (this.sinkBonus !== 0 && !STEP.gameOver) v += this.sinkBonus * this.sinkScore(s.cols);
+    if (this.leafShaping && !STEP.gameOver && s.n > 0) v += this.fourCardBonus(s.cols);
     if (this.bustPenalty > 0) {
       if (STEP.bust) v -= this.bustPenalty;
       if (this.safetyLeaf && !STEP.gameOver && s.n > 0) {

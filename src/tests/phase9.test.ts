@@ -51,6 +51,13 @@ describe('choice-aware chain readiness', () => {
     expect(OPTIMAL_PONDER_SEARCH.chainChoice ?? false).toBe(false);
     expect(OPTIMAL_LIVE_SEARCH.sinkBonus ?? 0).toBe(0);
     expect(OPTIMAL_PONDER_SEARCH.sinkBonus ?? 0).toBe(0);
+    // phase-14 leaf-value knobs: absent from both production configurations (research only)
+    for (const cfg of [OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH]) {
+      expect(cfg.fourLowBonus ?? 0).toBe(0);
+      expect(cfg.fourMidBonus ?? 0).toBe(0);
+      expect(cfg.leafFutureScale ?? 1).toBe(1);
+      expect('fourLowBonus' in cfg || 'fourMidBonus' in cfg || 'leafFutureScale' in cfg).toBe(false);
+    }
   });
 
   it('sees the flexible-finisher line on the research brief board: C1 = 5,6 (needs a ten) and C2 = 2,2,3,4 (scores on anything)', () => {

@@ -105,6 +105,13 @@ const SEARCH_OVERRIDES: Record<string, keyof SearchConfig> = {
   tactical: 'tacticalBudgetFactor',
   keep: 'rootPruneKeep',
   margin: 'rootPruneMargin',
+  // phase-14 leaf-value knobs (search leaf only, never the exact solver – see SearchConfig):
+  //   four=X    +X points per lane with exactly 4 cards and hard total ≤ 12 (clears on ≥ 9 of the 10 ranks)
+  //   four18=Y  +Y points per lane with exactly 4 cards and hard total 13–18 (five-card only with a low card)
+  //   gamma=g   the model's future estimate at the leaf × g (0 < g ≤ 1, "bird in hand"; rewards on the path stay full)
+  four: 'fourLowBonus',
+  four18: 'fourMidBonus',
+  gamma: 'leafFutureScale',
 };
 
 /**
@@ -175,6 +182,8 @@ function applyGapScale(search: Record<string, unknown>, f: number): void {
  * holdsPly = deepest ply at which every STAY is searched, tactical = tactical budget factor).
  * Policy-belief overrides (p21 / p5 / p521 / p777, pcard) change only the rules the POLICY decides with;
  * gapscale scales the root's absolute-point thresholds (a search control for pcard sweeps).
+ * Phase-14 leaf-value knobs (four / four18 / gamma, see SEARCH_OVERRIDES) shape the search leaf only – never the exact
+ * endgame solver – and are the same code path in simulation, worker pre-search and live input (SearchV2.chance).
  */
 export function engineSpec(name: string, modelOverride?: string): EngineSpec {
   // Opponent modelling (Triumph study): "slip25:p4" = engine p4 whose move is replaced by a random plain placement
@@ -413,6 +422,18 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       const { safetyTieBreak: _open, ...open } = OPTIMAL_SIM_SEARCH;
       return { label: 'optimal6 · = production again since 2026-09-27 (never busts when a safe move exists)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...open, ...SAFE_STREAK } };
     }
+    // PHASE 14 – leaf-value knob candidates (opponent study, classes A/B). Equivalent to the @knob forms named in the labels;
+    // measured 2026-09-27 (sim-results/opponent/p14-leaf-*.json): none reached the ACCEPTANCE-2 bar and both screens were ≤ 0.
+    case 'leaf4':
+      // best of the 36-point grid on his five decks: 44,950 · 226/260 · 4 of his 11 clearly-better moves, all 5 clearly-ours kept;
+      // tuning 100 decks +54 (SE 91); SCREEN 200 decks −103.5 (SE 65.7) vs production, perfect −3 pp
+      return { label: 'leaf4 · optimal + four-card leaf bonus 200/100 + leaf future ×0.9 [four=200+four18=100+gamma=0.9]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, fourLowBonus: 200, fourMidBonus: 100, leafFutureScale: 0.9 } };
+    case 'leaf4x':
+      // most of his moves reproduced (5 of 11, incl. v3#21) but 41,000 on his decks; tuning +28 (SE 84); SCREEN −100.3 (SE 70.6), perfect −5 pp
+      return { label: 'leaf4x · optimal + four-card leaf bonus 200/200 + leaf future ×0.95 [four=200+four18=200+gamma=0.95]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, fourLowBonus: 200, fourMidBonus: 200, leafFutureScale: 0.95 } };
+    case 'leaf18':
+      // the clean single knob: 44,500 · 224/260 · 3 of 11, no wrong flip among the 17 catalogue positions; tuning −45.5 (SE 65), not screened
+      return { label: 'leaf18 · optimal + 100 per four-card lane with hard total 13–18 at the leaf [four18=100]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, fourMidBonus: 100 } };
     case 'p4open':
       // the tournament winner: production for one evening (2026-09-26, optimal-7), set back to optimal-6 on 2026-09-27; kept
       // so the saved tournament files keep reading. NOT the engine shipped until 2026-09-25: that was optimal-4 = `p4` (10-card endgame).
