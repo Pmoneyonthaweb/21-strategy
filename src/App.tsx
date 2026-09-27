@@ -17,6 +17,7 @@ import { ReplayView } from './components/ReplayView';
 import { SimulationLab } from './components/SimulationLab';
 import { ResultsTracker } from './components/ResultsTracker';
 import { HistoryView } from './components/HistoryView';
+import { CoachView } from './components/CoachView';
 import { replayDocument, replayFileName } from './replay/exportBundle';
 import { downloadFile } from './lib/download';
 
@@ -104,6 +105,13 @@ export function App() {
       </div>
     );
   }
+  if (view === 'coach') {
+    return (
+      <div className="page">
+        <CoachView onBack={() => setView('play')} />
+      </div>
+    );
+  }
 
   return (
     <div className={`app${settings.debug ? ' has-debug' : ''}${!snap.holdMode && recMove?.type === 'HOLD_AND_PLAY' ? ' is-hold-alert' : ''}`}>
@@ -164,6 +172,7 @@ export function App() {
         <GameOverSheet
           game={game}
           onReplay={() => setView('replay')}
+          onCoach={() => setView('coach')}
           onHide={() => setResultHidden(true)}
           saveStatus={saveStatus}
           onRetrySave={() => gameStore.history.retry()}
