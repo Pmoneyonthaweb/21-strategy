@@ -51,6 +51,9 @@ describe('choice-aware chain readiness', () => {
     expect(OPTIMAL_PONDER_SEARCH.chainChoice ?? false).toBe(false);
     expect(OPTIMAL_LIVE_SEARCH.sinkBonus ?? 0).toBe(0);
     expect(OPTIMAL_PONDER_SEARCH.sinkBonus ?? 0).toBe(0);
+    // phase 14 research: the deterministic root rules are off in production (the key is absent, not merely empty)
+    expect('laneRules' in OPTIMAL_LIVE_SEARCH).toBe(false);
+    expect('laneRules' in OPTIMAL_PONDER_SEARCH).toBe(false);
   });
 
   it('sees the flexible-finisher line on the research brief board: C1 = 5,6 (needs a ten) and C2 = 2,2,3,4 (scores on anything)', () => {

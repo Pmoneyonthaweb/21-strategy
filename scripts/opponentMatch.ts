@@ -19,6 +19,7 @@ import { compactApply, compactFromGame, copyCompact, createCompactState, getComp
 import { applyCard, createInitialState, describeMove } from '../src/engine/gameEngine';
 import { chooserFor, engineSpec } from './engines';
 import { arg } from './simulate';
+import { LANE_RULE_COUNTERS, laneRuleCounterSnapshot } from '../src/engine/laneRules';
 
 type FixtureMove = number | { hold: number; col: number };
 interface Fixture { deck: string; moves: FixtureMove[]; finalScore?: number }
@@ -47,13 +48,14 @@ for (const v of decks) {
   for (const d of (JSON.parse(readFileSync(p, 'utf8')) as RolloutFile).divergences) if (d.meanDiff - 2 * d.se > 0) clearlyBetter.add(`v${d.deck}#${d.card}`);
 }
 
-interface DeckResult { deck: number; his: number; engine: number; agree: number; decisions: number; clearlyBetterReproduced: number; clearlyBetterTotal: number; firstDivergence: string | null; disagreements: string[] }
-const results: Record<string, { decks: DeckResult[]; totalEngine: number; totalHis: number; agree: number; decisions: number; clearlyBetterReproduced: number; clearlyBetterTotal: number }> = {};
+interface DeckResult { deck: number; his: number; engine: number; agree: number; decisions: number; clearlyBetterReproduced: number; clearlyBetterTotal: number; firstDivergence: string | null; disagreements: string[]; ruleFires: string[] }
+const results: Record<string, { decks: DeckResult[]; totalEngine: number; totalHis: number; agree: number; decisions: number; clearlyBetterReproduced: number; clearlyBetterTotal: number; ruleCounters?: Record<string, number> }> = {};
 
 console.log(`${decks.length} opponent games · ${clearlyBetter.size} of his decisions are clearly better than production's under the paired rollouts\n`);
 for (const name of names) {
   const { choose } = chooserFor(engineSpec(name));
   const rows: DeckResult[] = [];
+  const countersBefore = laneRuleCounterSnapshot();
   for (const v of decks) {
     const fx = fixtures.get(v)!;
     const deck = fx.deck.split('') as Rank[];
@@ -76,10 +78,15 @@ for (const name of names) {
     let cbTot = 0;
     let first: string | null = null;
     const dis: string[] = [];
+    const fires: string[] = [];
     for (let i = 0; i < 52 && !state.gameOver; i++) {
       const card = deck[i]!;
       const his = toMove(fx.moves[i]!);
+      // phase 14: which root rule (if any) changed this decision from HIS position (cleared first – a single-move root
+      // never reaches the rules and would otherwise show the previous decision's rule)
+      LANE_RULE_COUNTERS.lastFired = '';
       const mine = decode(choose(compactFromGame(state, card, GAME_RULES), RANKS.indexOf(card)));
+      const fired = LANE_RULE_COUNTERS.lastFired;
       const same = equivalent(state, card, mine, his);
       decisions++;
       const key = `v${v}#${i + 1}`;
@@ -87,16 +94,17 @@ for (const name of names) {
         cbTot++;
         if (same) cbRep++;
       }
+      if (fired) fires.push(`#${i + 1} ${card}: rule ${fired} → engine ${describeMove(mine)} (${same ? 'agrees with him' : `his ${describeMove(his)}`}${clearlyBetter.has(key) ? ', clearly better' : ''})`);
       if (same) agree++;
       else {
-        dis.push(`#${i + 1} ${card}: his ${describeMove(his)} / engine ${describeMove(mine)}${clearlyBetter.has(key) ? ' (clearly better)' : ''}`);
+        dis.push(`#${i + 1} ${card}: his ${describeMove(his)} / engine ${describeMove(mine)}${clearlyBetter.has(key) ? ' (clearly better)' : ''}${fired ? ` [rule ${fired}]` : ''}`);
         if (first === null) first = `card ${i + 1} (${card}): his ${describeMove(his)}, engine ${describeMove(mine)}`;
       }
       const res = applyCard(state, card, his, { recommendedMove: null, reason: 'opponent', decisionTimeMs: null, timestamp: i }, GAME_RULES);
       if (!res.ok) throw new Error(`deck v${v} card ${i + 1}: ${res.error.message}`);
       state = res.state;
     }
-    rows.push({ deck: v, his: fx.finalScore ?? state.currentScore, engine: s.score, agree, decisions, clearlyBetterReproduced: cbRep, clearlyBetterTotal: cbTot, firstDivergence: first, disagreements: dis });
+    rows.push({ deck: v, his: fx.finalScore ?? state.currentScore, engine: s.score, agree, decisions, clearlyBetterReproduced: cbRep, clearlyBetterTotal: cbTot, firstDivergence: first, disagreements: dis, ruleFires: fires });
   }
   const totalEngine = rows.reduce((a, r) => a + r.engine, 0);
   const totalHis = rows.reduce((a, r) => a + r.his, 0);
@@ -104,10 +112,19 @@ for (const name of names) {
   const decisions = rows.reduce((a, r) => a + r.decisions, 0);
   const cbRep = rows.reduce((a, r) => a + r.clearlyBetterReproduced, 0);
   const cbTot = rows.reduce((a, r) => a + r.clearlyBetterTotal, 0);
-  results[name] = { decks: rows, totalEngine, totalHis, agree, decisions, clearlyBetterReproduced: cbRep, clearlyBetterTotal: cbTot };
+  // rule fires over BOTH passes (the engine's own five games and the 260 decisions from his positions)
+  const countersAfter = laneRuleCounterSnapshot();
+  const ruleCounters = Object.fromEntries(Object.keys(countersAfter).map((k) => [k, countersAfter[k]! - (countersBefore[k] ?? 0)]));
+  const anyFire = Object.values(ruleCounters).some((x) => x > 0);
+  results[name] = { decks: rows, totalEngine, totalHis, agree, decisions, clearlyBetterReproduced: cbRep, clearlyBetterTotal: cbTot, ...(anyFire ? { ruleCounters } : {}) };
   console.log(`${name}`);
   console.log(`  deck   his   engine   diff   agrees   his clearly-better moves reproduced   first divergence`);
   for (const r of rows) console.log(`  v${r.deck}   ${String(r.his).padStart(6)}  ${String(r.engine).padStart(6)}  ${String(r.engine - r.his).padStart(6)}   ${String(r.agree).padStart(2)}/${r.decisions}   ${r.clearlyBetterReproduced}/${r.clearlyBetterTotal}                                   ${r.firstDivergence ?? '– (identical game)'}`);
-  console.log(`  ALL   ${String(totalHis).padStart(6)}  ${String(totalEngine).padStart(6)}  ${String(totalEngine - totalHis).padStart(6)}   ${agree}/${decisions}   ${cbRep}/${cbTot}\n`);
+  console.log(`  ALL   ${String(totalHis).padStart(6)}  ${String(totalEngine).padStart(6)}  ${String(totalEngine - totalHis).padStart(6)}   ${agree}/${decisions}   ${cbRep}/${cbTot}`);
+  if (anyFire) {
+    console.log(`  rule fires (own games + his positions): ${Object.entries(ruleCounters).filter(([, x]) => x > 0).map(([k, x]) => `${k} ${x}`).join(' · ')}`);
+    for (const r of rows) for (const f of r.ruleFires) console.log(`    v${r.deck} ${f}`);
+  }
+  console.log('');
 }
 if (out) writeFileSync(out, JSON.stringify(results, null, 1));

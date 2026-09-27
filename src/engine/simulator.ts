@@ -31,6 +31,7 @@ import { chooseMoveFast } from './strategyEngineFast';
 import { chooseMoveExpectimax } from './strategyEngineExpectimax';
 import { chooseMoveValueD1, chooseMoveValueGreedy, loadValueModel, type ValueModelData } from './valueModel';
 import { createSearchV2, DEFAULT_SIM_SEARCH, SEARCH_COUNTERS, type SearchConfig } from './strategyEngineV2';
+import { laneRuleCounterSnapshot } from './laneRules';
 import { applyCard, createInitialState } from './gameEngine';
 import { recommendMove, type RecommendOptions } from './strategyEngine';
 
@@ -565,6 +566,8 @@ export interface SimAccumulator {
   hist: Int32Array;
   /** Optional per-game records (RECORD_SIZE ints per game) for top/bottom-game analysis. */
   records: Int32Array | null;
+  /** Optional per-thread engine counters summed over the run (phase 14: lane-rule fires), merged by addition. */
+  counters?: Record<string, number>;
 }
 
 export function newAccumulator(recordCapacity = 0): SimAccumulator {
@@ -753,6 +756,10 @@ export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumula
     const h = out.hist;
     const ph = p.hist;
     for (let i = 0; i < h.length; i++) h[i]! += ph[i]!;
+    if (p.counters) {
+      out.counters ??= {};
+      for (const [key, v] of Object.entries(p.counters)) out.counters[key] = (out.counters[key] ?? 0) + v;
+    }
   }
   return out;
 }
@@ -959,6 +966,7 @@ export function runSimulation(
   const s = createCompactState(rules.columnCount);
   const acc = newAccumulator(config.keepRecords ? config.games : 0);
   const start = now();
+  const countersBefore = laneRuleCounterSnapshot();
   const deck = new Uint8Array(ctx.cr.deckSize);
   const first = config.startIndex ?? 0;
   for (let g = 0; g < config.games; g++) {
@@ -983,6 +991,10 @@ export function runSimulation(
     }
   }
   acc.elapsedMs = now() - start;
+  // phase 14: lane-rule fires of this run (this thread); attached only when a rule ever fired, so plain runs are unchanged
+  const countersAfter = laneRuleCounterSnapshot();
+  const delta = Object.fromEntries(Object.keys(countersAfter).map((k) => [k, countersAfter[k]! - (countersBefore[k] ?? 0)]));
+  if (Object.values(delta).some((v) => v > 0)) acc.counters = delta;
   return acc;
 }
 

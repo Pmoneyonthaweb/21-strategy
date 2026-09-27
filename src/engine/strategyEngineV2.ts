@@ -24,6 +24,7 @@ import { TranspositionTable } from './transpositionTable';
 import { LEAF, modelFuture, modelFutureAndHazard, stateValue, type ValueModel } from './valueModel';
 import { CHAIN_POLICY, computeChainStats } from './chainReadiness';
 import { endgameSolverFor, type EndgameSolver, type NextCardPlan } from './endgameSolver';
+import { applyLaneRules, parseLaneRules, type LaneRuleSet } from './laneRules';
 
 export type InnerHoldPolicy = 'FORCED_ONLY' | 'ALL';
 
@@ -156,6 +157,20 @@ export interface SearchConfig {
   readonly safetyLeaf?: boolean;
   readonly safetyFilter?: boolean;
   readonly tieEpsilon?: number;
+  /**
+   * PHASE 14 RESEARCH – DETERMINISTIC ROOT RULES from the opponent study's decision catalogue (see laneRules.ts for the
+   * grammar and every predicate): classes a (low four-card lane as an asset: A1 build / A2 keep / A3 seeds), b (cash-first
+   * at streak 0 against a dead or redundant build), c (home of a non-scoring ten), d (the lone Ace), e.g. "abcd", "ab",
+   * "a13b:300" (":<Z>" = only when the rule's move is within Z points of the best root value). A rule only re-ranks the
+   * root moves the search enumerated and valued, never chooses a busting move, and only with ≥ 13 cards still to come –
+   * never inside the 12-card exact window. Applied in pickBest, the one root choke point of the simulation, the pre-search
+   * consumer and the live input path. Undefined / "" = production's decisions, bit for bit.
+   * MEASURED (phase 14, sim-results/opponent/p14-rules-*.json): "abcd" reproduces 10 of the opponent's 11 clearly-better
+   * decisions on his own decks (235/260 agreements, production 0 and 221/260) but loses on 200 fresh paired decks
+   * (VALIDATION 490,000–490,199: abcd −104.5 ± 67, a −65 ± 47, ab:300 −5 ± 41 points/game against production) –
+   * an opt-in research tool, absent from every production configuration.
+   */
+  readonly laneRules?: string;
 }
 
 export interface EndgameConfig {
@@ -461,6 +476,8 @@ export class SearchV2 {
   private readonly innerSafe: boolean;
   private readonly sinkBonus: number;
   private readonly chainChoice: boolean;
+  /** Phase-14 root rules (null = off, the production decision procedure). */
+  readonly laneRules: LaneRuleSet | null;
 
   /** Lanes built as five-card sinks: 4 cards with hard total ≤ 11 count 1, 3 cards with hard total ≤ 8 count ½. */
   private sinkScore(cols: Int32Array): number {
@@ -519,6 +536,7 @@ export class SearchV2 {
     this.innerSafe = cfg.innerSafeMoves === true;
     this.sinkBonus = cfg.sinkBonus ?? 0;
     this.chainChoice = cfg.chainChoice === true;
+    this.laneRules = parseLaneRules(cfg.laneRules);
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
     this.codeIndex = new Int32Array(1024).fill(-1);
@@ -882,9 +900,19 @@ export class SearchV2 {
   /**
    * Index of the best move. Plain argmax (first wins ties) – or, with `safetyFilter`, near-ties within
    * `tieEpsilon` points are broken in favour of keeping the STAY, then of the board after the move on which more of
-   * the remaining cards have a safe landing.
+   * the remaining cards have a safe landing. With `laneRules` (phase 14 research) the deterministic root rules may then
+   * re-rank that choice – this is the one place where they act: every root decision that completed depth ≥ 1 (the
+   * simulation, the pre-search consumer, the live input path) comes through here; only chooseBySearch's depth-0
+   * fallback (a one-ply greedy, never reached with the production budgets) picks elsewhere, as it already did for the
+   * tie-break. Without rules the choice is `pickByValue`, unchanged.
    */
   pickBest(s: CompactState, r: number, moves: ArrayLike<number>, values: ArrayLike<number>): number {
+    const pick = this.pickByValue(s, r, moves, values);
+    return this.laneRules === null ? pick : applyLaneRules(this.laneRules, this.cr, s, r, moves, values, pick);
+  }
+
+  /** The production choice: argmax, then the safety tie-break (no root rules). */
+  private pickByValue(s: CompactState, r: number, moves: ArrayLike<number>, values: ArrayLike<number>): number {
     let best = 0;
     for (let i = 1; i < moves.length; i++) if (values[i]! > values[best]!) best = i;
     if (!(this.cfg.safetyTieBreak ?? this.cfg.safetyFilter)) return best;

@@ -19,6 +19,7 @@ import { REGIMES, type RegimeId } from '../src/engine/dynamicMode';
 import { makeEvalContext, type EvalContext } from '../src/engine/boardEvaluator';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
 import { DEEP_DEPTH_SCHEDULE, LEGACY_SEARCH, OPTIMAL_SIM_SEARCH, PHASE3_LIVE_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, SAFE_STREAK, type SearchConfig } from '../src/engine/strategyEngineV2';
+import { parseLaneRules } from '../src/engine/laneRules';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 
 const NO_STREAK = withRules({ streakFormula: 'NONE' });
@@ -175,6 +176,7 @@ function applyGapScale(search: Record<string, unknown>, f: number): void {
  * holdsPly = deepest ply at which every STAY is searched, tactical = tactical budget factor).
  * Policy-belief overrides (p21 / p5 / p521 / p777, pcard) change only the rules the POLICY decides with;
  * gapscale scales the root's absolute-point thresholds (a search control for pcard sweeps).
+ * rules=<letters>[:<margin>] (phase 14) switches on the deterministic root rules of src/engine/laneRules.ts.
  */
 export function engineSpec(name: string, modelOverride?: string): EngineSpec {
   // Opponent modelling (Triumph study): "slip25:p4" = engine p4 whose move is replaced by a random plain placement
@@ -258,6 +260,14 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       if (k === 'sink') {
         // five-card sink shaping: points per flexible-finisher lane at every leaf
         search.sinkBonus = Number(v);
+        continue;
+      }
+      if (k === 'rules') {
+        // phase 14: deterministic root rules from the opponent study's decision catalogue – "rules=abcd", "rules=ab:300"
+        // (letters = classes a/b/c/d with optional sub-rule digits, ":<Z>" = only within Z points of the best root value)
+        if (kv.split('=').length !== 2 || v === undefined || v === '') throw new Error(`Bad lane-rule override "${kv}" (want rules=<letters>[:<margin>], e.g. rules=abcd or rules=a13b:300)`);
+        parseLaneRules(v); // throws on a spec the engine would not accept
+        search.laneRules = v;
         continue;
       }
       if (k === 'late') {
@@ -417,6 +427,21 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       // the tournament winner: production for one evening (2026-09-26, optimal-7), set back to optimal-6 on 2026-09-27; kept
       // so the saved tournament files keep reading. NOT the engine shipped until 2026-09-25: that was optimal-4 = `p4` (10-card endgame).
       return { label: 'p4open · = optimal-7 (the optimal-6 search without the no-avoidable-bust rule, 12-card endgame)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, safetyFilter: false, innerSafeMoves: false, safetyTieBreak: false } };
+    // PHASE 14 – deterministic root rules from the opponent study's decision catalogue (src/engine/laneRules.ts), on top of
+    // production: `p14rules` = all four classes (a: four-card lane as an asset, b: cash-first against a dead/redundant build,
+    // c: home of a non-scoring ten, d: the lone Ace), `p14ab` = the two classes that carry the rollout value; the `300`
+    // variants only re-rank when the rule's move is within 300 points of the best root value. Identical to `optimal@rules=…`.
+    // MEASURED (sim-results/opponent/p14-rules-*.json): on his five decks `abcd` reproduces 10 of his 11 clearly-better moves
+    // (235/260 agreements); on 200 fresh paired decks (VALIDATION 490,000–490,199) abcd −104.5 ± 67, a −65 ± 47,
+    // ab:300 −5 ± 41 points/game against production. Research engines – none is shipped.
+    case 'p14rules':
+      return { label: 'p14rules · optimal + root rules a b c d (opponent catalogue)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'abcd' } };
+    case 'p14rules300':
+      return { label: 'p14rules300 · optimal + root rules a b c d within 300 points of the best', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'abcd:300' } };
+    case 'p14ab':
+      return { label: 'p14ab · optimal + root rules a b (four-card lane, cash-first)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab' } };
+    case 'p14ab300':
+      return { label: 'p14ab300 · optimal + root rules a b within 300 points of the best', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab:300' } };
     case 'p5t':
       return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
     case 'p5':

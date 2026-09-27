@@ -45,6 +45,8 @@ for (const name of names) {
   const stats = finalizeStats(acc);
   runs.push({ name, label: spec.label, acc, stats, seconds, model: spec.model ? `${spec.model.name}@${spec.model.version}` : null, search: spec.search ?? null });
   console.log(`  ${spec.label.padEnd(52)} mean ${f0(stats.meanScore)} · median ${f0(stats.medianScore)} · streak pts ${f0(stats.composition.streak)} · perfect ${pct(stats.perfectRate)}   (${seconds.toFixed(0)}s)`);
+  // phase 14: how often each root rule changed a decision, per game (summed over the worker threads)
+  if (acc.counters) console.log(`    rule fires per game: ${Object.entries(acc.counters).map(([k, v]) => `${k} ${(v / acc.games).toFixed(3)}`).join(' · ')}`);
 }
 
 const rows: [string, (s: SimStats) => string][] = [
@@ -136,6 +138,8 @@ if (out) {
         search: r.search,
         seconds: r.seconds,
         stats: r.stats,
+        // phase 14: engine counters summed over the run (lane-rule fires), when the engine has any
+        ...(r.acc.counters ? { counters: r.acc.counters } : {}),
         scores: Array.from({ length: r.acc.games }, (_, i) => r.acc.records![i * RECORD_SIZE]!),
         // full per-game records (RECORD_FIELDS) so base / special-hand / streak / Perfect contributions, busts and STAYs can be paired later
         records: Array.from(r.acc.records!.subarray(0, r.acc.games * RECORD_SIZE)),
