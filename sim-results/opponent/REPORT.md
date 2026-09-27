@@ -1,0 +1,198 @@
+# Phase 13 — The opponent study (2026-09-27)
+
+The user plays one opponent who keeps finishing higher (his last 50 games: average 8,799, 8 games over 10,000,
+15 in the 9,000s). He supplied five of our replays and five screen recordings of the opponent playing THE SAME
+five decks. Question: why does he score more, can an engine copy him, and what beats him?
+
+Everything below was measured, not guessed. Criteria for the 400-deck run were written down before it ran
+(ACCEPTANCE.md). Scripts: `scripts/opponentReplay.ts`, `opponentCompare.ts`, `opponentFit.ts`, `opponentRollout.ts`.
+
+## 1. The five head-to-heads (identical decks, verified transcripts)
+
+| deck | our live game | opponent | margin | opponent: scoring cards / streak pts / chains ≥ 2 | ours |
+|---|---:|---:|---:|---|---|
+| v1 | 9,300 | 10,000 | +700 | 16 / 2,000 / 4 (two 3-chains) | 16 / 1,500 / 4 (one 3-chain) |
+| v2 | 8,350 | 8,600 | +250 | 15 / 1,000 / 4 | 14 / 1,750 / 1 (a 4-chain; a deliberate bust cost the perfect bonus – optimal-7 evening) |
+| v3 | 8,600 | 9,500 | +900 | 16 / 1,500 / 4 (one 3-chain) | 15 / 1,000 / 4 |
+| v4 | 9,550 | 10,350 | +800 | 14 / 3,750 / 3 (TWO 4-chains) | 13 / 2,750 / 3 (one 4-chain) |
+| v5 | 8,650 | 9,050 | +400 | 15 / 1,250 / 5 | 14 / 1,250 / 5 |
+
+Opponent 9,500 vs 8,890 on average, 5–0, +610/game. Every transcription (`v1..v5.json`: the 52-card order and his
+column per card) replays through the canonical engine to his on-screen scores; the frames were spot-checked
+independently (0 mismatches). Our five games were replayed from the app's own replay files (`ours-v1..v5.json`).
+
+Over the five decks he scored 76 cards to our 72 and collected 9,500 streak points to our 8,250. He never busted
+avoidably; he STAYed 1–2 times per deck, like us. His signature positions: five-card hands built from low cards
+(v1 card 16, v4 cards 40 and 49) and two scoring lanes ripening at the same time (v1's two 3-chains, v4's second
+4-chain at cards 49–52).
+
+## 2. The last 12 cards: he is exactly optimal, our LIVE play was not
+
+The exact solver (`replayOracle.oracleCheck`, 12-card window) rates every decision of both players against the
+provably best line:
+
+| deck | opponent, points left on the table | our live game |
+|---|---:|---:|
+| v1 | 0 | 0 |
+| v2 | 0 | 75 (card 41: PLAY C4, best PLAY C1, −71) |
+| v3 | 0 | 56 |
+| v4 | 0 | 0 |
+| v5 | 0 | 0 |
+
+He was exactly optimal in 5 of 5 endgames. Ours lost 131 points in two games, and the replays say why: at cards 41–42
+(12 and 11 cards left) our decisions came from the background pre-search (`searchSource: "ponder"`), not from the
+exact solver, in v2, v3 and v4 (v1 and v5 reached "endgame" at 42 and 41). The player entered cards every 1.3–2.5 s;
+the main-thread endgame pre-solve (8 ms slices, ≤ 2.5 s of compute, started 80 ms after the move) had not finished.
+The simulation that produced the +20/game for the 12-card window assumes 2,000,000 solver states between two cards;
+live we were getting roughly a third of that. Cold 11-card positions need anything from 124,000 states (0.17 s) to
+81,700,000 states (103 s); 13–14 cards are out of reach (80–113 M states).
+
+**Fix (branch phase13-live, merged):** the background worker now owns the exact endgame too – `OPTIMAL_WORKER_SEARCH` =
+the benchmarked pre-search plus the 12-card exact solver with a 2,500,000-state budget per position, most-likely ranks
+first, memo kept between cards; an exact pre-search is taken by the input path as the EXACT endgame with no
+synchronous solve at all. Outside the window the worker's decisions are unchanged. The main-thread slices stay as a
+fallback. Live latency after the change: measured with `scripts/liveLatency.ts --engine optimal --ponder --think-ms 1500` (20 games, 1,014 decisions, the same
+code path as the app, on a machine that was also running a benchmark):
+
+| | before (main-thread slices only) | after (worker pre-solve, pre-search first) |
+|---|---:|---:|
+| decisions inside the 12-card window decided by the EXACT solver | 178 of 228 (78 %) | **189 of 228 (83 %)** |
+| decided by the pre-search instead | 20 | 12 |
+| fell to the input-path search | 1 | 0 |
+| decision latency p99 / max | 29.5 / 55.7 ms | 29.5 / 29.6 ms (ceiling 49) |
+| background work per position, mean / p99 | 138 ms / 0.7 s | 188 ms / 3.7 s (off the UI thread) |
+
+The twelve that remain are positions the 2,500,000-state budget does not finish at that pace – the same positions the
+simulation does not finish either (its budget is 2,000,000 between cards). With the solver tried FIRST, 12 window
+decisions had no pre-search ready and fell to a 36–45 ms input-path search; yielding the pre-search of every rank first
+and upgrading to exact removed that (second commit on the branch).
+
+## 3. The middle game: is his edge skill or luck? (paired causal rollouts)
+
+At every decision (with more than 12 cards left) where his move and our engine's move leave DIFFERENT boards, both
+resulting positions were played to the end of the deck under the SAME continuation policy (`optimal@nodes=2000+eg=8`),
+on the SAME 1,000 random orders of the cards still unseen (paired, sampled without replacement). The mean difference
+of the final scores is what his move was worth relative to ours, with no value model at the leaf and no knowledge of
+the real order. The real order was played too (the "hindsight" column – that is luck).
+
+| deck | real divergences (> 12 cards left) | Σ expected value of his moves − ours | clearly his / clearly ours / unclear | on the real order (luck) |
+|---|---:|---:|---|---:|
+| v1 | 9 | +104 ± 87 | 3 / 2 / 4 | −950 |
+| v2 | 5 | +193 ± 86 | 2 / 0 / 3 | +2,550 |
+| v3 | 8 | +312 ± 89 | 2 / 1 / 5 | +500 |
+| v4 | 6 | −21 ± 68 | 0 / 1 / 5 | −600 |
+| v5 | 8 | +445 ± 112 | 4 / 2 / 2 | +900 |
+| **all** | **36** | **+1,033 ± 200 (≈ +207 / game)** | **11 / 6 / 19** | **+2,400 (≈ +480 / game)** |
+
+("clearly" = the mean is more than two standard errors from zero; 1,000 paired rollouts per divergence; rollout-v1..v5.json.)
+
+His clearly better moves, largest first: v3 #21 (+329: a 7 onto 4-2-5 = an 18 of four cards – a five-card hand with any
+2 or 3, not a 20 T-catcher), v5 #12 (+274: 2+9+T = 21 now, we play the T onto a 19), v5 #11 (+176: he KEEPS a four-card
+12 alive instead of cashing it as a five-card 17), v1 #13 (+145: an A onto 2-7-2 – a four-card 12 again), v2 #9 (+119),
+v5 #29 (+111), v1 #39 (+94), v5 #21 (+91), v2 #8 (+72), v1 #40 (+46), v3 #36 (+37).
+Ours clearly better: v5 #10 (−223), v1 #38 (−192), v3 #16 (−84), v4 #40 (−77), v5 #40 (−30), v1 #33 (−2).
+
+Reading: his mid-game choices ARE worth more in expectation than ours on these decks, and by more than the endgame gap.
+Where he is clearly better the pattern is consistent: he treats a **low four-card lane as an asset** (a 12 or an 18 of
+four cards scores with most of the deck and can become a five-card 21) and builds or keeps one where our value model
+prefers a T-catcher or cashes it early; and he **takes a 21 when it is there** (v5 #12) where our model keeps building
+a chain. The model's chain expectation is higher than what the rollouts deliver. Where we are clearly better (v1 #38,
+v5 #10, v4 #40, v5 #40) the positions are near the exact window, where the deeper calculation wins.
+
+**Deeper search does not copy him.** At every one of his clearly-better positions the 32,000-node and the late-boosted
+engines still play our move. The 160,000-node evaluation (20× production) rates his moves lower than ours there as well.
+The difference is the EVALUATION, not the depth.
+
+## 4. Likeness: which configuration plays most like him
+
+Each engine was asked, from HIS position before every card, what it would play (board-equivalent moves count as agreement).
+
+| engine | agrees with him | early (> 34 left) | middle | last 12 | Σ regret of ITS moves under the 160k-node evaluation |
+|---|---:|---:|---:|---:|---:|
+| production `optimal` | 222 / 260 | 70 / 90 | 94 / 110 | 58 / 60 | 460 |
+| `p4open` (busts allowed) | 223 | 70 | 95 | 58 | 439 |
+| `optimal@nodes=32000` | 224 | 71 | 94 | 59 | 350 |
+| `optimal@late=24x8` | 224 | 70 | 95 | 59 | 383 |
+| `optimal@eg=14` | 222 | | | | – (13–14-card solves do not finish) |
+
+All within one or two decisions of each other: no configuration of the current model reproduces his middle game
+better than 95 of 110. Belief-tilted variants ("his style": weaker streak belief, dearer 21s and five-card hands):
+
+| variant (what the POLICY believes; every game is scored with the real rules) | agrees with him | early | middle | last 12 | Σ regret of its moves under the 160k-node evaluation |
+|---|---:|---:|---:|---:|---:|
+| streak table believed 150 / 300 / 600 (real 250 / 500 / 1,000) | 225 / 260 | 74 / 90 | 94 / 110 | 57 / 60 | 640 |
+| streak table believed 200 / 400 / 800 | **226 / 260** | 73 | 95 | 58 | 581 |
+| a 21 believed 500 (real 400) | 224 | 73 | 93 | 58 | 474 |
+| a five-card hand believed 1,000 (real 800) | 218 | 70 | 93 | 55 | 924 |
+| 21 = 500 and five-card = 1,000 | 221 | 71 | 92 | 58 | 493 |
+
+Of his eleven clearly-better moves (section 3) the weaker-streak variants reproduce two (v5 #12 and v5 #21), the other
+variants one or none, and none reproduces v3 #21, v5 #11, v1 #13 or v2 #9 – the four-card-lane decisions. Four more
+agreements out of 260 is a nudge, not a mimic: **his middle game is not a setting of the current model.** The best a
+side engine can do today is production plus the worker endgame; copying his lane valuation needs a different value
+function (section 7). Paired 400-deck run of the two weaker-streak variants on the same decks (EXPLORATORY: chosen after
+the data was seen, so a screen, not a confirmation): 
+
+| variant | average | paired vs production | perfect | streak pts | ≥ 9,000 / ≥ 10,000 |
+|---|---:|---|---:|---:|---:|
+| streak believed 200 / 400 / 800 | 8,693 | +26.8 (SE 39.9, CI −51 … +105), wins 23 % / ties 50 % / losses 27 % | 78.5 % (+1.5 pp) | 1,364 (−49) | 44.8 % / 13.8 % |
+| streak believed 150 / 300 / 600 | 8,732 | +65.8 (SE 52.2, CI −37 … +168), wins 35 % / ties 28 % / losses 37 % | 81.3 % (+4.2 pp) | 1,331 (−81) | 46.5 % / 12.0 % |
+
+Both intervals include zero. The direction is worth knowing: believing the streak table is 40 % smaller makes the engine
+chase chains less (−81 streak points), bust less (0.23 vs 0.29 unavoidable busts per game), finish 4 pp more perfect
+decks and score above 9,000 more often – and above 10,000 less often. That is a different trade, not a copy of him; a
+1,000-deck run on fresh decks would settle whether the +66 is real (paired-400-style.json).
+
+## 5. The 400-deck paired run (predeclared; VALIDATION 480,000–480,399, never used before)
+
+Candidates chosen by the ACCEPTANCE rule (best likeness among those whose deep-evaluation regret is not above
+production's): `optimal@nodes=32000` and `optimal@late=24x8`. `sim-results/opponent/paired-400.json`.
+
+| | production `optimal` | `optimal@nodes=32000` | `optimal@late=24x8` |
+|---|---:|---:|---:|
+| average | 8,667 ± 126 | 8,740 ± 120 | 8,678 ± 124 |
+| median | 8,800 | 8,850 | 8,800 |
+| P10 | 7,050 | 7,200 | 7,050 |
+| ≥ 9,000 | 44.3 % | 45.8 % | 43.8 % |
+| ≥ 10,000 | 13.8 % | 13.3 % | 13.0 % |
+| perfect decks | 77.0 % | 78.8 % | 76.3 % |
+| avoidable busts / game | 0.00 | 0.00 | 0.00 |
+| streak points / game | 1,413 | 1,424 | 1,415 |
+| 3-chains / 4-chains per game | 0.75 / 0.13 | 0.80 / 0.13 | 0.77 / 0.13 |
+| seconds for 400 games | 316 | 427 | ~500 |
+| **paired vs production** | – | **+73.8 (SE 43.4, 95 % CI −11 … +159)**, wins 26 % / ties 49 % / losses 25 % | +11.5 (SE 26.4, CI −40 … +63), wins 18 % / ties 64 % / losses 18 % |
+
+**Verdict under the predeclared rule: nothing is promoted.** The late boost does nothing. Four times the search is worth
+about +74 points/game on these decks, but the 95 % interval includes zero (400 decks resolve ≈ ±85); it also costs
+4× the background time per position, which at the player's pace means fewer ranks pre-searched. It stays a candidate
+for a 1,000-deck confirmation (that resolves ≈ ±55), not a production change.
+
+## 6. So why does he beat us? The honest answer
+
+1. **Variance first.** On the real orders his divergent moves paid +2,400 points over five games; their
+   expected value was +1,033 ± 200. He also happened to play five decks he won 5–0 – the user picked these
+   because he lost them. His own 50-game average is 8,799; production simulates 8,737 (1,000 decks) and 8,667 on
+   these 400. On average he is about as good as the engine – slightly better, not 600 points better.
+2. **A real mid-game edge of the "bird in the hand" kind.** In expectation his choices were worth ≈ 207
+   points/game more than ours on these decks – concentrated in a handful of decisions where he cashes a score and
+   our value model prefers to keep building. No amount of search fixes that; the model's chain expectation is the
+   thing to recalibrate.
+3. **Our live endgame was weaker than our simulated endgame** (131 points in two of the five games). Fixed in the
+   worker (section 2).
+4. **His five-card hands and synchronised lanes** are not a separate trick – they are what the same calculation
+   produces when it values cashing correctly; the engine already plays 0.79 five-card hands per game.
+
+## 7. What beats him (in order of evidence)
+
+1. Ship the worker exact endgame (done here): removes the only measured LIVE-vs-SIM gap.
+2. Recalibrate the value model for "score now vs build": the rollout positions in `rollout-v*.json` are labelled
+   training/evaluation cases; the next step is a belief-tilt or retrained model checked on 1,000 fresh paired decks
+   with the same rule (CI lower bound > 0, avoidable busts 0.00, perfect rate within 1 pp).
+3. Confirm or bury `nodes=32000` on 1,000 fresh decks, and if it holds, move the extra nodes into the worker only.
+
+## 8. Files
+
+- `v1..v5.json` – his games (deck order, moves, checkpoints, final); `ours-v1..v5.json` – our replays on the same decks.
+- `compare-all.json`, `compare-deep.json` – per-card side-by-side and the 160k-node evaluation; `fit*.json` – likeness.
+- `rollout-v1..v5.json` – the paired causal rollouts (1,000 per divergence).
+- `paired-400.json` – the 400-deck paired run. `ACCEPTANCE.md` – the criteria, written before the run.

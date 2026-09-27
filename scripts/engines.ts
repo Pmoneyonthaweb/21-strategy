@@ -260,6 +260,13 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.sinkBonus = Number(v);
         continue;
       }
+      if (k === 'late') {
+        // late-game deepening: "late=20x8" = with 20 or fewer cards left, 8x the search budget
+        const [cards, factor] = String(v).split('x').map(Number);
+        if (!cards || !factor) throw new Error(`Bad late override "${kv}" (expected late=<cards>x<factor>)`);
+        search.lateBoost = { cards, factor };
+        continue;
+      }
       if (k === 'chain') {
         // choice-aware chain readiness instead of the greedy "fire" policy
         search.chainChoice = Number(v) > 0;

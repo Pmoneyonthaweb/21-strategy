@@ -303,6 +303,36 @@ on recorded games and on practice decks in Web Workers, only when a button is pr
   ten-lane 28 %; keep the sure lane for last (greedy firing halves the streak points). The engine has all four lanes
   armed on 13 % of decisions and fires all four 2.2 % of those times (`setups.md`, `REPORT.md`).
 
+### The opponent study – five recorded head-to-heads (phase 13, 2026-09-27)
+
+The user's regular opponent (last 50 games: 8,799 average, 8 over 10,000) was recorded playing THE SAME five decks as five of
+our live games. His transcripts were verified against his on-screen scores and replayed through the engine; every claim
+below is measured (`sim-results/opponent/REPORT.md`; scripts `opponentReplay.ts`, `opponentCompare.ts`, `opponentFit.ts`, `opponentRollout.ts`).
+
+- **He won all five, 9,500 vs 8,890 (+610/game).** Same STAY count, no avoidable bust on either side; he scored 76 cards to
+  our 72 and took 9,500 streak points to our 8,250 – two 3-chains in v1, two 4-chains in v4.
+- **Last 12 cards: he was exactly optimal in 5 of 5 games; we lost 131 points in two.** Our live decisions at 12 and 11 cards
+  left came from the background pre-search, not the exact solver: at 1.3–2.5 s per card the main-thread pre-solve (8 ms
+  slices, ≤ 2.5 s) had not finished. **Fixed:** the background worker now pre-solves the exact endgame itself
+  (`OPTIMAL_WORKER_SEARCH`, 2,500,000 states per position, likeliest ranks first, memo kept between cards); an exact
+  pre-search is the input path's EXACT endgame with no synchronous solve. Measured at 1.5 s per card (20 games): exact decisions inside the window 78 % → 83 %, no input-path fallbacks, p99 29.5 ms, max 29.6 ms.
+- **Middle game: skill, not only luck.** At the 36 decisions where his move and ours leave different boards, both boards
+  were played out 1,000 times on the same random continuations under the same policy: his choices are worth **+1,033 ± 200
+  points over the five games (≈ +207/game) in expectation**; on the real card orders they paid +2,400 (the rest was luck).
+  Eleven of his moves are clearly better, six clearly worse. His edge is one idea: a low four-card lane (a 12 or an 18 of
+  four cards) is an asset that scores with most of the deck and can become a five-card 21 – he builds and keeps them where
+  our value model prefers a T-catcher or cashes early – and he takes a 21 when it is there.
+- **No setting of the current model copies him.** Deeper search (32,000 nodes, 20× evaluation, late boost) plays OUR move at
+  every one of those positions; belief tilts (weaker streak table, dearer 21s and five-card hands) gain at most four
+  agreements out of 260. Copying his lane valuation needs a different value function, and the 36 rollout positions are the
+  labelled cases to train and test it on.
+- **The predeclared 400-deck paired run (fresh VALIDATION decks 480,000–480,399):** `nodes=32000` +73.8 (SE 43, 95 % CI −11 …
+  +159, perfect +1.7 pp) and `late=24x8` +11.5 (SE 26) versus production 8,667. **Nothing promoted** – the interval includes
+  zero; the 4× search stays a candidate for a 1,000-deck confirmation. An exploratory run of the two weaker-streak-belief variants on the same decks: +26.8 (SE 40) and +65.8 (SE 52, perfect +4.2 pp, streak points −81) – both intervals include zero; a lead for a fresh 1,000-deck run, not a change.
+- **Why he averages more than 8,800 while the engine simulates 8,737:** in expectation he is a little better than the engine in
+  the middle game and equal at the end; on these five decks the margin was two-thirds luck. Beating him means the worker
+  endgame (shipped) plus a value model that prices four-card low lanes the way the rollouts do.
+
 ## Game history, replays and downloads
 
 **Every game you play is saved automatically** – no button to press. Menu ☰ → **History** lists them newest

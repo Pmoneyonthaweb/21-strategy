@@ -219,7 +219,9 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     // Selective deepening: tactical positions (live streak, 2+ armed lanes, premium candidates,
     // late deck, lock danger) get a larger time budget; quiet positions stay fast.
     const baseBudget = options.timeBudgetMs ?? 40;
-    const budget = search.isTactical(s) ? baseBudget * cfg.tacticalBudgetFactor : baseBudget;
+    let budget = search.isTactical(s) ? baseBudget * cfg.tacticalBudgetFactor : baseBudget;
+    // late-game deepening: more time when the end of the deck is within a deeper search's reach
+    if (cfg.lateBoost && s.n + 1 <= cfg.lateBoost.cards) budget *= cfg.lateBoost.factor;
     // EXACT ENDGAME: inside its range the specialised solver decides. It usually answers from its
     // memo (the previous decision and the idle-time pondering already solved this position); when it
     // cannot finish in its share of the budget, the normal search takes the rest of the time, and

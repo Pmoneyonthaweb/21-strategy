@@ -540,6 +540,30 @@ onto that branch and the engine flipped back surgically:
   challenger id are dropped by the ledger's normaliser; none existed on this machine.
 - Tests that pinned optimal-7 (safetyFirst, ponder identity, coach engine reproduction) pin optimal-6 again.
 
+## Turn 26 — "figure out why this opponent always wins with a higher score" (2026-09-27)
+
+Five of our replays plus five screen recordings of the opponent playing the same decks (`Vids card/`). The recordings
+were transcribed frame by frame (ffmpeg, 8 fps), verified against every on-screen score and replayed through the engine
+(`scripts/opponentReplay.ts`); the report is `sim-results/opponent/REPORT.md`, criteria in `ACCEPTANCE.md` (written
+before the 400-deck run).
+
+- **Head-to-head:** he won 5–0, 9,500 vs 8,890. Same STAYs, no avoidable busts; more scoring cards (76 vs 72) and more
+  streak points (9,500 vs 8,250).
+- **Endgame:** exact solver – he left 0 points on the table in all five; our LIVE games left 75 (v2) and 56 (v3), because
+  at 12/11 cards the decision came from the pre-search (the main-thread exact pre-solve did not finish at his 1.3–2.5 s
+  pace). Fixed on branch `phase13-live` (merged): the ponder worker pre-solves the exact endgame
+  (`OPTIMAL_WORKER_SEARCH`, 2.5 M states per position); the input path takes it as EXACT. Live latency (20 games, 1.5 s per card): exact-solver decisions in the window 178/228 → 189/228, no synchronous fallbacks, p99 29.5 ms, max 29.6 ms.
+- **Middle game:** paired causal rollouts (`scripts/opponentRollout.ts`, 1,000 per divergence, same continuations for
+  both boards) – his 36 divergent moves are worth +1,033 ± 200 over five games in expectation (+2,400 on the real orders).
+  Pattern: he values low four-card lanes (12 / 18 of four cards) as assets and takes 21s when offered; our value model
+  prefers T-catchers and chain set-ups there. Deeper search does not reproduce his moves (evaluation, not depth).
+- **Likeness:** production agrees with him on 222/260 decisions (95/110 in the middle game); the best variant (weaker
+  streak belief) 226/260. Nothing copies him – a mimic needs a different value function.
+- **400 decks, predeclared:** `nodes=32000` +73.8 (SE 43.4, CI −11 … +159), `late=24x8` +11.5 (SE 26.4) vs production
+  8,667 → nothing promoted. Exploratory (chosen after seeing the data): the weaker-streak-belief variants +26.8 (SE 39.9) and +65.8 (SE 52.2, perfect 81.3 % vs 77.0 %) on the same decks – not significant; a lead for a 1,000-deck fresh run.
+- Also: `lateBoost` search knob (`@late=<cards>x<factor>`), `opponentFit.ts --deep` (rates a candidate's moves under the
+  160k-node evaluation), `liveLatency.ts` reports the exact-endgame window by source.
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model
@@ -570,3 +594,4 @@ onto that branch and the engine flipped back surgically:
 | Tests | `npm test` |
 | Phase-5 lab notebook (every run, every verdict) | `sim-results/optimal/NOTES.md` |
 | Phase-6 report (safety first, 1,000 fresh decks, your 11,000 game) | `sim-results/safe1000/REPORT.md` |
+| The opponent study (five recorded head-to-heads, rollouts, 400-deck run) | `sim-results/opponent/REPORT.md` |

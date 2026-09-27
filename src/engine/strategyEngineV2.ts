@@ -107,6 +107,14 @@ export interface SearchConfig {
    */
   readonly chainChoice?: boolean;
   /**
+   * PHASE 13 RESEARCH – LATE-GAME DEEPENING. With `cards` or fewer cards remaining (the incoming one included) the
+   * search budget is multiplied by `factor`: nodes in simulation, time on the live input path. Motivated by the
+   * opponent study: his play was exactly optimal over the last 12 cards in 5 of 5 recorded games, and the decisions
+   * where our engine misjudged his moves worst sat at 13–14 cards – just outside the exact window, where the value
+   * model is weakest and the deck is small enough for a deeper search to see the end.
+   */
+  readonly lateBoost?: { readonly cards: number; readonly factor: number };
+  /**
    * Drop root / reply moves that are provably never better under the rules: "STAY lane h, play lane t ≠ h"
    * (a STAY has no effect until a card is placed on the emptied lane, so it can always be postponed to
    * that moment) and any STAY while an empty lane exists. Only when a STAY does not reset the streak.
@@ -640,6 +648,9 @@ export class SearchV2 {
    * `deadlineMs` = absolute performance.now() deadline (Infinity = node budget only).
    */
   search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs): SearchResultV2 {
+    // late-game deepening (simulation: a node budget; the live path scales its time budget instead)
+    const lb = this.cfg.lateBoost;
+    if (lb && root.n + 1 <= lb.cards && Number.isFinite(nodeBudget)) nodeBudget *= lb.factor;
     // the chain policy is process-wide state: every search sets it to its OWN configuration before evaluating
     CHAIN_POLICY.choice = this.chainChoice;
     const t0 = now();
