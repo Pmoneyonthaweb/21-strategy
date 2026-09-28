@@ -20,6 +20,7 @@ import { makeEvalContext, type EvalContext } from '../src/engine/boardEvaluator'
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
 import { DEEP_DEPTH_SCHEDULE, LEGACY_SEARCH, OPTIMAL_SIM_SEARCH, PHASE3_LIVE_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, SAFE_STREAK, type SearchConfig } from '../src/engine/strategyEngineV2';
 import { parseLaneRules } from '../src/engine/laneRules';
+import { parseRolloutTieBreak } from '../src/engine/rolloutTieBreak';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 
 const NO_STREAK = withRules({ streakFormula: 'NONE' });
@@ -186,6 +187,7 @@ function applyGapScale(search: Record<string, unknown>, f: number): void {
  * Phase-14 leaf-value knobs (four / four18 / gamma, see SEARCH_OVERRIDES) shape the search leaf only – never the exact
  * endgame solver – and are the same code path in simulation, worker pre-search and live input (SearchV2.chance).
  * rules=<letters>[:<margin>] (phase 14) switches on the deterministic root rules of src/engine/laneRules.ts.
+ * rolltie=<rollouts>:<gap>[:<nodes>] (phase 15) settles near-tied root moves by paired playouts (src/engine/rolloutTieBreak.ts).
  */
 export function engineSpec(name: string, modelOverride?: string): EngineSpec {
   // Opponent modelling (Triumph study): "slip25:p4" = engine p4 whose move is replaced by a random plain placement
@@ -277,6 +279,13 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         if (kv.split('=').length !== 2 || v === undefined || v === '') throw new Error(`Bad lane-rule override "${kv}" (want rules=<letters>[:<margin>], e.g. rules=abcd or rules=a13b:300)`);
         parseLaneRules(v); // throws on a spec the engine would not accept
         search.laneRules = v;
+        continue;
+      }
+      if (k === 'rolltie') {
+        // phase 15: rollout tie-break at the root – "rolltie=16:40" = when the best non-busting root values are within 40
+        // points, 16 paired playouts under a 400-node continuation policy decide; "rolltie=32:100:2000" = 2,000 nodes
+        if (kv.split('=').length !== 2 || v === undefined || v === '') throw new Error(`Bad rollout tie-break override "${kv}" (want rolltie=<rollouts>:<gap>[:<nodes>], e.g. rolltie=16:40 or rolltie=32:100:2000)`);
+        search.rolloutTieBreak = parseRolloutTieBreak(v);
         continue;
       }
       if (k === 'late') {
@@ -466,6 +475,15 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       return { label: 'p14ab · optimal + root rules a b (four-card lane, cash-first)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab' } };
     case 'p14ab300':
       return { label: 'p14ab300 · optimal + root rules a b within 300 points of the best', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab:300' } };
+    // PHASE 15 – rollout tie-break at the root (src/engine/rolloutTieBreak.ts) on top of production; identical to
+    // `optimal@rolltie=…`. Near-tied root moves (within the gap, after the safety tie-break, ≥ 13 cards to come) are
+    // settled by N paired playouts under a cheap continuation policy. Research engines – none is shipped. Measured: a
+    // 16-rollout vote is −16.0 ± 2.7 points per close decision against production (split-half); predicted to lose below
+    // ≈ 64 rollouts – these two are cost/mechanics references, not candidates (screen N = 128–256, gap 25–50, if at all).
+    case 'p15tie16':
+      return { label: 'p15tie16 · optimal + rollout tie-break 16 playouts within 40 points, 400-node policy [rolltie=16:40:400]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, rolloutTieBreak: { rollouts: 16, gap: 40, nodes: 400 } } };
+    case 'p15tie32':
+      return { label: 'p15tie32 · optimal + rollout tie-break 32 playouts within 100 points, 2,000-node policy [rolltie=32:100:2000]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, rolloutTieBreak: { rollouts: 32, gap: 100, nodes: 2000 } } };
     case 'p5t':
       return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
     case 'p5':

@@ -270,7 +270,10 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   }
 
   const order = Array.from({ length: k }, (_, i) => i).sort((a, b) => values[b]! - values[a]! || a - b);
-  // near-ties: the safety-first tie-break (keep the STAY, then the more flexible board) – plain argmax otherwise
+  // near-ties: the safety-first tie-break (keep the STAY, then the more flexible board) – plain argmax otherwise.
+  // Research knobs act here too (the one root choke point): with SearchConfig.rolloutTieBreak (phase 15, in no shipped
+  // configuration) this call would run the paired playouts synchronously ON THE INPUT PATH – measured 4–38 s per
+  // tie-break decision (N = 16–128) against the 49 ms ceiling. Never set it on a live configuration.
   const bestI = search.pickBest(s, r, moves, values);
   if (bestI !== order[0]) order.splice(order.indexOf(bestI), 1), order.unshift(bestI);
   const bestMove = toCardMove(moves[bestI]!);
