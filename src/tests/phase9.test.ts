@@ -17,6 +17,7 @@ import { packSummary } from '../engine/columnTable';
 import { summarizeColumn } from '../engine/handEvaluator';
 import { finalizeStats, runSimulation } from '../engine/simulator';
 import { OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_SIM_SEARCH, OPTIMAL_WORKER_SEARCH } from '../engine/strategyEngineV2';
+import { endgameSolverFor } from '../engine/endgameSolver';
 
 const cr = getCompactRules(GAME_RULES);
 const code = (cards: Rank[]) => (cards.length ? packSummary(summarizeColumn(cards)) : 0);
@@ -62,6 +63,14 @@ describe('choice-aware chain readiness', () => {
     // phase 14 research: the deterministic root rules are off in production (the key is absent, not merely empty)
     expect('laneRules' in OPTIMAL_LIVE_SEARCH).toBe(false);
     expect('laneRules' in OPTIMAL_PONDER_SEARCH).toBe(false);
+    // phase 15 research: the exact solver's reductions are ABSENT from every production endgame configuration (the
+    // shared production solver, its memo and its budget accounting stay exactly as before); the pre-search has no endgame
+    expect(OPTIMAL_PONDER_SEARCH.endgame).toBeUndefined();
+    for (const cfg of [OPTIMAL_LIVE_SEARCH, OPTIMAL_WORKER_SEARCH, OPTIMAL_SIM_SEARCH]) {
+      expect(cfg.endgame).toBeDefined();
+      expect('reductions' in cfg.endgame!).toBe(false);
+      expect('reductions' in cfg).toBe(false);
+    }
   });
 
   it('sees the flexible-finisher line on the research brief board: C1 = 5,6 (needs a ten) and C2 = 2,2,3,4 (scores on anything)', () => {
@@ -104,5 +113,39 @@ describe('choice-aware chain readiness', () => {
     }
     // it must actually differ somewhere, or the switch would be a no-op
     expect(better).toBeGreaterThan(50);
+  });
+});
+
+describe('phase-15 exact-solver reductions knob (EndgameConfig.reductions, benchmark @egred=1) – research only', () => {
+  it('a reduced and an unreduced engine never share a solver (memo); the default call is production\'s solver', () => {
+    const prod = endgameSolverFor(cr, 20, 0);
+    expect(prod).not.toBeNull();
+    expect(endgameSolverFor(cr, 20, 0, false)).toBe(prod);
+    const reduced = endgameSolverFor(cr, 20, 0, true);
+    expect(reduced).not.toBeNull();
+    expect(reduced).not.toBe(prod);
+    expect(endgameSolverFor(cr, 20, 0, true)).toBe(reduced);
+    // keyed on the objective as before, within each configuration
+    expect(endgameSolverFor(cr, 20, 500, true)).not.toBe(reduced);
+    expect(endgameSolverFor(cr, 20, 500, true)).not.toBe(endgameSolverFor(cr, 20, 500));
+  });
+
+  it('parses @egred and defines p15eg13 / p15eg13red as optimal@eg=13 and optimal@eg=13+egred=1', async () => {
+    const { engineSpec } = await import('../../scripts/engines');
+    const opt = engineSpec('optimal').search!;
+    expect('reductions' in opt.endgame!).toBe(false);
+    const eg13 = engineSpec('optimal@eg=13').search!;
+    expect(eg13.endgame).toEqual({ ...opt.endgame!, maxCards: 13 });
+    expect(engineSpec('p15eg13').search).toEqual(eg13);
+    const red = engineSpec('optimal@eg=13+egred=1').search!;
+    expect(red.endgame).toEqual({ ...opt.endgame!, maxCards: 13, reductions: true });
+    expect(engineSpec('p15eg13red').search).toEqual(red);
+    expect(engineSpec('optimal@egred=1+eg=13').search).toEqual(red); // order does not matter
+    expect(engineSpec('optimal@egred=1').search!.endgame).toEqual({ ...opt.endgame!, reductions: true });
+    // egred=0 = the key removed (production's configuration, not merely false)
+    expect(engineSpec('optimal@egred=0').search).toEqual(opt);
+    expect('reductions' in engineSpec('optimal@eg=13+egred=1+egred=0').search!.endgame!).toBe(false);
+    // strict: 0 / 1 only, and only on an engine with an exact endgame
+    for (const bad of ['optimal@egred=2', 'optimal@egred=', 'optimal@egred', 'optimal@egred=true', 'optimal@egred=1=1', 'optimal@eg=0+egred=1']) expect(() => engineSpec(bad)).toThrow();
   });
 });

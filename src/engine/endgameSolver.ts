@@ -22,6 +22,8 @@
  *         (for the observed 0 / +250 / +500 / +1,000, repeat-last table: 0, 1, 2, "3 or more");
  *       · research options (phase 15, off by default, exact – scripts/p15VerifyReduction.ts): lane partitions per
  *         remaining deck MULTISET (`multisetPartition`) and streak → 0 when nothing left can score (`streakByBoard`);
+ *         the engine switches both on together with SearchConfig.endgame.reductions (benchmark knob `@egred=1`),
+ *         which gets its own shared solver (endgameSolverFor);
  *  4. FEWER MOVES (exact dominance, only when a Hold does not reset the streak):
  *       · "Hold lane h, play lane t ≠ h" is never better than playing t now and holding h at the
  *         moment a card is actually placed on it (a Hold has no effect until then);
@@ -80,6 +82,8 @@ const MAX_STREAK = 64;
 const STRIDE = 3; // keyA, keyB, value
 /** Solves may only be interrupted when entering a node with at least this many cards left (see `chance`). */
 const INTERRUPT_MIN_CARDS = 4;
+/** Multiset partitions kept per cache generation (research option `multisetPartition`, see EndgameSolver.msRep). */
+export const MS_REPS_PER_GENERATION = 4096;
 
 export class EndgameSolver {
   private readonly T;
@@ -152,8 +156,17 @@ export class EndgameSolver {
    * instead of per (rank set, cards left) – see `msRep`. Exact; coarser than both the root and the low-level partitions.
    */
   private readonly multiset: boolean;
-  private readonly msReps = new Map<number, Uint16Array>();
+  /** Multiset partitions by deck key, two bounded generations (see `msRep`). */
+  private msReps = new Map<number, Uint16Array>();
+  private msRepsOld = new Map<number, Uint16Array>();
   private readonly validCodes: number[] = [];
+  /** [code * NUM_RANKS + rank] → dense id of the (flags, points) pair of that placement (multiset option only). */
+  private readonly msCell: Uint16Array;
+  private readonly msCellCount: number;
+  /** buildMsRep scratch: class per valid code, first code per class, key → class id. */
+  private readonly msCls: Int32Array;
+  private readonly msFirst: Int32Array;
+  private readonly msIds = new Map<number, number>();
   /**
    * PHASE 15 RESEARCH OPTION (off by default): the streak only pays on the NEXT card (a non-scoring card and a bust
    * reset it), so when no rank still in the deck can score on any lane, every streak is worth the same as streak 0.
@@ -185,6 +198,24 @@ export class EndgameSolver {
         if (f & F_CLEARS && !(f & F_BUST)) this.scoreMask[c] |= 1 << r;
       }
     }
+    // multiset option: dense ids of the (flags, points) pairs, so partitions are refined on integers (buildMsRep)
+    const cellIds = new Map<string, number>();
+    this.msCell = new Uint16Array(this.multiset ? CODE_SPACE * NUM_RANKS : 0);
+    if (this.multiset) {
+      for (let i = 0; i < CODE_SPACE * NUM_RANKS; i++) {
+        const pair = `${cr.table.flags[i]}:${cr.table.points[i]}`;
+        let id = cellIds.get(pair);
+        if (id === undefined) {
+          id = cellIds.size;
+          cellIds.set(pair, id);
+        }
+        this.msCell[i] = id;
+      }
+    }
+    this.msCellCount = Math.max(1, cellIds.size);
+    if (this.msCellCount > 0xffff) throw new Error(`EndgameSolver: ${this.msCellCount} distinct (flags, points) pairs do not fit the multiset cell ids`);
+    this.msCls = new Int32Array(this.multiset ? this.validCodes.length : 0);
+    this.msFirst = new Int32Array(this.multiset ? this.validCodes.length : 0);
     this.bustPenalty = opts.bustPenalty ?? 0;
     this.smallLevels = opts.smallLevels ?? 3;
     const smallSize = 1 << (opts.smallMemoLog2 ?? 18);
@@ -402,17 +433,31 @@ export class EndgameSolver {
    * c ≡_D c'  ⇔  for every rank r in D: same flags, same points, and next(c, r) ≡_(D−r) next(c', r); with an empty
    * deck every content is equivalent. A lane receives a sub-multiset of D in deal order, so this is exact, and it is
    * coarser than the (rank set, length) partition because impossible repeats (a second 7 when one is left) are ignored.
-   * Depends on the rules and the deck only, so it is cached by deck key for the lifetime of the solver.
+   * Depends on the rules and the deck only, so it can be rebuilt at any time and always comes out the same (every
+   * class is represented by its smallest code): the cache is BOUNDED – two generations of MS_REPS_PER_GENERATION
+   * partitions (2 KB each, ≤ 2 × 4,096 = 16 MB); when the current generation is full it becomes the old one and the
+   * previous old one is dropped, a hit in the old generation is promoted. One 13-card root has at most a few thousand
+   * sub-multisets (2,304 in the phase-15 sample), so a whole endgame stays cached while a long simulation – a new deck
+   * every game – cannot grow memory without limit. Eviction never changes a value, a memo key or a state count.
    */
   private msRep(deckKey: number): Uint16Array {
     let rep = this.msReps.get(deckKey);
-    if (rep === undefined) {
-      rep = this.buildMsRep(deckKey);
-      this.msReps.set(deckKey, rep);
+    if (rep !== undefined) return rep;
+    rep = this.msRepsOld.get(deckKey) ?? this.buildMsRep(deckKey);
+    if (this.msReps.size >= MS_REPS_PER_GENERATION) {
+      this.msRepsOld = this.msReps;
+      this.msReps = new Map();
     }
+    this.msReps.set(deckKey, rep);
     return rep;
   }
 
+  /**
+   * c ≡_D c' by partition REFINEMENT on integers (phase 15; replaced per-code string signatures, ~10× slower): start
+   * with one class, and for each rank r in D split every class by (flags, points) of placing r – one dense id per
+   * distinct pair, `msCell` – and by the class of next(c, r) under D − r. After the last rank two codes share a class
+   * exactly when they agree on every rank, i.e. the same relation as a signature over all ranks at once.
+   */
   private buildMsRep(deckKey: number): Uint16Array {
     const rep = new Uint16Array(CODE_SPACE); // empty deck: every content is represented by code 0
     if (deckKey === 0) return rep;
@@ -424,29 +469,44 @@ export class EndgameSolver {
       const copies = r < NUM_RANKS - 1 ? q % 8 : q;
       if (copies === 0) continue;
       ranks.push(r);
-      kids.push(this.msRep(deckKey - DECK_POW[r]!));
+      kids.push(this.msRep(deckKey - DECK_POW[r]!)); // recursion happens HERE, before the shared scratch below is used
     }
-    const firstOf = new Map<string, number>();
-    for (const c of this.validCodes) {
-      let sig = '';
-      const base = c * NUM_RANKS;
-      for (let k = 0; k < ranks.length; k++) {
-        const i = base + ranks[k]!;
-        sig += `${T.flags[i]}:${T.points[i]}:${kids[k]![T.next[i]!]}|`;
+    const codes = this.validCodes;
+    const nCodes = codes.length;
+    const cls = this.msCls;
+    cls.fill(0);
+    const ids = this.msIds;
+    const cell = this.msCell;
+    const stride = this.msCellCount * CODE_SPACE; // key = (class · cells + cell) · CODE_SPACE + child rep  < 2^53
+    for (let k = 0; k < ranks.length; k++) {
+      const r = ranks[k]!;
+      const kid = kids[k]!;
+      ids.clear();
+      for (let j = 0; j < nCodes; j++) {
+        const i = codes[j]! * NUM_RANKS + r;
+        const key = cls[j]! * stride + cell[i]! * CODE_SPACE + kid[T.next[i]!]!;
+        let id = ids.get(key);
+        if (id === undefined) {
+          id = ids.size;
+          ids.set(key, id);
+        }
+        cls[j] = id; // dense class ids 0 … classes − 1 (< nCodes)
       }
-      let f = firstOf.get(sig);
-      if (f === undefined) {
-        f = c; // codes ascend, so every class is represented by its smallest code (code 0 stays "empty")
-        firstOf.set(sig, c);
-      }
-      rep[c] = f;
+    }
+    const first = this.msFirst;
+    first.fill(-1);
+    for (let j = 0; j < nCodes; j++) {
+      const c = codes[j]!;
+      const id = cls[j]!;
+      if (first[id]! < 0) first[id] = c; // codes ascend, so every class is represented by its smallest code (code 0 stays "empty")
+      rep[c] = first[id]!;
     }
     return rep;
   }
 
-  /** Number of cached multiset partitions (research telemetry). */
+  /** Number of cached multiset partitions, both generations (research telemetry; ≤ 2 × MS_REPS_PER_GENERATION). */
   get multisetPartitions(): number {
-    return this.msReps.size;
+    return this.msReps.size + this.msRepsOld.size;
   }
 
   private lowRep(rankMask: number, n: number): Uint16Array {
@@ -750,19 +810,28 @@ export class EndgameSolver {
 }
 
 const solvers = new WeakMap<CompactRules, Map<number, EndgameSolver>>();
+/** Phase-15 research solvers (both exact reductions on) – a SEPARATE cache, so they never share a memo with production's. */
+const reducedSolvers = new WeakMap<CompactRules, Map<number, EndgameSolver>>();
 
 /** One shared solver (and memo) per rule set. */
 /** One solver (and memo) per rule set AND objective: a memo filled under one bust penalty is wrong under another. */
-export function endgameSolverFor(cr: CompactRules, memoSizeLog2 = 20, bustPenalty = 0): EndgameSolver | null {
+/**
+ * …and per solver configuration: `reductions` (phase 15, SearchConfig.endgame.reductions) = the research options
+ * `multisetPartition` + `streakByBoard`. Their values are identical, but a memo is only ever filled by one configuration,
+ * so production's memo contents and its per-decision state counts (the budgets) cannot change because a research
+ * engine ran in the same process. `reductions` false (the default) returns exactly the solver production always got.
+ */
+export function endgameSolverFor(cr: CompactRules, memoSizeLog2 = 20, bustPenalty = 0, reductions = false): EndgameSolver | null {
   if (!EndgameSolver.supports(cr)) return null;
-  let byPenalty = solvers.get(cr);
+  const cache = reductions ? reducedSolvers : solvers;
+  let byPenalty = cache.get(cr);
   if (!byPenalty) {
     byPenalty = new Map();
-    solvers.set(cr, byPenalty);
+    cache.set(cr, byPenalty);
   }
   let s = byPenalty.get(bustPenalty);
   if (!s) {
-    s = new EndgameSolver(cr, { memoSizeLog2, bustPenalty });
+    s = new EndgameSolver(cr, reductions ? { memoSizeLog2, bustPenalty, multisetPartition: true, streakByBoard: true } : { memoSizeLog2, bustPenalty });
     byPenalty.set(bustPenalty, s);
   }
   return s;

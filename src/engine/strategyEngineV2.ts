@@ -212,6 +212,16 @@ export interface EndgameConfig {
   readonly maxCards: number;
   readonly maxExpanded: number;
   readonly ponderExpanded?: number;
+  /**
+   * PHASE 15 RESEARCH (line 3, 13-card exact endgame): switch on the solver's two exact state-space reductions –
+   * lane partitions per remaining deck MULTISET and streak → 0 when no card left can score (EndgameSolver options
+   * `multisetPartition` + `streakByBoard`, verified bit-for-bit by scripts/p15VerifyReduction.ts). The values of a
+   * finished solve are identical; what changes is how many states a solve needs, so more solves finish inside
+   * `maxExpanded` / `ponderExpanded`. A reduced solver has its OWN shared instance and memo (endgameSolverFor), so
+   * production's memo and budget accounting never see it. Absent from every production configuration (asserted in
+   * src/tests/phase9.test.ts); benchmark knob `@egred=1`, engines `p15eg13` / `p15eg13red` (scripts/engines.ts).
+   */
+  readonly reductions?: boolean;
 }
 
 /**
@@ -584,7 +594,8 @@ export class SearchV2 {
     this.bustPenalty = this.relative ? (cfg.bustPenalty ?? 0) : 0;
     this.safetyLeaf = this.bustPenalty > 0 && cfg.safetyLeaf === true;
     // The exact solver works with future points, which only equals the objective when it is linear.
-    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty) : null;
+    // Phase-15 `reductions` (research, absent in production) get their own shared solver and memo – see EndgameConfig.
+    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty, cfg.endgame.reductions === true) : null;
     // Constant for the lifetime of the searcher, so the transposition key needs no extra bit (searchers are
     // cached per (model, rules, whole config) – see strategyEngineV2Live.searcherFor).
     this.innerSafe = cfg.innerSafeMoves === true;

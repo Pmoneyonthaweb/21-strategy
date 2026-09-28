@@ -186,6 +186,8 @@ function applyGapScale(search: Record<string, unknown>, f: number): void {
  * Phase-14 leaf-value knobs (four / four18 / gamma, see SEARCH_OVERRIDES) shape the search leaf only – never the exact
  * endgame solver – and are the same code path in simulation, worker pre-search and live input (SearchV2.chance).
  * rules=<letters>[:<margin>] (phase 14) switches on the deterministic root rules of src/engine/laneRules.ts.
+ * Exact endgame: eg=<cards> (window), egx=<states per decision>, egp=<states pondered between cards>, egred=1 (phase 15:
+ * the solver's exact research reductions, EndgameConfig.reductions – e.g. "optimal@eg=13+egred=1").
  */
 export function engineSpec(name: string, modelOverride?: string): EngineSpec {
   // Opponent modelling (Triumph study): "slip25:p4" = engine p4 whose move is replaced by a random plain placement
@@ -248,6 +250,16 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         const num = v === 'inf' ? Infinity : Number(v);
         if (Number.isNaN(num)) throw new Error(`Bad endgame override "${kv}"`);
         search.endgame = k === 'eg' ? (num > 0 ? { ...cur, maxCards: num } : undefined) : k === 'egx' ? { ...cur, maxExpanded: num } : { ...cur, ponderExpanded: num };
+        continue;
+      }
+      if (k === 'egred') {
+        // phase 15: the exact solver's research reductions (multiset lane partitions + streak-by-board, EndgameConfig.reductions).
+        // Same values when a solve finishes, fewer states per solve, own solver + memo. egred=0 removes the key (= production).
+        if (kv.split('=').length !== 2 || (v !== '0' && v !== '1')) throw new Error(`Bad endgame-reduction override "${kv}" (want egred=0 or egred=1)`);
+        const cur = search.endgame as Record<string, unknown> | undefined;
+        if (!cur) throw new Error(`"egred" needs an exact endgame (the engine has none, or eg=0 came first) in "${name}"`);
+        const { reductions: _old, ...rest } = cur;
+        search.endgame = v === '1' ? { ...rest, reductions: true } : rest;
         continue;
       }
       if (k === 'dom') {
@@ -466,6 +478,14 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       return { label: 'p14ab · optimal + root rules a b (four-card lane, cash-first)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab' } };
     case 'p14ab300':
       return { label: 'p14ab300 · optimal + root rules a b within 300 points of the best', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab:300' } };
+    // PHASE 15 line 3 – the exact endgame from 13 cards instead of 12 (simulation budgets unchanged: 40,000 states per
+    // decision, 2,000,000 pondered between cards). `p15eg13` = `optimal@eg=13`, `p15eg13red` = `optimal@eg=13+egred=1`
+    // (same window + the solver's exact research reductions, own solver and memo – EndgameConfig.reductions).
+    // Research engines – neither is shipped.
+    case 'p15eg13':
+      return { label: 'p15eg13 · optimal + exact endgame from 13 cards [eg=13]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, endgame: { ...OPTIMAL_SEARCH.endgame!, maxCards: 13 } } };
+    case 'p15eg13red':
+      return { label: 'p15eg13red · optimal + exact endgame from 13 cards + exact solver reductions [eg=13+egred=1]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, endgame: { ...OPTIMAL_SEARCH.endgame!, maxCards: 13, reductions: true } } };
     case 'p5t':
       return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
     case 'p5':

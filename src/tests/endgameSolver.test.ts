@@ -11,10 +11,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GAME_RULES, withRules, type GameRules } from '../config/gameRules';
 import { createRng } from '../engine/cards';
-import { NUM_RANKS } from '../engine/columnTable';
+import { CODE_SPACE, NUM_RANKS } from '../engine/columnTable';
 import { createCompactState, encodeMove, enumerateMoves, getCompactRules, type CompactRules, type CompactState } from '../engine/compactGame';
-import { EndgameSolver } from '../engine/endgameSolver';
-import { createSearchV2, EXACT_ORACLE_SEARCH } from '../engine/strategyEngineV2';
+import { EndgameSolver, MS_REPS_PER_GENERATION } from '../engine/endgameSolver';
+import { createSearchV2, EXACT_ORACLE_SEARCH, OPTIMAL_SIM_SEARCH } from '../engine/strategyEngineV2';
 import { loadValueModel, type ValueModelData } from '../engine/valueModel';
 import { NF, NUM_PHASES } from '../engine/features';
 import { referenceValues } from './endgameReference';
@@ -148,6 +148,113 @@ describe('phase-15 research options (multiset lane partitions, streak-by-board) 
       }
     }
   }, 240_000);
+
+  /** The multiset partition by per-code STRING signatures over all ranks at once – the phase-15 original, as a reference. */
+  function referenceMsRep(cr: CompactRules, deck: number[], memo: Map<string, Uint16Array>): Uint16Array {
+    const key = deck.join(',');
+    let rep = memo.get(key);
+    if (rep) return rep;
+    rep = new Uint16Array(CODE_SPACE);
+    const T = cr.table;
+    const ranks: number[] = [];
+    const kids: Uint16Array[] = [];
+    for (let r = 0; r < NUM_RANKS; r++) {
+      if (deck[r] === 0) continue;
+      ranks.push(r);
+      const sub = deck.slice();
+      sub[r]!--;
+      kids.push(referenceMsRep(cr, sub, memo));
+    }
+    if (ranks.length > 0) {
+      const firstOf = new Map<string, number>();
+      for (let c = 0; c < CODE_SPACE; c++) {
+        if (!T.valid[c]) continue;
+        let sig = '';
+        for (let k = 0; k < ranks.length; k++) {
+          const i = c * NUM_RANKS + ranks[k]!;
+          sig += `${T.flags[i]}:${T.points[i]}:${kids[k]![T.next[i]!]}|`;
+        }
+        if (!firstOf.has(sig)) firstOf.set(sig, c);
+        rep[c] = firstOf.get(sig)!;
+      }
+    }
+    memo.set(key, rep);
+    return rep;
+  }
+  const deckKeyOf = (deck: number[]) => deck.reduce((a, c, r) => a + c * 8 ** r, 0);
+  const randomDeck = (rng: () => number, cr: CompactRules, k: number): number[] => {
+    const pool: number[] = [];
+    for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < cr.rules.deckComposition[r]!; i++) pool.push(r);
+    const deck = new Array<number>(NUM_RANKS).fill(0);
+    for (let i = 0; i < k; i++) deck[pool.splice(Math.floor(rng() * pool.length), 1)[0]!]!++;
+    return deck;
+  };
+  type MsInternals = { msRep(deckKey: number): Uint16Array; multisetPartitions: number };
+
+  it('integer partition refinement = the per-code string signatures, on every sub-multiset of random decks (rule variants too)', () => {
+    for (const rules of [GAME_RULES, withRules({ streakBeyondTable: 'ZERO' }), withRules({ bustClearsColumn: false }), withRules({ maxHolds: 1, maxLives: 2 })]) {
+      const cr = getCompactRules(rules);
+      const solver = new EndgameSolver(cr, { memoSizeLog2: 10, multisetPartition: true }) as unknown as MsInternals;
+      const memo = new Map<string, Uint16Array>();
+      const rng = createRng(1515);
+      for (let t = 0; t < 12; t++) referenceMsRep(cr, randomDeck(rng, cr, 1 + (t % 9)), memo);
+      expect(memo.size).toBeGreaterThan(300);
+      for (const [key, ref] of memo) {
+        const got = solver.msRep(deckKeyOf(key.split(',').map(Number)));
+        expect(got.length).toBe(ref.length);
+        for (let c = 0; c < CODE_SPACE; c++) if (got[c] !== ref[c]) throw new Error(`deck ${key}: code ${c} → ${got[c]} (reference ${ref[c]})`);
+      }
+    }
+  }, 240_000);
+
+  it('the multiset partition cache is bounded (two generations) and a rebuilt partition is identical', () => {
+    const cr = getCompactRules(GAME_RULES);
+    const solver = new EndgameSolver(cr, { memoSizeLog2: 10, multisetPartition: true }) as unknown as MsInternals;
+    const rng = createRng(2626);
+    const first = randomDeck(rng, cr, 13);
+    const kept = Uint16Array.from(solver.msRep(deckKeyOf(first)));
+    let decks = 0;
+    // every 13-card deck brings hundreds to thousands of sub-multisets: far more than two generations in total
+    for (; decks < 60; decks++) {
+      solver.msRep(deckKeyOf(randomDeck(rng, cr, 13)));
+      expect(solver.multisetPartitions).toBeLessThanOrEqual(2 * MS_REPS_PER_GENERATION);
+    }
+    expect(solver.multisetPartitions).toBeGreaterThan(MS_REPS_PER_GENERATION);
+    expect(Array.from(solver.msRep(deckKeyOf(first)))).toEqual(Array.from(kept));
+  }, 240_000);
+
+  it('SearchV2.solveEndgame with `endgame.reductions` gives the same values as without (10 positions of 9–11 cards)', () => {
+    const cr = getCompactRules(GAME_RULES);
+    const vm = loadValueModel(ZERO_MODEL);
+    const endgame = { maxCards: 12, maxExpanded: Infinity };
+    const plain = createSearchV2(vm, cr, { ...OPTIMAL_SIM_SEARCH, endgame });
+    const reduced = createSearchV2(vm, cr, { ...OPTIMAL_SIM_SEARCH, endgame: { ...endgame, reductions: true } });
+    const rng = createRng(1111);
+    const buf = new Int32Array(64);
+    let compared = 0;
+    let plainStates = 0;
+    let reducedStates = 0;
+    // a random board can need 10^8 states at 11 cards (memo thrash): such positions are skipped, not solved – the
+    // unreduced solve gets 2,000,000 states (the simulation's ponder budget), the reduced one is never cut short
+    for (let t = 0; compared < 10; t++) {
+      expect(t).toBeLessThan(40);
+      const { s, r } = randomPosition(rng, 9 + (compared % 3), cr); // 9, 10, 11 cards including the incoming one
+      const n = enumerateMoves(s, r, 1, cr, buf);
+      const moves = buf.subarray(0, n);
+      const p0 = plain.endgameStats.expanded;
+      const a = plain.solveEndgame(s, r, moves, Infinity, 2_000_000);
+      if (!a) continue;
+      const r0 = reduced.endgameStats.expanded;
+      const b = reduced.solveEndgame(s, r, moves, Infinity, Infinity);
+      expect(b).not.toBeNull();
+      for (let i = 0; i < n; i++) expect(b![i] === a[i]).toBe(true); // === : a game-ending bust may be −0 vs +0
+      plainStates += plain.endgameStats.expanded - p0;
+      reducedStates += reduced.endgameStats.expanded - r0;
+      compared++;
+    }
+    // the knob really switches the reductions on: the same solves need fewer states
+    expect(reducedStates).toBeLessThan(plainStates);
+  }, 600_000);
 });
 
 describe('generic V2 search – transposition values (bug found in phase 4)', () => {
