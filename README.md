@@ -361,6 +361,19 @@ Criteria first (`sim-results/opponent/ACCEPTANCE-2.md`), three candidate familie
   `optimal@four=X+four18=Y+gamma=g`, `scripts/opponentMatch.ts` (replays his decks with any engine).
 
 
+### Value research: close decisions, rollout votes, a 13-card endgame (phase 15, 2026-09-27)
+
+- **The value model is well calibrated in close decisions.** On 3,333 close decisions of production's own play, labelled with
+  paired causal rollouts, the search's value gaps match the rollout truth almost one for one. A 16-rollout vote is WORSE than
+  the search (−16.0 ± 2.7 points per close decision); votes break even at about 64 rollouts and gain +8.0 ± 3.5 at 256 – real
+  headroom (≈ 170–200 per game) that only a computation hundreds of times too slow for play can see.
+- **Nothing shipped.** A rollout-trained re-ranker was null on held-out decks (+1.0 ± 1.3 per close decision); the 13-card exact
+  window screened +17 ± 10 and confirmed at −2.0 ± 4.2 on 1,000 decks. Two new exact solver reductions (bit-for-bit verified)
+  cut 13-card solves 1.4–1.9× but still fit only half of them in the worker's budget.
+- Research knobs kept, all off by default: `@rerank=`, `@rolltie=`, `@egred=1`, engines `rerank1`, `p15tie16`, `p15tie32`,
+  `p15eg13`, `p15eg13red`. Report: `sim-results/opponent/REPORT.md` (Phase 15).
+
+
 ## Game history, replays and downloads
 
 **Every game you play is saved automatically** – no button to press. Menu ☰ → **History** lists them newest

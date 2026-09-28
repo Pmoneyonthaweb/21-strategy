@@ -583,6 +583,19 @@ then three families in parallel worktrees, each screened on 200 fresh paired dec
   evaluation sides with him at 4 of the 11, not 0.
 
 
+## Turn 28 — "do all the research … raise our odds with much higher scores" (2026-09-27, night)
+
+Criteria first (`ACCEPTANCE-3.md`). Three lines in parallel worktrees, interrupted once by a usage limit and resumed.
+- **Labels:** 3,333 close decisions of production's own play, 32 paired rollouts each. The +66 "ceiling" was selection noise; the
+  honest split-half says a 16-rollout vote loses 16.0 ± 2.7 per close decision. The search's gaps are calibrated.
+- **Large votes** (257 positions × 512 rollouts): break-even at ~64, +8.0 ± 3.5 at 256 – live-infeasible (~90 s per decision).
+- **Re-ranker:** held-out null (+1.0 ± 1.3). **13-card window:** +17.0 ± 10.0 screen → −2.0 ± 4.2 on 1,000 decks. **Solver
+  reductions:** exact, 1.4–1.9× fewer 13-card states, off by default. Nothing promoted.
+- Then: the user's last 70 real games (opponents average 8,232; record 37–33, 52.9 %; the engine would win ≈ 60 % against those
+  scores), Triumph's 1v1 fee (prize = 5/3 of the entry → 60 % break-even; section 8.1(b) of Triumph's terms bans AI assistance
+  software), and bankroll odds for $30 → $200 (≈ 2 % at 52.9 % whatever the stake). All jobs stopped at the user's request.
+
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model

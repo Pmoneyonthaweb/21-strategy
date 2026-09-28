@@ -324,3 +324,67 @@ distinguishable from zero. Production optimal-6, with the worker endgame from ph
 - Leaf knobs: `optimal@four=…+four18=…+gamma=…`, engines `leaf4`, `leaf4x`, `leaf18` (+ `src/tests/p14LeafKnobs.test.ts`).
 - Evidence: `p14-rules-*.json`, `p14-leaf-*.json`, `p14-search-*.json`, `base-screen-200.json`, `base-confirm-1000.json`,
   `confirm-1000-search.json`, `match-baseline.json`, `rollout8k-v*.json`.
+
+
+---
+
+# Phase 15 — value research: can the engine's judgement in close decisions be improved? (2026-09-27, night)
+
+The user asked for all remaining research that could raise the scores. Phase 14 had shown that search changes and hand-made
+evaluation tilts do not help, so this round went after the value model's judgement in close decisions. Criteria and fresh deck
+ranges were committed first (`ACCEPTANCE-3.md`: screen VALIDATION 510,000–510,399, confirm 520,000–520,999, both with
+production's scores frozen). The run was interrupted once by a usage limit and resumed; at the user's request all jobs were
+stopped before the last screen.
+
+## 1. The data: 3,333 close decisions of production's own play
+`scripts/labelPositions.ts` played production on TRAIN decks 200,000–200,159 and, at every decision with ≥ 13 cards to come
+whose best two root values were within 200 points (≈ 21 per game), labelled the top moves with 32 PAIRED causal rollouts
+(`optimal@nodes=2000+eg=8` continuation). Files: `p15-rerank-labels-*.jsonl`.
+
+## 2. The central finding: the value model is well calibrated, and small rollout votes lose to it
+
+| test | result |
+|---|---|
+| naive "ceiling" (choose and judge the best move on the same 32 rollouts) | +66 per close decision – selection noise |
+| **honest split-half** (choose on 16 rollouts, judge on the other 16) | **−16.0 ± 2.7 per close decision** |
+| per-rollout paired noise | 1,115 points (SD) |
+| true difference, alternative − production, by the search's own value gap | 0–25: −7 · 25–50: −18 · 50–100: −52 · 100–200: −147 |
+
+The search's value gaps track the rollout truth almost one for one; true differences between near-tied moves are tens of
+points while one rollout's noise is a thousand.
+
+**Large votes** (`scripts/extendLabels.ts`: 257 of the positions re-opened with 512 paired rollouts per candidate, every
+regenerated rollout identical to the labeller's – 19,520 of 19,520; choose on V rollouts, judge on the independent last 256):
+
+| rollouts in the vote | gain per close decision vs production |
+|---:|---|
+| 8 | −21.7 ± 5.3 |
+| 16 | −15.2 ± 4.5 |
+| 32 | −6.3 ± 4.5 |
+| 64 | +1.7 ± 3.9 |
+| 128 | +4.7 ± 3.8 |
+| 256 | **+8.0 ± 3.5** |
+
+So real headroom exists – about 8–10 points per close decision, ≈ 170–200 per game – but only a vote of hundreds of rollouts
+sees it, at roughly 90 s of computation per decision (hundreds of times the live budget). Research evidence, not an engine.
+(The run was stopped at 257 of 320 planned positions.)
+
+## 3. The three lines
+
+| line | what | result | status |
+|---|---|---|---|
+| 1. re-ranker | a 40-feature model of the rollout advantage, fitted on decks 200,000–200,099, judged on the 60 held-out decks | best λ +1.0 ± 1.3 per close decision (all CIs include 0); partial correlation beyond the search gap 0.11 | null – `@rerank`, weights marked "not recommended" |
+| 2. rollout tie-break | settle near-tied root moves by N paired playouts (`@rolltie=N:gap[:nodes]`) | 16–32 rollouts lose (above); ≥ 64 break even at 4–38 s per decision | research tool only; never on a live path |
+| 3. 13-card exact endgame | window 13 instead of 12 at today's solver budgets (`optimal@eg=13`) | screen +17.0 ± 10.0 (400 decks) → **confirmation −2.0 ± 4.2** (1,000 decks, CI −10 … +6; 36 decks differ) | not shipped |
+| 3b. solver reductions | two new EXACT reductions (dealt-card multisets; streak when nothing can score next), bit-for-bit verified on 200 positions; 13-card solves 1.4–1.9× fewer states, 6–10-card solves ≈ 2.6× faster | the memo key was already canonical (lanes sorted, equivalent contents merged, empty lanes interchangeable); still only half of 13-card positions fit the worker's budget | `@egred=1`, off by default; its screen was stopped by the user |
+
+## 4. Verdict
+Nothing from phase 15 raises the simulated average; production optimal-6 stays. What was learned: the engine is close to the
+limit of what the live app can compute – its close decisions are well calibrated, and the remaining headroom (≈ 8–10 points per
+close decision) is visible only to a computation hundreds of times too slow for play. A value model trained on such
+large-vote labels is the one research direction left with a plausible payoff (estimated +20–40 per game at best, days of
+compute to confirm). The only measured lever that raises the average is the no-avoidable-bust rule (off: +37.5 pooled over two
+1,000-deck tests, 95 % CI +7.8 … +67.2, at −3 pp perfect decks) – the user's choice.
+
+Files: `p15-rerank-labels-*.jsonl`, `p15-rerank-fit.*`, `p15-extend-*.jsonl` + `p15-extend-analysis.txt`,
+`p15-rolltie-*`, `p15-eg13-*`, `base-screen-400.json`, `base-confirm2-1000.json`.

@@ -30,3 +30,11 @@ hand-made evaluation tilts do not; the remaining evidence points at the value mo
   bit-identical (asserted by tests). Every number comes with its command line and output file.
 - Nothing is fitted, tuned or selected on VALIDATION or TEST decks. Held-out means held-out decks, not held-out rows.
 - Losers are reported with their numbers.
+
+## Outcome (2026-09-27, night)
+- Line 1 (re-ranker): held-out null, +1.0 ± 1.3 per close decision at best; not screened (no held-out gain).
+- Line 2 (rollout tie-break): honest split-half −16.0 ± 2.7 per close decision at 16 rollouts; large votes +8.0 ± 3.5 at 256
+  rollouts (257 positions × 512 rollouts) – live-infeasible (≈ 90 s per decision). Research tool only.
+- Line 3 (13-card window): screen +17.0 ± 10.0 (510,000–510,399) → confirmation −2.0 ± 4.2 (520,000–520,999). NOT met.
+- Solver reductions: exact, off by default; screen not run (stopped by the user).
+- Nothing promoted. All knobs default off; production bit-identical (identity check 42,800 / 221 / 0 on the opponent decks).
