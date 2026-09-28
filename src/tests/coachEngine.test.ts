@@ -18,7 +18,7 @@ import { solveForesight, unpackForesight } from '../engine/clairvoyant';
 import { F_BUST, NUM_RANKS } from '../engine/columnTable';
 import { compactApply, createCompactState, getCompactRules, type CompactState } from '../engine/compactGame';
 import { coachEngine, playDeck, playDeckWith, practiceDeck, runPracticeJob } from '../engine/engineLine';
-import { OPTIMAL_SIM_SEARCH, OPEN_STREAK } from '../engine/strategyEngineV2';
+import { OPTIMAL_SIM_SEARCH, SAFE_STREAK } from '../engine/strategyEngineV2';
 
 const VALIDATION_SEED = 2_000_001;
 const deckOf = (index: number) => shuffledDeckIndices(createRng(deriveSeed(VALIDATION_SEED, index)), GAME_RULES);
@@ -195,15 +195,14 @@ describe('coach · (a) solveForesight', () => {
 });
 
 describe('coach · (b) playDeck', () => {
-  it('production (`optimal`, = optimal-6 again) reproduces the saved `optimal` (optimal-6) scores of the tournament on decks 470000–470002', { timeout: 300_000 }, () => {
+  it('the `optimal7` challenger (optimal-7) reproduces the saved p4open scores of the tournament on decks 470000–470002', { timeout: 300_000 }, () => {
     const t = tournament();
     expect(t.seed).toBe(VALIDATION_SEED);
-    const opt6 = t.engines.find((e) => e.name === 'optimal')!;
-    expect(opt6.label).toMatch(/optimal-6/);
+    const p4open = t.engines.find((e) => e.name === 'p4open')!;
     for (let g = 0; g < 3; g++) {
-      const l = line('optimal', 470_000 + g);
-      expect(l.score, `deck ${470_000 + g}`).toBe(opt6.scores[g]);
-      expect(l.engine).toBe('optimal');
+      const l = line('optimal7', 470_000 + g);
+      expect(l.score, `deck ${470_000 + g}`).toBe(p4open.scores[g]);
+      expect(l.engine).toBe('optimal7');
       expect(l.cardsDealt).toBe(52);
       expect(l.moves).toHaveLength(l.cardsPlayed);
       expect(l.completed).toBe(l.busts < GAME_RULES.maxLives && l.cardsPlayed === 52);
@@ -213,13 +212,17 @@ describe('coach · (b) playDeck', () => {
     }
   });
 
-  it('the `p4open` challenger (the tournament build) reproduces the saved p4open scores of the same file', { timeout: 300_000 }, () => {
+  it('the legacy `optimal6` / `p4open` challengers reproduce the saved optimal-6 / p4open scores of the same file', { timeout: 300_000 }, () => {
     const t = tournament();
-    const p4open = t.engines.find((e) => e.name === 'p4open')!;
-    for (let g = 0; g < 3; g++) expect(line('p4open', 470_000 + g).score, `deck ${470_000 + g}`).toBe(p4open.scores[g]);
-    // the two engines differ on deck 470002 in the saved file, and playDeck sees the same difference
     const opt6 = t.engines.find((e) => e.name === 'optimal')!;
-    expect(line('p4open', 470_002).score - line('optimal', 470_002).score).toBe(p4open.scores[2]! - opt6.scores[2]!);
+    expect(opt6.label).toMatch(/optimal-6/);
+    const p4open = t.engines.find((e) => e.name === 'p4open')!;
+    for (let g = 0; g < 3; g++) {
+      expect(line('optimal6', 470_000 + g).score, `deck ${470_000 + g}`).toBe(opt6.scores[g]);
+      expect(line('p4open', 470_000 + g).score, `deck ${470_000 + g}`).toBe(p4open.scores[g]);
+    }
+    // the two engines differ on deck 470002 in the saved file, and playDeck sees the same difference
+    expect(line('optimal6', 470_002).score - line('optimal7', 470_002).score).toBe(opt6.scores[2]! - p4open.scores[2]!);
   });
 
   it('plays a prefix of the deck (a game that ended early) and never calls it Perfect', { timeout: 120_000 }, () => {
@@ -269,7 +272,7 @@ describe('coach · (c) paired practice', () => {
 });
 
 describe('coach · (d) challengers', () => {
-  const ids: ChallengerId[] = ['p4open', 'search2x', 'endgame13', 'perfectGuard'];
+  const ids: ChallengerId[] = ['optimal7', 'search2x', 'endgame13', 'perfectGuard'];
   const norm = (x: object) => JSON.stringify(Object.fromEntries(Object.entries(x).sort()));
 
   it('every id resolves, is listed once with a label, a description and a cost factor', () => {
@@ -296,16 +299,24 @@ describe('coach · (d) challengers', () => {
   };
 
   it('each search differs from production only in the intended fields', async () => {
-    const open = challengerConfig('p4open');
-    expect(differing(open.search)).toEqual(['innerSafeMoves', 'safetyFilter', 'safetyTieBreak']);
-    expect(open.search.safetyFilter).toBe(false);
-    expect(open.search.innerSafeMoves).toBe(false);
-    expect(open.search.safetyTieBreak).toBe(false);
-    expect(open.search.tieEpsilon).toBe(OPEN_STREAK.tieEpsilon); // inert while the tie-break is off; kept so it equals the benchmarked p4open
-    expect(open.policyRules).toBeUndefined();
-    // exactly benchmark engine `p4open`; production is exactly benchmark engine `optimal`
+    // optimal7 = production without the safety rule (phase 14 frozen baseline)
+    const o7 = challengerConfig('optimal7');
+    expect(differing(o7.search)).toEqual(['endgameTarget', 'innerSafeMoves', 'safetyFilter', 'safetyTieBreak']);
+    expect(o7.search.safetyFilter).toBe(false);
+    expect(o7.policyRules).toBeUndefined();
     const { engineSpec } = await import('../../scripts/engines');
-    expect(norm(open.search)).toBe(norm(engineSpec('p4open').search!));
+    expect(norm(o7.search)).toBe(norm(engineSpec('optimal7').search!));
+    // legacy optimal6: the rule in root and tree, but a full-move-list endgame solver
+    const o6 = challengerConfig('optimal6');
+    expect(differing(o6.search)).toEqual(['endgameSafeOnly', 'endgameTarget', 'safetyTieBreak']);
+    expect(o6.search.safetyFilter).toBe(true);
+    expect(o6.search.innerSafeMoves).toBe(true);
+    expect(o6.search.endgameSafeOnly).toBe(false);
+    expect('safetyTieBreak' in o6.search).toBe(false); // optimal-6 left it unset: it follows safetyFilter
+    expect(o6.search.tieEpsilon).toBe(SAFE_STREAK.tieEpsilon);
+    expect(norm(o6.search)).toBe(norm(engineSpec('optimal6').search!));
+    // legacy p4open (main's name for the optimal-7 challenger) = optimal7
+    expect(norm(challengerConfig('p4open').search)).toBe(norm(o7.search));
     expect(norm(OPTIMAL_SIM_SEARCH)).toBe(norm(engineSpec('optimal').search!));
 
     const s2 = challengerConfig('search2x');

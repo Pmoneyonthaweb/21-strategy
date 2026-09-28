@@ -90,28 +90,37 @@ export interface OptimalEngine {
  * both STAYs spent – a bust used as a third STAY. Chosen by the user after the report (sim-results/tournament/REPORT.md);
  * the pre-declared tournament rule alone would have kept optimal-6, because it required no avoidable busts.
  */
+/*
+ * SINCE 2026-09-28 (id optimal-8, phase 14): the user's requirement "no deliberate bust when a legal non-busting action
+ * exists" applied on every path – root, every ply of the search tree, and a SAFE-ONLY exact endgame solver – plus a
+ * 9,000-target objective in the exact endgame (E[final] + 1,500 × P(final ≥ 9,000), only in the last 12 cards).
+ * Passed every predeclared gate on 1,000 untouched paired decks (VALIDATION 490,000–490,999) against the safety
+ * control: 9,000+ 52.0 % vs 49.8 % (paired +2.2 pp, 95 % [+1.1, +3.4]), mean 8,835 vs 8,836, Perfect 78.1 % vs 78.2 %,
+ * 0 avoidable busts, live p99 29.6 ms. Versus the frozen optimal-7 on the same decks: mean −12 (95 % [−56, +31]),
+ * 9,000+ +3.1 pp [+1.1, +5.1], Perfect +4.5 pp [+2.9, +6.2] – sim-results/safe-streak-phase14/REPORT.md.
+ */
 export const OPTIMAL_ENGINE: OptimalEngine = {
-  id: 'optimal-6',
+  id: 'optimal-8',
   label: 'Optimal',
   modelName: 'streak-full-v2',
   timeBudgetMs: 28,
   description:
-    'The highest ESTIMATED expected final score that never busts when a safe move exists – a learned value estimate + look-ahead search, an exact solver for the last 12 cards, and the next decision pre-searched in the background. Busts still happen when every legal move busts. "Optimal" is a product name, not a claim that the game is solved',
-  /** This policy on its predeclared 1,000-deck final (sim-results/cardflow-phase9/final-1000.json, engine optimal@eg=12). */
+    'The highest ESTIMATED expected final score – a learned value estimate + look-ahead search, an exact solver for the last 12 cards, and the next decision pre-searched in the background. It never busts on purpose: a bust is only played when every legal move (including a Hold) busts. In the last 12 cards it also weighs the chance of finishing at 9,000 or more. "Optimal" is a product name, not a claim that the game is solved or that any deck can be played without a bust',
+  /** This policy on the phase-14 final test (sim-results/safe-streak-phase14/final-1000.json, engine safectl@tbonus=1500). */
   sim: {
-    set: 'VALIDATION 450,000–450,999 (1,000 fresh decks)',
+    set: 'VALIDATION 490,000–490,999 (1,000 fresh decks)',
     games: 1_000,
-    mean: 8737,
-    sd: 1362.7,
-    median: 8900,
+    mean: 8835,
+    sd: 1315.6,
+    median: 9000,
     p10: 7000,
-    p25: 7950,
-    p75: 9550,
-    p90: 10300,
-    atLeast8k: 0.75,
-    atLeast9k: 0.475,
-    atLeast10k: 0.161,
-    perfectRate: 0.756,
+    p25: 8050,
+    p75: 9700,
+    p90: 10500,
+    atLeast8k: 0.766,
+    atLeast9k: 0.52,
+    atLeast10k: 0.187,
+    perfectRate: 0.781,
   },
 };
 

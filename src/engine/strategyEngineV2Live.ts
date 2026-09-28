@@ -302,7 +302,11 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       chain: imm.chain,
       terms: [
         { key: 'immediate', label: 'immediate points', value: imm.points },
-        { key: 'future', label: linear ? 'expected future points (est.)' : 'expected future utility (est.)', value: v - (linear ? state.currentScore + imm.points : 0) },
+        {
+          key: 'future',
+          label: !linear ? 'expected future utility (est.)' : endgameExact && cfg.endgameTarget ? `expected future points + ${cfg.endgameTarget.bonus.toLocaleString('en-US')} × P(≥ ${cfg.endgameTarget.score.toLocaleString('en-US')}) (planning value)` : 'expected future points (est.)',
+          value: v - (linear ? state.currentScore + imm.points : 0),
+        },
         { key: 'lookahead', label: `search depth ${depth}${exact ? ' (exact)' : ''}`, value: v - instant[i]! },
       ],
     };
@@ -314,7 +318,8 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safePlayExists = true;
   const reasons: string[] = [];
   if (bestImm.bust) {
-    // Since optimal-7 a bust can be DELIBERATE (a safe column exists): say so, instead of claiming there was no safe column.
+    // A configuration without the safety rule (research engines, the frozen optimal-7) can bust DELIBERATELY while a
+    // safe column exists: say so, instead of claiming there was no safe column. Production never does (phase 14).
     reasons.push(
       safePlayExists
         ? `Bust C${bestMove.column + 1} on purpose (−1 life): emptying this column is valued above every safe placement${s.holds > 0 ? ' and above spending a Hold' : ''}`

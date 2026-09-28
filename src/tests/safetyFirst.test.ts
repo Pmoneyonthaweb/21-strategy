@@ -18,7 +18,7 @@ import { enforceNoAvoidableBust } from '../engine/optimalRecommender';
 import { ponderSignature } from '../engine/ponderCore';
 import { makeEvalContext } from '../engine/boardEvaluator';
 import { makeChooser, resetCompactForNewGame, simulateGame } from '../engine/simulator';
-import { createSearchV2, DEFAULT_SIM_SEARCH, NO_AVOIDABLE_BUST, OPEN_STREAK, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
+import { createSearchV2, DEFAULT_SIM_SEARCH, FROZEN_OPTIMAL7_SIM_SEARCH, NO_AVOIDABLE_BUST, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
 import { loadValueModel } from '../engine/valueModel';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { STRATEGY_MODELS } from '../strategies/index';
@@ -165,12 +165,12 @@ describe('safety rule: no avoidable immediate bust', () => {
     }
   });
 
-  it('production Optimal (optimal-6 again since 2026-09-27) never offers an avoidable bust – input path and pre-search alike – and the p4open control keeps them', () => {
+  it('production Optimal (phase 14) has the no-avoidable-bust rule ON everywhere – input path and pre-search alike – and the frozen optimal-7 has it off', () => {
     for (const cfg of [OPTIMAL_PONDER_SEARCH, OPTIMAL_LIVE_SEARCH]) {
-      // the safety rule is a MOVE rule, not a points penalty: the objective stays the expected final score
       expect(cfg.safetyFilter).toBe(true);
       expect(cfg.innerSafeMoves).toBe(true);
-      expect(cfg.safetyTieBreak).toBeUndefined(); // unset = follows safetyFilter (that is what optimal-6 shipped with)
+      expect(cfg.safetyTieBreak).toBe(true);
+      expect(cfg.endgameSafeOnly ?? cfg.innerSafeMoves).toBe(true);
       expect(cfg.tieEpsilon).toBe(25);
       expect(cfg.bustPenalty ?? 0).toBe(0);
       expect(cfg.safetyLeaf ?? false).toBe(false);
@@ -179,15 +179,15 @@ describe('safety rule: no avoidable immediate bust', () => {
     expect(OPTIMAL_LIVE_SEARCH.safetyFilter).toBe(OPTIMAL_PONDER_SEARCH.safetyFilter);
     expect(OPTIMAL_LIVE_SEARCH.innerSafeMoves).toBe(OPTIMAL_PONDER_SEARCH.innerSafeMoves);
     // a card that busts two lanes while a STAY exists: production DROPS the busting lanes from its root moves;
-    // the p4open control (the tournament build, optimal-7) keeps them and may choose one
+    // the frozen optimal-7 keeps them
     const s = board(['T,T', 'T,9', '5', ''], 1, 4);
     const buf0 = new Int32Array(64);
     const prodSearch = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 600 });
     const k0 = prodSearch.rootMoveList(s, 4, buf0);
     expect(k0).toBeGreaterThan(0);
     expect(Array.from(buf0.subarray(0, k0)).some((m) => busts(s, 4, m))).toBe(false);
-    const controlSearch = createSearchV2(loadValueModel(model), cr, { ...OPTIMAL_PONDER_SEARCH, ...OPEN_STREAK, nodeBudget: 600 });
-    const k1 = controlSearch.rootMoveList(s, 4, buf0);
+    const openSearch = createSearchV2(loadValueModel(model), cr, { ...FROZEN_OPTIMAL7_SIM_SEARCH, nodeBudget: 600 });
+    const k1 = openSearch.rootMoveList(s, 4, buf0);
     expect(k1).toBeGreaterThan(0);
     expect(Array.from(buf0.subarray(0, k1)).some((m) => busts(s, 4, m))).toBe(true);
   });

@@ -46,15 +46,17 @@ export function precomputedFor(state: GameState, card: Rank): PrecomputedSearch 
 }
 
 /**
- * SAFETY RULE for the FALLBACK tier only: never an immediate bust while a non-busting play or STAY-then-play exists.
- * The main engine (tier a) may bust on purpose when its search values that higher – measured better on fresh decks
- * (see OPTIMAL_PONDER_SEARCH). The V1 fallback has no search behind such a choice, so it keeps the guard.
- * `alternatives` are sorted best first, so the best non-busting move replaces a busting choice.
+ * THE SAFETY RULE, applied to EVERY answer that leaves the recommender (phase 14): never an immediate bust while a
+ * non-busting play or STAY-then-play exists. The main engine already removes such moves at the root, inside its
+ * search tree and inside the exact endgame solver, so for tier (a) this is a last net that should never fire (when it
+ * does, `bustClass` records 'safety_override' so the defect is visible in the replay). The V1 fallback has no search
+ * behind its choice and relies on it. When every legal action busts the answer is kept and marked
+ * 'locally_forced_bust'. `alternatives` are sorted best first, so the best non-busting move replaces a busting choice.
  */
 export function enforceNoAvoidableBust(rec: Recommendation): Recommendation {
-  if (!rec.outcome.busts) return rec;
+  if (!rec.outcome.busts) return rec.bustClass ? { ...rec, bustClass: null } : rec;
   const alt = rec.alternatives.find((a) => !a.outcome.busts);
-  if (!alt) return rec; // every legal action busts here: locally unavoidable
+  if (!alt) return { ...rec, bustClass: 'locally_forced_bust' }; // every legal action busts here: locally unavoidable
   const hold = alt.move.type === 'HOLD_AND_PLAY';
   return {
     ...rec,
@@ -64,7 +66,8 @@ export function enforceNoAvoidableBust(rec: Recommendation): Recommendation {
     holdColumnIndex: hold && alt.move.type === 'HOLD_AND_PLAY' ? alt.move.holdColumn : null,
     value: alt.value,
     outcome: alt.outcome,
-    reasons: [`Safety rule: ${alt.label} avoids an avoidable bust`, ...rec.reasons.filter((r) => !/^Bust accepted/.test(r))],
+    reasons: [`Safety rule: ${alt.label} avoids an avoidable bust`, ...rec.reasons.filter((r) => !/^Bust /.test(r))],
+    bustClass: 'safety_override',
   };
 }
 
@@ -100,7 +103,7 @@ export function createOptimalRecommender(deps: OptimalRecommenderDeps = {}): Rec
       } catch {
         /* a broken pre-search source must not cost the search itself */
       }
-      return primary(state, card, precomputed);
+      return enforceNoAvoidableBust(primary(state, card, precomputed));
     } catch (error) {
       try {
         deps.onEngineError?.(error);

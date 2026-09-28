@@ -157,7 +157,7 @@ export const DebugPanel = memo(function DebugPanel({ rec, stateBefore, perf, onC
           </table>
           {rec.endgame && (
             <div className="debug__meta">
-              <b>Exact endgame</b> · predicted best remaining score <b>+{f0(rec.endgame.expectedRemaining)}</b> (expected, perfect play) · plan for the next card:{' '}
+              <b>Exact endgame</b> · planning value of the rest <b>+{f0(rec.endgame.expectedRemaining)}</b> (expected points + 1,500 × P(final ≥ 9,000) while 9,000 is not yet banked) · plan for the next card:{' '}
               {rec.endgame.plan.map((row, i) => (
                 <span key={row.rank}>
                   {i > 0 && ' · '}

@@ -117,7 +117,8 @@ describe('choice-aware chain readiness', () => {
 });
 
 describe('phase-15 exact-solver reductions knob (EndgameConfig.reductions, benchmark @egred=1) – research only', () => {
-  it('a reduced and an unreduced engine never share a solver (memo); the default call is production\'s solver', () => {
+  // builds four solvers with 2^20-entry memos: ≈ 70 s on a 2.1 GHz 4-core container, so a generous timeout
+  it('a reduced and an unreduced engine never share a solver (memo); the default call is production\'s solver', { timeout: 300_000 }, () => {
     const prod = endgameSolverFor(cr, 20, 0);
     expect(prod).not.toBeNull();
     expect(endgameSolverFor(cr, 20, 0, false)).toBe(prod);

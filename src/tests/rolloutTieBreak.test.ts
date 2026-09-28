@@ -41,7 +41,7 @@ import {
   type RolloutTieBreakResult,
 } from '../engine/rolloutTieBreak';
 import { engineCounterSnapshot, mergeAccumulators, runSimulation } from '../engine/simulator';
-import { createSearchV2, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_SIM_SEARCH, OPTIMAL_WORKER_SEARCH, SEARCH_COUNTERS, SearchV2, type SearchConfig } from '../engine/strategyEngineV2';
+import { createSearchV2, DEFAULT_SIM_SEARCH, OPTIMAL_ENDGAME_CARDS, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_SIM_SEARCH as PRODUCTION_SIM_SEARCH, OPTIMAL_WORKER_SEARCH, SAFE_STREAK, SEARCH_COUNTERS, SearchV2, type SearchConfig } from '../engine/strategyEngineV2';
 import { recommendMoveV2 } from '../engine/strategyEngineV2Live';
 import { loadValueModel } from '../engine/valueModel';
 import { DECK_SETS } from '../training/seeds';
@@ -56,6 +56,12 @@ const TIE = { rollouts: 6, gap: 100, nodes: ROLLOUT_TIE_DEFAULT_NODES };
 /** Cheaper still, where only the mechanics matter (isolation, one choke point): 2 playouts, a 200-node policy. */
 const CHEAP = { rollouts: 2, gap: 100, nodes: 200 };
 /** The simulation configuration without the "idle" endgame pre-solve (2,000,000 states per decision) – same decisions, cheap tests. */
+/**
+ * The configuration this file's goldens were recorded with: production as it was during phase 15 (optimal-6 –
+ * SAFE_STREAK, 12-card exact endgame, full-move-list solver), field for field. Production itself moved on
+ * (optimal-8, phase 14 of the other session); the tie-break is a research knob measured against this reference.
+ */
+const OPTIMAL_SIM_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...SAFE_STREAK, endgameSafeOnly: false, endgame: { ...DEFAULT_SIM_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } };
 const { ponderExpanded: _idle, ...ENDGAME_NO_IDLE } = OPTIMAL_SIM_SEARCH.endgame!;
 const SIM_NO_IDLE = { ...OPTIMAL_SIM_SEARCH, endgame: ENDGAME_NO_IDLE };
 const toMove = (m: FixtureMove): CardMove => (typeof m === 'number' ? { type: 'PLAY', column: m } : { type: 'HOLD_AND_PLAY', holdColumn: m.hold, column: m.col });
@@ -341,7 +347,7 @@ describe('rollout tie-break – the knob', () => {
 
   it('is absent from every production configuration and from benchmark engine `optimal`; the knob changes nothing else', async () => {
     const { engineSpec } = await import('../../scripts/engines');
-    for (const cfg of [OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_WORKER_SEARCH, OPTIMAL_SIM_SEARCH, engineSpec('optimal').search!]) expect('rolloutTieBreak' in cfg).toBe(false);
+    for (const cfg of [OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_WORKER_SEARCH, PRODUCTION_SIM_SEARCH, OPTIMAL_SIM_SEARCH, engineSpec('optimal').search!]) expect('rolloutTieBreak' in cfg).toBe(false);
     expect(engineSpec('optimal@rolltie=16:40').search!.rolloutTieBreak).toEqual({ rollouts: 16, gap: 40, nodes: 400 });
     expect(engineSpec('optimal@rolltie=32:100:2000').search!.rolloutTieBreak).toEqual({ rollouts: 32, gap: 100, nodes: 2000 });
     for (const bad of ['optimal@rolltie=', 'optimal@rolltie=16', 'optimal@rolltie=0:40', 'optimal@rolltie=16:40:x']) expect(() => engineSpec(bad), bad).toThrow();
@@ -385,10 +391,10 @@ describe('rollout tie-break – isolation from the main search', () => {
     const { nodeBudget: _n, endgame: _e, rolloutTieBreak: _t, ...hostRest } = OPTIMAL_SIM_SEARCH as SearchConfig;
     const { nodeBudget: _pn, endgame: _pe, ...policyRest } = policy.cfg;
     expect(JSON.stringify(Object.entries(policyRest).sort())).toBe(JSON.stringify(Object.entries(hostRest).sort()));
-    // …i.e. on production it IS the phase-13 labeller at the tie-break's node budget, `optimal@nodes=<nodes>+eg=8`
+    // …i.e. on the optimal-6 reference it IS the phase-13 labeller at the tie-break's node budget, `optimal6@nodes=<nodes>+eg=8`
     const { engineSpec } = await import('../../scripts/engines');
     const norm = (x: object) => JSON.stringify(Object.fromEntries(Object.entries(x).sort()));
-    expect(norm(policy.cfg)).toBe(norm(engineSpec(`optimal@nodes=${TIE.nodes}+eg=${ROLLOUT_TIE_ENDGAME_CARDS}`).search!));
+    expect(norm(policy.cfg)).toBe(norm(engineSpec(`optimal6@nodes=${TIE.nodes}+eg=${ROLLOUT_TIE_ENDGAME_CARDS}`).search!));
     // the main search keeps the shared solver; the policy's is its own instance
     const shared = endgameSolverFor(cr, 20, 0);
     const solverOf = (s: SearchV2) => (s as unknown as { endgameSolver: unknown }).endgameSolver;

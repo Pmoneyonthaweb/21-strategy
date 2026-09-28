@@ -10,7 +10,7 @@
  */
 
 /** Challenger engines the Coach can run on the side (definitions: src/config/challengers.ts). */
-export type ChallengerId = 'p4open' | 'search2x' | 'endgame13' | 'perfectGuard';
+export type ChallengerId = 'optimal7' | 'optimal6' | 'p4open' | 'search2x' | 'endgame13' | 'perfectGuard';
 export type CoachEngineId = 'optimal' | ChallengerId;
 
 export interface ChallengerInfo {

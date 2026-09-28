@@ -291,21 +291,24 @@ describe('the shipped pre-search takes the benchmarked decisions of the promoted
     expect(compared).toBeGreaterThan(10);
   });
 
-  it('the benchmark engine `optimal` is exactly `p4` with the 12-card exact endgame and the safety rule (optimal-6, again); `p4open` is the same without the rule', async () => {
+  it('the benchmark engine `optimal` is exactly `p4` with the 12-card exact endgame and the phase-14 safety policy everywhere; `optimal7` / `p4open` are the frozen open configuration, `optimal6` the historical one', async () => {
     const { engineSpec } = await import('../../scripts/engines');
-    const { SAFE_STREAK, OPEN_STREAK, OPTIMAL_ENDGAME_CARDS } = await import('../engine/strategyEngineV2');
+    const { SAFE_STREAK, OPEN_STREAK, SAFE_EVERYWHERE, OPTIMAL_ENDGAME_CARDS } = await import('../engine/strategyEngineV2');
     const norm = (x: object) => JSON.stringify(Object.fromEntries(Object.entries(x).sort()));
     const p4 = engineSpec('p4').search!;
     expect(OPTIMAL_ENDGAME_CARDS).toBe(12);
-    expect(norm(engineSpec('optimal').search!)).toBe(norm({ ...p4, ...SAFE_STREAK, endgame: { ...p4.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } }));
-    expect(norm(engineSpec('optimal6').search!)).toBe(norm(engineSpec('optimal').search!));
-    expect(norm(engineSpec('p4open').search!)).toBe(norm({ ...p4, ...OPEN_STREAK, endgame: { ...p4.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } }));
-    expect(engineSpec('optimal').search!.safetyFilter).toBe(true);
-    expect(engineSpec('optimal').search!.innerSafeMoves).toBe(true);
+    const eg = { ...p4.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS };
+    expect(norm(engineSpec('optimal').search!)).toBe(norm({ ...p4, ...SAFE_EVERYWHERE, endgameTarget: { score: 9000, bonus: 1500 }, endgame: eg }));
+    expect(norm(engineSpec('safectl@tbonus=1500').search!)).toBe(norm(engineSpec('optimal').search!));
+    expect(norm(engineSpec('safectl').search!)).toBe(norm({ ...p4, ...SAFE_EVERYWHERE, endgame: eg }));
+    expect(norm(engineSpec('optimal7').search!)).toBe(norm({ ...p4, ...OPEN_STREAK, endgame: eg }));
+    expect(norm(engineSpec('p4open').search!)).toBe(norm(engineSpec('optimal7').search!));
+    expect(norm(engineSpec('optimal6').search!)).toBe(norm({ ...p4, ...SAFE_STREAK, endgameSafeOnly: false, endgame: eg }));
     expect(engineSpec('optimal').policyRules).toBeUndefined();
     expect(engineSpec('p4').policyRules).toBeUndefined();
     expect(engineSpec('optimal').model!.name).toBe(model.name);
   });
+
 });
 
 describe('the live engine and a pre-search', () => {

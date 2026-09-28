@@ -27,6 +27,8 @@ const decksFile = arg('decks');
 const deckFile = decksFile ? (JSON.parse(readFileSync(decksFile, 'utf8')) as { name: string; setHash: string; decks: { ranks: number[] }[] }) : null;
 const explicitDecks = deckFile ? deckFile.decks.map((d) => d.ranks) : undefined;
 const modelOverride = arg('model');
+// --replays <dir>: write every game (dealt order + move per card) of every engine to <dir>/<engine>.jsonl
+const replayDir = arg('replays');
 
 const f0 = (x: number) => Math.round(x).toLocaleString('en-US');
 const f2 = (x: number) => x.toFixed(2);
@@ -40,7 +42,7 @@ const runs: { name: string; label: string; acc: SimAccumulator; stats: SimStats;
 for (const name of names) {
   const spec = engineSpec(name, modelOverride);
   const t0 = performance.now();
-  const acc = await runParallel({ games, seed: set.seed, startIndex, rules: REAL_RULES, keepRecords: true, decks: explicitDecks, ...spec }, threads);
+  const acc = await runParallel({ games, seed: set.seed, startIndex, rules: REAL_RULES, keepRecords: true, keepReplays: replayDir !== undefined, decks: explicitDecks, ...spec }, threads);
   const seconds = (performance.now() - t0) / 1000;
   const stats = finalizeStats(acc);
   runs.push({ name, label: spec.label, acc, stats, seconds, model: spec.model ? `${spec.model.name}@${spec.model.version}` : null, search: spec.search ?? null });
@@ -111,6 +113,17 @@ for (const r of runs.slice(1)) {
   console.log(
     `  ${r.name.padEnd(12)} mean ${sign(p.meanDiff)} (SE ${p.stdError.toFixed(1)}, 95% CI [${sign(p.ci95[0])}, ${sign(p.ci95[1])}]) · median diff ${sign(medianDiff)} · wins ${pct(p.winRate)} ties ${pct(p.tieRate)} losses ${pct(p.lossRate)} · streak pts ${sign(r.stats.composition.streak - ref.stats.composition.streak)} · perfect ${sign((r.stats.perfectRate - ref.stats.perfectRate) * 100)} pp`,
   );
+}
+
+if (replayDir) {
+  mkdirSync(replayDir, { recursive: true });
+  for (const r of runs) {
+    const rows = (r.acc.replays ?? []).map((g, i) =>
+      JSON.stringify({ engine: r.name, set: deckFile ? deckFile.name : set.name, index: g.index, score: r.acc.records![i * RECORD_SIZE]!, cards: g.cards.join(','), moves: g.moves.join(',') }),
+    );
+    writeFileSync(`${replayDir}/${r.name.replace(/[^A-Za-z0-9=+.-]/g, '_')}.jsonl`, rows.join('\n') + '\n');
+  }
+  console.log(`Replays → ${replayDir}`);
 }
 
 if (out) {
