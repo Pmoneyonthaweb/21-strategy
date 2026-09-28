@@ -17,7 +17,7 @@ export const PRACTICE_KEY = 'twentyone.coach.practice.v1';
 export const PRACTICE_SEED = 7_654_321;
 export const PRACTICE_START_INDEX = 1_000_000;
 
-export const CHALLENGER_IDS: readonly ChallengerId[] = ['optimal6', 'search2x', 'endgame13', 'perfectGuard'];
+export const CHALLENGER_IDS: readonly ChallengerId[] = ['optimal7', 'optimal6', 'search2x', 'endgame13', 'perfectGuard'];
 
 export interface LedgerEntry {
   readonly games: number;

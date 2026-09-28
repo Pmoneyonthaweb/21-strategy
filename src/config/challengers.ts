@@ -5,17 +5,18 @@
  * search (OPTIMAL_SIM_SEARCH, deterministic node budgets) with ONE documented change – the test suite checks that the
  * configurations differ from production in the intended fields only.
  *
- *  optimal6      the engine shipped 2026-09-25/26 (optimal-6): production's search WITH the no-avoidable-bust rule at
- *                every ply – exactly benchmark engine `optimal6` of scripts/engines.ts (OPTIMAL_SIM_SEARCH without the
- *                explicit `safetyTieBreak: false` of OPEN_STREAK – optimal-6 left it unset, so it follows
- *                safetyFilter – plus SAFE_STREAK);
+ *  optimal7      the engine shipped 2026-09-26/28 (optimal-7): the same search WITHOUT the no-deliberate-bust rule –
+ *                exactly benchmark engine `optimal7` of scripts/engines.ts (FROZEN_OPTIMAL7_SIM_SEARCH). It shows what
+ *                busting on purpose would have scored; production never does it (phase 14);
+ *  optimal6      LEGACY id (kept so saved practice ledgers keep reading): optimal-6, production's search with the rule
+ *                at every ply but a full-move-list endgame solver – benchmark engine `optimal6`. No longer offered;
  *  search2x      twice the search nodes per decision (16,000 instead of 8,000);
  *  endgame13     the exact endgame solver takes over with 13 cards left instead of 12;
  *  perfectGuard  the same search, but the POLICY believes the Perfect bonus pays 2,000 instead of 1,000 (it guards
  *                the no-bust run harder). Games are always SCORED with the real rules.
  */
 import type { ChallengerId, ChallengerInfo } from '../coach/types';
-import { OPTIMAL_SIM_SEARCH, SAFE_STREAK, type SearchConfig } from '../engine/strategyEngineV2';
+import { FROZEN_OPTIMAL7_SIM_SEARCH, OPTIMAL_SIM_SEARCH, SAFE_STREAK, type SearchConfig } from '../engine/strategyEngineV2';
 import { withRules, type GameRules } from './gameRules';
 
 export interface ChallengerConfig {
@@ -26,9 +27,9 @@ export interface ChallengerConfig {
 
 export const CHALLENGERS: readonly ChallengerInfo[] = [
   {
-    id: 'optimal6',
-    label: 'Never bust on purpose',
-    description: 'The engine that shipped before the current one: it never takes a bust while a safe lane or a STAY exists.',
+    id: 'optimal7',
+    label: 'Busts on purpose',
+    description: 'The engine that shipped before the current one: it may bust on purpose (usually late, with both STAYs spent) when the search values emptying a lane higher.',
     costFactor: 1,
   },
   {
@@ -56,9 +57,11 @@ const PERFECT_GUARD_RULES = withRules({ perfectDeckBonus: 2000 });
 /** Search configuration (and, for a belief challenger, the policy's rules) of a challenger. Throws on an unknown id. */
 export function challengerConfig(id: ChallengerId): ChallengerConfig {
   switch (id) {
+    case 'optimal7':
+      return { search: FROZEN_OPTIMAL7_SIM_SEARCH };
     case 'optimal6': {
-      const { safetyTieBreak: _open, ...open } = OPTIMAL_SIM_SEARCH;
-      return { search: { ...open, ...SAFE_STREAK } };
+      const { safetyTieBreak: _open, ...open } = FROZEN_OPTIMAL7_SIM_SEARCH;
+      return { search: { ...open, ...SAFE_STREAK, endgameSafeOnly: false } };
     }
     case 'search2x':
       return { search: { ...OPTIMAL_SIM_SEARCH, nodeBudget: OPTIMAL_SIM_SEARCH.nodeBudget * 2 } };
@@ -73,8 +76,12 @@ export function challengerConfig(id: ChallengerId): ChallengerConfig {
   }
 }
 
+const LEGACY_CHALLENGERS: readonly ChallengerInfo[] = [
+  { id: 'optimal6', label: 'Never bust on purpose (optimal-6)', description: 'The engine shipped 2026-09-25/26; kept for saved practice results.', costFactor: 1 },
+];
+
 export function challengerInfo(id: ChallengerId): ChallengerInfo {
-  const info = CHALLENGERS.find((c) => c.id === id);
+  const info = CHALLENGERS.find((c) => c.id === id) ?? LEGACY_CHALLENGERS.find((c) => c.id === id);
   if (!info) throw new Error(`Unknown challenger "${id}"`);
   return info;
 }

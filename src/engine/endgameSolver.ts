@@ -75,6 +75,8 @@ const now: () => number =
 /** Deck key: 3 bits per rank A…9 (≤ 7 copies), the rest for the ten-value rank. Exact for decks with ≤ 7 copies of A…9. */
 const DECK_POW: number[] = Array.from({ length: NUM_RANKS }, (_, r) => 8 ** r);
 const MAX_STREAK = 64;
+/** Every award of the scoring rules is a multiple of 50 points (the target distance is kept in these steps). */
+const TARGET_UNIT = 50;
 const STRIDE = 3; // keyA, keyB, value
 /** Solves may only be interrupted when entering a node with at least this many cards left (see `chance`). */
 const INTERRUPT_MIN_CARDS = 4;
@@ -90,6 +92,22 @@ export class EndgameSolver {
    * A solver instance serves exactly one penalty (its memo holds values of that objective only).
    */
   readonly bustPenalty: number;
+  /**
+   * SAFE-ONLY policy (phase 14): inside the tree, a move that busts immediately is only considered when EVERY legal
+   * move for that card busts (a locally forced bust). Values are then exact for the policy that never busts on
+   * purpose – the policy the safety-first engine actually plays – instead of for the unrestricted game.
+   * A solver instance serves one policy (its memo holds values of that policy only).
+   */
+  readonly safeOnly: boolean;
+  /**
+   * TARGET-AWARE objective (phase 14 research): a game whose FINAL score reaches `target` earns `targetBonus` extra
+   * utility points, so values are E[future points] + targetBonus × P(final score ≥ target) (− the bust penalty term).
+   * The distance to the target (in 50-point steps, capped at 255 = unreachable in practice) is part of the state and
+   * of the memo key; once the target is reached it is 0 and the objective is plain expected score again.
+   * targetBonus 0 = off (the distance is then always 0 and the memo is that of the plain solver).
+   */
+  readonly target: number;
+  readonly targetBonus: number;
   private readonly perfectRequiresNoHolds: boolean;
   private readonly maxHolds: number;
   private readonly resetOnBust: boolean;
@@ -146,9 +164,12 @@ export class EndgameSolver {
 
   constructor(
     readonly cr: CompactRules,
-    opts: { memoSizeLog2?: number; maxCards?: number; lowLevels?: number; smallMemoLog2?: number; smallLevels?: number; bustPenalty?: number } = {},
+    opts: { memoSizeLog2?: number; maxCards?: number; lowLevels?: number; smallMemoLog2?: number; smallLevels?: number; bustPenalty?: number; safeOnly?: boolean; target?: number; targetBonus?: number } = {},
   ) {
     this.bustPenalty = opts.bustPenalty ?? 0;
+    this.safeOnly = opts.safeOnly === true;
+    this.targetBonus = opts.targetBonus ?? 0;
+    this.target = this.targetBonus > 0 ? (opts.target ?? 9000) : 0;
     this.smallLevels = opts.smallLevels ?? 3;
     const smallSize = 1 << (opts.smallMemoLog2 ?? 18);
     this.smallMask = smallSize - 1;
@@ -173,6 +194,12 @@ export class EndgameSolver {
     this.entryN = new Uint8Array(size);
     this.entryEpoch = new Uint8Array(size);
     this.buildStreakCanon();
+  }
+
+  /** Distance to the target in 50-point steps (0 = reached or no target; capped at 255). */
+  private needFor(banked: number): number {
+    if (this.targetBonus <= 0) return 0;
+    return Math.min(255, Math.max(0, Math.ceil((this.target - banked) / TARGET_UNIT)));
   }
 
   /** The solver packs the sorted lanes into one 53-bit key and the deck into 3 bits per low rank. */
@@ -397,19 +424,20 @@ export class EndgameSolver {
    * Expected future points of a chance node (n ≥ 1 cards still to come; `deckKey` encodes this.deck).
    * `holds` = Holds remaining, `streak` = canonical streak.
    */
-  private chance(n: number, rankMask: number, deckKey: number, holds: number, busts: number, streak: number): number {
+  private chance(n: number, rankMask: number, deckKey: number, holds: number, busts: number, streak: number, need: number): number {
     const deck = this.deck;
     const rep = n <= this.lowLevels ? this.lowRep(rankMask, n) : this.rep;
     if (n === 1) {
       // The last card: one rank, no future – cheaper to evaluate than to hash, probe and store.
       const r = 31 - Math.clz32(rankMask);
       deck[r] = 0;
-      const v = this.best(r, 0, 0, deckKey - DECK_POW[r]!, holds, busts, streak, rep);
+      const v = this.best(r, 0, 0, deckKey - DECK_POW[r]!, holds, busts, streak, rep, need);
       deck[r] = 1;
       return v;
     }
     const a = this.boardKey(rep);
-    const b = deckKey * 2048 + ((streak * 4 + busts) * 4 + holds); // streak ≤ 65, busts ≤ 3, holds ≤ 3 → < 2048
+    // streak ≤ 65, busts ≤ 3, holds ≤ 3 → < 2048; deckKey < 2^32, so b < 2^51 with the 8-bit target distance
+    const b = (deckKey * 2048 + ((streak * 4 + busts) * 4 + holds)) * 256 + need;
     this.lookups++;
     const cached = this.memoGet(a, b, n);
     if (cached === cached) {
@@ -426,7 +454,7 @@ export class EndgameSolver {
       const c = deck[r]!;
       if (c === 0) continue;
       deck[r] = c - 1;
-      sum += c * this.best(r, n - 1, c === 1 ? rankMask & ~(1 << r) : rankMask, deckKey - DECK_POW[r]!, holds, busts, streak, rep);
+      sum += c * this.best(r, n - 1, c === 1 ? rankMask & ~(1 << r) : rankMask, deckKey - DECK_POW[r]!, holds, busts, streak, rep, need);
       deck[r] = c;
     }
     const v = sum / n;
@@ -435,7 +463,7 @@ export class EndgameSolver {
   }
 
   /** Value of placing on lane `t` (after an optional Hold of the same lane) – reward + exact future. */
-  private place(r: number, t: number, code: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number): number {
+  private place(r: number, t: number, code: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number, need: number): number {
     this.moveEvals++;
     const T = this.T;
     const i = code * NUM_RANKS + r;
@@ -445,22 +473,27 @@ export class EndgameSolver {
     let reward = 0;
     let st = streak;
     let bu = busts;
+    let nd = need;
     if (f & F_BUST) {
       bu++;
       if (this.resetOnBust) st = 0;
       reward = -this.bustPenalty;
-      if (bu >= this.maxLives) return reward; // out of lives: the game ends, nothing more is scored
+      if (bu >= this.maxLives) return nd === 0 ? reward + this.targetBonus : reward; // out of lives: the game ends, nothing more is scored
     } else if (f & F_CLEARS) {
       // `streak` is canonical; the bonus of canonical+1 equals the bonus of the real streak+1 by construction
       reward = T.points[i]! + this.cr.streakBonusAt(st + 1, i);
       st = this.streakCanon[st < MAX_STREAK ? st + 1 : MAX_STREAK + 1]!;
+      if (nd > 0) nd = Math.max(0, nd - Math.floor(reward / TARGET_UNIT));
     } else if (this.resetOnNonScoring) st = 0;
     if (nAfter === 0) {
-      if (bu === 0 && (!this.perfectRequiresNoHolds || holds === this.maxHolds)) reward += this.perfectBonus;
-      return reward;
+      if (bu === 0 && (!this.perfectRequiresNoHolds || holds === this.maxHolds)) {
+        reward += this.perfectBonus;
+        if (nd > 0) nd = Math.max(0, nd - Math.floor(this.perfectBonus / TARGET_UNIT));
+      }
+      return nd === 0 ? reward + this.targetBonus : reward;
     }
     cols[t] = T.next[i]!;
-    const v = reward + this.chance(nAfter, maskAfter, deckKey, holds, bu, st);
+    const v = reward + this.chance(nAfter, maskAfter, deckKey, holds, bu, st, nd);
     cols[t] = saved;
     return v;
   }
@@ -469,11 +502,18 @@ export class EndgameSolver {
    * Best exact value for card `r` (already removed from the deck; `nAfter` cards remain after it).
    * `rep` = the partition of the chance node that dealt `r` (valid for `r` and everything after it).
    */
-  private best(r: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number, rep: Uint16Array): number {
+  private best(r: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number, rep: Uint16Array, need: number): number {
     const cols = this.cols;
     const nc = this.nc;
     let best = -Infinity;
     let hasEmpty = false;
+    // SAFE-ONLY: busting plays are skipped whenever a non-busting action exists. A STAY is always followed by a play
+    // on the emptied lane, which never busts – so with a STAY left no bust is ever forced.
+    let skipBusts = false;
+    if (this.safeOnly) {
+      skipBusts = holds > 0;
+      for (let t = 0; t < nc && !skipBusts; t++) if (!(this.T.flags[cols[t]! * NUM_RANKS + r]! & F_BUST)) skipBusts = true;
+    }
     // plain plays (lanes with the same representative are the same move)
     for (let t = 0; t < nc; t++) {
       const code = cols[t]!;
@@ -482,7 +522,8 @@ export class EndgameSolver {
       let dup = false;
       for (let p = 0; p < t; p++) if (rep[cols[p]!] === rc) { dup = true; break; }
       if (dup) continue;
-      const v = this.place(r, t, code, nAfter, maskAfter, deckKey, holds, busts, streak);
+      if (skipBusts && this.T.flags[code * NUM_RANKS + r]! & F_BUST) continue;
+      const v = this.place(r, t, code, nAfter, maskAfter, deckKey, holds, busts, streak, need);
       if (v > best) best = v;
     }
     if (holds <= 0) return best;
@@ -497,7 +538,7 @@ export class EndgameSolver {
         if (dup) continue;
         const saved = cols[t]!;
         cols[t] = 0;
-        const v = this.place(r, t, 0, nAfter, maskAfter, deckKey, holds - 1, busts, streak);
+        const v = this.place(r, t, 0, nAfter, maskAfter, deckKey, holds - 1, busts, streak, need);
         cols[t] = saved;
         if (v > best) best = v;
       }
@@ -510,7 +551,7 @@ export class EndgameSolver {
       const savedH = hcode;
       cols[h] = 0;
       for (let t = 0; t < nc; t++) {
-        const v = this.place(r, t, cols[t]!, nAfter, maskAfter, deckKey, holds - 1, busts, 0);
+        const v = this.place(r, t, cols[t]!, nAfter, maskAfter, deckKey, holds - 1, busts, 0, need);
         if (v > best) best = v;
       }
       cols[h] = savedH;
@@ -560,7 +601,7 @@ export class EndgameSolver {
       holds--;
       if (this.resetOnHold) streak = 0;
     }
-    const v = this.place(r, target, cols[target]!, root.n, this.rootMask, deckKey, holds, root.busts, streak);
+    const v = this.place(r, target, cols[target]!, root.n, this.rootMask, deckKey, holds, root.busts, streak, this.needFor(root.score));
     if (hold >= 0) cols[hold] = savedH;
     return v;
   }
@@ -606,7 +647,7 @@ export class EndgameSolver {
     this.expanded = 0;
     const deckKey = this.load(s);
     try {
-      return this.chance(s.n, this.rootMask, deckKey, s.holds, s.busts, this.streakCanon[Math.min(s.streak, MAX_STREAK)]!);
+      return this.chance(s.n, this.rootMask, deckKey, s.holds, s.busts, this.streakCanon[Math.min(s.streak, MAX_STREAK)]!, this.needFor(s.score));
     } catch (e) {
       if (e !== ABORT) throw e;
       this.cols.set(s.cols);
@@ -650,21 +691,21 @@ export class EndgameSolver {
   }
 }
 
-const solvers = new WeakMap<CompactRules, Map<number, EndgameSolver>>();
+const solvers = new WeakMap<CompactRules, Map<string, EndgameSolver>>();
 
-/** One shared solver (and memo) per rule set. */
-/** One solver (and memo) per rule set AND objective: a memo filled under one bust penalty is wrong under another. */
-export function endgameSolverFor(cr: CompactRules, memoSizeLog2 = 20, bustPenalty = 0): EndgameSolver | null {
+/** One solver (and memo) per rule set AND objective/policy: a memo filled under one bust penalty or move policy is wrong under another. */
+export function endgameSolverFor(cr: CompactRules, memoSizeLog2 = 20, bustPenalty = 0, safeOnly = false, target?: { readonly score: number; readonly bonus: number }): EndgameSolver | null {
   if (!EndgameSolver.supports(cr)) return null;
   let byPenalty = solvers.get(cr);
   if (!byPenalty) {
     byPenalty = new Map();
     solvers.set(cr, byPenalty);
   }
-  let s = byPenalty.get(bustPenalty);
+  const key = `${bustPenalty}:${safeOnly ? 'safe' : 'open'}:${target && target.bonus > 0 ? `${target.score}+${target.bonus}` : '-'}`;
+  let s = byPenalty.get(key);
   if (!s) {
-    s = new EndgameSolver(cr, { memoSizeLog2, bustPenalty });
-    byPenalty.set(bustPenalty, s);
+    s = new EndgameSolver(cr, { memoSizeLog2, bustPenalty, safeOnly, target: target?.score, targetBonus: target?.bonus });
+    byPenalty.set(key, s);
   }
   return s;
 }

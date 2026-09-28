@@ -24,6 +24,7 @@ import { TranspositionTable } from './transpositionTable';
 import { LEAF, modelFuture, modelFutureAndHazard, stateValue, type ValueModel } from './valueModel';
 import { CHAIN_POLICY, computeChainStats } from './chainReadiness';
 import { endgameSolverFor, type EndgameSolver, type NextCardPlan } from './endgameSolver';
+import { coverage, exactStreakValue } from './streakPlanner';
 
 export type InnerHoldPolicy = 'FORCED_ONLY' | 'ALL';
 
@@ -94,6 +95,11 @@ export interface SearchConfig {
   readonly safetyTieBreak?: boolean;
   readonly innerSafeMoves?: boolean;
   /**
+   * Phase 14: the exact endgame solver only considers a busting move when every move busts (see
+   * EndgameSolver.safeOnly). Defaults to `innerSafeMoves`; optimal-6 (historical) sets it false explicitly.
+   */
+  readonly endgameSafeOnly?: boolean;
+  /**
    * PHASE 9 RESEARCH – five-card SINK shaping. Adds `sinkBonus` points to every search leaf for each lane built
    * as a flexible finisher (4 cards with a hard total ≤ 11: it clears on ANY next card, for 800 or 1,000) and half
    * that for each lane one low card away from it (3 cards, hard total ≤ 8). A shaping term on top of the learned
@@ -106,6 +112,21 @@ export interface SearchConfig {
    * the greedy chain statistics, so this changes what its chain features measure without refitting it.
    */
   readonly chainChoice?: boolean;
+  /**
+   * PHASE 14 RESEARCH – target-aware exact endgame: inside the exact endgame the solver maximises
+   * E[final score] + bonus × P(final score ≥ score) instead of E[final score] (see EndgameSolver.targetBonus).
+   * Values shown for such a solve include the bonus term. Undefined = plain expected score.
+   */
+  readonly endgameTarget?: { readonly score: number; readonly bonus: number };
+  /**
+   * PHASE 14 RESEARCH – leaf shaping from the streak planner (streakPlanner.ts), both off by default:
+   *  - `streakShaping` w: + w × the exact choice-aware value of the streak that can start from the leaf board;
+   *  - `coverShaping` c: + c × P(the next card clears somewhere) (union over lanes, remaining counts).
+   * Shaping terms on top of the learned value (which already predicts streak points), NOT part of the score, and not
+   * applied inside the exact endgame solver. They test whether the model under-values scoring coverage.
+   */
+  readonly streakShaping?: number;
+  readonly coverShaping?: number;
   /**
    * Drop root / reply moves that are provably never better under the rules: "STAY lane h, play lane t ≠ h"
    * (a STAY has no effect until a card is placed on the emptied lane, so it can always be postponed to
@@ -322,7 +343,24 @@ export const OPEN_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
   tieEpsilon: 25,
 };
 
-export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...OPEN_STREAK, endgame: undefined };
+/**
+ * PHASE 14 (2026-09-28): ONE SAFETY POLICY EVERYWHERE – the user's requirement "no deliberate bust when a legal
+ * non-busting action exists". Root filter, the same filter at every ply of the search tree, the near-tie preference
+ * for keeping a STAY / the more flexible board, and (through innerSafeMoves) a SAFE-ONLY exact endgame solver whose
+ * values are those of the policy that never busts on purpose. optimal-6 had the first three but its endgame solver
+ * still valued lines through deliberate busts it would then refuse to play.
+ */
+export const SAFE_EVERYWHERE: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' | 'safetyTieBreak' | 'tieEpsilon'> = {
+  safetyFilter: true,
+  innerSafeMoves: true,
+  safetyTieBreak: true,
+  tieEpsilon: 25,
+};
+
+/** THE production safety policy (single switch point for every production search configuration below). */
+export const PRODUCTION_SAFETY = SAFE_EVERYWHERE;
+
+export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...PRODUCTION_SAFETY, endgame: undefined };
 
 /** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
 /**
@@ -344,7 +382,7 @@ export const OPTIMAL_PONDER_UNTIL_CARDS = 10;
 
 export const OPTIMAL_LIVE_SEARCH: SearchConfig = {
   ...DEFAULT_LIVE_SEARCH,
-  ...OPEN_STREAK,
+  ...PRODUCTION_SAFETY,
   endgame: { ...DEFAULT_LIVE_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS },
 };
 
@@ -354,6 +392,16 @@ export const OPTIMAL_LIVE_SEARCH: SearchConfig = {
  * Deterministic: a node budget instead of a clock, so the same deck always gives the same game.
  */
 export const OPTIMAL_SIM_SEARCH: SearchConfig = { ...OPTIMAL_PONDER_SEARCH, endgame: { ...DEFAULT_SIM_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } };
+
+/**
+ * PHASE 14 FROZEN BASELINE – optimal-7 exactly as shipped on 2026-09-26 (benchmark `optimal7` = `p4open`): no safety
+ * rule anywhere. Kept for comparison only; it deliberately busts ≈ 0.19 times per game and is not eligible for
+ * production under the no-deliberate-bust requirement.
+ */
+export const FROZEN_OPTIMAL7_SIM_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...OPEN_STREAK, endgame: { ...DEFAULT_SIM_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS } };
+
+/** PHASE 14 SAFETY-COMPLIANT CONTROL (benchmark `safectl`): the frozen baseline with SAFE_EVERYWHERE. */
+export const SAFE_CONTROL_SIM_SEARCH: SearchConfig = { ...FROZEN_OPTIMAL7_SIM_SEARCH, ...SAFE_EVERYWHERE };
 
 /**
  * PHASE 5 research candidate (NOT shipped): a 4 × larger pre-search budget with a persistent table and deeper
@@ -429,6 +477,8 @@ export class SearchV2 {
   readonly bustPenalty: number;
   private readonly innerSafe: boolean;
   private readonly sinkBonus: number;
+  private readonly streakShaping: number;
+  private readonly coverShaping: number;
   private readonly chainChoice: boolean;
 
   /** Lanes built as five-card sinks: 4 cards with hard total ≤ 11 count 1, 3 cards with hard total ≤ 8 count ½. */
@@ -482,11 +532,13 @@ export class SearchV2 {
     this.bustPenalty = this.relative ? (cfg.bustPenalty ?? 0) : 0;
     this.safetyLeaf = this.bustPenalty > 0 && cfg.safetyLeaf === true;
     // The exact solver works with future points, which only equals the objective when it is linear.
-    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty) : null;
+    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty, cfg.endgameSafeOnly ?? cfg.innerSafeMoves === true, cfg.endgameTarget) : null;
     // Constant for the lifetime of the searcher, so the transposition key needs no extra bit (searchers are
     // cached per (model, rules, whole config) – see strategyEngineV2Live.searcherFor).
     this.innerSafe = cfg.innerSafeMoves === true;
     this.sinkBonus = cfg.sinkBonus ?? 0;
+    this.streakShaping = cfg.streakShaping ?? 0;
+    this.coverShaping = cfg.coverShaping ?? 0;
     this.chainChoice = cfg.chainChoice === true;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
@@ -556,6 +608,7 @@ export class SearchV2 {
         leaf = LEAF.value - this.bustPenalty * LEAF.hazard;
       } else leaf = modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
       if (this.sinkBonus !== 0) leaf += this.sinkBonus * this.sinkScore(s.cols);
+      if (this.streakShaping !== 0 || this.coverShaping !== 0) leaf += this.shaping(s);
       this.tt.set(k1, k2, leaf);
       return leaf;
     }
@@ -999,6 +1052,7 @@ export class SearchV2 {
     compactApply(s, r, hold, target, this.cr);
     let v = stateValue(this.vm, s, this.cr, STEP.gameOver);
     if (this.sinkBonus !== 0 && !STEP.gameOver) v += this.sinkBonus * this.sinkScore(s.cols);
+    if ((this.streakShaping !== 0 || this.coverShaping !== 0) && !STEP.gameOver) v += this.shaping(s);
     if (this.bustPenalty > 0) {
       if (STEP.bust) v -= this.bustPenalty;
       if (this.safetyLeaf && !STEP.gameOver && s.n > 0) {
@@ -1013,6 +1067,15 @@ export class SearchV2 {
     s.busts = busts;
     s.streak = streak;
     s.score = score;
+    return v;
+  }
+
+  /** Phase-14 leaf shaping (streakShaping / coverShaping); a function of the visible state only. */
+  private shaping(s: CompactState): number {
+    if (s.n <= 0) return 0;
+    let v = 0;
+    if (this.streakShaping !== 0) v += this.streakShaping * exactStreakValue(s.cols, s.deck, s.n, s.streak, this.cr);
+    if (this.coverShaping !== 0) v += this.coverShaping * coverage(s.cols, s.deck, s.n, this.cr).pFire;
     return v;
   }
 

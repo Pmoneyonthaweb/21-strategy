@@ -42,7 +42,7 @@ const numOrNull = (v: unknown): number | null => (isNum(v) ? v : null);
 const bool = (v: unknown, fallback: boolean): boolean => (typeof v === 'boolean' ? v : fallback);
 const obj = (v: unknown): Record<string, unknown> | null => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 
-const ENGINE_IDS = new Set(['optimal', 'optimal6', 'search2x', 'endgame13', 'perfectGuard']);
+const ENGINE_IDS = new Set(['optimal', 'optimal7', 'optimal6', 'search2x', 'endgame13', 'perfectGuard']);
 
 function normaliseEngineLine(raw: unknown): EngineLine | null {
   const e = obj(raw);

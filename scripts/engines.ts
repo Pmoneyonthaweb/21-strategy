@@ -18,7 +18,7 @@ import { makeChooser, type Chooser, type ExpertSpec, type SimConfig } from '../s
 import { REGIMES, type RegimeId } from '../src/engine/dynamicMode';
 import { makeEvalContext, type EvalContext } from '../src/engine/boardEvaluator';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
-import { DEEP_DEPTH_SCHEDULE, LEGACY_SEARCH, OPTIMAL_SIM_SEARCH, PHASE3_LIVE_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, SAFE_STREAK, type SearchConfig } from '../src/engine/strategyEngineV2';
+import { DEEP_DEPTH_SCHEDULE, FROZEN_OPTIMAL7_SIM_SEARCH, LEGACY_SEARCH, OPTIMAL_SIM_SEARCH, PHASE3_LIVE_SEARCH, SAFE_CONTROL_SIM_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, SAFE_STREAK, type SearchConfig } from '../src/engine/strategyEngineV2';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 
 const NO_STREAK = withRules({ streakFormula: 'NONE' });
@@ -265,6 +265,22 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.chainChoice = Number(v) > 0;
         continue;
       }
+      if (k === 'streakw') {
+        // phase 14: exact choice-aware streak value as leaf shaping (weight)
+        search.streakShaping = Number(v);
+        continue;
+      }
+      if (k === 'cover') {
+        // phase 14: union P(next card clears somewhere) as leaf shaping (points per unit probability)
+        search.coverShaping = Number(v);
+        continue;
+      }
+      if (k === 'target' || k === 'tbonus') {
+        // phase 14: target-aware exact endgame – "target=9000+tbonus=1000" (target defaults to 9,000)
+        const cur = (search.endgameTarget as { score: number; bonus: number } | undefined) ?? { score: 9000, bonus: 0 };
+        search.endgameTarget = k === 'target' ? { ...cur, score: Number(v) } : { ...cur, bonus: Number(v) };
+        continue;
+      }
       if (k === 'inner') {
         // apply the no-avoidable-bust rule inside the tree as well, not only at the root
         search.innerSafeMoves = Number(v) > 0;
@@ -399,17 +415,25 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
     case 'p4safe':
       return { label: 'p4safe · phase-4 policy, corrected rewards + no avoidable bust (Optimal from phase 6 until 2026-09-21)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4SAFE_SEARCH };
     case 'optimal':
-      return { label: 'Optimal · shipped engine (optimal-7: p4 search, exact endgame from 12 cards, deliberate busts allowed)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
+      return { label: 'Optimal · production (optimal-8: never busts when a non-busting action exists – root, tree and exact endgame)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
     case 'optimal6': {
       // the engine shipped 2026-09-25/26 (optimal-6): production's search WITH the no-avoidable-bust rule at every ply.
       // OPEN_STREAK sets safetyTieBreak: false explicitly; optimal-6 left it unset (= follows safetyFilter), so drop it.
-      const { safetyTieBreak: _open, ...open } = OPTIMAL_SIM_SEARCH;
-      return { label: 'optimal6 · production until 2026-09-26 (never busts when a safe move exists)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...open, ...SAFE_STREAK } };
+      const { safetyTieBreak: _open, ...open } = FROZEN_OPTIMAL7_SIM_SEARCH;
+      return { label: 'optimal6 · production until 2026-09-26 (never busts when a safe move exists)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...open, ...SAFE_STREAK, endgameSafeOnly: false } };
+    }
+    case 'optimal7':
+      // phase 14 FROZEN BASELINE: optimal-7 exactly as shipped 2026-09-26 (no safety rule anywhere)
+      return { label: 'optimal7 · frozen baseline (optimal-7: deliberate busts allowed)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: FROZEN_OPTIMAL7_SIM_SEARCH };
+    case 'safectl': {
+      // phase 14 SAFETY-COMPLIANT CONTROL: optimal-7's search with the no-avoidable-bust rule at the root, inside the
+      // tree AND inside the exact endgame solver (safe-only move lists everywhere)
+      return { label: 'safectl · safety-compliant control (never busts when a non-busting action exists, every path)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: SAFE_CONTROL_SIM_SEARCH };
     }
     case 'p4open':
       // the tournament name of the configuration that became production on 2026-09-26 (optimal-7); kept so the saved
       // tournament files keep reading. NOT the engine shipped until 2026-09-25: that was optimal-4 = `p4` (10-card endgame).
-      return { label: 'p4open · = optimal-7 (optimal-6 search without the no-avoidable-bust rule, 12-card endgame)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, safetyFilter: false, innerSafeMoves: false, safetyTieBreak: false } };
+      return { label: 'p4open · = optimal-7 (optimal-6 search without the no-avoidable-bust rule, 12-card endgame)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: FROZEN_OPTIMAL7_SIM_SEARCH };
     case 'p5t':
       return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
     case 'p5':
