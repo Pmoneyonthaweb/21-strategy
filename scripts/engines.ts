@@ -20,6 +20,7 @@ import { makeEvalContext, type EvalContext } from '../src/engine/boardEvaluator'
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
 import { DEEP_DEPTH_SCHEDULE, LEGACY_SEARCH, OPTIMAL_SIM_SEARCH, PHASE3_LIVE_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, SAFE_STREAK, type SearchConfig } from '../src/engine/strategyEngineV2';
 import { parseLaneRules } from '../src/engine/laneRules';
+import { parseRerank, RERANK_DEFAULT_GAP } from '../src/engine/reranker';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 
 const NO_STREAK = withRules({ streakFormula: 'NONE' });
@@ -279,6 +280,13 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.laneRules = v;
         continue;
       }
+      if (k === 'rerank') {
+        // phase 15: the rollout-labelled root re-ranker – "rerank=1" (λ = 1, gap 200), "rerank=0.5:300" (λ = 0.5, only within 300
+        // points of the best root value); λ = 0 or the knob absent = production
+        if (kv.split('=').length !== 2 || v === undefined || v === '') throw new Error(`Bad rerank override "${kv}" (want rerank=<lambda>[:<gap>], e.g. rerank=1 or rerank=0.5:300)`);
+        search.rerank = parseRerank(v)!;
+        continue;
+      }
       if (k === 'late') {
         // late-game deepening: "late=20x8" = with 20 or fewer cards left, 8x the search budget
         const [cards, factor] = String(v).split('x').map(Number);
@@ -466,6 +474,11 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       return { label: 'p14ab · optimal + root rules a b (four-card lane, cash-first)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab' } };
     case 'p14ab300':
       return { label: 'p14ab300 · optimal + root rules a b within 300 points of the best', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab:300' } };
+    // PHASE 15 – line 1: the rollout-labelled root re-ranker (src/engine/reranker.ts, weights src/strategies/generated/reranker-v1.ts)
+    // on top of production, λ = 1 within the labelling gap. Identical to `optimal@rerank=1`. Research engine – not shipped:
+    // held-out null (sim-results/opponent/p15-rerank-fit.txt), weights marked "not recommended", never screened.
+    case 'rerank1':
+      return { label: `rerank1 · optimal + rollout-labelled root re-ranker λ 1 within ${RERANK_DEFAULT_GAP} points [rerank=1]`, policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, rerank: { lambda: 1, maxGap: RERANK_DEFAULT_GAP } } };
     case 'p5t':
       return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
     case 'p5':

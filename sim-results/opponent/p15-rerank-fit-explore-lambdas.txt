@@ -1,0 +1,87 @@
+8 files · 160 finished games (decks 200000 … 200159) · 3333 labelled close decisions on 160 decks · 32 paired rollouts each
+per game: 52.0 decisions · 35.9 past the gate · 20.91 close (gap ≤ 200) · 20.83 labelled · production mean score 8586 · 321 s/game
+production's pick rule on the labelled candidates reproduces production's move in 3333 / 3333 decisions
+FIT decks 200000 … 200099 (100 decks, 2076 decisions) · HELD-OUT decks 200100 … 200159 (60 decks, 1257 decisions)
+RMS of the pairwise feature differences: empties 0.84 · cols1 1.39 · cols2 1.08 · cols3 0.45 · cols4 0.26 · fourLow 0.11 · fourMid 0.20 · fourHigh 0.12 · threeLow 0.13 · seeds 0.31 · tenCatchers 0.42 · tenRedundancy 0.20 · tenCatchers_x_tens 0.14 · softLanes 0.30 · loneAce 0.30 · sumPScore 0.20 · maxPScore 0.12 · sumPBust 0.59 · maxPBust 0.34 · deadLanes 0.14 · stuckish 0.62 · pStuck 0.07 · pScoreAny 0.17 · scoringRanks 0.14 · eBestPoints 0.10 · nFrac 0.00 · tensDensity 0.00 · lowDensity 0.00 · streakAfter 0.11 · streakPos 0.41 · holdsLeft 0.18 · busts 0.00 · scoresNow 0.41 · pointsNow 0.20 · cashesFive 0.14 · usesHold 0.37 · gapToBest 0.09 · sumPScore_x_n 0.12 · fourLow_x_lowDensity 0.05 · pScoreAny_x_streakPos 0.11
+
+ceiling (rollout-best candidate over production's choice, points per close decision): naive 66.3 · chosen on 8 / 16 / 24 of 32 continuations and measured on the rest: -23.0 / -16.0 / -15.3
+label noise: mean paired SE of a candidate vs production 182.3 points (N = 32) · mean |search value gap| to production 77.9 · 2.38 candidates per decision
+
+5-fold cross-validation by deck INSIDE the 100 fit decks (α × λ × gap) – out-of-fold results pooled:
+  alpha   lambda   gap   positions   R²      R²att   acc prod / value / rerank   changed   gain/decision ± SE (cluster)   ceiling naive / split
+  0.001   4        200        2076    0.127   0.304   53.4 / 53.5 / 54.7 %         10.7 %   +2.4 ± 1.4 (1.3)      69.2 / -13.7
+  0.001   8        200        2076    0.127   0.304   53.4 / 53.5 / 54.7 %         11.7 %   +2.5 ± 1.4 (1.4)      69.2 / -13.7
+  0.001   1000000  200        2076    0.127   0.304   53.4 / 53.5 / 54.8 %         12.8 %   +2.6 ± 1.5 (1.3)      69.2 / -13.7
+  0.01    4        200        2076    0.131   0.304   53.4 / 53.5 / 54.6 %         10.5 %   +2.4 ± 1.4 (1.3)      69.2 / -13.7
+  0.01    8        200        2076    0.131   0.304   53.4 / 53.5 / 54.6 %         11.5 %   +2.7 ± 1.4 (1.3)      69.2 / -13.7
+  0.01    1000000  200        2076    0.131   0.304   53.4 / 53.5 / 54.5 %         12.6 %   +2.3 ± 1.5 (1.4)      69.2 / -13.7
+  0.1     4        200        2076    0.133   0.304   53.4 / 53.5 / 54.3 %          9.9 %   +2.1 ± 1.4 (1.3)      69.2 / -13.7
+  0.1     8        200        2076    0.133   0.304   53.4 / 53.5 / 54.2 %         10.9 %   +2.0 ± 1.4 (1.3)      69.2 / -13.7
+  0.1     1000000  200        2076    0.133   0.304   53.4 / 53.5 / 54.2 %         11.9 %   +1.7 ± 1.5 (1.4)      69.2 / -13.7
+  1       4        200        2076    0.111   0.304   53.4 / 53.5 / 53.5 %         12.3 %   -0.1 ± 1.6 (1.6)      69.2 / -13.7
+  1       8        200        2076    0.111   0.304   53.4 / 53.5 / 52.6 %         13.9 %   -1.7 ± 1.7 (1.7)      69.2 / -13.7
+  1       1000000  200        2076    0.111   0.304   53.4 / 53.5 / 53.0 %         16.0 %   -1.6 ± 1.7 (1.7)      69.2 / -13.7
+  10      4        200        2076    0.033   0.304   53.4 / 53.5 / 53.6 %          7.6 %   -0.0 ± 1.3 (1.2)      69.2 / -13.7
+  10      8        200        2076    0.033   0.304   53.4 / 53.5 / 53.0 %         11.5 %   -0.5 ± 1.6 (1.5)      69.2 / -13.7
+  10      1000000  200        2076    0.033   0.304   53.4 / 53.5 / 52.0 %         19.8 %   -3.5 ± 1.8 (1.7)      69.2 / -13.7
+
+α 0.1 (best out-of-fold R² 0.133 inside the fit decks)
+
+FIT decks, in sample (α 0.1, 3642 pairs): R² 0.154 (label noise allows 0.303) · search-value-gap-only baseline R² 0.131 (0.955 rollout points per point of search value difference)
+(R² here is 1 − Σ(y − ŷ)² / Σ y² over candidate pairs – no intercept, the null prediction is 0: most of it is the value gap)
+
+==== HELD-OUT decks 200100 … 200159 (60 decks, 1257 close decisions, never seen by the fit) ====
+R² 0.176 (label noise allows 0.304) · search-value-gap-only baseline R² 0.166
+prediction vs observed rollout difference (candidate − production, 1757 pairs): r 0.312 [0.268, 0.354] · search value gap alone r 0.303 [0.259, 0.341] · corr(prediction, value gap) 0.839
+  partial r of the prediction beyond the value gap 0.111 [0.060, 0.172] · largest |r| these labels allow 0.487 · slope of observed on predicted 1.06 · mean observed -76.5 / predicted -71.7
+  (fit decks, in sample: r 0.310 · value gap r 0.266 · partial 0.165 · slope 1.16)
+rollout vote on the same held-out decisions (best of 16 continuations, judged on the other 16, both ways): -19.8 per close decision · naive (chosen and judged on all 32) +61.6
+the engine's candidate set would be larger than the labelled one in 103 / 1257 held-out decisions (non-busting moves within 200 beyond the labelled top 3) – offline only labelled moves can be chosen
+
+argmax(search value + λ·prediction) among the labelled candidates within 200 points (held-out rollouts judge it):
+  lambda   gain/decision   SE (cluster by deck)   95 % CI (larger SE)     switch rate   gain per switch   acc prod / rerank vs rollout winner
+  4             -0.5         1.5 (1.5)           [-3.3, +2.4]                             9.9 %         -4.7          58.3 / 57.4 %
+  8             -0.2         1.6 (1.6)           [-3.4, +3.0]                            11.0 %         -1.9          58.3 / 57.6 %
+  1000000       -0.1         1.8 (1.8)           [-3.6, +3.3]                            12.3 %         -1.1          58.3 / 57.5 %
+
+VERDICT: NULL: no λ of 4, 8, 1000000 has a held-out gain whose 95 % CI lies above zero – not recommended, knob stays opt-in, no screen
+
+weights of the frozen model (fit decks, original feature units, points of rollout advantage per unit):
+  gapToBest                -773.93
+  eBestPoints              +120.83
+  cashesFive               -103.86
+  streakAfter              +97.58
+  fourHigh                 -97.24
+  scoringRanks             -87.97
+  holdsLeft                +65.53
+  pStuck                   +65.04
+  pScoreAny_x_streakPos    +64.16
+  fourLow                  -53.78
+  deadLanes                +49.95
+  seeds                    -43.64
+  tenRedundancy            +37.91
+  usesHold                 -32.76
+  cols3                    -30.97
+  cols4                    -29.91
+  sumPScore_x_n            +25.87
+  fourLow_x_lowDensity     -25.23
+  loneAce                  +20.01
+  threeLow                 -18.34
+  tenCatchers              +18.13
+  sumPScore                +17.93
+  maxPScore                +15.70
+  pScoreAny                -13.86
+  maxPBust                 +8.87
+  scoresNow                +7.12
+  streakPos                +7.12
+  sumPBust                 +5.96
+  fourMid                  -5.05
+  tenCatchers_x_tens       +4.93
+  cols1                    +4.92
+  pointsNow                -3.03
+  softLanes                -2.18
+  cols2                    -1.29
+  stuckish                 +1.09
+  empties                  -0.26
+
+report → sim-results/opponent/p15-rerank-fit-explore-lambdas.json
