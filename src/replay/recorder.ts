@@ -125,6 +125,7 @@ export function decisionFrom(moveIndex: number, rec: Recommendation, afterState:
     reasons: [...rec.reasons],
     risk: riskFromChain(best?.chain ?? null, { p: perfect, method: perfect === null ? null : PERFECT_METHOD }),
     endgame: rec.endgame ? { expectedRemaining: rec.endgame.expectedRemaining, planRows: rec.endgame.plan.length } : null,
+    bustClass: rec.bustClass ?? null,
   };
 }
 

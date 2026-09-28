@@ -227,4 +227,11 @@ export interface Recommendation {
   readonly search?: SearchInfo;
   /** Exact endgame only: expected points still to come after this move, and the plan for every possible next card. */
   readonly endgame?: { readonly expectedRemaining: number; readonly plan: readonly EndgamePlanRow[] };
+  /**
+   * Phase 14 safety telemetry. 'locally_forced_bust': the recommended move busts because EVERY legal action busts in
+   * this position (not "unavoidable from the deal"). 'safety_override': an engine answer that busted while a
+   * non-busting action existed was replaced by the best non-busting one (a safety-filter defect or a fallback).
+   * Absent / null: the recommended move does not bust.
+   */
+  readonly bustClass?: 'locally_forced_bust' | 'safety_override' | null;
 }

@@ -86,6 +86,18 @@ export interface SimConfig {
    * runs stay reproducible and independent of the thread split. 0 / absent = the policy exactly.
    */
   readonly mistakeRate?: number;
+  /**
+   * Phase 14: keep a replay of every game – the dealt order and the move code chosen for every card – in
+   * `SimAccumulator.replays`, so the exact games of a benchmark can be re-scored independently.
+   */
+  readonly keepReplays?: boolean;
+}
+
+/** One recorded game: deck index, the dealt order (rank indices, only the cards actually played) and one move code per card. */
+export interface GameReplay {
+  readonly index: number;
+  readonly cards: number[];
+  readonly moves: number[];
 }
 
 export interface GameResult {
@@ -565,6 +577,8 @@ export interface SimAccumulator {
   hist: Int32Array;
   /** Optional per-game records (RECORD_SIZE ints per game) for top/bottom-game analysis. */
   records: Int32Array | null;
+  /** Per-game replays (SimConfig.keepReplays), in game order; absent otherwise. */
+  replays?: GameReplay[];
 }
 
 export function newAccumulator(recordCapacity = 0): SimAccumulator {
@@ -700,6 +714,7 @@ export function accumulate(acc: SimAccumulator, g: GameResult): void {
 export function mergeAccumulators(parts: readonly SimAccumulator[]): SimAccumulator {
   const allRecords = parts.length > 0 && parts.every((p) => p.records !== null);
   const out = newAccumulator(allRecords ? parts.reduce((n, p) => n + p.games, 0) : 0);
+  if (parts.length > 0 && parts.every((p) => p.replays)) out.replays = parts.flatMap((p) => p.replays!);
   let recOffset = 0;
   for (const p of parts) {
     if (allRecords && out.records && p.records) {
@@ -958,6 +973,7 @@ export function runSimulation(
       : decide;
   const s = createCompactState(rules.columnCount);
   const acc = newAccumulator(config.keepRecords ? config.games : 0);
+  if (config.keepReplays) acc.replays = [];
   const start = now();
   const deck = new Uint8Array(ctx.cr.deckSize);
   const first = config.startIndex ?? 0;
@@ -969,14 +985,16 @@ export function runSimulation(
       deck.set(d);
     } else shuffledDeckIndices(createRng(deriveSeed(config.seed, first + g)), rules, deck);
     let result: GameResult;
+    const moves: number[] | null = config.keepReplays ? [] : null;
     try {
-      result = simulateGame(deck, choose, ctx, s);
+      result = moves ? simulateGame(deck, choose, ctx, s, (_r, m) => moves.push(m)) : simulateGame(deck, choose, ctx, s);
     } catch (e) {
       // an engine error is a FAILED game: recorded (score 0, failed = 1) so paired runs stay aligned and it is reported
       result = { ...simulateGame(new Uint8Array(0), () => 0, ctx, s), failed: true };
       console.error(`[sim] game ${first + g} failed:`, e instanceof Error ? e.message : e);
     }
     accumulate(acc, result);
+    if (moves) acc.replays!.push({ index: first + g, cards: Array.from(deck.subarray(0, moves.length)), moves });
     if (onProgress && (g + 1) % progressEvery === 0) {
       acc.elapsedMs = now() - start;
       onProgress(g + 1, acc);

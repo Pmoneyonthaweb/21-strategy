@@ -118,6 +118,8 @@ export interface ReplayDecision {
   readonly reasons: readonly string[] | null;
   readonly risk: ReplayRisk | null;
   readonly endgame: { readonly expectedRemaining: number; readonly planRows: number } | null;
+  /** Phase 14 (optional, absent in older files): see Recommendation.bustClass. */
+  readonly bustClass?: 'locally_forced_bust' | 'safety_override' | null;
 }
 
 /** Risk estimates recorded with a decision. Every field is `null` when the estimate was unavailable. */
