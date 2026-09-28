@@ -19,6 +19,9 @@ import { REGIMES, type RegimeId } from '../src/engine/dynamicMode';
 import { makeEvalContext, type EvalContext } from '../src/engine/boardEvaluator';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
 import { DEEP_DEPTH_SCHEDULE, FROZEN_OPTIMAL7_SIM_SEARCH, LEGACY_SEARCH, OPTIMAL_SIM_SEARCH, PHASE3_LIVE_SEARCH, SAFE_CONTROL_SIM_SEARCH, RESEARCH_DEEP_PONDER_SEARCH, SAFE_STREAK, type SearchConfig } from '../src/engine/strategyEngineV2';
+import { parseLaneRules } from '../src/engine/laneRules';
+import { parseRolloutTieBreak } from '../src/engine/rolloutTieBreak';
+import { parseRerank, RERANK_DEFAULT_GAP } from '../src/engine/reranker';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 
 const NO_STREAK = withRules({ streakFormula: 'NONE' });
@@ -105,6 +108,13 @@ const SEARCH_OVERRIDES: Record<string, keyof SearchConfig> = {
   tactical: 'tacticalBudgetFactor',
   keep: 'rootPruneKeep',
   margin: 'rootPruneMargin',
+  // phase-14 leaf-value knobs (search leaf only, never the exact solver – see SearchConfig):
+  //   four=X    +X points per lane with exactly 4 cards and hard total ≤ 12 (clears on ≥ 9 of the 10 ranks)
+  //   four18=Y  +Y points per lane with exactly 4 cards and hard total 13–18 (five-card only with a low card)
+  //   gamma=g   the model's future estimate at the leaf × g (0 < g ≤ 1, "bird in hand"; rewards on the path stay full)
+  four: 'fourLowBonus',
+  four18: 'fourMidBonus',
+  gamma: 'leafFutureScale',
 };
 
 /**
@@ -175,6 +185,12 @@ function applyGapScale(search: Record<string, unknown>, f: number): void {
  * holdsPly = deepest ply at which every STAY is searched, tactical = tactical budget factor).
  * Policy-belief overrides (p21 / p5 / p521 / p777, pcard) change only the rules the POLICY decides with;
  * gapscale scales the root's absolute-point thresholds (a search control for pcard sweeps).
+ * Phase-14 leaf-value knobs (four / four18 / gamma, see SEARCH_OVERRIDES) shape the search leaf only – never the exact
+ * endgame solver – and are the same code path in simulation, worker pre-search and live input (SearchV2.chance).
+ * rules=<letters>[:<margin>] (phase 14) switches on the deterministic root rules of src/engine/laneRules.ts.
+ * rolltie=<rollouts>:<gap>[:<nodes>] (phase 15) settles near-tied root moves by paired playouts (src/engine/rolloutTieBreak.ts).
+ * Exact endgame: eg=<cards> (window), egx=<states per decision>, egp=<states pondered between cards>, egred=1 (phase 15:
+ * the solver's exact research reductions, EndgameConfig.reductions – e.g. "optimal@eg=13+egred=1").
  */
 export function engineSpec(name: string, modelOverride?: string): EngineSpec {
   // Opponent modelling (Triumph study): "slip25:p4" = engine p4 whose move is replaced by a random plain placement
@@ -239,6 +255,16 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
         search.endgame = k === 'eg' ? (num > 0 ? { ...cur, maxCards: num } : undefined) : k === 'egx' ? { ...cur, maxExpanded: num } : { ...cur, ponderExpanded: num };
         continue;
       }
+      if (k === 'egred') {
+        // phase 15: the exact solver's research reductions (multiset lane partitions + streak-by-board, EndgameConfig.reductions).
+        // Same values when a solve finishes, fewer states per solve, own solver + memo. egred=0 removes the key (= production).
+        if (kv.split('=').length !== 2 || (v !== '0' && v !== '1')) throw new Error(`Bad endgame-reduction override "${kv}" (want egred=0 or egred=1)`);
+        const cur = search.endgame as Record<string, unknown> | undefined;
+        if (!cur) throw new Error(`"egred" needs an exact endgame (the engine has none, or eg=0 came first) in "${name}"`);
+        const { reductions: _old, ...rest } = cur;
+        search.endgame = v === '1' ? { ...rest, reductions: true } : rest;
+        continue;
+      }
       if (k === 'dom') {
         search.pruneDominatedStays = Number(v) > 0;
         continue;
@@ -258,6 +284,35 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       if (k === 'sink') {
         // five-card sink shaping: points per flexible-finisher lane at every leaf
         search.sinkBonus = Number(v);
+        continue;
+      }
+      if (k === 'rules') {
+        // phase 14: deterministic root rules from the opponent study's decision catalogue – "rules=abcd", "rules=ab:300"
+        // (letters = classes a/b/c/d with optional sub-rule digits, ":<Z>" = only within Z points of the best root value)
+        if (kv.split('=').length !== 2 || v === undefined || v === '') throw new Error(`Bad lane-rule override "${kv}" (want rules=<letters>[:<margin>], e.g. rules=abcd or rules=a13b:300)`);
+        parseLaneRules(v); // throws on a spec the engine would not accept
+        search.laneRules = v;
+        continue;
+      }
+      if (k === 'rolltie') {
+        // phase 15: rollout tie-break at the root – "rolltie=16:40" = when the best non-busting root values are within 40
+        // points, 16 paired playouts under a 400-node continuation policy decide; "rolltie=32:100:2000" = 2,000 nodes
+        if (kv.split('=').length !== 2 || v === undefined || v === '') throw new Error(`Bad rollout tie-break override "${kv}" (want rolltie=<rollouts>:<gap>[:<nodes>], e.g. rolltie=16:40 or rolltie=32:100:2000)`);
+        search.rolloutTieBreak = parseRolloutTieBreak(v);
+        continue;
+      }
+      if (k === 'rerank') {
+        // phase 15: the rollout-labelled root re-ranker – "rerank=1" (λ = 1, gap 200), "rerank=0.5:300" (λ = 0.5, only within 300
+        // points of the best root value); λ = 0 or the knob absent = production
+        if (kv.split('=').length !== 2 || v === undefined || v === '') throw new Error(`Bad rerank override "${kv}" (want rerank=<lambda>[:<gap>], e.g. rerank=1 or rerank=0.5:300)`);
+        search.rerank = parseRerank(v)!;
+        continue;
+      }
+      if (k === 'late') {
+        // late-game deepening: "late=20x8" = with 20 or fewer cards left, 8x the search budget
+        const [cards, factor] = String(v).split('x').map(Number);
+        if (!cards || !factor) throw new Error(`Bad late override "${kv}" (expected late=<cards>x<factor>)`);
+        search.lateBoost = { cards, factor };
         continue;
       }
       if (k === 'chain') {
@@ -323,6 +378,9 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       const field = SEARCH_OVERRIDES[k ?? ''];
       if (!field || v === undefined || Number.isNaN(Number(v))) throw new Error(`Bad search override "${kv}" (${Object.keys(SEARCH_OVERRIDES).join(', ')})`);
       search[field] = Number(v);
+      // phase-14 leaf knobs: fail at parse time with the knob's own name (the searcher would refuse them later anyway)
+      if (field === 'leafFutureScale' && !(Number(v) > 0 && Number(v) <= 1)) throw new Error(`Bad leaf future scale "${kv}" (want gamma=<number in (0, 1]>)`);
+      if ((field === 'fourLowBonus' || field === 'fourMidBonus') && !Number.isFinite(Number(v))) throw new Error(`Bad leaf bonus "${kv}" (want ${k}=<finite number of points>)`);
       if (k === 'exact') {
         // The full-depth endgame lives in the depth schedule (first entry = "solve to the end when ≤ N cards remain").
         const schedule = (base.search.depthSchedule as readonly (readonly [number, number])[]).filter(([, d]) => d < 60);
@@ -430,10 +488,59 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
       // tree AND inside the exact endgame solver (safe-only move lists everywhere)
       return { label: 'safectl · safety-compliant control (never busts when a non-busting action exists, every path)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: SAFE_CONTROL_SIM_SEARCH };
     }
+    // PHASE 14 – leaf-value knob candidates (opponent study, classes A/B). Equivalent to the @knob forms named in the labels;
+    // measured 2026-09-27 (sim-results/opponent/p14-leaf-*.json): none reached the ACCEPTANCE-2 bar and both screens were ≤ 0.
+    case 'leaf4':
+      // best of the 36-point grid on his five decks: 44,950 · 226/260 · 4 of his 11 clearly-better moves, all 5 clearly-ours kept;
+      // tuning 100 decks +54 (SE 91); SCREEN 200 decks −103.5 (SE 65.7) vs production, perfect −3 pp
+      return { label: 'leaf4 · optimal + four-card leaf bonus 200/100 + leaf future ×0.9 [four=200+four18=100+gamma=0.9]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, fourLowBonus: 200, fourMidBonus: 100, leafFutureScale: 0.9 } };
+    case 'leaf4x':
+      // most of his moves reproduced (5 of 11, incl. v3#21) but 41,000 on his decks; tuning +28 (SE 84); SCREEN −100.3 (SE 70.6), perfect −5 pp
+      return { label: 'leaf4x · optimal + four-card leaf bonus 200/200 + leaf future ×0.95 [four=200+four18=200+gamma=0.95]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, fourLowBonus: 200, fourMidBonus: 200, leafFutureScale: 0.95 } };
+    case 'leaf18':
+      // the clean single knob: 44,500 · 224/260 · 3 of 11, no wrong flip among the 17 catalogue positions; tuning −45.5 (SE 65), not screened
+      return { label: 'leaf18 · optimal + 100 per four-card lane with hard total 13–18 at the leaf [four18=100]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, fourMidBonus: 100 } };
     case 'p4open':
       // the tournament name of the configuration that became production on 2026-09-26 (optimal-7); kept so the saved
       // tournament files keep reading. NOT the engine shipped until 2026-09-25: that was optimal-4 = `p4` (10-card endgame).
       return { label: 'p4open · = optimal-7 (optimal-6 search without the no-avoidable-bust rule, 12-card endgame)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: FROZEN_OPTIMAL7_SIM_SEARCH };
+    // PHASE 14 – deterministic root rules from the opponent study's decision catalogue (src/engine/laneRules.ts), on top of
+    // production: `p14rules` = all four classes (a: four-card lane as an asset, b: cash-first against a dead/redundant build,
+    // c: home of a non-scoring ten, d: the lone Ace), `p14ab` = the two classes that carry the rollout value; the `300`
+    // variants only re-rank when the rule's move is within 300 points of the best root value. Identical to `optimal@rules=…`.
+    // MEASURED (sim-results/opponent/p14-rules-*.json): on his five decks `abcd` reproduces 10 of his 11 clearly-better moves
+    // (235/260 agreements); on 200 fresh paired decks (VALIDATION 490,000–490,199) abcd −104.5 ± 67, a −65 ± 47,
+    // ab:300 −5 ± 41 points/game against production. Research engines – none is shipped.
+    case 'p14rules':
+      return { label: 'p14rules · optimal + root rules a b c d (opponent catalogue)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'abcd' } };
+    case 'p14rules300':
+      return { label: 'p14rules300 · optimal + root rules a b c d within 300 points of the best', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'abcd:300' } };
+    case 'p14ab':
+      return { label: 'p14ab · optimal + root rules a b (four-card lane, cash-first)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab' } };
+    case 'p14ab300':
+      return { label: 'p14ab300 · optimal + root rules a b within 300 points of the best', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, laneRules: 'ab:300' } };
+    // PHASE 15 – rollout tie-break at the root (src/engine/rolloutTieBreak.ts) on top of production; identical to
+    // `optimal@rolltie=…`. Near-tied root moves (within the gap, after the safety tie-break, ≥ 13 cards to come) are
+    // settled by N paired playouts under a cheap continuation policy. Research engines – none is shipped. Measured: a
+    // 16-rollout vote is −16.0 ± 2.7 points per close decision against production (split-half); predicted to lose below
+    // ≈ 64 rollouts – these two are cost/mechanics references, not candidates (screen N = 128–256, gap 25–50, if at all).
+    case 'p15tie16':
+      return { label: 'p15tie16 · optimal + rollout tie-break 16 playouts within 40 points, 400-node policy [rolltie=16:40:400]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, rolloutTieBreak: { rollouts: 16, gap: 40, nodes: 400 } } };
+    case 'p15tie32':
+      return { label: 'p15tie32 · optimal + rollout tie-break 32 playouts within 100 points, 2,000-node policy [rolltie=32:100:2000]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, rolloutTieBreak: { rollouts: 32, gap: 100, nodes: 2000 } } };
+    // PHASE 15 – line 1: the rollout-labelled root re-ranker (src/engine/reranker.ts, weights src/strategies/generated/reranker-v1.ts)
+    // on top of production, λ = 1 within the labelling gap. Identical to `optimal@rerank=1`. Research engine – not shipped:
+    // held-out null (sim-results/opponent/p15-rerank-fit.txt), weights marked "not recommended", never screened.
+    case 'rerank1':
+      return { label: `rerank1 · optimal + rollout-labelled root re-ranker λ 1 within ${RERANK_DEFAULT_GAP} points [rerank=1]`, policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SIM_SEARCH, rerank: { lambda: 1, maxGap: RERANK_DEFAULT_GAP } } };
+    // PHASE 15 line 3 – the exact endgame from 13 cards instead of 12 (simulation budgets unchanged: 40,000 states per
+    // decision, 2,000,000 pondered between cards). `p15eg13` = `optimal@eg=13`, `p15eg13red` = `optimal@eg=13+egred=1`
+    // (same window + the solver's exact research reductions, own solver and memo – EndgameConfig.reductions).
+    // Research engines – neither is shipped.
+    case 'p15eg13':
+      return { label: 'p15eg13 · optimal + exact endgame from 13 cards [eg=13]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, endgame: { ...OPTIMAL_SEARCH.endgame!, maxCards: 13 } } };
+    case 'p15eg13red':
+      return { label: 'p15eg13red · optimal + exact endgame from 13 cards + exact solver reductions [eg=13+egred=1]', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: { ...OPTIMAL_SEARCH, endgame: { ...OPTIMAL_SEARCH.endgame!, maxCards: 13, reductions: true } } };
     case 'p5t':
       return { label: 'p5t · p4 + persistent transposition table', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P5T_SEARCH };
     case 'p5':

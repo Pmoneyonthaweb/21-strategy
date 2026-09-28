@@ -1,0 +1,193 @@
+{
+ "policy": "optimal@eg=8",
+ "engine": "optimal",
+ "rollouts": 300,
+ "divergences": [
+  {
+   "deck": 3,
+   "card": 12,
+   "cardsLeft": 41,
+   "streak": 2,
+   "holdsLeft": 2,
+   "board": [
+    "4",
+    "·",
+    "4",
+    "·"
+   ],
+   "his": "PLAY C3",
+   "ours": "PLAY C2",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": 78,
+   "se": 77.45533470345683,
+   "hisWins": 139,
+   "oursWins": 138,
+   "ties": 23,
+   "hindsightDiff": 450
+  },
+  {
+   "deck": 3,
+   "card": 15,
+   "cardsLeft": 38,
+   "streak": 0,
+   "holdsLeft": 2,
+   "board": [
+    "4",
+    "8",
+    "42",
+    "A"
+   ],
+   "his": "PLAY C2",
+   "ours": "PLAY C1",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": -11.5,
+   "se": 50.02706346721473,
+   "hisWins": 67,
+   "oursWins": 70,
+   "ties": 163,
+   "hindsightDiff": 0
+  },
+  {
+   "deck": 3,
+   "card": 16,
+   "cardsLeft": 37,
+   "streak": 0,
+   "holdsLeft": 2,
+   "board": [
+    "4",
+    "8T",
+    "42",
+    "A"
+   ],
+   "his": "PLAY C4",
+   "ours": "PLAY C1",
+   "hisScoresNow": true,
+   "oursScoresNow": false,
+   "meanDiff": -84.33333333333333,
+   "se": 53.4601370225003,
+   "hisWins": 64,
+   "oursWins": 107,
+   "ties": 129,
+   "hindsightDiff": 0
+  },
+  {
+   "deck": 3,
+   "card": 17,
+   "cardsLeft": 36,
+   "streak": 1,
+   "holdsLeft": 2,
+   "board": [
+    "4",
+    "8T",
+    "42",
+    "·"
+   ],
+   "his": "PLAY C4",
+   "ours": "PLAY C1",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": 127.66666666666667,
+   "se": 44.71330283057361,
+   "hisWins": 53,
+   "oursWins": 45,
+   "ties": 202,
+   "hindsightDiff": 100
+  },
+  {
+   "deck": 3,
+   "card": 21,
+   "cardsLeft": 32,
+   "streak": 0,
+   "holdsLeft": 2,
+   "board": [
+    "49",
+    "8T",
+    "425",
+    "T6"
+   ],
+   "his": "PLAY C3",
+   "ours": "PLAY C1",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": 315.1666666666667,
+   "se": 76.0301597484752,
+   "hisWins": 177,
+   "oursWins": 120,
+   "ties": 3,
+   "hindsightDiff": 1750
+  },
+  {
+   "deck": 3,
+   "card": 24,
+   "cardsLeft": 29,
+   "streak": 0,
+   "holdsLeft": 2,
+   "board": [
+    "7",
+    "8T",
+    "4257",
+    "T6"
+   ],
+   "his": "HOLD C2 → PLAY C2",
+   "ours": "PLAY C1",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": -123.33333333333333,
+   "se": 64.48593277472867,
+   "hisWins": 124,
+   "oursWins": 156,
+   "ties": 20,
+   "hindsightDiff": -1400
+  },
+  {
+   "deck": 3,
+   "card": 26,
+   "cardsLeft": 27,
+   "streak": 1,
+   "holdsLeft": 1,
+   "board": [
+    "7",
+    "T",
+    "·",
+    "T6"
+   ],
+   "his": "PLAY C1",
+   "ours": "PLAY C3",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": 29.166666666666668,
+   "se": 54.061599498346204,
+   "hisWins": 110,
+   "oursWins": 99,
+   "ties": 91,
+   "hindsightDiff": -250
+  },
+  {
+   "deck": 3,
+   "card": 36,
+   "cardsLeft": 17,
+   "streak": 0,
+   "holdsLeft": 1,
+   "board": [
+    "7",
+    "T",
+    "A",
+    "T5"
+   ],
+   "his": "PLAY C1",
+   "ours": "PLAY C3",
+   "hisScoresNow": false,
+   "oursScoresNow": true,
+   "meanDiff": 32.166666666666664,
+   "se": 26.88223038858908,
+   "hisWins": 104,
+   "oursWins": 51,
+   "ties": 145,
+   "hindsightDiff": 250
+  }
+ ],
+ "total": 363.00000000000006,
+ "hindsight": 900
+}

@@ -248,7 +248,24 @@ to its practical limit; the points are in how cards are grouped into consecutive
   pre-declared bar (safety limits, Bonferroni by a hair), so it was put to the user as a score-vs-no-bust choice.
   `sim-results/tournament/REPORT.md`
 
-### What the engine does now (optimal-7, 2026-09-26 evening)
+### What the engine does now (optimal-6, restored 2026-09-27)
+
+Production is **optimal-6** again: the 12-card exact endgame with the "never bust when a safe move exists"
+rule on at every ply. optimal-7 (the tournament winner, below) ran for one evening; the user chose safety back.
+The trade, from the two independent 1,000-deck measurements:
+
+| | **optimal-6 (now)** | optimal-7 (one evening) |
+|---|---:|---:|
+| Average score | 8,737 – 8,765 | 8,814 (+25 to +49 per game, depending on the deck set) |
+| Perfect (no-bust) decks | **78 %** | 75 % |
+| Busts / game, of which deliberate | **0.29, none** | 0.40, 0.19 |
+| Games ≥ 9,000 | 46–50 % | 50 % |
+
+Nothing else changed: the Coach, the win/loss record and the results import from the same branch are in. The
+tournament build stays available as benchmark engine `p4open` and as the Coach's "Allow deliberate busts"
+challenger, so the comparison can go on in practice games.
+
+### What the engine did for one evening (optimal-7, 2026-09-26 – set back the next morning)
 
 The user chose the higher average: production is the tournament winner. It is optimal-6 with the "never bust
 when a safe move exists" rule switched **off** – same value model, same search, same 12-card exact endgame,
@@ -295,6 +312,77 @@ on recorded games and on practice decks in Web Workers, only when a button is pr
   lanes complete a chain of four 0.19 % of the time, a flexible finisher + ten-lane + two narrow 5.9 %, two finishers +
   ten-lane 28 %; keep the sure lane for last (greedy firing halves the streak points). The engine has all four lanes
   armed on 13 % of decisions and fires all four 2.2 % of those times (`setups.md`, `REPORT.md`).
+
+### The opponent study – five recorded head-to-heads (phase 13, 2026-09-27)
+
+The user's regular opponent (last 50 games: 8,799 average, 8 over 10,000) was recorded playing THE SAME five decks as five of
+our live games. His transcripts were verified against his on-screen scores and replayed through the engine; every claim
+below is measured (`sim-results/opponent/REPORT.md`; scripts `opponentReplay.ts`, `opponentCompare.ts`, `opponentFit.ts`, `opponentRollout.ts`).
+
+- **He won all five, 9,500 vs 8,890 (+610/game).** Same STAY count, no avoidable bust on either side; he scored 76 cards to
+  our 72 and took 9,500 streak points to our 8,250 – two 3-chains in v1, two 4-chains in v4.
+- **Last 12 cards: he was exactly optimal in 5 of 5 games; we lost 131 points in two.** Our live decisions at 12 and 11 cards
+  left came from the background pre-search, not the exact solver: at 1.3–2.5 s per card the main-thread pre-solve (8 ms
+  slices, ≤ 2.5 s) had not finished. **Fixed:** the background worker now pre-solves the exact endgame itself
+  (`OPTIMAL_WORKER_SEARCH`, 2,500,000 states per position, likeliest ranks first, memo kept between cards); an exact
+  pre-search is the input path's EXACT endgame with no synchronous solve. Measured at 1.5 s per card (20 games): exact decisions inside the window 78 % → 83 %, no input-path fallbacks, p99 29.5 ms, max 29.6 ms.
+- **Middle game: skill, not only luck.** At the 36 decisions where his move and ours leave different boards, both boards
+  were played out 1,000 times on the same random continuations under the same policy: his choices are worth **+1,033 ± 200
+  points over the five games (≈ +207/game) in expectation**; on the real card orders they paid +2,400 (the rest was luck).
+  Eleven of his moves are clearly better, six clearly worse. His edge is one idea: a low four-card lane (a 12 or an 18 of
+  four cards) is an asset that scores with most of the deck and can become a five-card 21 – he builds and keeps them where
+  our value model prefers a T-catcher or cashes early – and he takes a 21 when it is there.
+- **No setting of the current model copies him.** Deeper search (32,000 nodes, late boost) plays OUR move at every one of
+  those positions, and the 20× evaluation sides with him at only four of the eleven; belief tilts (weaker streak table, dearer 21s and five-card hands) gain at most four
+  agreements out of 260. Copying his lane valuation needs a different value function, and the 36 rollout positions are the
+  labelled cases to train and test it on.
+- **The predeclared 400-deck paired run (fresh VALIDATION decks 480,000–480,399):** `nodes=32000` +73.8 (SE 43, 95 % CI −11 …
+  +159, perfect +1.7 pp) and `late=24x8` +11.5 (SE 26) versus production 8,667. **Nothing promoted** – the interval includes
+  zero; the 4× search stays a candidate for a 1,000-deck confirmation. An exploratory run of the two weaker-streak-belief variants on the same decks: +26.8 (SE 40) and +65.8 (SE 52, perfect +4.2 pp, streak points −81) – both intervals include zero; a lead for a fresh 1,000-deck run, not a change.
+- **Why he averages more than 8,800 while the engine simulates 8,737:** in expectation he is a little better than the engine in
+  the middle game and equal at the end; on these five decks the margin was two-thirds luck. Beating him means the worker
+  endgame (shipped) plus a value model that prices four-card low lanes the way the rollouts do.
+
+### Matching the opponent move for move – and why that is not the edge (phase 14, 2026-09-27)
+
+The follow-up question: replay his games with the engine, make it play his moves for his scores, then use that to win.
+Criteria first (`sim-results/opponent/ACCEPTANCE-2.md`), three candidate families built in parallel, everything measured
+(`sim-results/opponent/REPORT.md`, "Phase 14").
+
+- **The engine now plays like him.** `optimal@rules=abcd` (engine `p14rules`, `src/engine/laneRules.ts`) applies the four
+  decision classes from his games – a low four-card lane is an asset, cash the offered score when the alternative build is dead
+  or redundant, a non-scoring ten goes to the empty lane or a total ≤ 14, never cover the lone Ace – as deterministic root rules
+  with ≥ 13 cards to come. It reproduces **10 of his 11 clearly-better decisions and 235 of his 260 moves**, and plays his five
+  decks to 46,200 (he: 47,500; `ab:300` reaches 47,100). Production made none of the 11 and scored 42,800 on those decks.
+- **Playing like him loses on decks he never played.** On 200 fresh paired decks the full mimic is **−104.5 ± 67** per game
+  against production (perfect decks 81.5 % vs 82.0 %), the four-card-lane rules alone −65 ± 47, the leaf-value knobs that
+  reproduce 4–5 of his moves −100 ± 70; the mildest rule set (`ab:300`) is neutral (−5 ± 41). Four times the search: +74 on
+  400 decks became **+20.1 ± 24.3 on 1,000** – not distinguishable from zero. Nothing was promoted; production optimal-6 with
+  the worker endgame stays.
+- **Why both are true.** Re-running the causal rollouts with a production-strength continuation (8,000 nodes) confirms his
+  top decisions are better at those positions (+315, +275, +190, +121, +115). But the positions were selected where he
+  differed and won; rules fitted to them fire about 1.4 further times per game where they are wrong, and the total is
+  negative. His style is a set of good moves in specific spots, not a better policy.
+- **The honest standing:** production simulates 8,766 on 1,000 fresh decks; his last 50 games average 8,799 – the same
+  player within a 50-game standard error (≈ 190). His five recorded wins were the live endgame gap (fixed), a few positions,
+  and mostly the order of the cards. An edge over him has to come from the value model (a retrain with production-strength
+  labels on positions the policy avoids), not from copying his choices; every cheap re-weighting tried lost.
+- Tools kept for research (all default off, production bit-identical): `optimal@rules=<letters>[:<margin>]`,
+  `optimal@four=X+four18=Y+gamma=g`, `scripts/opponentMatch.ts` (replays his decks with any engine).
+
+
+### Value research: close decisions, rollout votes, a 13-card endgame (phase 15, 2026-09-27)
+
+- **The value model is well calibrated in close decisions.** On 3,333 close decisions of production's own play, labelled with
+  paired causal rollouts, the search's value gaps match the rollout truth almost one for one. A 16-rollout vote is WORSE than
+  the search (−16.0 ± 2.7 points per close decision); votes break even at about 64 rollouts and gain +8.0 ± 3.5 at 256 – real
+  headroom (≈ 170–200 per game) that only a computation hundreds of times too slow for play can see.
+- **Nothing shipped.** A rollout-trained re-ranker was null on held-out decks (+1.0 ± 1.3 per close decision); the 13-card exact
+  window screened +17 ± 10 and confirmed at −2.0 ± 4.2 on 1,000 decks. Two new exact solver reductions (bit-for-bit verified)
+  cut 13-card solves 1.4–1.9× but still fit only half of them in the worker's budget.
+- Research knobs kept, all off by default: `@rerank=`, `@rolltie=`, `@egred=1`, engines `rerank1`, `p15tie16`, `p15tie32`,
+  `p15eg13`, `p15eg13red`. Report: `sim-results/opponent/REPORT.md` (Phase 15).
+
 
 ## Game history, replays and downloads
 

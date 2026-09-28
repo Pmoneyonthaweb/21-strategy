@@ -1,0 +1,1275 @@
+{
+ "optimal@four=100+four18=100+gamma=0.95": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 9300,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 5 (T): his PLAY C2, engine PLAY C4",
+    "disagreements": [
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#13 A: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 7150,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 10100,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 12 (2): his PLAY C3, engine PLAY C2",
+    "disagreements": [
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#21 7: his PLAY C3 / engine PLAY C1 (clearly better)",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 8000,
+    "agree": 47,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 6 (6): his PLAY C4, engine PLAY C1",
+    "disagreements": [
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#10 3: his PLAY C3 / engine PLAY C4",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 44100,
+  "totalHis": 47500,
+  "agree": 226,
+  "decisions": 260,
+  "clearlyBetterReproduced": 3,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=200+four18=100+gamma=0.95": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 9300,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 5 (T): his PLAY C2, engine PLAY C4",
+    "disagreements": [
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 7350,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 8950,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#21 7: his PLAY C3 / engine PLAY C1 (clearly better)",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 8000,
+    "agree": 46,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 6 (6): his PLAY C4, engine PLAY C1",
+    "disagreements": [
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#10 3: his PLAY C3 / engine PLAY C4",
+     "#13 A: his PLAY C2 / engine PLAY C3",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 43150,
+  "totalHis": 47500,
+  "agree": 225,
+  "decisions": 260,
+  "clearlyBetterReproduced": 4,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=400+four18=100+gamma=0.95": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 9300,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 5 (T): his PLAY C2, engine PLAY C4",
+    "disagreements": [
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#14 T: his PLAY C2 / engine PLAY C4",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 7350,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 8950,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#21 7: his PLAY C3 / engine PLAY C1 (clearly better)",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 8600,
+    "agree": 45,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 3 (2): his PLAY C2, engine PLAY C1",
+    "disagreements": [
+     "#3 2: his PLAY C2 / engine PLAY C1",
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#13 A: his PLAY C2 / engine PLAY C3",
+     "#16 7: his PLAY C1 / engine PLAY C3",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 43750,
+  "totalHis": 47500,
+  "agree": 223,
+  "decisions": 260,
+  "clearlyBetterReproduced": 4,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=100+four18=200+gamma=0.95": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 7250,
+    "agree": 42,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 4 (5): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#4 5: his PLAY C3 / engine PLAY C1",
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#13 A: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 6050,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 9750,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 8400,
+    "agree": 46,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 3 (2): his PLAY C2, engine PLAY C1",
+    "disagreements": [
+     "#3 2: his PLAY C2 / engine PLAY C1",
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#10 3: his PLAY C3 / engine PLAY C4",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 41000,
+  "totalHis": 47500,
+  "agree": 224,
+  "decisions": 260,
+  "clearlyBetterReproduced": 4,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=200+four18=200+gamma=0.95": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 7250,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 4 (5): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#4 5: his PLAY C3 / engine PLAY C1",
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 6050,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 9750,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#14 A: his PLAY C4 / engine PLAY C3",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 8400,
+    "agree": 46,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 3 (2): his PLAY C2, engine PLAY C1",
+    "disagreements": [
+     "#3 2: his PLAY C2 / engine PLAY C1",
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#10 3: his PLAY C3 / engine PLAY C4",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 41000,
+  "totalHis": 47500,
+  "agree": 224,
+  "decisions": 260,
+  "clearlyBetterReproduced": 5,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=400+four18=200+gamma=0.95": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 7250,
+    "agree": 42,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 4 (5): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#4 5: his PLAY C3 / engine PLAY C1",
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#14 T: his PLAY C2 / engine PLAY C4",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 6050,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 9750,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#14 A: his PLAY C4 / engine PLAY C3",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 8400,
+    "agree": 45,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 3 (2): his PLAY C2, engine PLAY C1",
+    "disagreements": [
+     "#3 2: his PLAY C2 / engine PLAY C1",
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#13 A: his PLAY C2 / engine PLAY C3",
+     "#16 7: his PLAY C1 / engine PLAY C3",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 41000,
+  "totalHis": 47500,
+  "agree": 222,
+  "decisions": 260,
+  "clearlyBetterReproduced": 5,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=100+four18=100+gamma=0.9": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 9550,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 5 (T): his PLAY C2, engine PLAY C4",
+    "disagreements": [
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#13 A: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 7150,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 9250,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 12 (2): his PLAY C3, engine PLAY C2",
+    "disagreements": [
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#21 7: his PLAY C3 / engine PLAY C1 (clearly better)",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 8000,
+    "agree": 46,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 6 (6): his PLAY C4, engine PLAY C1",
+    "disagreements": [
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#10 3: his PLAY C3 / engine PLAY C4",
+     "#12 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 43500,
+  "totalHis": 47500,
+  "agree": 225,
+  "decisions": 260,
+  "clearlyBetterReproduced": 2,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=200+four18=100+gamma=0.9": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 5 (T): his PLAY C2, engine PLAY C4",
+    "disagreements": [
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 7350,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 10500,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#21 7: his PLAY C3 / engine PLAY C1 (clearly better)",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 8000,
+    "agree": 47,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 6 (6): his PLAY C4, engine PLAY C1",
+    "disagreements": [
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#10 3: his PLAY C3 / engine PLAY C4",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 44950,
+  "totalHis": 47500,
+  "agree": 226,
+  "decisions": 260,
+  "clearlyBetterReproduced": 4,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=400+four18=100+gamma=0.9": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 9550,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 5 (T): his PLAY C2, engine PLAY C4",
+    "disagreements": [
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#14 T: his PLAY C2 / engine PLAY C4",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 7350,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 9750,
+    "agree": 42,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#14 A: his PLAY C4 / engine PLAY C3",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#21 7: his PLAY C3 / engine PLAY C1 (clearly better)",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 7900,
+    "agree": 45,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 3 (2): his PLAY C2, engine PLAY C1",
+    "disagreements": [
+     "#3 2: his PLAY C2 / engine PLAY C1",
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#13 A: his PLAY C2 / engine PLAY C3",
+     "#16 7: his PLAY C1 / engine PLAY C3",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 44100,
+  "totalHis": 47500,
+  "agree": 222,
+  "decisions": 260,
+  "clearlyBetterReproduced": 4,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=100+four18=200+gamma=0.9": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 7250,
+    "agree": 42,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 4 (5): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#4 5: his PLAY C3 / engine PLAY C1",
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#13 A: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 6050,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 9750,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 6350,
+    "agree": 46,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 3 (2): his PLAY C2, engine PLAY C1",
+    "disagreements": [
+     "#3 2: his PLAY C2 / engine PLAY C1",
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#10 3: his PLAY C3 / engine PLAY C4",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 38950,
+  "totalHis": 47500,
+  "agree": 224,
+  "decisions": 260,
+  "clearlyBetterReproduced": 4,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=200+four18=200+gamma=0.9": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 7250,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 4 (5): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#4 5: his PLAY C3 / engine PLAY C1",
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 6050,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 9750,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#14 A: his PLAY C4 / engine PLAY C3",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 6350,
+    "agree": 46,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 3 (2): his PLAY C2, engine PLAY C1",
+    "disagreements": [
+     "#3 2: his PLAY C2 / engine PLAY C1",
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#10 3: his PLAY C3 / engine PLAY C4",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 38950,
+  "totalHis": 47500,
+  "agree": 224,
+  "decisions": 260,
+  "clearlyBetterReproduced": 5,
+  "clearlyBetterTotal": 11
+ },
+ "optimal@four=400+four18=200+gamma=0.9": {
+  "decks": [
+   {
+    "deck": 1,
+    "his": 10000,
+    "engine": 7250,
+    "agree": 42,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 3,
+    "firstDivergence": "card 4 (5): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#4 5: his PLAY C3 / engine PLAY C1",
+     "#5 T: his PLAY C2 / engine PLAY C4",
+     "#7 T: his PLAY C4 / engine PLAY C3",
+     "#12 T: his PLAY C3 / engine PLAY C2",
+     "#14 T: his PLAY C2 / engine PLAY C4",
+     "#29 4: his PLAY C2 / engine PLAY C4",
+     "#33 T: his PLAY C3 / engine PLAY C1",
+     "#38 7: his PLAY C1 / engine PLAY C2",
+     "#39 T: his PLAY C2 / engine PLAY C3 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 2,
+    "his": 8600,
+    "engine": 6050,
+    "agree": 48,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 7 (T): his PLAY C3, engine PLAY C4",
+    "disagreements": [
+     "#7 T: his PLAY C3 / engine PLAY C4",
+     "#9 7: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#13 T: his PLAY C1 / engine PLAY C3",
+     "#14 T: his PLAY C1 / engine PLAY C3"
+    ]
+   },
+   {
+    "deck": 3,
+    "his": 9500,
+    "engine": 9750,
+    "agree": 43,
+    "decisions": 52,
+    "clearlyBetterReproduced": 1,
+    "clearlyBetterTotal": 2,
+    "firstDivergence": "card 9 (4): his PLAY C3, engine PLAY C1",
+    "disagreements": [
+     "#9 4: his PLAY C3 / engine PLAY C1",
+     "#12 2: his PLAY C3 / engine PLAY C2",
+     "#14 A: his PLAY C4 / engine PLAY C3",
+     "#15 T: his PLAY C2 / engine PLAY C1",
+     "#16 T: his PLAY C4 / engine PLAY C1",
+     "#17 T: his PLAY C4 / engine PLAY C1",
+     "#24 T: his HOLD C2 → PLAY C2 / engine PLAY C1",
+     "#26 8: his PLAY C1 / engine PLAY C3",
+     "#36 T: his PLAY C1 / engine PLAY C3 (clearly better)"
+    ]
+   },
+   {
+    "deck": 4,
+    "his": 10350,
+    "engine": 9550,
+    "agree": 44,
+    "decisions": 52,
+    "clearlyBetterReproduced": 0,
+    "clearlyBetterTotal": 0,
+    "firstDivergence": "card 13 (T): his PLAY C1, engine PLAY C2",
+    "disagreements": [
+     "#13 T: his PLAY C1 / engine PLAY C2",
+     "#14 9: his PLAY C4 / engine PLAY C2",
+     "#16 T: his PLAY C2 / engine HOLD C1 → PLAY C1",
+     "#25 4: his PLAY C2 / engine PLAY C4",
+     "#26 5: his PLAY C1 / engine PLAY C4",
+     "#40 A: his PLAY C2 / engine PLAY C4",
+     "#42 2: his PLAY C4 / engine PLAY C2",
+     "#43 3: his PLAY C2 / engine PLAY C4"
+    ]
+   },
+   {
+    "deck": 5,
+    "his": 9050,
+    "engine": 6350,
+    "agree": 45,
+    "decisions": 52,
+    "clearlyBetterReproduced": 2,
+    "clearlyBetterTotal": 4,
+    "firstDivergence": "card 3 (2): his PLAY C2, engine PLAY C1",
+    "disagreements": [
+     "#3 2: his PLAY C2 / engine PLAY C1",
+     "#6 6: his PLAY C4 / engine PLAY C1",
+     "#13 A: his PLAY C2 / engine PLAY C3",
+     "#16 7: his PLAY C1 / engine PLAY C3",
+     "#21 8: his PLAY C4 / engine PLAY C1 (clearly better)",
+     "#29 T: his PLAY C1 / engine PLAY C2 (clearly better)",
+     "#40 T: his PLAY C4 / engine PLAY C3"
+    ]
+   }
+  ],
+  "totalEngine": 38950,
+  "totalHis": 47500,
+  "agree": 222,
+  "decisions": 260,
+  "clearlyBetterReproduced": 5,
+  "clearlyBetterTotal": 11
+ }
+}

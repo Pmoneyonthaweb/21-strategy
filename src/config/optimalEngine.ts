@@ -75,7 +75,14 @@ export interface OptimalEngine {
  * The price of dropping the no-bust rule: 0.39 instead of 0.31 busts per game and ≈ 1.8 pp fewer Perfect runs.
  */
 /*
- * SINCE 2026-09-26, evening (id optimal-7): the "never bust when a safe move exists" rule of optimal-5/6 is switched OFF
+ * SINCE 2026-09-27 (id optimal-6 AGAIN): the user set the engine back to the "never bust when a safe move exists" rule
+ * after one evening of optimal-7. Same value model, same search, same 12-card exact endgame; the rule is on at every
+ * ply (SAFE_STREAK). What it costs, from the two independent measurements: ≈ 25 points/game (phase 8, 1,000 decks,
+ * CI −68 … +18) and ≈ 49 points/game (tournament final, 1,000 decks, CI +8 … +90) – for 78 % instead of 75 % Perfect
+ * decks and 0.29 instead of 0.40 busts per game, none of them deliberate. optimal-7 stays available as benchmark engine
+ * `p4open` and as the Coach's "Allow deliberate busts" challenger.
+ *
+ * FROM THE EVENING OF 2026-09-26 TO 2026-09-27 (id optimal-7): the "never bust when a safe move exists" rule of optimal-5/6 was switched OFF
  * again – the engine tournament (26 engines on 300 decks, then the top 3 on 1,000 fresh decks, VALIDATION
  * 470,000–470,999) found that configuration (benchmark `p4open`) the highest-scoring of all: 8,814 vs 8,765, paired
  * +48.9 (95 % CI +7.9 … +89.9), 198 : 150 on the decks that differed, 11 instead of 26 games under 6,000. The price:

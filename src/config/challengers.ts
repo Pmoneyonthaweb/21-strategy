@@ -10,6 +10,8 @@
  *                busting on purpose would have scored; production never does it (phase 14);
  *  optimal6      LEGACY id (kept so saved practice ledgers keep reading): optimal-6, production's search with the rule
  *                at every ply but a full-move-list endgame solver – benchmark engine `optimal6`. No longer offered;
+ *  p4open        LEGACY id from main's Coach (optimal-7 as a challenger while optimal-6 was production) – same engine
+ *                as `optimal7`; kept so saved practice ledgers keep reading;
  *  search2x      twice the search nodes per decision (16,000 instead of 8,000);
  *  endgame13     the exact endgame solver takes over with 13 cards left instead of 12;
  *  perfectGuard  the same search, but the POLICY believes the Perfect bonus pays 2,000 instead of 1,000 (it guards
@@ -29,7 +31,7 @@ export const CHALLENGERS: readonly ChallengerInfo[] = [
   {
     id: 'optimal7',
     label: 'Busts on purpose',
-    description: 'The engine that shipped before the current one: it may bust on purpose (usually late, with both STAYs spent) when the search values emptying a lane higher.',
+    description: 'optimal-7: it may bust on purpose (usually late, with both STAYs spent) when the search values emptying a lane higher.',
     costFactor: 1,
   },
   {
@@ -63,6 +65,8 @@ export function challengerConfig(id: ChallengerId): ChallengerConfig {
       const { safetyTieBreak: _open, ...open } = FROZEN_OPTIMAL7_SIM_SEARCH;
       return { search: { ...open, ...SAFE_STREAK, endgameSafeOnly: false } };
     }
+    case 'p4open':
+      return { search: FROZEN_OPTIMAL7_SIM_SEARCH };
     case 'search2x':
       return { search: { ...OPTIMAL_SIM_SEARCH, nodeBudget: OPTIMAL_SIM_SEARCH.nodeBudget * 2 } };
     case 'endgame13':
@@ -77,7 +81,8 @@ export function challengerConfig(id: ChallengerId): ChallengerConfig {
 }
 
 const LEGACY_CHALLENGERS: readonly ChallengerInfo[] = [
-  { id: 'optimal6', label: 'Never bust on purpose (optimal-6)', description: 'The engine shipped 2026-09-25/26; kept for saved practice results.', costFactor: 1 },
+  { id: 'optimal6', label: 'Never bust on purpose (optimal-6)', description: 'The engine shipped 2026-09-25/26 and again 2026-09-27/28; kept for saved practice results.', costFactor: 1 },
+  { id: 'p4open', label: 'Allow deliberate busts (optimal-7)', description: 'The same engine as "Busts on purpose"; kept for saved practice results.', costFactor: 1 },
 ];
 
 export function challengerInfo(id: ChallengerId): ChallengerInfo {

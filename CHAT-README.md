@@ -526,7 +526,78 @@ the engine line on the same deck, the exact perfect-foresight ceiling, the price
 loss; aggregates; challenger engines practising on fresh decks paired against production and replaying your decks,
 with a ledger that says when a lead is decisive. Checked in Chromium end to end (502 tests, build clean).
 
-## Turn 25 — "safer streak planning and more 9,000+ games" (2026-09-28, cloud session)
+## Turn 25 — "back track, update the engine to the previous one" · "git pull and update" (2026-09-27)
+
+Production is **optimal-6 again**: the no-avoidable-bust rule back on at every ply, 12-card exact endgame
+unchanged. Nothing new had reached `main`; the new work (Coach, win/loss record, results import, phase-12
+research) was on the other session's branch together with the optimal-7 switch, so `main` was fast-forwarded
+onto that branch and the engine flipped back surgically:
+
+- `OPTIMAL_LIVE_SEARCH` / `OPTIMAL_PONDER_SEARCH` spread SAFE_STREAK again; `OPEN_STREAK` stays as the research
+  configuration; id `optimal-6`, description and simulated distribution restored; games recorded as `optimal-7`
+  show as "Legacy · Optimal (tournament build, deliberate busts)".
+- The Coach's first challenger was "the previous engine (no-bust)" — meaningless once that IS production — so it is
+  now **"Allow deliberate busts"** (= `p4open`, the tournament build). Practice results saved under the old
+  challenger id are dropped by the ledger's normaliser; none existed on this machine.
+- Tests that pinned optimal-7 (safetyFirst, ponder identity, coach engine reproduction) pin optimal-6 again.
+
+## Turn 26 — "figure out why this opponent always wins with a higher score" (2026-09-27)
+
+Five of our replays plus five screen recordings of the opponent playing the same decks (`Vids card/`). The recordings
+were transcribed frame by frame (ffmpeg, 8 fps), verified against every on-screen score and replayed through the engine
+(`scripts/opponentReplay.ts`); the report is `sim-results/opponent/REPORT.md`, criteria in `ACCEPTANCE.md` (written
+before the 400-deck run).
+
+- **Head-to-head:** he won 5–0, 9,500 vs 8,890. Same STAYs, no avoidable busts; more scoring cards (76 vs 72) and more
+  streak points (9,500 vs 8,250).
+- **Endgame:** exact solver – he left 0 points on the table in all five; our LIVE games left 75 (v2) and 56 (v3), because
+  at 12/11 cards the decision came from the pre-search (the main-thread exact pre-solve did not finish at his 1.3–2.5 s
+  pace). Fixed on branch `phase13-live` (merged): the ponder worker pre-solves the exact endgame
+  (`OPTIMAL_WORKER_SEARCH`, 2.5 M states per position); the input path takes it as EXACT. Live latency (20 games, 1.5 s per card): exact-solver decisions in the window 178/228 → 189/228, no synchronous fallbacks, p99 29.5 ms, max 29.6 ms.
+- **Middle game:** paired causal rollouts (`scripts/opponentRollout.ts`, 1,000 per divergence, same continuations for
+  both boards) – his 36 divergent moves are worth +1,033 ± 200 over five games in expectation (+2,400 on the real orders).
+  Pattern: he values low four-card lanes (12 / 18 of four cards) as assets and takes 21s when offered; our value model
+  prefers T-catchers and chain set-ups there. Deeper search does not reproduce his moves; the 160k-node evaluation sides with him at 4 of the 11 (partly depth, mostly evaluation).
+- **Likeness:** production agrees with him on 222/260 decisions (95/110 in the middle game); the best variant (weaker
+  streak belief) 226/260. Nothing copies him – a mimic needs a different value function.
+- **400 decks, predeclared:** `nodes=32000` +73.8 (SE 43.4, CI −11 … +159), `late=24x8` +11.5 (SE 26.4) vs production
+  8,667 → nothing promoted. Exploratory (chosen after seeing the data): the weaker-streak-belief variants +26.8 (SE 39.9) and +65.8 (SE 52.2, perfect 81.3 % vs 77.0 %) on the same decks – not significant; a lead for a 1,000-deck fresh run.
+- Also: `lateBoost` search knob (`@late=<cards>x<factor>`), `opponentFit.ts --deep` (rates a candidate's moves under the
+  160k-node evaluation), `liveLatency.ts` reports the exact-endgame window by source.
+
+## Turn 27 — "replay the games he played and see if it made the same moves; if not, keep working until it matches" (2026-09-27, evening)
+
+Baseline (`scripts/opponentMatch.ts`): the engine plays his five 52-card orders to 42,800 (he: 47,500), agrees with 221 of
+his 260 decisions and makes none of his 11 clearly-better moves. Criteria written first (`sim-results/opponent/ACCEPTANCE-2.md`),
+then three families in parallel worktrees, each screened on 200 fresh paired decks, the search variants confirmed on 1,000.
+
+- **Root lane rules** (`src/engine/laneRules.ts`, `optimal@rules=abcd` = `p14rules`): reproduces 10/11 clearly-better and
+  235/260 of his moves, five decks 46,200 – the requested "engine that plays like him" – and loses **−104.5 ± 67** per game on
+  fresh decks (`rules=a` −65 ± 47, `rules=ab:300` −5 ± 41).
+- **Leaf-value knobs** (`@four`, `@four18`, `@gamma`): 4–5/11 reproduced, −100 ± 70 on fresh decks.
+- **Search variants**: none reproduces any of the 11; 1,000-deck confirmation nodes=32000 +20.1 ± 24.3 (CI −28 … +68),
+  holdsPly=2 −19.3 ± 24.3. Nothing promoted.
+- **8,000-node rollouts** of the same 36 divergences: his top moves stay better in place (+315, +275, +190, +121, +115; Σ +1,281),
+  so the moves are good and the generalised rules are not – the catalogue is a selected sample.
+- Merged as opt-in research engines with tests (`p14rules`, `p14rules300`, `p14ab`, `p14ab300`, `leaf4`, `leaf4x`,
+  `leaf18`); production unchanged. Report: `sim-results/opponent/REPORT.md` (Phase 14). Correction recorded: the 160k-node
+  evaluation sides with him at 4 of the 11, not 0.
+
+
+## Turn 28 — "do all the research … raise our odds with much higher scores" (2026-09-27, night)
+
+Criteria first (`ACCEPTANCE-3.md`). Three lines in parallel worktrees, interrupted once by a usage limit and resumed.
+- **Labels:** 3,333 close decisions of production's own play, 32 paired rollouts each. The +66 "ceiling" was selection noise; the
+  honest split-half says a 16-rollout vote loses 16.0 ± 2.7 per close decision. The search's gaps are calibrated.
+- **Large votes** (257 positions × 512 rollouts): break-even at ~64, +8.0 ± 3.5 at 256 – live-infeasible (~90 s per decision).
+- **Re-ranker:** held-out null (+1.0 ± 1.3). **13-card window:** +17.0 ± 10.0 screen → −2.0 ± 4.2 on 1,000 decks. **Solver
+  reductions:** exact, 1.4–1.9× fewer 13-card states, off by default. Nothing promoted.
+- Then: the user's last 70 real games (opponents average 8,232; record 37–33, 52.9 %; the engine would win ≈ 60 % against those
+  scores), Triumph's 1v1 fee (prize = 5/3 of the entry → 60 % break-even; section 8.1(b) of Triumph's terms bans AI assistance
+  software), and bankroll odds for $30 → $200 (≈ 2 % at 52.9 % whatever the stake). All jobs stopped at the user's request.
+
+
+## Turn 29 — "safer streak planning and more 9,000+ games" (2026-09-28, cloud session; merged into `main` after turns 25–28)
 
 *You:* the SAFE-STREAK-9000 brief – **no deliberate bust when a non-busting action exists**, raise the 9,000+ rate,
 protect the Perfect bonus, one strategy, predeclared gates, real benchmarks. → Done as a bounded campaign:
@@ -573,3 +644,4 @@ protect the Perfect bonus, one strategy, predeclared gates, real benchmarks. →
 | Tests | `npm test` |
 | Phase-5 lab notebook (every run, every verdict) | `sim-results/optimal/NOTES.md` |
 | Phase-6 report (safety first, 1,000 fresh decks, your 11,000 game) | `sim-results/safe1000/REPORT.md` |
+| The opponent study (five recorded head-to-heads, rollouts, 400-deck run) | `sim-results/opponent/REPORT.md` |

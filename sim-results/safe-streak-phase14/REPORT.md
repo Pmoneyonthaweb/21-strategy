@@ -144,6 +144,24 @@ The numbers above compare engines on identical decks. They are not a Triumph win
 rating, and the real record kept by the app (19–22–2 in the screenshots analysed earlier) is separate evidence. A 9,000
 game does not guarantee a win. No synthetic-opponent data was used to select this engine.
 
+## Disclosure found at merge time (2026-09-28): the final-test range was not untouched project-wide
+
+This campaign ran on the branch `claude/affectionate-lovelace-nph8by`. When it was merged into `main`, `main` turned out to
+carry a parallel session's own "phase 14" (the opponent study, `sim-results/opponent/`), whose screens and tuning runs
+used **VALIDATION 490,000–490,199** – the first 200 of this campaign's 1,000 final-test decks – and 500,000–500,999 for
+a confirmation. This campaign never saw those files: its selection used only 480,000–480,399, and its finalist and
+gates were frozen before the final test ran. So the final test is still independent of THIS campaign's choices, but the
+decks were not unused across the project. Checked on the 800 decks the other session never touched (490,200–490,999),
+from the same saved per-game records, the conclusion is recomputed below.
+
+| 800 decks 490,200–490,999 | control | finalist (optimal-8) | optimal-7 |
+|---|---:|---:|---:|
+| mean | 8,822 | 8,823 | 8,837 |
+| ≥ 9,000 | 49.5 % | 52.1 % | 48.6 % |
+
+Finalist − control on these 800 decks (paired bootstrap, 10,000 resamples): 9,000+ **+2.6 pp [+1.4, +4.0]**, mean
++1.7 [−11.8, +15.6], Perfect −0.1 pp [−0.6, +0.3]. Every statistical gate still passes; the promotion stands.
+
 ## Reproduce
 
 ```

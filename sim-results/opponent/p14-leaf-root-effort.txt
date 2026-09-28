@@ -1,0 +1,20 @@
+# Root-gap / search-effort check of the phase-14 leaf-value knobs (scripts/p14RootEffort.ts), 2026-09-27
+# Positions: the opponent's five recorded games (sim-results/opponent/v1..v5.json), every position with >= 13 cards to
+# come and more than one admissible move (181). Deterministic node budgets (production's 8,000 x 1.75 tactical),
+# single thread, worktree of commit dc34292 (the review edits after it do not touch the search).
+#
+#   npx tsx scripts/p14RootEffort.ts --engines optimal,optimal@four=200+four18=100+gamma=0.9,optimal@four=200+four18=200+gamma=0.95,optimal@four18=100,optimal@gamma=0.9
+#
+# Reading: the root thresholds (easyGap 300, closeGap 100, rootPruneMargin 300, tieEpsilon 25) are absolute points and
+# are not rescaled by the knobs; gamma < 1 compresses the future part of every root gap (median 131 -> 114-127) and the
+# search effort hardly moves (early stops 53 -> 52-53, close boosts 62 -> 65-66, mean completed depth 1.70 -> 1.71).
+# No gapscale compensation was applied in the grid, the tuning or the screens.
+
+5 opponent games · positions with ≥ 13 cards to come and more than one admissible move
+
+engine                                        positions  earlyStops  closeBoosts  meanDepth  meanNodes  meanGap  medianGap  gap>300
+optimal                                             181          53           62       1.70      5,935      228        131       53
+optimal@four=200+four18=100+gamma=0.9               181          53           66       1.70      5,871      218        114       53
+optimal@four=200+four18=200+gamma=0.95              181          53           65       1.71      5,966      223        127       53
+optimal@four18=100                                  181          52           62       1.70      5,908      228        124       52
+optimal@gamma=0.9                                   181          52           65       1.70      5,976      220        121       52

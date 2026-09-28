@@ -1,0 +1,12 @@
+=== p15-rolltie-timing-reverse16 · 2026-09-27T21:34:52-04:00 · npx tsx scripts/p15RolltieTiming.ts --rollouts 16 --gap 40 --nodes 400 --positions 5 --start 300000 --order reverse --out sim-results/opponent/p15-rolltie-timing-reverse16.json --compare sim-results/opponent/p15-rolltie-timing.json ===
+rollout tie-break timing · 5 positions (TRAIN from 300000) · gap 40 · 400-node policy · one thread · REVERSE order
+  N=  16  TRAIN 300004 card 39 (13 to come) · 3 candidates · 2.37 s · means 6503.1 / 6728.1 / 6768.8 · CHANGED
+  N=  16  TRAIN 300003 card 33 (19 to come) · 2 candidates · 2.27 s · means 7887.5 / 8031.3 · CHANGED
+  N=  16  TRAIN 300002 card 23 (29 to come) · 2 candidates · 2.91 s · means 7206.3 / 7106.3 · kept
+  N=  16  TRAIN 300001 card 17 (35 to come) · 2 candidates · 5.42 s · means 9153.1 / 9040.6 · kept
+  N=  16  TRAIN 300000 card  3 (49 to come) · 3 candidates · 12.59 s · means 8968.8 / 9265.6 / 9187.5 · CHANGED
+  N=16: 5.11 s per tie-break decision · 38.4 playouts · 133.2 ms per playout · 4.55 ms per card decided inside a playout · 3 of 5 changed · policy in-window solves complete 1324/1324
+
+Saved → sim-results/opponent/p15-rolltie-timing-reverse16.json
+compare with sim-results/opponent/p15-rolltie-timing.json: 5 identical, 0 different
+=== exit 0 · 2026-09-27T21:35:52-04:00 ===

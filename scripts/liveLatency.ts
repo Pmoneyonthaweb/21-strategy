@@ -2,9 +2,10 @@
  * LIVE-PATH LATENCY on this machine: plays complete games through the SAME code the app runs on every
  * card (session.enterCard → the Optimal recommender with its fallback chain → recommendMoveV2 with
  * wall-clock deadlines), including what happens between two cards:
- *   · the main-thread exact-endgame pre-solve (ponderEndgame, ≤ 10 cards – as gameStore does it), and
- *   · with --ponder: the background pre-search of the next decision (ponderSteps with OPTIMAL_PONDER_SEARCH,
- *     exactly what the ponder worker runs), timed separately as background cost.
+ *   · the main-thread exact-endgame pre-solve (ponderEndgame, ≤ 12 cards – as gameStore does it), and
+ *   · with --ponder: the background pre-search of the next decision (ponderSteps with OPTIMAL_WORKER_SEARCH,
+ *     exactly what the ponder worker runs – the exact solve inside the 12-card window included), timed
+ *     separately as background cost.
  *
  *   npx tsx scripts/liveLatency.ts --engine optimal --games 30 --ponder        (the app)
  *   npx tsx scripts/liveLatency.ts --engine p4 --games 30                     (phase-4 live path, for comparison)
@@ -29,7 +30,7 @@ import { createOptimalRecommender } from '../src/engine/optimalRecommender';
 import { ponderSteps, wantsPonder } from '../src/engine/ponderCore';
 import { createSession, enterCard } from '../src/engine/session';
 import { recommendMove } from '../src/engine/strategyEngine';
-import { createSearchV2, DEFAULT_LIVE_SEARCH, OPTIMAL_LIVE_SEARCH, OPTIMAL_PONDER_SEARCH, OPTIMAL_PONDER_UNTIL_CARDS } from '../src/engine/strategyEngineV2';
+import { createSearchV2, DEFAULT_LIVE_SEARCH, OPTIMAL_LIVE_SEARCH, OPTIMAL_WORKER_SEARCH } from '../src/engine/strategyEngineV2';
 import { ponderEndgame, type PrecomputedSearch } from '../src/engine/strategyEngineV2Live';
 import { loadValueModel, type ValueModelData } from '../src/engine/valueModel';
 import { STRATEGY_MODELS } from '../src/strategies/index';
@@ -52,7 +53,7 @@ const liveSearch = engine === 'p4' ? DEFAULT_LIVE_SEARCH : OPTIMAL_LIVE_SEARCH;
 const cr = getCompactRules(GAME_RULES);
 
 // the ponder worker's searcher (its own heap in the app)
-const ponderSearcher = usePonder ? createSearchV2(loadValueModel(model), cr, OPTIMAL_PONDER_SEARCH) : null;
+const ponderSearcher = usePonder ? createSearchV2(loadValueModel(model), cr, OPTIMAL_WORKER_SEARCH) : null;
 let pending = new Map<string, PrecomputedSearch>();
 let ponderHits = 0;
 let ponderMisses = 0;
@@ -103,7 +104,7 @@ for (let g = -1; g < games; g++) {
     }
     pending = new Map();
     pendingFor = null;
-    if (ponderSearcher && wantsPonder(s, OPTIMAL_PONDER_UNTIL_CARDS)) {
+    if (ponderSearcher && wantsPonder(s)) {
       // the worker's full job is timed (background cost); only what finished within the player's think time is usable
       const p0 = performance.now();
       for (const step of ponderSteps(ponderSearcher, s)) {
@@ -123,6 +124,10 @@ const q = (xs: number[], p: number) => {
 const summary = (xs: number[]) => ({ n: xs.length, mean: +(xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)).toFixed(2), p50: +q(xs, 0.5).toFixed(2), p95: +q(xs, 0.95).toFixed(2), p99: +q(xs, 0.99).toFixed(2), max: +q(xs, 1).toFixed(2) });
 const bySource: Record<string, ReturnType<typeof summary>> = {};
 for (const src of [...new Set(rows.map((r) => r.source))]) bySource[src] = summary(rows.filter((r) => r.source === src).map((r) => r.ms));
+// the exact-endgame window: which source decided there (the live-vs-simulation gap of phase 13 lives here)
+const windowRows = rows.filter((r) => r.cards <= (liveSearch.endgame?.maxCards ?? 0));
+const windowBySource: Record<string, number> = {};
+for (const r of windowRows) windowBySource[r.source] = (windowBySource[r.source] ?? 0) + 1;
 const solver = endgameSolverFor(cr);
 const mem = process.memoryUsage();
 const out = {
@@ -137,12 +142,13 @@ const out = {
   decisionMs: summary(rows.map((r) => r.ms)),
   enterCardWallMs: summary(rows.map((r) => r.wallMs)),
   bySource,
+  endgameWindow: { decisions: windowRows.length, bySource: windowBySource, exactShare: +((windowBySource.endgame ?? 0) / Math.max(1, windowRows.length)).toFixed(3) },
   timeoutRate: +(rows.filter((r) => r.timedOut).length / Math.max(1, rows.length)).toFixed(4),
   fallbackRate: +(rows.filter((r) => r.fellBack).length / Math.max(1, rows.length)).toFixed(4),
   backgroundPonderMsPerPosition: summary(ponderMs),
   endgamePonderMsPerPosition: summary(endgameMs),
   memoryMB: {
-    ponderTable: ponderSearcher ? +(2 ** (OPTIMAL_PONDER_SEARCH.ttSizeLog2) * 28 / 2 ** 20).toFixed(1) : 0,
+    ponderTable: ponderSearcher ? +(2 ** (OPTIMAL_WORKER_SEARCH.ttSizeLog2) * 28 / 2 ** 20).toFixed(1) : 0,
     liveTable: +(2 ** liveSearch.ttSizeLog2 * 28 / 2 ** 20).toFixed(1),
     endgameMemo: solver ? +(solver.memoBytes() / 2 ** 20).toFixed(1) : 0,
     rss: +(mem.rss / 2 ** 20).toFixed(0),

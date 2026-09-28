@@ -367,7 +367,7 @@ describe('practiceLedger', () => {
 
     let ledger = withEntry({ practice: {}, myDecks: {} }, 'practice', 'search2x', addPracticeResult(emptyEntry(), practiceResult(PRACTICE_START_INDEX, [8100], [8000])));
     ledger = withEntry(ledger, 'practice', 'endgame13', addPracticeResult(emptyEntry(), practiceResult(PRACTICE_START_INDEX, [8300, 8300], [8000, 8000])));
-    ledger = withEntry(ledger, 'practice', 'optimal6', emptyEntry());
+    ledger = withEntry(ledger, 'practice', 'p4open', emptyEntry());
     expect(leaderOf(ledger.practice)?.id).toBe('endgame13');
     expect(leaderOf({})).toBeNull();
   });
@@ -381,14 +381,14 @@ describe('practiceLedger', () => {
         search2x: { games: 10, sumDiff: 100, sumDiffSq: -5, nextStartIndex: 3 }, // index below the floor
         bogus: { games: 1 },
         endgame13: 'nope',
-        optimal6: { games: '2', wins: 1, replayedGameIds: ['a', 7, 'b'], updatedAt: 'now' },
+        p4open: { games: '2', wins: 1, replayedGameIds: ['a', 7, 'b'], updatedAt: 'now' },
       },
       myDecks: null,
     });
     const l = normaliseLedger(raw);
-    expect(Object.keys(l.practice).sort()).toEqual(['optimal6', 'search2x']);
+    expect(Object.keys(l.practice).sort()).toEqual(['p4open', 'search2x']);
     expect(l.practice.search2x).toMatchObject({ games: 10, sumDiff: 100, sumDiffSq: 0, nextStartIndex: PRACTICE_START_INDEX + 10, wins: 0 });
-    expect(l.practice.optimal6).toMatchObject({ games: 0, wins: 1, replayedGameIds: ['a', 'b'], updatedAt: null, nextStartIndex: PRACTICE_START_INDEX });
+    expect(l.practice.p4open).toMatchObject({ games: 0, wins: 1, replayedGameIds: ['a', 'b'], updatedAt: null, nextStartIndex: PRACTICE_START_INDEX });
     expect(l.myDecks).toEqual({});
   });
 

@@ -23,8 +23,12 @@ import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold
 import { TranspositionTable } from './transpositionTable';
 import { LEAF, modelFuture, modelFutureAndHazard, stateValue, type ValueModel } from './valueModel';
 import { CHAIN_POLICY, computeChainStats } from './chainReadiness';
-import { endgameSolverFor, type EndgameSolver, type NextCardPlan } from './endgameSolver';
+import { EndgameSolver, endgameSolverFor, type NextCardPlan } from './endgameSolver';
 import { coverage, exactStreakValue } from './streakPlanner';
+import { applyLaneRules, parseLaneRules, type LaneRuleSet } from './laneRules';
+import { ROLLOUT_TIE_COUNTERS, ROLLOUT_TIE_ENDGAME_CARDS, ROLLOUT_TIE_MIN_CARDS_TO_COME, RolloutTieBreaker, validateRolloutTieBreak, type RolloutTieBreakConfig, type RolloutTieBreakResult } from './rolloutTieBreak';
+import { RERANK_COUNTERS, rerankValues, type RerankConfig } from './reranker';
+import { RERANKER_V1 } from '../strategies/generated/reranker-v1';
 
 export type InnerHoldPolicy = 'FORCED_ONLY' | 'ALL';
 
@@ -108,6 +112,41 @@ export interface SearchConfig {
    */
   readonly sinkBonus?: number;
   /**
+   * PHASE 14 RESEARCH – LEAF-VALUE KNOBS (opponent study, decision classes A and B). Opt-in research tools, NOT
+   * production: absent from every OPTIMAL_* configuration (phase9.test.ts pins that); unset / 0 / 1 = production bit
+   * for bit (p14LeafKnobs.test.ts; `optimal` still scores 42,800 / 221 / 0 in scripts/opponentMatch.ts).
+   * MEASURED 2026-09-27 (sim-results/opponent/p14-leaf-*.json; benchmark engines leaf4 / leaf4x / leaf18 in
+   * scripts/engines.ts): the best point of the 36-point grid, four=200+four18=100+gamma=0.9, MATCHED HIM on his five
+   * decks – 44,950 to production's 42,800, 226 of his 260 moves, 4 of his 11 clearly-better decisions – and LOST on
+   * 200 fresh paired decks (VALIDATION 490,000–490,199): −103.5 ± 65.7 points/game against the frozen production
+   * baseline, perfect decks 82 % → 79 %; four=200+four18=200+gamma=0.95: −100.3 ± 70.6, perfect 77 %. Nothing promoted.
+   *
+   * All three shape the value of a search LEAF only – they never enter the tree rewards, the root's banked score, the
+   * exact endgame solver (whose values stay exact, so inside the 12-card window they change nothing) or the live path's
+   * depth-0 "instant" list (valueAfterMove); the simulation's depth-0 fallback (oneStep) mirrors the leaf. Like
+   * `sinkBonus` they are cached in the transposition table with the leaf and are constant for the searcher's lifetime,
+   * so they need no key bit. They are future-point terms: a search without relative values refuses them (an error, not
+   * a silent no-op). Root values stay absolute points, so the root thresholds (easyGap 300 / closeGap 100 /
+   * rootPruneMargin 300 / tieEpsilon 25) are NOT rescaled: gamma < 1 compresses the future part of every root gap and
+   * the bonuses shift it. Measured on the opponent's 181 recorded mid-game positions the search effort barely moves
+   * (scripts/p14RootEffort.ts, sim-results/opponent/p14-leaf-root-effort.txt: early stops 53 → 52–53, close boosts
+   * 62 → 65–66, mean completed depth 1.70 → 1.70–1.71, median root gap 131 → 114–127 points).
+   *  - `fourLowBonus`: +X points per lane holding exactly 4 cards with a HARD total ≤ 12 (Ace counted as 1 – the hard
+   *    total is what the fifth card has to fit under, so it is the exact criterion: such a lane clears on every rank
+   *    with value ≤ 21 − hard, i.e. on all 10 ranks at hard ≤ 11 and on 9 of 10 at hard 12, for 800 or 1,000). A soft
+   *    four-card lane with hard ≤ 11 would already have cleared as a 21 if its soft total were 21, so no lane is
+   *    over-counted. The opponent builds and KEEPS these (v1#13 `272A`, v5#11 `2532`); the model's direct four-card
+   *    weights net negative in phases 3–4.
+   *  - `fourMidBonus`: +Y per lane with exactly 4 cards and a hard total of 13–18 (five-card only with a low card;
+   *    the opponent's v3#21 `4257` = 18, which scores on A/2/3 with the 3 making a five-card 21).
+   *  - `leafFutureScale`: "bird in hand" – the model's FUTURE estimate at the leaf is multiplied by this factor
+   *    (0 < g ≤ 1). Immediate rewards along the tree path keep their full value, so a score banked inside the horizon
+   *    is worth relatively more than the model's chain expectation beyond it.
+   */
+  readonly fourLowBonus?: number;
+  readonly fourMidBonus?: number;
+  readonly leafFutureScale?: number;
+  /**
    * PHASE 9 RESEARCH – choice-aware chain readiness (see chainReadiness.CHAIN_POLICY). The learned model was fitted to
    * the greedy chain statistics, so this changes what its chain features measure without refitting it.
    */
@@ -127,6 +166,14 @@ export interface SearchConfig {
    */
   readonly streakShaping?: number;
   readonly coverShaping?: number;
+  /**
+   * PHASE 13 RESEARCH – LATE-GAME DEEPENING. With `cards` or fewer cards remaining (the incoming one included) the
+   * search budget is multiplied by `factor`: nodes in simulation, time on the live input path. Motivated by the
+   * opponent study: his play was exactly optimal over the last 12 cards in 5 of 5 recorded games, and the decisions
+   * where our engine misjudged his moves worst sat at 13–14 cards – just outside the exact window, where the value
+   * model is weakest and the deck is small enough for a deeper search to see the end.
+   */
+  readonly lateBoost?: { readonly cards: number; readonly factor: number };
   /**
    * Drop root / reply moves that are provably never better under the rules: "STAY lane h, play lane t ≠ h"
    * (a STAY has no effect until a card is placed on the emptied lane, so it can always be postponed to
@@ -169,12 +216,64 @@ export interface SearchConfig {
   readonly safetyLeaf?: boolean;
   readonly safetyFilter?: boolean;
   readonly tieEpsilon?: number;
+  /**
+   * PHASE 14 RESEARCH – DETERMINISTIC ROOT RULES from the opponent study's decision catalogue (see laneRules.ts for the
+   * grammar and every predicate): classes a (low four-card lane as an asset: A1 build / A2 keep / A3 seeds), b (cash-first
+   * at streak 0 against a dead or redundant build), c (home of a non-scoring ten), d (the lone Ace), e.g. "abcd", "ab",
+   * "a13b:300" (":<Z>" = only when the rule's move is within Z points of the best root value). A rule only re-ranks the
+   * root moves the search enumerated and valued, never chooses a busting move, and only with ≥ 13 cards still to come –
+   * never inside the 12-card exact window. Applied in pickBest, the one root choke point of the simulation, the pre-search
+   * consumer and the live input path. Undefined / "" = production's decisions, bit for bit.
+   * MEASURED (phase 14, sim-results/opponent/p14-rules-*.json): "abcd" reproduces 10 of the opponent's 11 clearly-better
+   * decisions on his own decks (235/260 agreements, production 0 and 221/260) but loses on 200 fresh paired decks
+   * (VALIDATION 490,000–490,199: abcd −104.5 ± 67, a −65 ± 47, ab:300 −5 ± 41 points/game against production) –
+   * an opt-in research tool, absent from every production configuration.
+   */
+  readonly laneRules?: string;
+  /**
+   * PHASE 15 RESEARCH – ROLLOUT TIE-BREAK AT THE ROOT (see rolloutTieBreak.ts). When the best root moves are within `gap`
+   * points after the safety tie-break (non-busting moves only, ≥ 13 cards still to come, endgame.maxCards + 1 with a wider
+   * window – never inside the exact window nor at its edge), the near-tied moves are settled by `rollouts` PAIRED
+   * playouts to the end of the deck under a cheap
+   * continuation policy – a separate SearchV2 with `nodes` nodes and endgame {maxCards 8}, its own transposition table
+   * and its own PRIVATE exact solver, so the playouts never touch the main search's results – and the move with the
+   * higher mean final score plays; an exact tie keeps the search's pick. Deterministic: the continuations come from
+   * createRng seeded by a hash of the position and the card. Applied in pickBest, the one root choke point of the
+   * simulation, the pre-search consumer and the live input path. Undefined = production's decisions, bit for bit.
+   * Knob: `@rolltie=<N>:<gap>[:<nodes>]` (scripts/engines.ts).
+   * MEASURED / PREDICTED (rolloutTieBreak.ts has the details): a 16-rollout vote is WORSE than production by 16.0 ± 2.7
+   * points per close decision (split-half, 3,333 close decisions of production's own play, 2,000-node policy); a
+   * method-of-moments model of the same data predicts a loss below ≈ 64 rollouts and at most +18–20 points per
+   * overturnable alternative at ≥ 1,000. Cost: 4–6 s per tie-break decision at N = 16, 26–38 s at N = 128 (one thread).
+   * NEVER ON A LIVE CONFIGURATION: recommendMoveV2 calls pickBest on the input path (49 ms ceiling). Research only.
+   */
+  readonly rolloutTieBreak?: RolloutTieBreakConfig;
+  /**
+   * PHASE 15 RESEARCH – ROLLOUT-LABELLED ROOT RE-RANKER (see reranker.ts and src/strategies/generated/reranker-v1.ts). Among
+   * the non-busting root moves within `maxGap` points of the best root value the decision becomes
+   * argmax(value + lambda · predicted rollout advantage), where the prediction is a small linear model over lane-shape
+   * features fitted to paired causal rollouts of production's own close decisions (scripts/labelPositions.ts,
+   * scripts/fitReranker.ts). Only with ≥ 13 cards still to come – never inside the 12-card exact window – and applied in
+   * pickBest, the one root choke point of the simulation, the pre-search consumer and the live input path. Undefined =
+   * production's decisions, bit for bit; lambda 0 changes nothing either.
+   */
+  readonly rerank?: { readonly lambda: number; readonly maxGap: number };
 }
 
 export interface EndgameConfig {
   readonly maxCards: number;
   readonly maxExpanded: number;
   readonly ponderExpanded?: number;
+  /**
+   * PHASE 15 RESEARCH (line 3, 13-card exact endgame): switch on the solver's two exact state-space reductions –
+   * lane partitions per remaining deck MULTISET and streak → 0 when no card left can score (EndgameSolver options
+   * `multisetPartition` + `streakByBoard`, verified bit-for-bit by scripts/p15VerifyReduction.ts). The values of a
+   * finished solve are identical; what changes is how many states a solve needs, so more solves finish inside
+   * `maxExpanded` / `ponderExpanded`. A reduced solver has its OWN shared instance and memo (endgameSolverFor), so
+   * production's memo and budget accounting never see it. Absent from every production configuration (asserted in
+   * src/tests/phase9.test.ts); benchmark knob `@egred=1`, engines `p15eg13` / `p15eg13red` (scripts/engines.ts).
+   */
+  readonly reductions?: boolean;
 }
 
 /**
@@ -318,7 +417,8 @@ export const SAFE_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
  * a Web Worker for every rank that can arrive (most copies first), with EXACTLY the configuration that was evaluated
  * as benchmark engine `p4` / `optimal`: the phase-4 search (8,000 nodes, × 1.75 tactical, × 2 close) maximising the
  * expected final score under the corrected rules. No bust filter: a bust is chosen when the search values it higher.
- * The exact endgame (≤ OPTIMAL_ENDGAME_CARDS = 12 cards since optimal-6) is pre-solved on the main thread.
+ * The exact endgame (≤ OPTIMAL_ENDGAME_CARDS = 12 cards since optimal-6) is pre-solved in the same worker
+ * (OPTIMAL_WORKER_SEARCH, phase 13) and, as a fallback, in short slices on the main thread.
  *
  * Chosen 2026-09-21 ("the actual best one that wins the majority of the time"): the only engine with a winning
  * head-to-head record against every other candidate. On 2,000 fresh decks it beat the no-bust engine 184 : 76
@@ -327,7 +427,10 @@ export const SAFE_STREAK: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMoves' |
  * (95 % CI +1.9 … +15.3) – sim-results/paired/final-h2h-fresh-10k.json.
  */
 /**
- * PRODUCTION SINCE 2026-09-26 (optimal-7): the no-avoidable-bust rule is OFF again. The engine tournament (26 engines
+ * THE TOURNAMENT CONFIGURATION (benchmark `p4open`) – production from the evening of 2026-09-26 to the morning of
+ * 2026-09-27 as optimal-7, then set back to optimal-6 at the user's request (safety over the last ~40 points). Kept as
+ * the research / control configuration and as the Coach's "Allow deliberate busts" challenger.
+ * What the tournament found: the no-avoidable-bust rule OFF. The engine tournament (26 engines
  * screened on 300 decks, top 3 on 1,000 fresh decks, VALIDATION 470,000–470,999) found this configuration – benchmark
  * engine `p4open`, i.e. optimal-6 with the rule switched off – the highest-scoring of all: +48.9 points/game
  * (95 % CI +7.9 … +89.9, 198 : 150 on the decks that differed), 11 instead of 26 games under 6,000, at the price of
@@ -370,6 +473,10 @@ export const PRODUCTION_SAFETY = SAFE_EVERYWHERE;
  */
 export const PRODUCTION_ENDGAME_TARGET = { score: 9000, bonus: 1500 } as const;
 
+/*
+ * History: from 2026-09-27 until phase 14 production was optimal-6 again (SAFE_STREAK: the no-avoidable-bust rule at every
+ * ply, but a full-move-list endgame solver); optimal-7 ran for one evening before that.
+ */
 export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...PRODUCTION_SAFETY, endgameTarget: PRODUCTION_ENDGAME_TARGET, endgame: undefined };
 
 /** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
@@ -382,13 +489,27 @@ export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...P
 export const OPTIMAL_ENDGAME_CARDS = 12;
 
 /**
- * The background worker keeps pre-searching until this many cards remain – i.e. ALSO in the first two cards of the
- * exact-endgame window. The live path tries the exact solve first; when it has not finished at the player's pace, the
- * pre-searched answer is used instead of a synchronous input-path search. That is also what the simulation assumes
- * (an unfinished solve falls back to the full node budget), and it keeps the input path fast: with the worker
- * stopping at 12, 41 of 1,560 decisions (2.6 %) fell to a 33 ms synchronous search instead of 7.
+ * BUDGET of the background worker's exact pre-solve: newly expanded solver states per position (≈ 1 µs each). The
+ * same order of magnitude the simulation assumes between two cards (ponderExpanded 2,000,000), so the live engine and
+ * the benchmark engine solve – or fail to solve – the same kind of positions (a cold 11-card position ranges from
+ * 10⁵ to 8 × 10⁷ states). Ranks are pre-solved most-copies first; when the budget is spent the remaining ranks get the
+ * ordinary pre-search, and everything solved so far stays in the worker's memo, so the next card's solve resumes.
  */
-export const OPTIMAL_PONDER_UNTIL_CARDS = 10;
+export const OPTIMAL_WORKER_ENDGAME_STATES = 2_500_000;
+
+/**
+ * THE BACKGROUND WORKER'S CONFIGURATION (phase 13): the pre-search (OPTIMAL_PONDER_SEARCH – identical decisions with
+ * more than 12 cards left) plus the exact endgame inside the 12-card window. Until phase 13 the worker stopped at 10
+ * cards and the exact endgame was pre-solved on the main thread only – 8 ms slices, at most 2.5 s, starting 80 ms after
+ * the move. At the recorded player pace (1.3–2.5 s per card) that solve had NOT finished when the 12th- and 11th-from-
+ * last cards arrived in 3 of the 5 recorded games (replays: source "ponder" at cards 41–42), and the pre-searched
+ * answer cost 75 and 56 points against the provably best line (sim-results/opponent/REPORT.md). The worker has the
+ * whole interval between two cards, uninterrupted and off the UI thread; the main-thread slices remain as a fallback.
+ */
+export const OPTIMAL_WORKER_SEARCH: SearchConfig = {
+  ...OPTIMAL_PONDER_SEARCH,
+  endgame: { maxCards: OPTIMAL_ENDGAME_CARDS, maxExpanded: OPTIMAL_WORKER_ENDGAME_STATES },
+};
 
 export const OPTIMAL_LIVE_SEARCH: SearchConfig = {
   ...DEFAULT_LIVE_SEARCH,
@@ -491,6 +612,16 @@ export class SearchV2 {
   private readonly streakShaping: number;
   private readonly coverShaping: number;
   private readonly chainChoice: boolean;
+  /** Phase-14 root rules (null = off, the production decision procedure). */
+  readonly laneRules: LaneRuleSet | null;
+  /** Phase-15 rollout tie-break (null = off) and its continuation policy – a separate searcher, built once with this one. */
+  readonly rolloutTieBreak: RolloutTieBreakConfig | null;
+  readonly rolloutPolicy: SearchV2 | null;
+  private readonly rolloutBreaker: RolloutTieBreaker | null;
+  /** What the last root decision's rollout tie-break did (null when no playouts ran at that decision). */
+  lastRolloutTieBreak: RolloutTieBreakResult | null = null;
+  /** Phase-15 root re-ranker (null = off, the production decision procedure). */
+  readonly rerank: RerankConfig | null;
 
   /** Lanes built as five-card sinks: 4 cards with hard total ≤ 11 count 1, 3 cards with hard total ≤ 8 count ½. */
   private sinkScore(cols: Int32Array): number {
@@ -503,6 +634,25 @@ export class SearchV2 {
       const hard = T.hard[code]!;
       if (cnt === 4 && hard <= 11) v += 1;
       else if (cnt === 3 && hard <= 8) v += 0.5;
+    }
+    return v;
+  }
+  /** Phase-14 leaf-value knobs (SearchConfig.fourLowBonus / fourMidBonus / leafFutureScale); 0 / 0 / 1 = production. */
+  private readonly fourLowBonus: number;
+  private readonly fourMidBonus: number;
+  private readonly leafFutureScale: number;
+  /** True when a four-card bonus is non-zero (the leaf then scans the lanes). */
+  private readonly leafShaping: boolean;
+  /** Four-card lane bonus of a board: `fourLowBonus` per lane with 4 cards and hard total ≤ 12, `fourMidBonus` per lane with 4 cards and hard 13–18. */
+  private fourCardBonus(cols: Int32Array): number {
+    const T = this.cr.table;
+    let v = 0;
+    for (let c = 0; c < cols.length; c++) {
+      const code = cols[c]!;
+      if (code === 0 || T.count[code] !== 4) continue;
+      const hard = T.hard[code]!;
+      if (hard <= 12) v += this.fourLowBonus;
+      else if (hard <= 18) v += this.fourMidBonus;
     }
     return v;
   }
@@ -525,10 +675,16 @@ export class SearchV2 {
   private leafEvals = 0;
   private extensions = 0;
 
+  /**
+   * `privateSolver` (phase 15): an exact-endgame solver of this searcher's own instead of the process-wide shared one
+   * (endgameSolverFor) – used for the rollout tie-break's continuation policy, whose playouts must not fill the memo the
+   * main search's 12-card solves are budgeted against. Its bust penalty must be the configuration's.
+   */
   constructor(
     readonly vm: ValueModel,
     readonly cr: CompactRules,
     readonly cfg: SearchConfig,
+    privateSolver?: EndgameSolver,
   ) {
     // values learned under one rule set mean nothing under another (models of phases 2–4 carry no tag and are not checked)
     const trained = vm.data.rulesVersion;
@@ -543,14 +699,55 @@ export class SearchV2 {
     this.bustPenalty = this.relative ? (cfg.bustPenalty ?? 0) : 0;
     this.safetyLeaf = this.bustPenalty > 0 && cfg.safetyLeaf === true;
     // The exact solver works with future points, which only equals the objective when it is linear.
-    this.endgameSolver = cfg.endgame && vm.profile.linear ? endgameSolverFor(cr, 20, this.bustPenalty, cfg.endgameSafeOnly ?? cfg.innerSafeMoves === true, cfg.endgameTarget) : null;
+    if (privateSolver && privateSolver.bustPenalty !== this.bustPenalty) throw new Error(`private endgame solver has bust penalty ${privateSolver.bustPenalty}, the search ${this.bustPenalty}`);
+    // Phase-15 `reductions` (research, absent in production) get their own shared solver and memo – see EndgameConfig.
+    // A private solver (the rollout tie-break's continuation policy) is used as given.
+    this.endgameSolver = cfg.endgame && vm.profile.linear ? (privateSolver ?? endgameSolverFor(cr, 20, this.bustPenalty, cfg.endgame.reductions === true, { safeOnly: cfg.endgameSafeOnly ?? cfg.innerSafeMoves === true, target: cfg.endgameTarget })) : null;
     // Constant for the lifetime of the searcher, so the transposition key needs no extra bit (searchers are
     // cached per (model, rules, whole config) – see strategyEngineV2Live.searcherFor).
     this.innerSafe = cfg.innerSafeMoves === true;
     this.sinkBonus = cfg.sinkBonus ?? 0;
     this.streakShaping = cfg.streakShaping ?? 0;
     this.coverShaping = cfg.coverShaping ?? 0;
+    // phase-14 leaf knobs: future-point terms, defined only for a search in relative values – refused otherwise, so a
+    // research sweep can never report "no effect" for a knob that was silently ignored
+    this.fourLowBonus = cfg.fourLowBonus ?? 0;
+    this.fourMidBonus = cfg.fourMidBonus ?? 0;
+    this.leafFutureScale = cfg.leafFutureScale ?? 1;
+    if (!Number.isFinite(this.fourLowBonus) || !Number.isFinite(this.fourMidBonus)) throw new Error(`fourLowBonus / fourMidBonus must be finite, got ${this.fourLowBonus} / ${this.fourMidBonus}`);
+    if (!(this.leafFutureScale > 0 && this.leafFutureScale <= 1)) throw new Error(`leafFutureScale must be in (0, 1], got ${this.leafFutureScale}`);
+    this.leafShaping = this.fourLowBonus !== 0 || this.fourMidBonus !== 0;
+    if ((this.leafShaping || this.leafFutureScale !== 1) && !this.relative) throw new Error('fourLowBonus / fourMidBonus / leafFutureScale need relative values (a linear model, relativeValues not false)');
     this.chainChoice = cfg.chainChoice === true;
+    this.laneRules = parseLaneRules(cfg.laneRules);
+    // phase-15 rollout tie-break: the continuation policy is THIS configuration with the cheap node budget and the 8-card
+    // exact endgame, without the tie-break itself (no recursion), the root rules, the ponder-miss model, a persistent table
+    // or a late boost – and with a PRIVATE solver, so its playouts never fill the shared memo the main search's 12-card
+    // solves are budgeted against (that would change production's decisions inside the window)
+    this.rolloutTieBreak = cfg.rolloutTieBreak ?? null;
+    if (this.rolloutTieBreak) {
+      const rt = this.rolloutTieBreak;
+      validateRolloutTieBreak(rt);
+      const { rolloutTieBreak: _self, laneRules: _rules, ponderModel: _miss, persistentTable: _persist, lateBoost: _late, ...rest } = cfg;
+      // the 8-card window is pre-solved between cards (ponderExpanded), so almost every in-window solve completes; the
+      // private memo is cleared before every tie-break decision (resetPolicy) and the policy's table at every search, so
+      // a decision's playouts are a function of the position alone (determinism across orders, threads, processes)
+      const policyCfg: SearchConfig = { ...rest, nodeBudget: rt.nodes, endgame: { maxCards: ROLLOUT_TIE_ENDGAME_CARDS, maxExpanded: 40_000, ponderExpanded: 2_000_000 } };
+      const own = EndgameSolver.supports(cr) ? new EndgameSolver(cr, { memoSizeLog2: 18, bustPenalty: this.bustPenalty }) : undefined;
+      const policy = new SearchV2(vm, cr, policyCfg, own);
+      this.rolloutPolicy = policy;
+      // never inside the host's exact window nor at its edge: ≥ 13 cards to come, more when the window is wider (eg=13)
+      const minToCome = Math.max(ROLLOUT_TIE_MIN_CARDS_TO_COME, (cfg.endgame?.maxCards ?? 0) + 1);
+      this.rolloutBreaker = new RolloutTieBreaker(rt, cr, (st, card) => policy.chooseForSimulation(st, card), minToCome, () => own?.clearMemo());
+    } else {
+      this.rolloutPolicy = null;
+      this.rolloutBreaker = null;
+    }
+    if (cfg.rerank !== undefined) {
+      if (!(cfg.rerank.lambda >= 0) || !Number.isFinite(cfg.rerank.lambda) || !(cfg.rerank.maxGap > 0)) throw new Error(`rerank needs lambda ≥ 0 and maxGap > 0, got ${JSON.stringify(cfg.rerank)}`);
+      if (RERANKER_V1.weights.length !== RERANKER_V1.features.length) throw new Error('reranker-v1: weights and features differ in length');
+    }
+    this.rerank = cfg.rerank ?? null;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
     this.codeIndex = new Int32Array(1024).fill(-1);
@@ -616,10 +813,11 @@ export class SearchV2 {
       let leaf: number;
       if (this.safetyLeaf) {
         modelFutureAndHazard(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
-        leaf = LEAF.value - this.bustPenalty * LEAF.hazard;
-      } else leaf = modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
+        leaf = this.leafFutureScale * LEAF.value - this.bustPenalty * LEAF.hazard;
+      } else leaf = this.leafFutureScale * modelFuture(this.vm, s.cols, s.deck, s.n, s.holds, s.busts, s.streak, s.score, this.cr);
       if (this.sinkBonus !== 0) leaf += this.sinkBonus * this.sinkScore(s.cols);
       if (this.streakShaping !== 0 || this.coverShaping !== 0) leaf += this.shaping(s);
+      if (this.leafShaping) leaf += this.fourCardBonus(s.cols);
       this.tt.set(k1, k2, leaf);
       return leaf;
     }
@@ -696,6 +894,9 @@ export class SearchV2 {
    * `deadlineMs` = absolute performance.now() deadline (Infinity = node budget only).
    */
   search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs): SearchResultV2 {
+    // late-game deepening (simulation: a node budget; the live path scales its time budget instead)
+    const lb = this.cfg.lateBoost;
+    if (lb && root.n + 1 <= lb.cards && Number.isFinite(nodeBudget)) nodeBudget *= lb.factor;
     // the chain policy is process-wide state: every search sets it to its OWN configuration before evaluating
     CHAIN_POLICY.choice = this.chainChoice;
     const t0 = now();
@@ -912,9 +1113,43 @@ export class SearchV2 {
   /**
    * Index of the best move. Plain argmax (first wins ties) – or, with `safetyFilter`, near-ties within
    * `tieEpsilon` points are broken in favour of keeping the STAY, then of the board after the move on which more of
-   * the remaining cards have a safe landing.
+   * the remaining cards have a safe landing. With `laneRules` (phase 14 research) the deterministic root rules may then
+   * re-rank that choice – this is the one place where they act: every root decision that completed depth ≥ 1 (the
+   * simulation, the pre-search consumer, the live input path) comes through here; only chooseBySearch's depth-0
+   * fallback (a one-ply greedy, never reached with the production budgets) picks elsewhere, as it already did for the
+   * tie-break. Without rules the choice is `pickByValue`, unchanged.
+   * With `rolloutTieBreak` (phase 15 research) the near-tied root moves are settled by paired playouts first (see
+   * rolloutTieBreak.ts); the root rules, if any, then re-rank that choice. Without either the choice is `pickByValue`.
    */
   pickBest(s: CompactState, r: number, moves: ArrayLike<number>, values: ArrayLike<number>): number {
+    let pick = this.pickByValue(s, r, moves, values);
+    if (this.rolloutBreaker !== null) {
+      // the continuation policy's depth-0 fallbacks are ITS telemetry: the simulator reports the per-game difference of
+      // SEARCH_COUNTERS.fallbacks as the main engine's, so they are booked to the tie-break's own counter instead
+      const fallbacks = SEARCH_COUNTERS.fallbacks;
+      pick = this.rolloutBreaker.decide(s, r, moves, values, pick);
+      ROLLOUT_TIE_COUNTERS.policyFallbacks += SEARCH_COUNTERS.fallbacks - fallbacks;
+      SEARCH_COUNTERS.fallbacks = fallbacks;
+      this.lastRolloutTieBreak = this.rolloutBreaker.last;
+    }
+    if (this.rerank !== null) {
+      // phase 15: the rollout-labelled re-ranker – the near-tied candidates are re-valued relative to production's pick and
+      // production's own pick rule (argmax + safety tie-break) runs again on the adjusted values (same gate as the lane
+      // rules: ≥ 13 cards to come; never a busting move). Zero weights or λ = 0 leave `values` untouched.
+      const adjusted = rerankValues(this.rerank, RERANKER_V1, this.cr, s, r, moves, values, pick);
+      if (adjusted !== values) {
+        const after = this.pickByValue(s, r, moves, adjusted);
+        if (after !== pick) RERANK_COUNTERS.changed++;
+        pick = after;
+        values = adjusted;
+      }
+    }
+    if (this.laneRules !== null) pick = applyLaneRules(this.laneRules, this.cr, s, r, moves, values, pick);
+    return pick;
+  }
+
+  /** The production choice: argmax, then the safety tie-break (no root rules). */
+  private pickByValue(s: CompactState, r: number, moves: ArrayLike<number>, values: ArrayLike<number>): number {
     let best = 0;
     for (let i = 1; i < moves.length; i++) if (values[i]! > values[best]!) best = i;
     if (!(this.cfg.safetyTieBreak ?? this.cfg.safetyFilter)) return best;
@@ -956,6 +1191,7 @@ export class SearchV2 {
 
   /** Deterministic best move for simulations (node budget, no clock). Ties keep enumeration order. */
   chooseForSimulation(s: CompactState, r: number): number {
+    this.lastRolloutTieBreak = null; // a single-move root never reaches pickBest
     const k = this.rootMoveList(s, r, this.rootMoves);
     if (k === 1) return this.ponder(s, r, this.rootMoves[0]!);
     const moves = this.rootMoves.subarray(0, k);
@@ -968,11 +1204,11 @@ export class SearchV2 {
    * Exact values (expected FINAL score per move) from the endgame solver, or null when the position is
    * outside its range / the objective is not linear / the solve did not finish within its budget.
    */
-  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number): Float64Array | null {
+  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, maxExpanded = this.cfg.endgame?.maxExpanded ?? Infinity): Float64Array | null {
     const eg = this.cfg.endgame;
     if (!eg || !this.endgameSolver || s.n + 1 > eg.maxCards) return null;
     this.endgameStats.decisions++;
-    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, eg.maxExpanded);
+    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, maxExpanded);
     this.endgameStats.expanded += res.telemetry.expanded;
     this.endgameStats.ms += res.telemetry.timeMs;
     if (!res.telemetry.complete) return null;
@@ -1062,8 +1298,12 @@ export class SearchV2 {
     const score = s.score;
     compactApply(s, r, hold, target, this.cr);
     let v = stateValue(this.vm, s, this.cr, STEP.gameOver);
+    // phase-14 leaf knobs, mirrored from the search leaf: the future part (stateValue − banked, linear profiles) is scaled,
+    // the immediate reward (already inside s.score) is not
+    if (this.leafFutureScale !== 1 && !STEP.gameOver && s.n > 0) v = s.score + this.leafFutureScale * (v - s.score);
     if (this.sinkBonus !== 0 && !STEP.gameOver) v += this.sinkBonus * this.sinkScore(s.cols);
     if ((this.streakShaping !== 0 || this.coverShaping !== 0) && !STEP.gameOver) v += this.shaping(s);
+    if (this.leafShaping && !STEP.gameOver && s.n > 0) v += this.fourCardBonus(s.cols);
     if (this.bustPenalty > 0) {
       if (STEP.bust) v -= this.bustPenalty;
       if (this.safetyLeaf && !STEP.gameOver && s.n > 0) {

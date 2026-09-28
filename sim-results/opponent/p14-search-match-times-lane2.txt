@@ -1,0 +1,4 @@
+optimal@deep=1	45.3	0
+optimal@keep=6+margin=600	60.3	0
+optimal@tactical=3	48.3	0
+optimal@egp=4000000	66.7	0

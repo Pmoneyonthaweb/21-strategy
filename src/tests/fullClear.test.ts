@@ -393,7 +393,8 @@ describe('perfect-foresight solver refuses rule sets it does not model', () => {
 
 describe('scripts/fullClear.ts provenance', () => {
   const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-  const cli = (args: string[]) => spawnSync('npx', ['tsx', 'scripts/fullClear.ts', '--set', 'train', '--start', '900007', ...args], { cwd: ROOT, encoding: 'utf8' });
+  // node + tsx directly (as benchmark.test.ts does): spawning 'npx' without a shell is ENOENT on Windows
+  const cli = (args: string[]) => spawnSync(process.execPath, ['--import', 'tsx', 'scripts/fullClear.ts', '--set', 'train', '--start', '900007', ...args], { cwd: ROOT, encoding: 'utf8' });
   const blob = (path: string): string => {
     const buf = readFileSync(join(ROOT, path));
     return createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');

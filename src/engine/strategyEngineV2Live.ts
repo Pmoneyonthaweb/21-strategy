@@ -162,6 +162,8 @@ export interface PrecomputedSearch {
   readonly depth: number;
   readonly nodes: number;
   readonly timeMs: number;
+  /** True when `values` are the exact endgame solver's (phase 13): the live path takes them as the EXACT endgame. */
+  readonly exact?: boolean;
 }
 
 export interface RecommendV2Options {
@@ -219,15 +221,27 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     // Selective deepening: tactical positions (live streak, 2+ armed lanes, premium candidates,
     // late deck, lock danger) get a larger time budget; quiet positions stay fast.
     const baseBudget = options.timeBudgetMs ?? 40;
-    const budget = search.isTactical(s) ? baseBudget * cfg.tacticalBudgetFactor : baseBudget;
+    let budget = search.isTactical(s) ? baseBudget * cfg.tacticalBudgetFactor : baseBudget;
+    // late-game deepening: more time when the end of the deck is within a deeper search's reach
+    if (cfg.lateBoost && s.n + 1 <= cfg.lateBoost.cards) budget *= cfg.lateBoost.factor;
     // EXACT ENDGAME: inside its range the specialised solver decides. It usually answers from its
     // memo (the previous decision and the idle-time pondering already solved this position); when it
     // cannot finish in its share of the budget, the normal search takes the rest of the time, and
     // everything the solver did stays memoised for the next card.
     const eg = cfg.endgame;
     const expandedBefore = search.endgameStats.expanded;
-    const egValues = eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE) : null;
-    if (egValues) {
+    const pre = options.precomputed;
+    // the worker already solved this decision exactly (phase 13): no solve on the input path at all
+    const preExact = usablePrecomputed(pre, moves) && pre.exact === true && eg !== undefined && s.n + 1 <= eg.maxCards;
+    const egValues = !preExact && eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE) : null;
+    if (preExact) {
+      values = Float64Array.from(pre!.values);
+      depth = s.n + 1;
+      exact = true;
+      endgameExact = true;
+      telemetry = { ...telemetry, nodes: pre!.nodes, timeMs: pre!.timeMs, tactical: true };
+      source = 'endgame';
+    } else if (egValues) {
       values = egValues;
       depth = s.n + 1;
       exact = true;
@@ -256,7 +270,10 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   }
 
   const order = Array.from({ length: k }, (_, i) => i).sort((a, b) => values[b]! - values[a]! || a - b);
-  // near-ties: the safety-first tie-break (keep the STAY, then the more flexible board) – plain argmax otherwise
+  // near-ties: the safety-first tie-break (keep the STAY, then the more flexible board) – plain argmax otherwise.
+  // Research knobs act here too (the one root choke point): with SearchConfig.rolloutTieBreak (phase 15, in no shipped
+  // configuration) this call would run the paired playouts synchronously ON THE INPUT PATH – measured 4–38 s per
+  // tie-break decision (N = 16–128) against the 49 ms ceiling. Never set it on a live configuration.
   const bestI = search.pickBest(s, r, moves, values);
   if (bestI !== order[0]) order.splice(order.indexOf(bestI), 1), order.unshift(bestI);
   const bestMove = toCardMove(moves[bestI]!);

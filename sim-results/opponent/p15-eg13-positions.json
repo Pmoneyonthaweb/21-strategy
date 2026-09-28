@@ -1,0 +1,1133 @@
+{
+ "commandLine": "C:\\Users\\rania\\Desktop\\game\\.claude\\worktrees\\wf_f30699f3-e8c-3\\scripts\\p15EndgameStates.ts --make sim-results/opponent/p15-eg13-positions.json --cards 13,12 --count 20 --start 300000",
+ "engine": "optimal",
+ "set": "TRAIN",
+ "startIndex": 300000,
+ "games": 21,
+ "cards": [
+  13,
+  12
+ ],
+ "positions": [
+  {
+   "set": "TRAIN",
+   "deckIndex": 300000,
+   "cards": 13,
+   "cols": [
+    130,
+    146,
+    34,
+    0
+   ],
+   "deck": [
+    0,
+    0,
+    2,
+    1,
+    1,
+    1,
+    2,
+    3,
+    0,
+    3
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 1,
+   "score": 4600,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300000,
+   "cards": 12,
+   "cols": [
+    130,
+    146,
+    34,
+    65
+   ],
+   "deck": [
+    0,
+    0,
+    2,
+    1,
+    1,
+    1,
+    2,
+    2,
+    0,
+    3
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 0,
+   "score": 4600,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300001,
+   "cards": 13,
+   "cols": [
+    114,
+    81,
+    81,
+    33
+   ],
+   "deck": [
+    0,
+    2,
+    1,
+    0,
+    2,
+    0,
+    1,
+    1,
+    1,
+    5
+   ],
+   "holds": 2,
+   "busts": 0,
+   "streak": 0,
+   "score": 7750,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300001,
+   "cards": 12,
+   "cols": [
+    114,
+    162,
+    81,
+    33
+   ],
+   "deck": [
+    0,
+    2,
+    1,
+    0,
+    2,
+    0,
+    1,
+    1,
+    1,
+    4
+   ],
+   "holds": 2,
+   "busts": 0,
+   "streak": 0,
+   "score": 7750,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300002,
+   "cards": 13,
+   "cols": [
+    90,
+    569,
+    0,
+    154
+   ],
+   "deck": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    1,
+    0,
+    0,
+    1,
+    6
+   ],
+   "holds": 0,
+   "busts": 1,
+   "streak": 0,
+   "score": 4900,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300002,
+   "cards": 12,
+   "cols": [
+    90,
+    90,
+    0,
+    154
+   ],
+   "deck": [
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    6
+   ],
+   "holds": 0,
+   "busts": 1,
+   "streak": 0,
+   "score": 4900,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300003,
+   "cards": 13,
+   "cols": [
+    0,
+    81,
+    0,
+    162
+   ],
+   "deck": [
+    1,
+    0,
+    0,
+    1,
+    2,
+    2,
+    1,
+    1,
+    1,
+    4
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 1,
+   "score": 5050,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300003,
+   "cards": 12,
+   "cols": [
+    41,
+    81,
+    0,
+    162
+   ],
+   "deck": [
+    1,
+    0,
+    0,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    4
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 5050,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300004,
+   "cards": 13,
+   "cols": [
+    98,
+    73,
+    130,
+    0
+   ],
+   "deck": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    0,
+    1,
+    1,
+    3
+   ],
+   "holds": 0,
+   "busts": 2,
+   "streak": 0,
+   "score": 3850,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300004,
+   "cards": 12,
+   "cols": [
+    98,
+    73,
+    0,
+    0
+   ],
+   "deck": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1,
+    1,
+    3
+   ],
+   "holds": 0,
+   "busts": 2,
+   "streak": 1,
+   "score": 4250,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300005,
+   "cards": 13,
+   "cols": [
+    50,
+    0,
+    91,
+    0
+   ],
+   "deck": [
+    2,
+    1,
+    1,
+    0,
+    1,
+    0,
+    2,
+    1,
+    0,
+    5
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 1,
+   "score": 4250,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300005,
+   "cards": 12,
+   "cols": [
+    50,
+    265,
+    91,
+    0
+   ],
+   "deck": [
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    2,
+    1,
+    0,
+    5
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 0,
+   "score": 4250,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300006,
+   "cards": 13,
+   "cols": [
+    81,
+    0,
+    81,
+    90
+   ],
+   "deck": [
+    3,
+    1,
+    0,
+    2,
+    1,
+    0,
+    0,
+    0,
+    3,
+    3
+   ],
+   "holds": 0,
+   "busts": 1,
+   "streak": 0,
+   "score": 4550,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300006,
+   "cards": 12,
+   "cols": [
+    81,
+    33,
+    81,
+    90
+   ],
+   "deck": [
+    3,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    3,
+    3
+   ],
+   "holds": 0,
+   "busts": 1,
+   "streak": 0,
+   "score": 4550,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300007,
+   "cards": 13,
+   "cols": [
+    25,
+    0,
+    0,
+    106
+   ],
+   "deck": [
+    2,
+    0,
+    1,
+    0,
+    2,
+    1,
+    1,
+    1,
+    1,
+    4
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 6000,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300007,
+   "cards": 12,
+   "cols": [
+    25,
+    73,
+    0,
+    106
+   ],
+   "deck": [
+    2,
+    0,
+    1,
+    0,
+    2,
+    1,
+    1,
+    1,
+    0,
+    4
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 6000,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300008,
+   "cards": 13,
+   "cols": [
+    138,
+    0,
+    0,
+    106
+   ],
+   "deck": [
+    2,
+    1,
+    0,
+    2,
+    2,
+    0,
+    0,
+    1,
+    1,
+    4
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 2,
+   "score": 5250,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300008,
+   "cards": 12,
+   "cols": [
+    138,
+    265,
+    0,
+    106
+   ],
+   "deck": [
+    1,
+    1,
+    0,
+    2,
+    2,
+    0,
+    0,
+    1,
+    1,
+    4
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 5250,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300009,
+   "cards": 13,
+   "cols": [
+    162,
+    138,
+    106,
+    0
+   ],
+   "deck": [
+    1,
+    3,
+    1,
+    2,
+    0,
+    0,
+    2,
+    1,
+    1,
+    2
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 1,
+   "score": 5150,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300009,
+   "cards": 12,
+   "cols": [
+    162,
+    138,
+    106,
+    73
+   ],
+   "deck": [
+    1,
+    3,
+    1,
+    2,
+    0,
+    0,
+    2,
+    1,
+    0,
+    2
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 5150,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300010,
+   "cards": 13,
+   "cols": [
+    0,
+    17,
+    0,
+    0
+   ],
+   "deck": [
+    2,
+    0,
+    0,
+    0,
+    2,
+    1,
+    0,
+    0,
+    2,
+    6
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 2,
+   "score": 5300,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300010,
+   "cards": 12,
+   "cols": [
+    265,
+    17,
+    0,
+    0
+   ],
+   "deck": [
+    1,
+    0,
+    0,
+    0,
+    2,
+    1,
+    0,
+    0,
+    2,
+    6
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 0,
+   "score": 5300,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300011,
+   "cards": 13,
+   "cols": [
+    81,
+    0,
+    0,
+    0
+   ],
+   "deck": [
+    1,
+    0,
+    2,
+    3,
+    2,
+    1,
+    0,
+    1,
+    0,
+    3
+   ],
+   "holds": 0,
+   "busts": 2,
+   "streak": 1,
+   "score": 5000,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300011,
+   "cards": 12,
+   "cols": [
+    81,
+    41,
+    0,
+    0
+   ],
+   "deck": [
+    1,
+    0,
+    2,
+    3,
+    1,
+    1,
+    0,
+    1,
+    0,
+    3
+   ],
+   "holds": 0,
+   "busts": 2,
+   "streak": 0,
+   "score": 5000,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300012,
+   "cards": 13,
+   "cols": [
+    49,
+    148,
+    0,
+    0
+   ],
+   "deck": [
+    1,
+    0,
+    1,
+    1,
+    2,
+    1,
+    2,
+    1,
+    1,
+    3
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 4900,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300012,
+   "cards": 12,
+   "cols": [
+    49,
+    148,
+    65,
+    0
+   ],
+   "deck": [
+    1,
+    0,
+    1,
+    1,
+    2,
+    1,
+    2,
+    0,
+    1,
+    3
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 4900,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300013,
+   "cards": 13,
+   "cols": [
+    114,
+    98,
+    130,
+    90
+   ],
+   "deck": [
+    1,
+    1,
+    2,
+    1,
+    2,
+    0,
+    2,
+    0,
+    1,
+    3
+   ],
+   "holds": 2,
+   "busts": 0,
+   "streak": 0,
+   "score": 5400,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300013,
+   "cards": 12,
+   "cols": [
+    114,
+    98,
+    0,
+    90
+   ],
+   "deck": [
+    1,
+    1,
+    2,
+    1,
+    1,
+    0,
+    2,
+    0,
+    1,
+    3
+   ],
+   "holds": 2,
+   "busts": 0,
+   "streak": 1,
+   "score": 5800,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300015,
+   "cards": 13,
+   "cols": [
+    0,
+    0,
+    146,
+    122
+   ],
+   "deck": [
+    1,
+    0,
+    3,
+    0,
+    0,
+    3,
+    1,
+    2,
+    2,
+    1
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 2,
+   "score": 4900,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300015,
+   "cards": 12,
+   "cols": [
+    0,
+    0,
+    146,
+    0
+   ],
+   "deck": [
+    1,
+    0,
+    3,
+    0,
+    0,
+    2,
+    1,
+    2,
+    2,
+    1
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 3,
+   "score": 5800,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300016,
+   "cards": 13,
+   "cols": [
+    0,
+    65,
+    154,
+    114
+   ],
+   "deck": [
+    1,
+    3,
+    1,
+    1,
+    1,
+    0,
+    2,
+    1,
+    0,
+    3
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 0,
+   "score": 4500,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300016,
+   "cards": 12,
+   "cols": [
+    17,
+    65,
+    154,
+    114
+   ],
+   "deck": [
+    1,
+    2,
+    1,
+    1,
+    1,
+    0,
+    2,
+    1,
+    0,
+    3
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 0,
+   "score": 4500,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300017,
+   "cards": 13,
+   "cols": [
+    98,
+    114,
+    106,
+    162
+   ],
+   "deck": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    3,
+    2,
+    0,
+    3
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 4950,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300017,
+   "cards": 12,
+   "cols": [
+    115,
+    114,
+    106,
+    162
+   ],
+   "deck": [
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    3,
+    2,
+    0,
+    3
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 4950,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300018,
+   "cards": 13,
+   "cols": [
+    65,
+    0,
+    90,
+    0
+   ],
+   "deck": [
+    0,
+    0,
+    2,
+    1,
+    1,
+    0,
+    2,
+    1,
+    0,
+    6
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 0,
+   "score": 5400,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300018,
+   "cards": 12,
+   "cols": [
+    65,
+    81,
+    90,
+    0
+   ],
+   "deck": [
+    0,
+    0,
+    2,
+    1,
+    1,
+    0,
+    2,
+    1,
+    0,
+    5
+   ],
+   "holds": 0,
+   "busts": 0,
+   "streak": 0,
+   "score": 5400,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300019,
+   "cards": 13,
+   "cols": [
+    162,
+    265,
+    162,
+    81
+   ],
+   "deck": [
+    2,
+    2,
+    2,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    4
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 5750,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300019,
+   "cards": 12,
+   "cols": [
+    0,
+    265,
+    162,
+    81
+   ],
+   "deck": [
+    1,
+    2,
+    2,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    4
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 1,
+   "score": 6150,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300020,
+   "cards": 13,
+   "cols": [
+    33,
+    81,
+    65,
+    81
+   ],
+   "deck": [
+    1,
+    2,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    2,
+    3
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 6000,
+   "engine": "optimal"
+  },
+  {
+   "set": "TRAIN",
+   "deckIndex": 300020,
+   "cards": 12,
+   "cols": [
+    114,
+    81,
+    65,
+    81
+   ],
+   "deck": [
+    1,
+    2,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    2,
+    2
+   ],
+   "holds": 1,
+   "busts": 0,
+   "streak": 0,
+   "score": 6000,
+   "engine": "optimal"
+  }
+ ]
+}

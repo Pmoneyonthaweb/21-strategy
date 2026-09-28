@@ -47,7 +47,7 @@ export function environmentSnapshot(rules: GameRules = GAME_RULES): ReplayEnviro
     engineLabel: OPTIMAL_ENGINE.label,
     modelName: OPTIMAL_ENGINE.modelName,
     // The configs themselves hold Infinity (nodeBudget, endgame.maxExpanded) and do not survive JSON.
-    searchConfig: 'OPTIMAL_LIVE_SEARCH on the input path, OPTIMAL_PONDER_SEARCH in the background worker',
+    searchConfig: 'OPTIMAL_LIVE_SEARCH on the input path, OPTIMAL_WORKER_SEARCH in the background worker',
     liveTimeBudgetMs: OPTIMAL_ENGINE.timeBudgetMs,
     rulesVersion: rulesVersion(rules),
     rules: JSON.parse(JSON.stringify(rules)) as unknown,
