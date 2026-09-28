@@ -32,8 +32,17 @@ import { chooseMoveExpectimax } from './strategyEngineExpectimax';
 import { chooseMoveValueD1, chooseMoveValueGreedy, loadValueModel, type ValueModelData } from './valueModel';
 import { createSearchV2, DEFAULT_SIM_SEARCH, SEARCH_COUNTERS, type SearchConfig } from './strategyEngineV2';
 import { laneRuleCounterSnapshot } from './laneRules';
+import { rolloutTieCounterSnapshot } from './rolloutTieBreak';
 import { applyCard, createInitialState } from './gameEngine';
 import { recommendMove, type RecommendOptions } from './strategyEngine';
+
+/**
+ * Every per-thread engine counter the simulation reports as a difference (phase 14 lane-rule fires, phase 15 rollout
+ * tie-breaks). The key sets are disjoint (lane rules: a1 … pastGate; tie-break: roll*).
+ */
+export function engineCounterSnapshot(): Record<string, number> {
+  return { ...laneRuleCounterSnapshot(), ...rolloutTieCounterSnapshot() };
+}
 
 /**
  * 'expectimax-live' = iterative deepening + root pruning exactly as the V1 live UI (minus the time cap).
@@ -566,7 +575,7 @@ export interface SimAccumulator {
   hist: Int32Array;
   /** Optional per-game records (RECORD_SIZE ints per game) for top/bottom-game analysis. */
   records: Int32Array | null;
-  /** Optional per-thread engine counters summed over the run (phase 14: lane-rule fires), merged by addition. */
+  /** Optional per-thread engine counters summed over the run (phase 14: lane-rule fires; phase 15: rollout tie-breaks), merged by addition. */
   counters?: Record<string, number>;
 }
 
@@ -966,7 +975,7 @@ export function runSimulation(
   const s = createCompactState(rules.columnCount);
   const acc = newAccumulator(config.keepRecords ? config.games : 0);
   const start = now();
-  const countersBefore = laneRuleCounterSnapshot();
+  const countersBefore = engineCounterSnapshot();
   const deck = new Uint8Array(ctx.cr.deckSize);
   const first = config.startIndex ?? 0;
   for (let g = 0; g < config.games; g++) {
@@ -991,8 +1000,8 @@ export function runSimulation(
     }
   }
   acc.elapsedMs = now() - start;
-  // phase 14: lane-rule fires of this run (this thread); attached only when a rule ever fired, so plain runs are unchanged
-  const countersAfter = laneRuleCounterSnapshot();
+  // phase 14/15: engine counters of this run (this thread); attached only when one ever moved, so plain runs are unchanged
+  const countersAfter = engineCounterSnapshot();
   const delta = Object.fromEntries(Object.keys(countersAfter).map((k) => [k, countersAfter[k]! - (countersBefore[k] ?? 0)]));
   if (Object.values(delta).some((v) => v > 0)) acc.counters = delta;
   return acc;

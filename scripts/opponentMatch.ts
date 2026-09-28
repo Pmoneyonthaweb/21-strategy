@@ -19,7 +19,8 @@ import { compactApply, compactFromGame, copyCompact, createCompactState, getComp
 import { applyCard, createInitialState, describeMove } from '../src/engine/gameEngine';
 import { chooserFor, engineSpec } from './engines';
 import { arg } from './simulate';
-import { LANE_RULE_COUNTERS, laneRuleCounterSnapshot } from '../src/engine/laneRules';
+import { LANE_RULE_COUNTERS } from '../src/engine/laneRules';
+import { engineCounterSnapshot } from '../src/engine/simulator';
 
 type FixtureMove = number | { hold: number; col: number };
 interface Fixture { deck: string; moves: FixtureMove[]; finalScore?: number }
@@ -55,7 +56,7 @@ console.log(`${decks.length} opponent games · ${clearlyBetter.size} of his deci
 for (const name of names) {
   const { choose } = chooserFor(engineSpec(name));
   const rows: DeckResult[] = [];
-  const countersBefore = laneRuleCounterSnapshot();
+  const countersBefore = engineCounterSnapshot();
   for (const v of decks) {
     const fx = fixtures.get(v)!;
     const deck = fx.deck.split('') as Rank[];
@@ -113,7 +114,7 @@ for (const name of names) {
   const cbRep = rows.reduce((a, r) => a + r.clearlyBetterReproduced, 0);
   const cbTot = rows.reduce((a, r) => a + r.clearlyBetterTotal, 0);
   // rule fires over BOTH passes (the engine's own five games and the 260 decisions from his positions)
-  const countersAfter = laneRuleCounterSnapshot();
+  const countersAfter = engineCounterSnapshot();
   const ruleCounters = Object.fromEntries(Object.keys(countersAfter).map((k) => [k, countersAfter[k]! - (countersBefore[k] ?? 0)]));
   const anyFire = Object.values(ruleCounters).some((x) => x > 0);
   results[name] = { decks: rows, totalEngine, totalHis, agree, decisions, clearlyBetterReproduced: cbRep, clearlyBetterTotal: cbTot, ...(anyFire ? { ruleCounters } : {}) };
