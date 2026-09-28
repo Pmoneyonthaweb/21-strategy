@@ -26,6 +26,8 @@ import { CHAIN_POLICY, computeChainStats } from './chainReadiness';
 import { EndgameSolver, endgameSolverFor, type NextCardPlan } from './endgameSolver';
 import { applyLaneRules, parseLaneRules, type LaneRuleSet } from './laneRules';
 import { ROLLOUT_TIE_COUNTERS, ROLLOUT_TIE_ENDGAME_CARDS, ROLLOUT_TIE_MIN_CARDS_TO_COME, RolloutTieBreaker, validateRolloutTieBreak, type RolloutTieBreakConfig, type RolloutTieBreakResult } from './rolloutTieBreak';
+import { RERANK_COUNTERS, rerankValues, type RerankConfig } from './reranker';
+import { RERANKER_V1 } from '../strategies/generated/reranker-v1';
 
 export type InnerHoldPolicy = 'FORCED_ONLY' | 'ALL';
 
@@ -225,6 +227,16 @@ export interface SearchConfig {
    * NEVER ON A LIVE CONFIGURATION: recommendMoveV2 calls pickBest on the input path (49 ms ceiling). Research only.
    */
   readonly rolloutTieBreak?: RolloutTieBreakConfig;
+  /**
+   * PHASE 15 RESEARCH – ROLLOUT-LABELLED ROOT RE-RANKER (see reranker.ts and src/strategies/generated/reranker-v1.ts). Among
+   * the non-busting root moves within `maxGap` points of the best root value the decision becomes
+   * argmax(value + lambda · predicted rollout advantage), where the prediction is a small linear model over lane-shape
+   * features fitted to paired causal rollouts of production's own close decisions (scripts/labelPositions.ts,
+   * scripts/fitReranker.ts). Only with ≥ 13 cards still to come – never inside the 12-card exact window – and applied in
+   * pickBest, the one root choke point of the simulation, the pre-search consumer and the live input path. Undefined =
+   * production's decisions, bit for bit; lambda 0 changes nothing either.
+   */
+  readonly rerank?: { readonly lambda: number; readonly maxGap: number };
 }
 
 export interface EndgameConfig {
@@ -538,6 +550,8 @@ export class SearchV2 {
   private readonly rolloutBreaker: RolloutTieBreaker | null;
   /** What the last root decision's rollout tie-break did (null when no playouts ran at that decision). */
   lastRolloutTieBreak: RolloutTieBreakResult | null = null;
+  /** Phase-15 root re-ranker (null = off, the production decision procedure). */
+  readonly rerank: RerankConfig | null;
 
   /** Lanes built as five-card sinks: 4 cards with hard total ≤ 11 count 1, 3 cards with hard total ≤ 8 count ½. */
   private sinkScore(cols: Int32Array): number {
@@ -655,6 +669,11 @@ export class SearchV2 {
       this.rolloutPolicy = null;
       this.rolloutBreaker = null;
     }
+    if (cfg.rerank !== undefined) {
+      if (!(cfg.rerank.lambda >= 0) || !Number.isFinite(cfg.rerank.lambda) || !(cfg.rerank.maxGap > 0)) throw new Error(`rerank needs lambda ≥ 0 and maxGap > 0, got ${JSON.stringify(cfg.rerank)}`);
+      if (RERANKER_V1.weights.length !== RERANKER_V1.features.length) throw new Error('reranker-v1: weights and features differ in length');
+    }
+    this.rerank = cfg.rerank ?? null;
     this.ponderState = createCompactState(cr.rules.columnCount);
     // Dense index for reachable column codes → compact canonical board keys.
     this.codeIndex = new Int32Array(1024).fill(-1);
@@ -1038,7 +1057,20 @@ export class SearchV2 {
       SEARCH_COUNTERS.fallbacks = fallbacks;
       this.lastRolloutTieBreak = this.rolloutBreaker.last;
     }
-    return this.laneRules === null ? pick : applyLaneRules(this.laneRules, this.cr, s, r, moves, values, pick);
+    if (this.rerank !== null) {
+      // phase 15: the rollout-labelled re-ranker – the near-tied candidates are re-valued relative to production's pick and
+      // production's own pick rule (argmax + safety tie-break) runs again on the adjusted values (same gate as the lane
+      // rules: ≥ 13 cards to come; never a busting move). Zero weights or λ = 0 leave `values` untouched.
+      const adjusted = rerankValues(this.rerank, RERANKER_V1, this.cr, s, r, moves, values, pick);
+      if (adjusted !== values) {
+        const after = this.pickByValue(s, r, moves, adjusted);
+        if (after !== pick) RERANK_COUNTERS.changed++;
+        pick = after;
+        values = adjusted;
+      }
+    }
+    if (this.laneRules !== null) pick = applyLaneRules(this.laneRules, this.cr, s, r, moves, values, pick);
+    return pick;
   }
 
   /** The production choice: argmax, then the safety tie-break (no root rules). */
