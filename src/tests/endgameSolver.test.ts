@@ -58,9 +58,9 @@ function randomPosition(rng: () => number, k: number, cr: CompactRules): { s: Co
   return { s, r };
 }
 
-function expectSolverMatchesReference(rules: GameRules, k: number, positions: number, seed: number, useMemo: boolean): void {
+function expectSolverMatchesReference(rules: GameRules, k: number, positions: number, seed: number, useMemo: boolean, research: ConstructorParameters<typeof EndgameSolver>[1] = {}): void {
   const cr = getCompactRules(rules);
-  const solver = new EndgameSolver(cr, { memoSizeLog2: 16 });
+  const solver = new EndgameSolver(cr, { memoSizeLog2: 16, ...research });
   const rng = createRng(seed);
   const buf = new Int32Array(64);
   for (let t = 0; t < positions; t++) {
@@ -121,6 +121,33 @@ describe('exact endgame solver = brute force', () => {
       expectSolverMatchesReference(rules, 6, 6, 404, true);
     }, 240_000);
   }
+});
+
+describe('phase-15 research options (multiset lane partitions, streak-by-board) – exact, off by default', () => {
+  const RESEARCH = { multisetPartition: true, streakByBoard: true };
+  it('match brute force under every rule variant (4 cards)', () => {
+    for (const [, rules] of [...VARIANTS, ['a non-scoring card keeps the streak', withRules({ streak: { resetOnNonScoringCard: false } })] as [string, GameRules]]) {
+      expectSolverMatchesReference(rules, 4, 15, 505, false, RESEARCH);
+    }
+  }, 240_000);
+  it('are bit-identical to the default solver on 8-card positions (persistent memos, every legal move)', () => {
+    const cr = getCompactRules(GAME_RULES);
+    const base = new EndgameSolver(cr, { memoSizeLog2: 16 });
+    const variants = [{ multisetPartition: true }, { streakByBoard: true }, RESEARCH].map((o) => new EndgameSolver(cr, { memoSizeLog2: 16, ...o }));
+    const rng = createRng(606);
+    const buf = new Int32Array(64);
+    for (let t = 0; t < 12; t++) {
+      const { s, r } = randomPosition(rng, 8, cr);
+      const n = enumerateMoves(s, r, 1, cr, buf);
+      const moves = buf.subarray(0, n);
+      const ref = base.solve(s, r, moves).values;
+      for (const v of variants) {
+        const res = v.solve(s, r, moves);
+        expect(res.telemetry.complete).toBe(true);
+        for (let i = 0; i < n; i++) expect(res.values[i] === ref[i]).toBe(true); // === : a game-ending bust may be −0 vs +0
+      }
+    }
+  }, 240_000);
 });
 
 describe('generic V2 search – transposition values (bug found in phase 4)', () => {

@@ -19,7 +19,9 @@
  *         FUTURE-EQUIVALENCE class: two column contents are merged when no sequence of the ranks
  *         still in the deck, of at most the remaining length, can tell them apart;
  *       · the streak is reduced to what the configured bonus formula can still distinguish
- *         (for the observed 0 / +250 / +500 / +500… table: 0, 1, "2 or more");
+ *         (for the observed 0 / +250 / +500 / +1,000, repeat-last table: 0, 1, 2, "3 or more");
+ *       · research options (phase 15, off by default, exact – scripts/p15VerifyReduction.ts): lane partitions per
+ *         remaining deck MULTISET (`multisetPartition`) and streak → 0 when nothing left can score (`streakByBoard`);
  *  4. FEWER MOVES (exact dominance, only when a Hold does not reset the streak):
  *       · "Hold lane h, play lane t ≠ h" is never better than playing t now and holding h at the
  *         moment a card is actually placed on it (a Hold has no effect until then);
@@ -143,11 +145,46 @@ export class EndgameSolver {
   private moveEvals = 0;
   private lookups = 0;
   private hits = 0;
+  /** Diagnostics (phase 15): states expanded per number of cards remaining, over the solver's lifetime. Counting only. */
+  readonly expandedByLevel = new Float64Array(MAX_STREAK);
+  /**
+   * PHASE 15 RESEARCH OPTION (off by default, production never sets it): lane partitions per remaining deck MULTISET
+   * instead of per (rank set, cards left) – see `msRep`. Exact; coarser than both the root and the low-level partitions.
+   */
+  private readonly multiset: boolean;
+  private readonly msReps = new Map<number, Uint16Array>();
+  private readonly validCodes: number[] = [];
+  /**
+   * PHASE 15 RESEARCH OPTION (off by default): the streak only pays on the NEXT card (a non-scoring card and a bust
+   * reset it), so when no rank still in the deck can score on any lane, every streak is worth the same as streak 0.
+   */
+  private readonly streakByBoard: boolean;
+  /** [code] → bitmask of the ranks whose placement on that content is a scoring clear (not a bust). */
+  private readonly scoreMask = new Uint16Array(CODE_SPACE);
 
   constructor(
     readonly cr: CompactRules,
-    opts: { memoSizeLog2?: number; maxCards?: number; lowLevels?: number; smallMemoLog2?: number; smallLevels?: number; bustPenalty?: number } = {},
+    opts: {
+      memoSizeLog2?: number;
+      maxCards?: number;
+      lowLevels?: number;
+      smallMemoLog2?: number;
+      smallLevels?: number;
+      bustPenalty?: number;
+      multisetPartition?: boolean;
+      streakByBoard?: boolean;
+    } = {},
   ) {
+    this.multiset = opts.multisetPartition ?? false;
+    this.streakByBoard = (opts.streakByBoard ?? false) && cr.resetOnNonScoring && cr.resetOnBust;
+    for (let c = 0; c < CODE_SPACE; c++) {
+      if (!cr.table.valid[c]) continue;
+      this.validCodes.push(c);
+      for (let r = 0; r < NUM_RANKS; r++) {
+        const f = cr.table.flags[c * NUM_RANKS + r]!;
+        if (f & F_CLEARS && !(f & F_BUST)) this.scoreMask[c] |= 1 << r;
+      }
+    }
     this.bustPenalty = opts.bustPenalty ?? 0;
     this.smallLevels = opts.smallLevels ?? 3;
     const smallSize = 1 << (opts.smallMemoLog2 ?? 18);
@@ -359,6 +396,59 @@ export class EndgameSolver {
 
   // ---- search -------------------------------------------------------------------------------
 
+  /**
+   * MULTISET partition (phase 15 research option): two column contents are merged when no sequence that can still be
+   * DEALT from this exact deck (each rank at most as often as it is left) can tell them apart. Defined recursively:
+   * c ≡_D c'  ⇔  for every rank r in D: same flags, same points, and next(c, r) ≡_(D−r) next(c', r); with an empty
+   * deck every content is equivalent. A lane receives a sub-multiset of D in deal order, so this is exact, and it is
+   * coarser than the (rank set, length) partition because impossible repeats (a second 7 when one is left) are ignored.
+   * Depends on the rules and the deck only, so it is cached by deck key for the lifetime of the solver.
+   */
+  private msRep(deckKey: number): Uint16Array {
+    let rep = this.msReps.get(deckKey);
+    if (rep === undefined) {
+      rep = this.buildMsRep(deckKey);
+      this.msReps.set(deckKey, rep);
+    }
+    return rep;
+  }
+
+  private buildMsRep(deckKey: number): Uint16Array {
+    const rep = new Uint16Array(CODE_SPACE); // empty deck: every content is represented by code 0
+    if (deckKey === 0) return rep;
+    const T = this.T;
+    const ranks: number[] = [];
+    const kids: Uint16Array[] = [];
+    for (let r = 0; r < NUM_RANKS; r++) {
+      const q = Math.floor(deckKey / DECK_POW[r]!);
+      const copies = r < NUM_RANKS - 1 ? q % 8 : q;
+      if (copies === 0) continue;
+      ranks.push(r);
+      kids.push(this.msRep(deckKey - DECK_POW[r]!));
+    }
+    const firstOf = new Map<string, number>();
+    for (const c of this.validCodes) {
+      let sig = '';
+      const base = c * NUM_RANKS;
+      for (let k = 0; k < ranks.length; k++) {
+        const i = base + ranks[k]!;
+        sig += `${T.flags[i]}:${T.points[i]}:${kids[k]![T.next[i]!]}|`;
+      }
+      let f = firstOf.get(sig);
+      if (f === undefined) {
+        f = c; // codes ascend, so every class is represented by its smallest code (code 0 stays "empty")
+        firstOf.set(sig, c);
+      }
+      rep[c] = f;
+    }
+    return rep;
+  }
+
+  /** Number of cached multiset partitions (research telemetry). */
+  get multisetPartitions(): number {
+    return this.msReps.size;
+  }
+
   private lowRep(rankMask: number, n: number): Uint16Array {
     const idx = rankMask * (this.lowLevels + 1) + n;
     let rep = this.lowReps[idx];
@@ -399,7 +489,15 @@ export class EndgameSolver {
    */
   private chance(n: number, rankMask: number, deckKey: number, holds: number, busts: number, streak: number): number {
     const deck = this.deck;
-    const rep = n <= this.lowLevels ? this.lowRep(rankMask, n) : this.rep;
+    const rep = this.multiset ? this.msRep(deckKey) : n <= this.lowLevels ? this.lowRep(rankMask, n) : this.rep;
+    if (this.streakByBoard && streak !== 0) {
+      // exact: the streak only changes the reward of a scoring NEXT card (see the field); a Hold empties a lane, so
+      // the empty content's own mask is included for Hold-then-play moves
+      const cols = this.cols;
+      let m = this.scoreMask[0]!;
+      for (let c = 0; c < this.nc; c++) m |= this.scoreMask[cols[c]!]!;
+      if ((m & rankMask) === 0) streak = 0;
+    }
     if (n === 1) {
       // The last card: one rank, no future – cheaper to evaluate than to hash, probe and store.
       const r = 31 - Math.clz32(rankMask);
@@ -420,6 +518,7 @@ export class EndgameSolver {
     // completion and is memoised, so every slice of an interrupted / pondered solve makes progress –
     // checking everywhere could abort the same unfinished low-level subtree again and again (livelock).
     this.expanded++;
+    this.expandedByLevel[n]!++;
     if (n >= INTERRUPT_MIN_CARDS && (this.expanded > this.budget || ((++this.clockTick & 7) === 0 && now() > this.deadline))) throw ABORT;
     let sum = 0;
     for (let r = 0; r < NUM_RANKS; r++) {

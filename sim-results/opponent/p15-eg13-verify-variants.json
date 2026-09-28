@@ -1,0 +1,133 @@
+{
+ "commandLine": "C:\\Users\\rania\\Desktop\\game\\.claude\\worktrees\\wf_f30699f3-e8c-3\\scripts\\p15VerifyReduction.ts --configured 0 --variants 1 --variant-positions 40 --variant-max-cards 8 --seed 15 --out sim-results/opponent/p15-eg13-verify-variants.json",
+ "seed": 15,
+ "results": {
+  "4th+ pays 0": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 1867,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 8489,
+    "multiset": 5917,
+    "streakByBoard": 8191,
+    "multiset+streak": 4821,
+    "multiset+streak, tiny memo": 9098
+   }
+  },
+  "table 0/250/500/750/1000": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 1911,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 5485,
+    "multiset": 3867,
+    "streakByBoard": 5314,
+    "multiset+streak": 3280,
+    "multiset+streak, tiny memo": 10125
+   }
+  },
+  "multiplier formula": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 2122,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 5039,
+    "multiset": 3329,
+    "streakByBoard": 4811,
+    "multiset+streak": 3027,
+    "multiset+streak, tiny memo": 9848
+   }
+  },
+  "additive stacking": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 2148,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 6777,
+    "multiset": 5347,
+    "streakByBoard": 7431,
+    "multiset+streak": 4366,
+    "multiset+streak, tiny memo": 9178
+   }
+  },
+  "Hold forfeits Perfect": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 2083,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 4197,
+    "multiset": 3168,
+    "streakByBoard": 4111,
+    "multiset+streak": 2877,
+    "multiset+streak, tiny memo": 12636
+   }
+  },
+  "Hold resets streak": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 2122,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 9536,
+    "multiset": 7288,
+    "streakByBoard": 9287,
+    "multiset+streak": 6025,
+    "multiset+streak, tiny memo": 113948
+   }
+  },
+  "non-scoring card keeps streak": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 1967,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 5458,
+    "multiset": 3227,
+    "streakByBoard": 5046,
+    "multiset+streak": 3757,
+    "multiset+streak, tiny memo": 7403
+   }
+  },
+  "busted lanes stay dead": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 2137,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 10542,
+    "multiset": 8390,
+    "streakByBoard": 8840,
+    "multiset+streak": 6410,
+    "multiset+streak, tiny memo": 10433
+   }
+  },
+  "1 Hold, 2 lives": {
+   "positions": 40,
+   "cards": "6-8",
+   "moves": 1642,
+   "states": 147,
+   "mismatches": 0,
+   "ms": {
+    "base": 3070,
+    "multiset": 2105,
+    "streakByBoard": 2564,
+    "multiset+streak": 2035,
+    "multiset+streak, tiny memo": 4961
+   }
+  }
+ },
+ "totalMismatches": 0
+}
