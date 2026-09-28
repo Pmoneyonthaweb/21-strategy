@@ -123,6 +123,13 @@ describe('ponder keys', () => {
     expect(ponderSignature(model, withRules({ streakBeyondTable: 'ZERO' }), OPTIMAL_PONDER_SEARCH)).not.toBe(sig);
     expect(ponderSignature(model, GAME_RULES, { ...OPTIMAL_PONDER_SEARCH, nodeBudget: 1 })).not.toBe(sig);
     expect(ponderSignature(model, withRules({}), OPTIMAL_PONDER_SEARCH)).toBe(sig);
+    // phase 15: the exact solver's research reductions are part of the signature (JSON of the whole configuration, the
+    // endgame included), so a reduced worker's results can never answer for production's; production does not carry the key
+    const workerSig = ponderSignature(model, GAME_RULES, OPTIMAL_WORKER_SEARCH);
+    expect(workerSig).not.toContain('reductions');
+    const reduced = ponderSignature(model, GAME_RULES, { ...OPTIMAL_WORKER_SEARCH, endgame: { ...OPTIMAL_WORKER_SEARCH.endgame!, reductions: true } });
+    expect(reduced).not.toBe(workerSig);
+    expect(reduced).toContain('"reductions":true');
   });
 
   it('the worker takes every position with a decision still to come – the exact-endgame window included (phase 13)', () => {
