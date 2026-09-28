@@ -195,14 +195,14 @@ describe('coach · (a) solveForesight', () => {
 });
 
 describe('coach · (b) playDeck', () => {
-  it('production (`optimal`) reproduces the saved p4open scores of the tournament on decks 470000–470002', { timeout: 300_000 }, () => {
+  it('the `optimal7` challenger (optimal-7, production until phase 14) reproduces the saved p4open scores of the tournament on decks 470000–470002', { timeout: 300_000 }, () => {
     const t = tournament();
     expect(t.seed).toBe(VALIDATION_SEED);
     const p4open = t.engines.find((e) => e.name === 'p4open')!;
     for (let g = 0; g < 3; g++) {
-      const l = line('optimal', 470_000 + g);
+      const l = line('optimal7', 470_000 + g);
       expect(l.score, `deck ${470_000 + g}`).toBe(p4open.scores[g]);
-      expect(l.engine).toBe('optimal');
+      expect(l.engine).toBe('optimal7');
       expect(l.cardsDealt).toBe(52);
       expect(l.moves).toHaveLength(l.cardsPlayed);
       expect(l.completed).toBe(l.busts < GAME_RULES.maxLives && l.cardsPlayed === 52);
@@ -218,7 +218,7 @@ describe('coach · (b) playDeck', () => {
     expect(opt6.label).toMatch(/optimal-6/);
     for (let g = 0; g < 3; g++) expect(line('optimal6', 470_000 + g).score, `deck ${470_000 + g}`).toBe(opt6.scores[g]);
     // the two engines differ on deck 470002 in the saved file, and playDeck sees the same difference
-    expect(line('optimal6', 470_002).score - line('optimal', 470_002).score).toBe(opt6.scores[2]! - t.engines.find((e) => e.name === 'p4open')!.scores[2]!);
+    expect(line('optimal6', 470_002).score - line('optimal7', 470_002).score).toBe(opt6.scores[2]! - t.engines.find((e) => e.name === 'p4open')!.scores[2]!);
   });
 
   it('plays a prefix of the deck (a game that ended early) and never calls it Perfect', { timeout: 120_000 }, () => {
@@ -268,7 +268,7 @@ describe('coach · (c) paired practice', () => {
 });
 
 describe('coach · (d) challengers', () => {
-  const ids: ChallengerId[] = ['optimal6', 'search2x', 'endgame13', 'perfectGuard'];
+  const ids: ChallengerId[] = ['optimal7', 'search2x', 'endgame13', 'perfectGuard'];
   const norm = (x: object) => JSON.stringify(Object.fromEntries(Object.entries(x).sort()));
 
   it('every id resolves, is listed once with a label, a description and a cost factor', () => {
@@ -295,15 +295,21 @@ describe('coach · (d) challengers', () => {
   };
 
   it('each search differs from production only in the intended fields', async () => {
+    // optimal7 = production without the safety rule (phase 14 frozen baseline)
+    const o7 = challengerConfig('optimal7');
+    expect(differing(o7.search)).toEqual(['innerSafeMoves', 'safetyFilter', 'safetyTieBreak']);
+    expect(o7.search.safetyFilter).toBe(false);
+    expect(o7.policyRules).toBeUndefined();
+    const { engineSpec } = await import('../../scripts/engines');
+    expect(norm(o7.search)).toBe(norm(engineSpec('optimal7').search!));
+    // legacy optimal6: the rule in root and tree, but a full-move-list endgame solver
     const o6 = challengerConfig('optimal6');
-    expect(differing(o6.search)).toEqual(['innerSafeMoves', 'safetyFilter', 'safetyTieBreak']);
+    expect(differing(o6.search)).toEqual(['endgameSafeOnly', 'safetyTieBreak']);
     expect(o6.search.safetyFilter).toBe(true);
     expect(o6.search.innerSafeMoves).toBe(true);
+    expect(o6.search.endgameSafeOnly).toBe(false);
     expect('safetyTieBreak' in o6.search).toBe(false); // optimal-6 left it unset: it follows safetyFilter
     expect(o6.search.tieEpsilon).toBe(SAFE_STREAK.tieEpsilon);
-    expect(o6.policyRules).toBeUndefined();
-    // exactly benchmark engine `optimal6`
-    const { engineSpec } = await import('../../scripts/engines');
     expect(norm(o6.search)).toBe(norm(engineSpec('optimal6').search!));
     expect(norm(OPTIMAL_SIM_SEARCH)).toBe(norm(engineSpec('optimal').search!));
 
