@@ -1,0 +1,30 @@
+{
+ "dir": "sim-results/safe-streak-phase14/replays",
+ "set": "VALIDATION",
+ "summary": {
+  "optimal7": {
+   "games": 1000,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "avoidableBusts": 221,
+   "locallyForcedBusts": 203
+  },
+  "safectl": {
+   "games": 1000,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 292
+  },
+  "safectl@tbonus=1500": {
+   "games": 1000,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 293
+  }
+ }
+}

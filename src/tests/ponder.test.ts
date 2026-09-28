@@ -195,8 +195,9 @@ describe('the shipped pre-search takes the benchmarked decisions of the promoted
     const p4 = engineSpec('p4').search!;
     expect(OPTIMAL_ENDGAME_CARDS).toBe(12);
     const eg = { ...p4.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS };
-    expect(norm(engineSpec('optimal').search!)).toBe(norm({ ...p4, ...SAFE_EVERYWHERE, endgame: eg }));
-    expect(norm(engineSpec('safectl').search!)).toBe(norm(engineSpec('optimal').search!));
+    expect(norm(engineSpec('optimal').search!)).toBe(norm({ ...p4, ...SAFE_EVERYWHERE, endgameTarget: { score: 9000, bonus: 1500 }, endgame: eg }));
+    expect(norm(engineSpec('safectl@tbonus=1500').search!)).toBe(norm(engineSpec('optimal').search!));
+    expect(norm(engineSpec('safectl').search!)).toBe(norm({ ...p4, ...SAFE_EVERYWHERE, endgame: eg }));
     expect(norm(engineSpec('optimal7').search!)).toBe(norm({ ...p4, ...OPEN_STREAK, endgame: eg }));
     expect(norm(engineSpec('p4open').search!)).toBe(norm(engineSpec('optimal7').search!));
     expect(norm(engineSpec('optimal6').search!)).toBe(norm({ ...p4, ...SAFE_STREAK, endgameSafeOnly: false, endgame: eg }));

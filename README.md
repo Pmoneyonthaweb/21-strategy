@@ -7,7 +7,17 @@ A local-first, zero-latency strategy companion for the timed 4-column "21" card 
 Every decision is computed in your browser with deterministic TypeScript. No server, no API, no LLM, no network,
 no loading spinner.
 
-> **Current state (2026-09-21, after the fresh-deck check).** The app has **one** engine, **Optimal** – a product
+> **Current state (2026-09-28, phase 14 – `optimal-8`).** Optimal **never busts on purpose**: a busting move is only
+> played when every legal move (a STAY included) busts – enforced at the root, at every ply of the search, inside the
+> exact endgame solver and on every answer that leaves the recommender. In the last 12 cards it also weighs the chance
+> of finishing at 9,000+. On 1,000 untouched paired decks (VALIDATION 490,000–490,999): **8,835** average, **52.0 %**
+> ≥ 9,000 (95 % 48.9–55.1), 18.7 % ≥ 10,000, **Perfect 78.1 %**, **0** avoidable busts. Versus the safety control:
+> +2.2 pp 9,000+ (95 % +1.1 … +3.4) at no measurable cost; versus the previous optimal-7 (which busted on purpose
+> 0.22×/game): mean −12 (−56 … +31), 9,000+ +3.1 pp, Perfect +4.5 pp, but 17 instead of 8 games under 6,000. The
+> aspirational 80 % 9,000+ rate is **not** reached. Full report: `sim-results/safe-streak-phase14/REPORT.md`.
+> Everything below this box is the history of earlier phases.
+
+> **State on 2026-09-21, after the fresh-deck check.** The app has **one** engine, **Optimal** – a product
 > name, not a claim that the game is solved. It plays for the highest estimated expected final score under the
 > corrected rules (4th consecutive clear **+1,000, CRAZY RUN**; the recorded human game replays to exactly **11,000**).
 > It **may recommend a bust** when that scores more over the rest of the deck (for example emptying a clogged column

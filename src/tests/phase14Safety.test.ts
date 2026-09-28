@@ -14,7 +14,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GAME_RULES } from '../config/gameRules';
-import { optimalModel } from '../config/optimalEngine';
+import { OPTIMAL_ENGINE, optimalModel } from '../config/optimalEngine';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { makeEvalContext } from '../engine/boardEvaluator';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../engine/cards';
@@ -316,6 +316,10 @@ describe('one safety policy on every path', () => {
     }
     expect(PRODUCTION_SAFETY).toBe(SAFE_EVERYWHERE);
     expect(FROZEN_OPTIMAL7_SIM_SEARCH.safetyFilter).toBe(false);
+    expect(OPTIMAL_ENGINE.id).toBe('optimal-8');
+    // the promoted objective: target-aware exact endgame in the live and simulated production search
+    expect(OPTIMAL_LIVE_SEARCH.endgameTarget).toEqual({ score: 9000, bonus: 1500 });
+    expect(OPTIMAL_SIM_SEARCH.endgameTarget).toEqual({ score: 9000, bonus: 1500 });
   });
 
   it('simulation chooser: no avoidable immediate bust on 12 full games (production configuration)', () => {

@@ -297,14 +297,14 @@ describe('coach · (d) challengers', () => {
   it('each search differs from production only in the intended fields', async () => {
     // optimal7 = production without the safety rule (phase 14 frozen baseline)
     const o7 = challengerConfig('optimal7');
-    expect(differing(o7.search)).toEqual(['innerSafeMoves', 'safetyFilter', 'safetyTieBreak']);
+    expect(differing(o7.search)).toEqual(['endgameTarget', 'innerSafeMoves', 'safetyFilter', 'safetyTieBreak']);
     expect(o7.search.safetyFilter).toBe(false);
     expect(o7.policyRules).toBeUndefined();
     const { engineSpec } = await import('../../scripts/engines');
     expect(norm(o7.search)).toBe(norm(engineSpec('optimal7').search!));
     // legacy optimal6: the rule in root and tree, but a full-move-list endgame solver
     const o6 = challengerConfig('optimal6');
-    expect(differing(o6.search)).toEqual(['endgameSafeOnly', 'safetyTieBreak']);
+    expect(differing(o6.search)).toEqual(['endgameSafeOnly', 'endgameTarget', 'safetyTieBreak']);
     expect(o6.search.safetyFilter).toBe(true);
     expect(o6.search.innerSafeMoves).toBe(true);
     expect(o6.search.endgameSafeOnly).toBe(false);

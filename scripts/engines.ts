@@ -415,7 +415,7 @@ export function engineSpec(name: string, modelOverride?: string): EngineSpec {
     case 'p4safe':
       return { label: 'p4safe · phase-4 policy, corrected rewards + no avoidable bust (Optimal from phase 6 until 2026-09-21)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: P4SAFE_SEARCH };
     case 'optimal':
-      return { label: 'Optimal · production (optimal-8: never busts when a non-busting action exists – root, tree and exact endgame)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
+      return { label: 'Optimal · production (optimal-8: never busts when a non-busting action exists – root, tree and exact endgame; 9,000-target endgame)', policy: 'value-search', model: model(modelOverride ?? MODEL_NAMES.full), search: OPTIMAL_SEARCH };
     case 'optimal6': {
       // the engine shipped 2026-09-25/26 (optimal-6): production's search WITH the no-avoidable-bust rule at every ply.
       // OPEN_STREAK sets safetyTieBreak: false explicitly; optimal-6 left it unset (= follows safetyFilter), so drop it.

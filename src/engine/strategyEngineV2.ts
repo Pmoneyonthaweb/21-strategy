@@ -360,7 +360,17 @@ export const SAFE_EVERYWHERE: Pick<SearchConfig, 'safetyFilter' | 'innerSafeMove
 /** THE production safety policy (single switch point for every production search configuration below). */
 export const PRODUCTION_SAFETY = SAFE_EVERYWHERE;
 
-export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...PRODUCTION_SAFETY, endgame: undefined };
+/**
+ * PHASE 14 PRODUCTION OBJECTIVE in the exact endgame (last OPTIMAL_ENDGAME_CARDS cards): E[final score] + 1,500 ×
+ * P(final score ≥ 9,000). Promoted after passing every predeclared gate on 1,000 untouched paired decks (VALIDATION
+ * 490,000–490,999) against the safety-compliant control: 9,000+ rate 52.0 % vs 49.8 % (paired +2.2 pp, 95 %
+ * [+1.1, +3.4]), mean −1.3 (95 % [−13.3, +11.0]), Perfect −0.1 pp, same P10, 0 avoidable busts –
+ * sim-results/safe-streak-phase14/REPORT.md. Only the endgame solver uses it; once 9,000 is banked it is plain
+ * expected score again. The 1,500 is a planning weight, never awarded or shown as points.
+ */
+export const PRODUCTION_ENDGAME_TARGET = { score: 9000, bonus: 1500 } as const;
+
+export const OPTIMAL_PONDER_SEARCH: SearchConfig = { ...DEFAULT_SIM_SEARCH, ...PRODUCTION_SAFETY, endgameTarget: PRODUCTION_ENDGAME_TARGET, endgame: undefined };
 
 /** The input-path search when no pre-search is ready: the phase-4 live search (28 ms, 49 ms tactical), same objective. */
 /**
@@ -383,6 +393,7 @@ export const OPTIMAL_PONDER_UNTIL_CARDS = 10;
 export const OPTIMAL_LIVE_SEARCH: SearchConfig = {
   ...DEFAULT_LIVE_SEARCH,
   ...PRODUCTION_SAFETY,
+  endgameTarget: PRODUCTION_ENDGAME_TARGET,
   endgame: { ...DEFAULT_LIVE_SEARCH.endgame!, maxCards: OPTIMAL_ENDGAME_CARDS },
 };
 

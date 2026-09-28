@@ -285,7 +285,11 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       chain: imm.chain,
       terms: [
         { key: 'immediate', label: 'immediate points', value: imm.points },
-        { key: 'future', label: linear ? 'expected future points (est.)' : 'expected future utility (est.)', value: v - (linear ? state.currentScore + imm.points : 0) },
+        {
+          key: 'future',
+          label: !linear ? 'expected future utility (est.)' : endgameExact && cfg.endgameTarget ? `expected future points + ${cfg.endgameTarget.bonus.toLocaleString('en-US')} × P(≥ ${cfg.endgameTarget.score.toLocaleString('en-US')}) (planning value)` : 'expected future points (est.)',
+          value: v - (linear ? state.currentScore + imm.points : 0),
+        },
         { key: 'lookahead', label: `search depth ${depth}${exact ? ' (exact)' : ''}`, value: v - instant[i]! },
       ],
     };

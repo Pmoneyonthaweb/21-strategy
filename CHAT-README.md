@@ -16,7 +16,8 @@ was found, and where everything lives. One session, 19–21 September 2026.
 |---|---|
 | What we built | A local-only React / TypeScript app that tells you where to put each card of the timed 4-column "21" game (`PLAY C3`, or `HOLD C3 → PLAY C3`), instantly, with no server and no AI calls during play |
 | Biggest finding | The real game pays **streak bonuses** – 2nd consecutive scoring card **ON A ROLL +250**, 3rd **ON FIRE +500**. You spotted it from a match you lost 8,100 to 9,650 despite scoring *more* hands. Timing matters as much as scoring |
-| Where the engine is now | ONE engine, **Optimal** (`optimal-4` since 21 Sep, evening) = the phase-4 engine with the corrected rules and **no bust filter** – it may bust on purpose when that scores more. It is the only candidate that wins the majority of differing games against every other one; on 10,000 fresh decks: **8,803** average, median 8,900, 48.1 % of games ≥ 9,000, 15.7 % ≥ 10,000, Perfect 75.0 % (history: 8,193 before the streak rule → 8,582 phase 3 → 8,708 phase 4 on the reused test decks; phase 5 added nothing; phase 6's no-bust build `p4safe` scored 53 less on fresh decks) |
+| Where the engine is now (28 Sep) | **Optimal `optimal-8`**: never busts on purpose (every path, including the exact endgame), plays the last 12 cards for a 9,000+ finish too. 1,000 fresh decks: 8,835 average, 52.0 % ≥ 9,000, Perfect 78.1 %, 0 avoidable busts – `sim-results/safe-streak-phase14/REPORT.md` |
+| Before that | ONE engine, **Optimal** (`optimal-4` since 21 Sep, evening) = the phase-4 engine with the corrected rules and **no bust filter** – it may bust on purpose when that scores more. It is the only candidate that wins the majority of differing games against every other one; on 10,000 fresh decks: **8,803** average, median 8,900, 48.1 % of games ≥ 9,000, 15.7 % ≥ 10,000, Perfect 75.0 % (history: 8,193 before the streak rule → 8,582 phase 3 → 8,708 phase 4 on the reused test decks; phase 5 added nothing; phase 6's no-bust build `p4safe` scored 53 less on fresh decks) |
 | Modes | None any more. SCORE (now Optimal) was best; HIGH-ROLL tied it, SAFE was −169, Classic −265 |
 | Still unconfirmed | Whether bonuses stack (assumed highest award only). The 4th consecutive clear was settled in phase 6: **+1,000 (CRAZY RUN)**, from your 11,000 game |
 | Run it | `npm run dev` → http://localhost:5173 |
@@ -524,6 +525,23 @@ decisions … runs practice games on the side"** → the **Coach** view (two bui
 the engine line on the same deck, the exact perfect-foresight ceiling, the priced deviations and the exact last-10
 loss; aggregates; challenger engines practising on fresh decks paired against production and replaying your decks,
 with a ledger that says when a lead is decisive. Checked in Chromium end to end (502 tests, build clean).
+
+## Turn 25 — "safer streak planning and more 9,000+ games" (2026-09-28, cloud session)
+
+*You:* the SAFE-STREAK-9000 brief – **no deliberate bust when a non-busting action exists**, raise the 9,000+ rate,
+protect the Perfect bonus, one strategy, predeclared gates, real benchmarks. → Done as a bounded campaign:
+
+- **Safety everywhere.** The one gap left after optimal-6: the exact endgame solver still planned through busts the
+  engine would refuse. It now has a safe-only mode; one switch (`PRODUCTION_SAFETY`) drives live, background and
+  simulation; every answer passes a last net that tags `locally_forced_bust` in the replay.
+- **New pieces:** an exact choice-aware streak evaluator (≤ 4 clears; keeps the flexible finisher in the [5,6] /
+  [2,2,3,4] case), union coverage, a 9,000-target exact endgame, benchmark replays with an independent re-scoring
+  checker, and a report with Wilson / paired-bootstrap intervals.
+- **Screen** (400 decks, 7 candidates, one idea each) → finalist by the predeclared rule: the 9,000-target endgame.
+  Streak / coverage shaping, chain features and discouraging five-card hands were not separated from noise.
+- **Final** (1,000 untouched decks): optimal-7 8,847 / 48.9 % / Perfect 73.6 % / 221 avoidable busts; control 8,836 /
+  49.8 % / 78.2 % / 0; **finalist 8,835 / 52.0 % / 78.1 % / 0**. All six gates passed (latency p99 29.6 ms) → shipped
+  as `optimal-8`. Honest costs: 17 instead of 8 games under 6,000 versus busting on purpose; 80 % 9,000+ not reached.
 
 ## What is still open
 
