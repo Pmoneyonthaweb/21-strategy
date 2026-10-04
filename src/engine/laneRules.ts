@@ -35,12 +35,12 @@
  *        tens are dense and the ten has a safe non-scoring home); "d1" / "d2" select one;
  *   ":<Z>" = override only when the rule's move is within Z points of the best root value (default: unlimited).
  */
-import { F_BUST, F_CLEARS, F_T5, F_T521, NUM_RANKS } from './columnTable';
+import { F_BUST, F_CLEARS, F_T5, F_T521, RANK_STRIDE } from './columnTable';
+import { TEN } from './cards';
 import { compactApply, copyCompact, createCompactState, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 
 /** Cards that must still be to come AFTER the current card for any rule to apply (the exact window ends at 12). */
 export const LANE_RULES_MIN_CARDS_TO_COME = 13;
-const TEN = NUM_RANKS - 1;
 
 export type LaneRuleId = 'a1' | 'a2' | 'a3' | 'b' | 'c' | 'd1' | 'd2';
 export const LANE_RULE_IDS: readonly LaneRuleId[] = ['a1', 'a2', 'a3', 'b', 'c', 'd1', 'd2'];
@@ -146,14 +146,14 @@ export function applyLaneRules(rs: LaneRuleSet, cr: CompactRules, s: CompactStat
   const laneB = (code: number): number => {
     if (code === 0) return 0;
     let bust = 0;
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) if (T.flags[code * NUM_RANKS + r2]! & F_BUST) bust += deck[r2]!;
+    for (let r2 = 0; r2 < cr.nr; r2++) if (T.flags[code * RANK_STRIDE + r2]! & F_BUST) bust += deck[r2]!;
     return bust / n;
   };
   const laneP = (code: number): number => {
     if (code === 0) return 0;
     let score = 0;
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
-      const f = T.flags[code * NUM_RANKS + r2]!;
+    for (let r2 = 0; r2 < cr.nr; r2++) {
+      const f = T.flags[code * RANK_STRIDE + r2]!;
       if (!(f & F_BUST) && f & F_CLEARS) score += deck[r2]!;
     }
     return score / n;

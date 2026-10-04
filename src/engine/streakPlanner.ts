@@ -17,7 +17,8 @@
  *
  * Equivalent lanes (same contents) are evaluated once; results map back to physical lanes via `bestLaneFor`.
  */
-import { F_BUST, F_CLEARS, NUM_RANKS } from './columnTable';
+import { F_BUST, F_CLEARS, RANK_STRIDE } from './columnTable';
+import { TEN } from './cards';
 import type { CompactRules } from './compactGame';
 
 const MAX_LANES = 8;
@@ -27,14 +28,14 @@ const levelCols: Int32Array[] = Array.from({ length: MAX_DEPTH + 1 }, () => new 
 
 function clears(cr: CompactRules, code: number, r: number): boolean {
   if (code === 0) return false;
-  const f = cr.table.flags[code * NUM_RANKS + r]!;
+  const f = cr.table.flags[code * RANK_STRIDE + r]!;
   return !(f & F_BUST) && (f & F_CLEARS) !== 0;
 }
 
 function chanceValue(cr: CompactRules, cols: Int32Array, nc: number, deck: Int32Array, n: number, streak: number, left: number, level: number): number {
   if (left <= 0 || n <= 0) return 0;
   let sum = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     const c = deck[r]!;
     if (c === 0) continue;
     deck[r] = c - 1;
@@ -57,7 +58,7 @@ function decisionValue(cr: CompactRules, cols: Int32Array, nc: number, deck: Int
     let dup = false;
     for (let p = 0; p < t; p++) if (cols[p] === code) { dup = true; break; }
     if (dup) continue;
-    const i = code * NUM_RANKS + r;
+    const i = code * RANK_STRIDE + r;
     const now = T.points[i]! + cr.streakBonusAt(streak + 1, i);
     for (let k = 0; k < nc; k++) next[k] = cols[k]!;
     next[t] = 0;
@@ -92,7 +93,7 @@ export function scoringChoices(cols: Int32Array, deck: Int32Array, nAfter: numbe
   const d = Int32Array.from(deck);
   for (let t = 0; t < nc; t++) {
     if (!clears(cr, cols[t]!, r)) continue;
-    const i = cols[t]! * NUM_RANKS + r;
+    const i = cols[t]! * RANK_STRIDE + r;
     const now = T.points[i]! + cr.streakBonusAt(streak + 1, i);
     const next = levelCols[1]!;
     for (let k = 0; k < nc; k++) next[k] = cols[k]!;
@@ -128,7 +129,7 @@ export function coverage(cols: Int32Array, deck: Int32Array, n: number, cr: Comp
   let fire = 0;
   let laneSum = 0;
   let locked = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     const c = deck[r]!;
     if (c === 0) continue;
     let any = false;
@@ -139,18 +140,17 @@ export function coverage(cols: Int32Array, deck: Int32Array, n: number, cr: Comp
         any = true;
         laneSum += c;
       }
-      if (code === 0 || !(T.flags[code * NUM_RANKS + r]! & F_BUST)) safe = true;
+      if (code === 0 || !(T.flags[code * RANK_STRIDE + r]! & F_BUST)) safe = true;
     }
     if (any) fire += c;
     if (!safe) locked += c;
   }
   // ten slots: how many tens in a row the lanes take without a bust (a ten clears or lands on hard ≤ 11 / empty)
-  const TEN = NUM_RANKS - 1;
   let slots = 0;
   for (let t = 0; t < cols.length; t++) {
     let code = cols[t]!;
     for (let k = 0; k < 3; k++) {
-      const i = code * NUM_RANKS + TEN;
+      const i = code * RANK_STRIDE + TEN;
       const f = T.flags[i]!;
       if (f & F_BUST) break;
       slots++;

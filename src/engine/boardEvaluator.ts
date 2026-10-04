@@ -18,7 +18,7 @@
 
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 import { STRATEGY_WEIGHTS, type StrategyWeights } from '../config/strategyWeights';
-import { F_BUST, NUM_RANKS } from './columnTable';
+import { F_BUST, RANK_STRIDE } from './columnTable';
 import { getCompactRules, type CompactRules } from './compactGame';
 import { SEVEN, TEN } from './cards';
 import { computeChainStats } from './chainReadiness';
@@ -150,15 +150,15 @@ export function hasSafeAlternative(cols: Int32Array, r: number, holds: number, c
   if (holds > 0) return true;
   const T = ctx.cr.table;
   for (let i = 0; i < cols.length; i++) {
-    if (!(T.flags[cols[i]! * NUM_RANKS + r]! & F_BUST)) return true;
+    if (!(T.flags[cols[i]! * RANK_STRIDE + r]! & F_BUST)) return true;
   }
   return false;
 }
 
 // Scratch buffers (single-threaded JS: safe to share).
-const safeCount = new Int32Array(NUM_RANKS);
-const bestPts = new Float64Array(NUM_RANKS);
-const sumPts = new Float64Array(NUM_RANKS);
+const safeCount = new Int32Array(RANK_STRIDE);
+const bestPts = new Float64Array(RANK_STRIDE);
+const sumPts = new Float64Array(RANK_STRIDE);
 
 /**
  * Static value of a position BEFORE the next card is drawn.
@@ -180,7 +180,7 @@ export function staticEval(
   const T = cr.table;
   const invN = 1 / n;
 
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     safeCount[r] = 0;
     bestPts[r] = 0;
     sumPts[r] = 0;
@@ -204,9 +204,9 @@ export function staticEval(
     const soft = T.soft[code] === 1;
     shape += soft ? w.totalSoft[total]! : w.totalHard[total]!;
 
-    const base = code * NUM_RANKS;
+    const base = code * RANK_STRIDE;
     let safeW = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < cr.nr; r++) {
       const c = deck[r]!;
       if (c === 0) continue;
       const f = T.flags[base + r]!;
@@ -239,16 +239,16 @@ export function staticEval(
     } else if (cnt === 3 && n > 1) {
       // P(the next two cards placed here both fit) – exact for two draws without replacement.
       let p2 = 0;
-      for (let r = 0; r < NUM_RANKS; r++) {
+      for (let r = 0; r < cr.nr; r++) {
         const c = deck[r]!;
         if (c === 0) continue;
         const i1 = base + r;
         if (T.flags[i1]! & F_BUST) continue;
         const nextCode = T.next[i1]!;
         if (nextCode === 0) continue; // cleared as a 4-card 21 – already valued as readiness
-        const b2 = nextCode * NUM_RANKS;
+        const b2 = nextCode * RANK_STRIDE;
         let s2 = 0;
-        for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+        for (let r2 = 0; r2 < cr.nr; r2++) {
           const c2 = r2 === r ? deck[r2]! - 1 : deck[r2]!;
           if (c2 <= 0) continue;
           if (!(T.flags[b2 + r2]! & F_BUST)) s2 += c2;
@@ -264,7 +264,7 @@ export function staticEval(
   let breadth = 0;
   let nextBest = 0;
   let readiness = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     const c = deck[r]!;
     if (c === 0) continue;
     const k = safeCount[r]! + empties;
@@ -336,13 +336,13 @@ export function stuckProbability(cols: Int32Array, deck: Int32Array, n: number, 
   if (n <= 0) return 0;
   const T = ctx.cr.table;
   let stuck = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < ctx.cr.nr; r++) {
     const c = deck[r]!;
     if (c === 0) continue;
     let safe = false;
     for (let i = 0; i < cols.length && !safe; i++) {
       const code = cols[i]!;
-      if (code === 0 || !(T.flags[code * NUM_RANKS + r]! & F_BUST)) safe = true;
+      if (code === 0 || !(T.flags[code * RANK_STRIDE + r]! & F_BUST)) safe = true;
     }
     if (!safe) stuck += c;
   }

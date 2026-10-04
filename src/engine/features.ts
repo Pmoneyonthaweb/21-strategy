@@ -18,7 +18,7 @@
  * The value model is piecewise-linear over PHASE buckets of cards remaining,
  * which captures how all of these change meaning as the deck runs out.
  */
-import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, NUM_RANKS } from './columnTable';
+import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, RANK_STRIDE } from './columnTable';
 import { SEVEN, TEN } from './cards';
 import type { CompactRules } from './compactGame';
 import { computeChainStats } from './chainReadiness';
@@ -238,10 +238,10 @@ export function phaseOf(n: number): number {
   return PHASE_BOUNDS.length - 1;
 }
 
-const safeCount = new Int32Array(NUM_RANKS);
-const bestPts = new Float64Array(NUM_RANKS);
-const sumPts = new Float64Array(NUM_RANKS);
-const bestCol = new Int32Array(NUM_RANKS);
+const safeCount = new Int32Array(RANK_STRIDE);
+const bestPts = new Float64Array(RANK_STRIDE);
+const sumPts = new Float64Array(RANK_STRIDE);
+const bestCol = new Int32Array(RANK_STRIDE);
 const scratchCols = new Int32Array(8);
 
 /**
@@ -253,7 +253,7 @@ function stuckAfterNext(cols: Int32Array, deck: Int32Array, n: number, holds: nu
   const T = cr.table;
   const nc = cols.length;
   let acc = 0;
-  for (let r1 = 0; r1 < NUM_RANKS; r1++) {
+  for (let r1 = 0; r1 < cr.nr; r1++) {
     const k1 = deck[r1]!;
     if (k1 === 0) continue;
     let lane = -1;
@@ -263,7 +263,7 @@ function stuckAfterNext(cols: Int32Array, deck: Int32Array, n: number, holds: nu
     for (let c = 0; c < nc; c++) {
       const code = cols[c]!;
       if (T.total[code]! > T.total[cols[highest]!]!) highest = c;
-      const i = code * NUM_RANKS + r1;
+      const i = code * RANK_STRIDE + r1;
       if (T.flags[i]! & F_BUST) continue;
       const pts = T.points[i]!;
       const tot = pts > 0 ? 0 : T.total[T.next[i]!]!;
@@ -277,7 +277,7 @@ function stuckAfterNext(cols: Int32Array, deck: Int32Array, n: number, holds: nu
     let newCode: number;
     if (lane >= 0) {
       changed = lane;
-      newCode = T.next[cols[lane]! * NUM_RANKS + r1]!;
+      newCode = T.next[cols[lane]! * RANK_STRIDE + r1]!;
     } else {
       changed = highest;
       newCode = holds > 0 ? T.next[r1]! : 0; // STAY: the card starts the emptied lane · bust: the lane is cleared
@@ -285,11 +285,11 @@ function stuckAfterNext(cols: Int32Array, deck: Int32Array, n: number, holds: nu
     for (let c = 0; c < nc; c++) scratchCols[c] = cols[c]!;
     scratchCols[changed] = newCode;
     let stuck = 0;
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+    for (let r2 = 0; r2 < cr.nr; r2++) {
       const k2 = r2 === r1 ? deck[r2]! - 1 : deck[r2]!;
       if (k2 <= 0) continue;
       let safe = false;
-      for (let c = 0; c < nc && !safe; c++) if (!(T.flags[scratchCols[c]! * NUM_RANKS + r2]! & F_BUST)) safe = true;
+      for (let c = 0; c < nc && !safe; c++) if (!(T.flags[scratchCols[c]! * RANK_STRIDE + r2]! & F_BUST)) safe = true;
       if (!safe) stuck += k2;
     }
     acc += k1 * stuck;
@@ -350,7 +350,10 @@ export function extractFeatures(
   }
 
   let low = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  // the FIXED 10-slot density block (A..T); the slot after it, DENS0 + 10, is `dens_low`. A rule set with more ranks
+  // (the Blitz wild at index 10) gets its density in an APPENDED feature, never here.
+  const densRanks = Math.min(cr.nr, 10);
+  for (let r = 0; r < densRanks; r++) {
     const d = deck[r]! * invN;
     out[DENS0 + r] = d;
     if (r <= 5) low += d;
@@ -359,7 +362,7 @@ export function extractFeatures(
   const tenDensity = deck[TEN]! * invN;
   const sevenDensity = deck[SEVEN]! * invN;
 
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     safeCount[r] = 0;
     bestPts[r] = 0;
     sumPts[r] = 0;
@@ -383,10 +386,10 @@ export function extractFeatures(
     else out[HARD0 + Math.min(20, Math.max(2, total))]! += 1;
     if (cnt >= 1 && cnt <= 4) out[COLS0 + cnt]! += 1;
 
-    const base = code * NUM_RANKS;
+    const base = code * RANK_STRIDE;
     let safeW = 0;
     let bustW = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < cr.nr; r++) {
       const k = deck[r]!;
       if (k === 0) continue;
       const f = T.flags[base + r]!;
@@ -422,7 +425,7 @@ export function extractFeatures(
       out[FI_fourCard_safeProb]! += pSafe;
       // P(next card makes exactly 21) for this 4-card column.
       let w21 = 0;
-      for (let r = 0; r < NUM_RANKS; r++) {
+      for (let r = 0; r < cr.nr; r++) {
         const k = deck[r]!;
         if (k === 0) continue;
         if (T.flags[base + r]! & F_T521) w21 += k;
@@ -430,16 +433,16 @@ export function extractFeatures(
       out[FI_fourCard_five21Prob]! += w21 * invN;
     } else if (cnt === 3 && n > 1) {
       let p2 = 0;
-      for (let r = 0; r < NUM_RANKS; r++) {
+      for (let r = 0; r < cr.nr; r++) {
         const k = deck[r]!;
         if (k === 0) continue;
         const i1 = base + r;
         if (T.flags[i1]! & F_BUST) continue;
         const nextCode = T.next[i1]!;
         if (nextCode === 0) continue;
-        const b2 = nextCode * NUM_RANKS;
+        const b2 = nextCode * RANK_STRIDE;
         let s2 = 0;
-        for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+        for (let r2 = 0; r2 < cr.nr; r2++) {
           const k2 = r2 === r ? deck[r2]! - 1 : deck[r2]!;
           if (k2 <= 0) continue;
           if (!(T.flags[b2 + r2]! & F_BUST)) s2 += k2;
@@ -462,7 +465,7 @@ export function extractFeatures(
   let eBest = 0;
   let eExtra = 0;
   let pPremium = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     const k = deck[r]!;
     if (k === 0) continue;
     const kk = safeCount[r]! + empties;
@@ -475,7 +478,7 @@ export function extractFeatures(
       eExtra += k * (sumPts[r]! - bestPts[r]!);
       // premium = five-card / five-card-21 / three 7s available for this rank
       const bc = bestCol[r]!;
-      const f = T.flags[cols[bc]! * NUM_RANKS + r]!;
+      const f = T.flags[cols[bc]! * RANK_STRIDE + r]!;
       if (f & (F_T5 | F_T521 | F_T777)) pPremium += k;
     }
   }
@@ -495,7 +498,7 @@ export function extractFeatures(
     out[FI_p_chain2] = C.p2;
     out[FI_e_points2] = C.ePts1 + C.eBonus1 + C.ePts2;
     if (!(disabledGroups & FEATURE_GROUP.CHAIN)) {
-      out[FI_scoringRanks] = C.scoringRanks / NUM_RANKS;
+      out[FI_scoringRanks] = C.scoringRanks / cr.nr;
       out[FI_armedLanes] = C.armedLanes;
       out[FI_armed2plus] = C.armedLanes >= 2 ? 1 : 0;
       out[FI_armed3plus] = C.armedLanes >= 3 ? 1 : 0;
@@ -538,7 +541,7 @@ export function extractFeatures(
           const code = cols[c]!;
           if (code === 0) continue;
           let anyBust = false;
-          for (let r = 0; r < NUM_RANKS && !anyBust; r++) if (deck[r]! > 0 && T.flags[code * NUM_RANKS + r]! & F_BUST) anyBust = true;
+          for (let r = 0; r < cr.nr && !anyBust; r++) if (deck[r]! > 0 && T.flags[code * RANK_STRIDE + r]! & F_BUST) anyBust = true;
           if (!anyBust) flex++;
         }
         out[FI_flex_lanes] = flex;
@@ -554,21 +557,21 @@ export function extractFeatures(
     let chain2 = 0;
     let pts2 = 0;
     const inv2 = 1 / (n - 1);
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < cr.nr; r++) {
       const k = deck[r]!;
       if (k === 0 || bestPts[r]! <= 0) continue;
       const bc = bestCol[r]!;
       for (let c = 0; c < nc; c++) scratchCols[c] = cols[c]!;
-      const i1 = cols[bc]! * NUM_RANKS + r;
+      const i1 = cols[bc]! * RANK_STRIDE + r;
       scratchCols[bc] = T.flags[i1]! & F_CLEARS ? 0 : T.next[i1]!;
       let w = 0;
       let wp = 0;
-      for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+      for (let r2 = 0; r2 < cr.nr; r2++) {
         const k2 = r2 === r ? deck[r2]! - 1 : deck[r2]!;
         if (k2 <= 0) continue;
         let best2 = 0;
         for (let c = 0; c < nc; c++) {
-          const j = scratchCols[c]! * NUM_RANKS + r2;
+          const j = scratchCols[c]! * RANK_STRIDE + r2;
           if (T.flags[j]! & F_BUST) continue;
           const p = T.points[j]!;
           if (p > best2) best2 = p;

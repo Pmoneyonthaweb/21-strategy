@@ -37,7 +37,7 @@
  * Only linear objectives (SCORE: utility(x) = x) can use relative values; other profiles keep using
  * the generic search.
  */
-import { F_BUST, F_CLEARS, NUM_RANKS, CODE_SPACE } from './columnTable';
+import { F_BUST, F_CLEARS, RANK_STRIDE, CODE_SPACE } from './columnTable';
 import { moveHold, moveTarget, type CompactRules, type CompactState } from './compactGame';
 
 export interface EndgameTelemetry {
@@ -76,8 +76,53 @@ const ABORT: unique symbol = Symbol('endgame-abort');
 const now: () => number =
   typeof performance !== 'undefined' && typeof performance.now === 'function' ? () => performance.now() : () => Date.now();
 
-/** Deck key: 3 bits per rank A…9 (≤ 7 copies), the rest for the ten-value rank. Exact for decks with ≤ 7 copies of A…9. */
-const DECK_POW: number[] = Array.from({ length: NUM_RANKS }, (_, r) => 8 ** r);
+/**
+ * DECK KEY PACKING (per solver instance, see `deckPacking`). Two schemes:
+ *  · LEGACY (every 10-rank composition with ≤ 7 copies of A…9 and ≤ 31 tens – Triumph): 3 bits per rank A…9, the rest for
+ *    the ten-value rank (`pow[r] = 8^r`, the last rank unbounded). Byte-identical to the original solver, so its memo keys,
+ *    probe order and state counts do not change.
+ *  · MIXED RADIX (anything else, e.g. an 11-rank preset): radix_r = deckComposition[r] + 1, pow[0] = 1,
+ *    pow[r+1] = pow[r] · radix_r. Injective for every deck the composition allows.
+ * BUDGET of memo key b (see `chance`): b = (deckKey · 2048 + (streak·4 + busts)·4 + holds) · 256 + need must stay below 2^53,
+ * i.e. the largest deckKey must be < 2^34. Legacy keys are < 2^32; mixed-radix keys are checked by `supports()`.
+ */
+interface DeckPacking {
+  readonly legacy: boolean;
+  /** Place value of rank r (length nr). */
+  readonly pow: readonly number[];
+  /** Modulus that extracts rank r's count from `floor(key / pow[r])` (Infinity = unbounded last rank, legacy only). */
+  readonly radix: readonly number[];
+  /** Largest key any deck of the composition can produce. */
+  readonly maxKey: number;
+}
+
+/** True for the compositions the original (base-8) packing was built for: 10 ranks, A…9 ≤ 7 copies, tens ≤ 31. */
+function legacyPackingApplies(comp: readonly number[]): boolean {
+  if (comp.length !== 10) return false;
+  for (let r = 0; r < 9; r++) if ((comp[r] ?? 0) > 7) return false;
+  return (comp[9] ?? 0) <= 31;
+}
+
+function deckPacking(comp: readonly number[]): DeckPacking {
+  const nr = comp.length;
+  if (legacyPackingApplies(comp)) {
+    const pow = Array.from({ length: nr }, (_, r) => 8 ** r);
+    const radix = Array.from({ length: nr }, (_, r) => (r < nr - 1 ? 8 : Infinity));
+    let maxKey = 0;
+    for (let r = 0; r < nr; r++) maxKey += comp[r]! * pow[r]!;
+    return { legacy: true, pow, radix, maxKey };
+  }
+  const pow: number[] = [1];
+  const radix: number[] = [];
+  for (let r = 0; r < nr; r++) {
+    radix.push(comp[r]! + 1);
+    pow.push(pow[r]! * radix[r]!);
+  }
+  return { legacy: false, pow: pow.slice(0, nr), radix, maxKey: pow[nr]! - 1 };
+}
+
+/** Largest deck key the memo key b can take (b < 2^53 ⇔ deckKey < 2^34; see DeckPacking). */
+const MAX_DECK_KEY = 2 ** 53 / 2048 / 256;
 const MAX_STREAK = 64;
 /** Every award of the scoring rules is a multiple of 50 points (the target distance is kept in these steps). */
 const TARGET_UNIT = 50;
@@ -146,9 +191,14 @@ export class EndgameSolver {
   private readonly small: Float64Array;
   private readonly smallLevels: number;
 
+  /** Number of ranks in the rules' alphabet (CompactRules.nr); every rank / deck loop of the solver runs to it. */
+  private readonly nr: number;
+  /** Deck key packing of this instance (legacy base-8 for Triumph-like compositions, mixed radix otherwise). */
+  private readonly deckPow: readonly number[];
+  private readonly deckRadix: readonly number[];
   // per-solve scratch
   private readonly cols: Int32Array;
-  private readonly deck = new Int32Array(NUM_RANKS);
+  private readonly deck = new Int32Array(RANK_STRIDE);
   /** Partition of the root (its rank set, its length) – used for the upper levels of the tree. */
   private rep: Uint16Array = new Uint16Array(CODE_SPACE);
   private readonly repCache = new Map<number, { rep: Uint16Array; classes: number }>();
@@ -178,7 +228,7 @@ export class EndgameSolver {
   private msReps = new Map<number, Uint16Array>();
   private msRepsOld = new Map<number, Uint16Array>();
   private readonly validCodes: number[] = [];
-  /** [code * NUM_RANKS + rank] → dense id of the (flags, points) pair of that placement (multiset option only). */
+  /** [code * RANK_STRIDE + rank] → dense id of the (flags, points) pair of that placement (multiset option only). */
   private readonly msCell: Uint16Array;
   private readonly msCellCount: number;
   /** buildMsRep scratch: class per valid code, first code per class, key → class id. */
@@ -211,19 +261,24 @@ export class EndgameSolver {
   ) {
     this.multiset = opts.multisetPartition ?? false;
     this.streakByBoard = (opts.streakByBoard ?? false) && cr.resetOnNonScoring && cr.resetOnBust;
+    this.nr = cr.nr;
+    const packing = deckPacking(cr.rules.deckComposition);
+    if (!(packing.maxKey < MAX_DECK_KEY)) throw new Error(`EndgameSolver: deck key ${packing.maxKey} exceeds the memo key budget (max ${MAX_DECK_KEY}) for this deck composition`);
+    this.deckPow = packing.pow;
+    this.deckRadix = packing.radix;
     for (let c = 0; c < CODE_SPACE; c++) {
       if (!cr.table.valid[c]) continue;
       this.validCodes.push(c);
-      for (let r = 0; r < NUM_RANKS; r++) {
-        const f = cr.table.flags[c * NUM_RANKS + r]!;
+      for (let r = 0; r < this.nr; r++) {
+        const f = cr.table.flags[c * RANK_STRIDE + r]!;
         if (f & F_CLEARS && !(f & F_BUST)) this.scoreMask[c] |= 1 << r;
       }
     }
     // multiset option: dense ids of the (flags, points) pairs, so partitions are refined on integers (buildMsRep)
     const cellIds = new Map<string, number>();
-    this.msCell = new Uint16Array(this.multiset ? CODE_SPACE * NUM_RANKS : 0);
+    this.msCell = new Uint16Array(this.multiset ? CODE_SPACE * RANK_STRIDE : 0);
     if (this.multiset) {
-      for (let i = 0; i < CODE_SPACE * NUM_RANKS; i++) {
+      for (let i = 0; i < CODE_SPACE * RANK_STRIDE; i++) {
         const pair = `${cr.table.flags[i]}:${cr.table.points[i]}`;
         let id = cellIds.get(pair);
         if (id === undefined) {
@@ -246,7 +301,7 @@ export class EndgameSolver {
     this.smallMask = smallSize - 1;
     this.small = new Float64Array(smallSize * STRIDE).fill(-1);
     this.lowLevels = opts.lowLevels ?? 5;
-    this.lowReps = new Array<Uint16Array | undefined>((1 << NUM_RANKS) * (this.lowLevels + 1));
+    this.lowReps = new Array<Uint16Array | undefined>((1 << RANK_STRIDE) * (this.lowLevels + 1));
     this.T = cr.table;
     const rules = cr.rules;
     this.nc = rules.columnCount;
@@ -273,12 +328,15 @@ export class EndgameSolver {
     return Math.min(255, Math.max(0, Math.ceil((this.target - banked) / TARGET_UNIT)));
   }
 
-  /** The solver packs the sorted lanes into one 53-bit key and the deck into 3 bits per low rank. */
+  /**
+   * The solver packs the sorted lanes into one 53-bit key and the deck into the memo key b (see DeckPacking): a 10-rank
+   * composition with ≤ 7 copies of A…9 and ≤ 31 tens uses the original base-8 packing (always supported – the Triumph
+   * answer is unchanged); any other composition is supported when its mixed-radix deck key keeps b below 2^53.
+   */
   static supports(cr: CompactRules): boolean {
     const rules = cr.rules;
     if (rules.columnCount > 5 || rules.maxHolds > 3 || cr.maxLives > 4) return false;
-    for (let r = 0; r < NUM_RANKS - 1; r++) if ((rules.deckComposition[r] ?? 0) > 7) return false;
-    return (rules.deckComposition[NUM_RANKS - 1] ?? 0) <= 31;
+    return deckPacking(rules.deckComposition).maxKey < MAX_DECK_KEY;
   }
 
   get memoCapacity(): number {
@@ -339,7 +397,7 @@ export class EndgameSolver {
     const codes: number[] = [];
     for (let c = 0; c < CODE_SPACE; c++) if (T.valid[c]) codes.push(c);
     const ranks: number[] = [];
-    for (let r = 0; r < NUM_RANKS; r++) if (rankMask & (1 << r)) ranks.push(r);
+    for (let r = 0; r < this.nr; r++) if (rankMask & (1 << r)) ranks.push(r);
     let cls = new Int32Array(CODE_SPACE); // horizon 0: nothing can happen – all contents are equivalent
     let classes = 1;
     for (let iter = 0; iter < k; iter++) {
@@ -347,7 +405,7 @@ export class EndgameSolver {
       const ids = new Map<string, number>();
       for (const c of codes) {
         let sig = '';
-        const base = c * NUM_RANKS;
+        const base = c * RANK_STRIDE;
         for (const r of ranks) sig += `${T.flags[base + r]}:${T.points[base + r]}:${cls[T.next[base + r]!]}|`;
         let id = ids.get(sig);
         if (id === undefined) {
@@ -494,12 +552,14 @@ export class EndgameSolver {
     const T = this.T;
     const ranks: number[] = [];
     const kids: Uint16Array[] = [];
-    for (let r = 0; r < NUM_RANKS; r++) {
-      const q = Math.floor(deckKey / DECK_POW[r]!);
-      const copies = r < NUM_RANKS - 1 ? q % 8 : q;
+    const pow = this.deckPow;
+    const radix = this.deckRadix;
+    for (let r = 0; r < this.nr; r++) {
+      // decode mirrors the packing: count = floor(key / pow[r]) mod radix[r] (the legacy last rank is unbounded: radix ∞)
+      const copies = Math.floor(deckKey / pow[r]!) % radix[r]!;
       if (copies === 0) continue;
       ranks.push(r);
-      kids.push(this.msRep(deckKey - DECK_POW[r]!)); // recursion happens HERE, before the shared scratch below is used
+      kids.push(this.msRep(deckKey - pow[r]!)); // recursion happens HERE, before the shared scratch below is used
     }
     const codes = this.validCodes;
     const nCodes = codes.length;
@@ -513,7 +573,7 @@ export class EndgameSolver {
       const kid = kids[k]!;
       ids.clear();
       for (let j = 0; j < nCodes; j++) {
-        const i = codes[j]! * NUM_RANKS + r;
+        const i = codes[j]! * RANK_STRIDE + r;
         const key = cls[j]! * stride + cell[i]! * CODE_SPACE + kid[T.next[i]!]!;
         let id = ids.get(key);
         if (id === undefined) {
@@ -592,12 +652,13 @@ export class EndgameSolver {
       // The last card: one rank, no future – cheaper to evaluate than to hash, probe and store.
       const r = 31 - Math.clz32(rankMask);
       deck[r] = 0;
-      const v = this.best(r, 0, 0, deckKey - DECK_POW[r]!, holds, busts, streak, rep, need);
+      const v = this.best(r, 0, 0, deckKey - this.deckPow[r]!, holds, busts, streak, rep, need);
       deck[r] = 1;
       return v;
     }
     const a = this.boardKey(rep);
-    // streak ≤ 65, busts ≤ 3, holds ≤ 3 → < 2048; deckKey < 2^32, so b < 2^51 with the 8-bit target distance
+    // streak ≤ 65, busts ≤ 3, holds ≤ 3 → < 2048; deckKey < 2^34 (checked in the constructor; legacy keys < 2^32), so b < 2^53
+    // with the 8-bit target distance
     const b = (deckKey * 2048 + ((streak * 4 + busts) * 4 + holds)) * 256 + need;
     this.lookups++;
     const cached = this.memoGet(a, b, n);
@@ -612,11 +673,12 @@ export class EndgameSolver {
     this.expandedByLevel[n]!++;
     if (n >= INTERRUPT_MIN_CARDS && (this.expanded > this.budget || ((++this.clockTick & 7) === 0 && now() > this.deadline))) throw ABORT;
     let sum = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    const pow = this.deckPow;
+    for (let r = 0; r < this.nr; r++) {
       const c = deck[r]!;
       if (c === 0) continue;
       deck[r] = c - 1;
-      sum += c * this.best(r, n - 1, c === 1 ? rankMask & ~(1 << r) : rankMask, deckKey - DECK_POW[r]!, holds, busts, streak, rep, need);
+      sum += c * this.best(r, n - 1, c === 1 ? rankMask & ~(1 << r) : rankMask, deckKey - pow[r]!, holds, busts, streak, rep, need);
       deck[r] = c;
     }
     const v = sum / n;
@@ -628,7 +690,7 @@ export class EndgameSolver {
   private place(r: number, t: number, code: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number, need: number): number {
     this.moveEvals++;
     const T = this.T;
-    const i = code * NUM_RANKS + r;
+    const i = code * RANK_STRIDE + r;
     const f = T.flags[i]!;
     const cols = this.cols;
     const saved = cols[t]!;
@@ -674,7 +736,7 @@ export class EndgameSolver {
     let skipBusts = false;
     if (this.safeOnly) {
       skipBusts = holds > 0;
-      for (let t = 0; t < nc && !skipBusts; t++) if (!(this.T.flags[cols[t]! * NUM_RANKS + r]! & F_BUST)) skipBusts = true;
+      for (let t = 0; t < nc && !skipBusts; t++) if (!(this.T.flags[cols[t]! * RANK_STRIDE + r]! & F_BUST)) skipBusts = true;
     }
     // plain plays (lanes with the same representative are the same move)
     for (let t = 0; t < nc; t++) {
@@ -684,7 +746,7 @@ export class EndgameSolver {
       let dup = false;
       for (let p = 0; p < t; p++) if (rep[cols[p]!] === rc) { dup = true; break; }
       if (dup) continue;
-      if (skipBusts && this.T.flags[code * NUM_RANKS + r]! & F_BUST) continue;
+      if (skipBusts && this.T.flags[code * RANK_STRIDE + r]! & F_BUST) continue;
       const v = this.place(r, t, code, nAfter, maskAfter, deckKey, holds, busts, streak, need);
       if (v > best) best = v;
     }
@@ -725,11 +787,11 @@ export class EndgameSolver {
     this.cols.set(root.cols);
     let rankMask = 0;
     let deckKey = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < this.nr; r++) {
       const c = root.deck[r]!;
       this.deck[r] = c;
       if (c > 0) rankMask |= 1 << r;
-      deckKey += c * DECK_POW[r]!;
+      deckKey += c * this.deckPow[r]!;
     }
     const reps = this.repsFor(rankMask, Math.min(root.n, 63));
     this.rep = reps.rep;
@@ -792,7 +854,7 @@ export class EndgameSolver {
       if (e !== ABORT) throw e;
       complete = false;
       this.cols.set(root.cols);
-      for (let k = 0; k < NUM_RANKS; k++) this.deck[k] = root.deck[k]!;
+      for (let k = 0; k < this.nr; k++) this.deck[k] = root.deck[k]!;
     }
     return {
       values,
@@ -813,7 +875,7 @@ export class EndgameSolver {
     } catch (e) {
       if (e !== ABORT) throw e;
       this.cols.set(s.cols);
-      for (let k = 0; k < NUM_RANKS; k++) this.deck[k] = s.deck[k]!;
+      for (let k = 0; k < this.nr; k++) this.deck[k] = s.deck[k]!;
       return NaN;
     }
   }
@@ -828,7 +890,7 @@ export class EndgameSolver {
     const buf = new Int32Array(64);
     const T = this.T;
     const work: CompactState = { cols: Int32Array.from(s.cols), deck: Int32Array.from(s.deck), n: s.n, holds: s.holds, holdsUsed: s.holdsUsed, busts: s.busts, streak: s.streak, score: s.score };
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < this.nr; r++) {
       const copies = s.deck[r]!;
       if (copies === 0) continue;
       work.deck[r] = copies - 1;
@@ -844,9 +906,9 @@ export class EndgameSolver {
       const hold = moveHold(m);
       const target = moveTarget(m);
       const code = hold === target ? 0 : s.cols[target]!;
-      const f = T.flags[code * NUM_RANKS + r]!;
+      const f = T.flags[code * RANK_STRIDE + r]!;
       const scores = !(f & F_BUST) && (f & F_CLEARS) !== 0;
-      const reward = scores ? T.points[code * NUM_RANKS + r]! + this.cr.streakBonusAt(s.streak + 1, code * NUM_RANKS + r) : 0;
+      const reward = scores ? T.points[code * RANK_STRIDE + r]! + this.cr.streakBonusAt(s.streak + 1, code * RANK_STRIDE + r) : 0;
       out.push({ rank: r, copies, move: m, value: res.values[bi]!, reward, scores, busts: (f & F_BUST) !== 0 });
     }
     return out;

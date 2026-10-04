@@ -8,7 +8,7 @@ import type { CandidateEvaluation, CardMove, ChainInfo, GameState, MoveOutcome, 
 import { GAME_RULES, streakLabel, type GameRules } from '../config/gameRules';
 import { computeChainStats } from './chainReadiness';
 import { rankAt, rankIndex, rankLabel } from './cards';
-import { F_BUST, F_CLEARS, NUM_RANKS } from './columnTable';
+import { F_BUST, F_CLEARS, RANK_STRIDE } from './columnTable';
 import { compactApply, compactFromGame, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
 import { perfectProbability } from './perfectModel';
 import { scoreTypeLabel } from './scoringEngine';
@@ -70,11 +70,11 @@ function chainInfoOf(s: CompactState, cr: ReturnType<typeof getCompactRules>): C
   const C = computeChainStats(s.cols, s.deck, s.n, s.streak, cr, 3);
   const T = cr.table;
   let stuck = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     const k = s.deck[r]!;
     if (k === 0) continue;
     let safe = false;
-    for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe = true;
+    for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safe = true;
     if (!safe) stuck += k;
   }
   return {
@@ -315,7 +315,7 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   // Reasons.
   const T = cr.table;
   let safePlayExists = false;
-  for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safePlayExists = true;
+  for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safePlayExists = true;
   const reasons: string[] = [];
   if (bestImm.bust) {
     // A configuration without the safety rule (research engines, the frozen optimal-7) can bust DELIBERATELY while a

@@ -16,7 +16,7 @@
  * Exactly invariant to the lane order: sums over lanes and over unordered pairs of a symmetric table.
  * Trained by scripts/trainTables.ts on the phase-5 targets.
  */
-import { CODE_SPACE, F_BUST, NUM_RANKS, unpackCode, type ColumnTable } from './columnTable';
+import { CODE_SPACE, F_BUST, RANK_STRIDE, unpackCode, type ColumnTable } from './columnTable';
 import { NUM_PHASES } from './features';
 
 export const LANE_TABLE_LAYOUT = 'lane-class-v1';
@@ -89,10 +89,10 @@ export function laneTableValue(L: LaneTables, phase: number, cols: Int32Array, d
       v += A[0]!;
       continue;
     }
-    const base = code * NUM_RANKS;
+    const base = code * RANK_STRIDE;
     let bust = 0;
     let score = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < T.nr; r++) {
       const cnt = deck[r]!;
       if (cnt === 0) continue;
       if (T.flags[base + r]! & F_BUST) bust += cnt;

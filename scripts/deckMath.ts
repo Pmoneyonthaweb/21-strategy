@@ -24,10 +24,12 @@
  */
 import { GAME_RULES } from '../src/config/gameRules';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
-import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, NUM_RANKS, getColumnTable } from '../src/engine/columnTable';
+import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, getColumnTable, RANK_STRIDE } from '../src/engine/columnTable';
 import { compactApply, copyCompact, createCompactState, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { EndgameSolver } from '../src/engine/endgameSolver';
 import { DECK_SETS } from '../src/training/seeds';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 // ---------------------------------------------------------------------------------------------------------------
 // setup
@@ -67,7 +69,7 @@ const fmt = (x: number, d = 0) => x.toLocaleString('en-US', { minimumFractionDig
 const sci = (x: number) => x.toExponential(2);
 const groupStr = (counts: readonly number[]) => {
   const out: string[] = [];
-  for (let r = NUM_RANKS - 1; r >= 0; r--) for (let i = 0; i < counts[r]!; i++) out.push(RANK[r]!);
+  for (let r = NR - 1; r >= 0; r--) for (let i = 0; i < counts[r]!; i++) out.push(RANK[r]!);
   return out.join('');
 };
 
@@ -159,11 +161,11 @@ function enumerateGroups(): { groups: Group[]; laneContents: Map<number, number[
   const groups = new Map<string, Group>();
   const lane = new Map<number, Map<string, number[]>>(); // lane code → multiset → counts
   const seq: number[] = [];
-  const cnt = new Array<number>(NUM_RANKS).fill(0);
+  const cnt = new Array<number>(NR).fill(0);
   const dfs = (code: number) => {
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       if (cnt[r]! >= FULL[r]!) continue;
-      const i = code * NUM_RANKS + r;
+      const i = code * RANK_STRIDE + r;
       const f = T.flags[i]!;
       if (f & F_BUST) continue;
       seq.push(r);
@@ -172,7 +174,7 @@ function enumerateGroups(): { groups: Group[]; laneContents: Map<number, number[
       if (f & F_CLEARS) {
         if (!groups.has(key)) {
           let hard = 0;
-          for (let q = 0; q < NUM_RANKS; q++) hard += cnt[q]! * PIP[q]!;
+          for (let q = 0; q < NR; q++) hard += cnt[q]! * PIP[q]!;
           const kind: Kind = f & F_T521 ? '521' : f & F_T5 ? '5' : f & F_T777 ? '777' : '21';
           groups.set(key, { counts: [...cnt], key, size: seq.length, hard, aces: cnt[ACE]!, tens: cnt[TEN]!, kind, soft: (kind === '21' || kind === '521') && hard === 11, order: [...seq] });
         }
@@ -203,7 +205,7 @@ function findPartition(target: number[], list: readonly Group[], maxUse?: (g: Gr
   const uses = new Map<string, number>();
   const rec = (): boolean => {
     let top = -1;
-    for (let r = NUM_RANKS - 1; r >= 0; r--)
+    for (let r = NR - 1; r >= 0; r--)
       if (rem[r]! > 0) {
         top = r;
         break;
@@ -215,17 +217,17 @@ function findPartition(target: number[], list: readonly Group[], maxUse?: (g: Gr
       // the group must contain the highest remaining rank (canonical order of the search)
       if (g.counts[top] === 0) continue;
       let fits = true;
-      for (let r = 0; r < NUM_RANKS; r++) if (g.counts[r]! > rem[r]!) { fits = false; break; }
+      for (let r = 0; r < NR; r++) if (g.counts[r]! > rem[r]!) { fits = false; break; }
       if (!fits) continue;
       const u = uses.get(g.key) ?? 0;
       if (maxUse && !maxUse(g, u)) continue;
-      for (let r = 0; r < NUM_RANKS; r++) rem[r]! -= g.counts[r]!;
+      for (let r = 0; r < NR; r++) rem[r]! -= g.counts[r]!;
       uses.set(g.key, u + 1);
       chosen.push(g);
       if (rec()) return true;
       chosen.pop();
       uses.set(g.key, u);
-      for (let r = 0; r < NUM_RANKS; r++) rem[r]! += g.counts[r]!;
+      for (let r = 0; r < NR; r++) rem[r]! += g.counts[r]!;
     }
     failed.add(key);
     return false;
@@ -240,7 +242,7 @@ function findPartition(target: number[], list: readonly Group[], maxUse?: (g: Gr
  */
 function playPartition(batches: readonly (readonly Group[])[]): { s: CompactState; order: number[]; clears: number; scoredCards: number } {
   const s = createCompactState(4);
-  for (let r = 0; r < NUM_RANKS; r++) s.deck[r] = FULL[r]!;
+  for (let r = 0; r < NR; r++) s.deck[r] = FULL[r]!;
   s.n = DECK_SIZE;
   s.holds = RULES.maxHolds;
   s.holdsUsed = 0;
@@ -306,7 +308,7 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
     hTbl.push(t);
   }
   const cN = Array.from({ length: DECK_SIZE + 1 }, (_, n) => binom(DECK_SIZE, n));
-  const m = new Int32Array(NUM_RANKS);
+  const m = new Int32Array(NR);
   let vectors = 0;
   const rec = (r: number, n: number, w: number, mx: number) => {
     if (r === TEN) {
@@ -318,7 +320,7 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
         const p = (w * binom(FULL[TEN]!, d)) / cN[nn]!;
         eMax[nn]! += (p * Math.max(mx, d)) / nn;
         let h = 0;
-        for (let q = 0; q < NUM_RANKS; q++) h += hTbl[nn]![m[q]!]!;
+        for (let q = 0; q < NR; q++) h += hTbl[nn]![m[q]!]!;
         eH[nn]! += p * h;
         eTen[nn]! += (p * d) / nn;
       }
@@ -349,7 +351,7 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
   const coll = new Float64Array(DECK_SIZE + 1);
   {
     let poly: number[] = [1];
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       const g: number[] = [];
       let ff = 1;
       let cf = 1;
@@ -382,7 +384,7 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
   while (cardsUnique05 < DECK_SIZE && otherSeeds(cardsUnique05) >= 0.05) cardsUnique05++;
   // sanity: k = 1 gives Σ (F_r/N)², k = N gives 1/#orders
   let coll1 = 0;
-  for (let r = 0; r < NUM_RANKS; r++) coll1 += (FULL[r]! / DECK_SIZE) ** 2;
+  for (let r = 0; r < NR; r++) coll1 += (FULL[r]! / DECK_SIZE) ** 2;
   const collOk = Math.abs(coll[1]! - coll1) < 1e-12 && Math.abs(-Math.log2(coll[DECK_SIZE]!) - log2Orders) < 1e-6;
   console.log(`  exact enumeration of all ${fmt(vectors)} remaining-count vectors (${((performance.now() - t0) / 1000).toFixed(1)} s):`);
   console.log(`    Σ_n E[H(next | counts)] = ${sumH.toFixed(4)} bits  vs  log2(#orders) = ${log2Orders.toFixed(4)} bits (chain rule: must be equal)`);
@@ -401,7 +403,7 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
   const vr = createRng(0x5eed1234); // randomisation of the PIT (independent of the decks)
   const PIT_BINS = 100;
   const pit = new Float64Array(PIT_BINS);
-  const pitPrev: Float64Array[] = Array.from({ length: NUM_RANKS }, () => new Float64Array(20));
+  const pitPrev: Float64Array[] = Array.from({ length: NR }, () => new Float64Array(20));
   const pitAhead = new Float64Array(20);
   const pair = new Float64Array(100);
   let pitN = 0;
@@ -414,8 +416,8 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
     { name: 'A T', seq: [ACE, TEN] },
     { name: 'T A', seq: [TEN, ACE] },
   ];
-  const prefObs = prefixes.map(() => new Float64Array(NUM_RANKS));
-  const rem = new Int32Array(NUM_RANKS);
+  const prefObs = prefixes.map(() => new Float64Array(NR));
+  const rem = new Int32Array(NR);
   let sumCorrect = 0;
   const upos = new Float64Array(DECK_SIZE);
   // prefix keys (first k ranks as a base-10 number, exact below 2^53) for the seed-collision check
@@ -435,14 +437,14 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
       for (let i = 0; i < p.seq.length; i++) if (deck[i] !== p.seq[i]) return;
       prefObs[pi]![deck[p.seq.length]!]!++;
     });
-    for (let r = 0; r < NUM_RANKS; r++) rem[r] = FULL[r]!;
+    for (let r = 0; r < NR; r++) rem[r] = FULL[r]!;
     for (let k = 0; k < DECK_SIZE; k++) {
       const n = DECK_SIZE - k;
       const x = deck[k]!;
       let below = 0;
       let guess = TEN;
       for (let r = 0; r < x; r++) below += rem[r]!;
-      for (let r = NUM_RANKS - 1; r >= 0; r--) if (rem[r]! > rem[guess]!) guess = r; // a most frequent remaining rank (fixed tie-break)
+      for (let r = NR - 1; r >= 0; r--) if (rem[r]! > rem[guess]!) guess = r; // a most frequent remaining rank (fixed tie-break)
       if (x === guess) sumCorrect++;
       const u = (below + vr() * rem[x]!) / n; // randomized PIT of the conditional law m/n
       upos[k] = u;
@@ -470,8 +472,8 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
   const x1 = pearson(pit, flat(PIT_BINS, pitN));
   const p1 = chi2p(x1, PIT_BINS - 1);
   let x2 = 0;
-  for (let q = 0; q < NUM_RANKS; q++) x2 += pearson(pitPrev[q]!, flat(20, pitPrev[q]!.reduce((a, b) => a + b, 0)));
-  const p2 = chi2p(x2, NUM_RANKS * 19);
+  for (let q = 0; q < NR; q++) x2 += pearson(pitPrev[q]!, flat(20, pitPrev[q]!.reduce((a, b) => a + b, 0)));
+  const p2 = chi2p(x2, NR * 19);
   const x3 = pearson(pair, flat(100, pairN));
   const p3 = chi2p(x3, 99);
   const x4 = pearson(pitAhead, flat(20, aheadN));
@@ -479,7 +481,7 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
   console.log(`    (${secs.toFixed(0)} s) Rosenblatt test: u_k = [#(remaining ranks below x_k) + V·m_x] / n is i.i.d. Uniform(0,1) for all k`);
   console.log(`    ⇔ every card's conditional law given the ENTIRE past is m/n. ${fmt(pitN)} values:`);
   console.log(`      calibration   (100 bins)                 χ² = ${x1.toFixed(1)} on ${PIT_BINS - 1} df → p = ${p1.toFixed(3)}`);
-  console.log(`      by previous card (10 × 20 bins)          χ² = ${x2.toFixed(1)} on ${NUM_RANKS * 19} df → p = ${p2.toFixed(3)}   (the order of the past adds nothing)`);
+  console.log(`      by previous card (10 × 20 bins)          χ² = ${x2.toFixed(1)} on ${NR * 19} df → p = ${p2.toFixed(3)}   (the order of the past adds nothing)`);
   console.log(`      serial pairs (u_k, u_k+1), 10 × 10 grid χ² = ${x3.toFixed(1)} on 99 df → p = ${p3.toFixed(3)}   (${fmt(pairN)} disjoint pairs)`);
   console.log(`      card 7 places AHEAD vs counts at card 21  χ² = ${x4.toFixed(1)} on 19 df → p = ${p4.toFixed(3)}   (exchangeability of the suffix)`);
   const prefPs: number[] = [];
@@ -502,14 +504,14 @@ its seed; recovering it requires knowing the algorithm (true of the simulator be
   const ta = a.reduce((s, v) => s + v, 0);
   const tb = b.reduce((s, v) => s + v, 0);
   let x5 = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < NR; r++) {
     const tot = a[r]! + b[r]!;
     if (tot === 0) continue;
     const ea = (tot * ta) / (ta + tb);
     const eb = (tot * tb) / (ta + tb);
     x5 += (a[r]! - ea) ** 2 / ea + (b[r]! - eb) ** 2 / eb;
   }
-  const p5 = chi2p(x5, NUM_RANKS - 1);
+  const p5 = chi2p(x5, NR - 1);
   console.log(`      order of the seen cards: next card after "A T" vs after "T A" (homogeneity)   χ² = ${x5.toFixed(1)} on 9 df → p = ${p5.toFixed(3)}`);
   const allP = [p1, p2, p3, p4, p5, ...prefPs];
   const minP = Math.min(...allP);
@@ -596,7 +598,7 @@ function quantities(g: Group): Int32Array {
   ]);
 }
 function groupKeyOf(ranks: number[]): string {
-  const c = new Array<number>(NUM_RANKS).fill(0);
+  const c = new Array<number>(NR).fill(0);
   for (const r of ranks) c[r]!++;
   return c.join(',');
 }
@@ -686,7 +688,7 @@ function profilesOf(list: readonly Group[], singles: boolean): Profile[] {
   }
   if (singles)
     // a card that is never part of a clear (stranded / STAY / bust) – contributes nothing to the quantities
-    for (let r = 0; r < NUM_RANKS; r++) byKey.set(`single${r}`, { size: 1, hard: PIP[r]!, aces: r === ACE ? 1 : 0, tens: r === TEN ? 1 : 0, q: new Int32Array(Q_NAMES.length) });
+    for (let r = 0; r < NR; r++) byKey.set(`single${r}`, { size: 1, hard: PIP[r]!, aces: r === ACE ? 1 : 0, tens: r === TEN ? 1 : 0, q: new Int32Array(Q_NAMES.length) });
   return [...byKey.values()];
 }
 
@@ -746,7 +748,7 @@ function section2(): void {
       // pre-place the A+T, a × A-T-T and (optionally) the 7-7-7, then partition the rest with every other allowed group
       const fixed = [at, ...Array.from({ length: a }, () => att), ...(with777 ? [s777] : [])];
       const target = [...FULL];
-      for (const g of fixed) for (let r = 0; r < NUM_RANKS; r++) target[r]! -= g.counts[r]!;
+      for (const g of fixed) for (let r = 0; r < NR; r++) target[r]! -= g.counts[r]!;
       const rest = findPartition(target, allowed.filter((g) => g !== at && g !== att && g !== s777), (g, used) => g.kind !== '5' || used < 1);
       if (rest) {
         const part = [...fixed, ...rest];
@@ -766,7 +768,7 @@ function section2(): void {
   const rem = [...FULL];
   const countRec = (usedAT: number, usedF: number): number => {
     let top = -1;
-    for (let r = NUM_RANKS - 1; r >= 0; r--) if (rem[r]! > 0) { top = r; break; }
+    for (let r = NR - 1; r >= 0; r--) if (rem[r]! > 0) { top = r; break; }
     if (top < 0) return 1;
     const key = `${rem.join(',')}|${usedAT}${usedF}`;
     const hit = countMemo.get(key);
@@ -775,10 +777,10 @@ function section2(): void {
     countMemo.set(key, total);
     return total;
   };
-  const byTop: Group[][] = Array.from({ length: NUM_RANKS }, () => []);
+  const byTop: Group[][] = Array.from({ length: NR }, () => []);
   for (const g of allowed) {
     let top = 0;
-    for (let r = NUM_RANKS - 1; r >= 0; r--) if (g.counts[r]! > 0) { top = r; break; }
+    for (let r = NR - 1; r >= 0; r--) if (g.counts[r]! > 0) { top = r; break; }
     byTop[top]!.push(g);
   }
   const countTop = (top: number, start: number, usedAT: number, usedF: number): number => {
@@ -790,11 +792,11 @@ function section2(): void {
       if (g === at && usedAT) continue;
       if (g.kind === '5' && usedF) continue;
       let fits = true;
-      for (let r = 0; r < NUM_RANKS; r++) if (g.counts[r]! > rem[r]!) { fits = false; break; }
+      for (let r = 0; r < NR; r++) if (g.counts[r]! > rem[r]!) { fits = false; break; }
       if (!fits) continue;
-      for (let r = 0; r < NUM_RANKS; r++) rem[r]! -= g.counts[r]!;
+      for (let r = 0; r < NR; r++) rem[r]! -= g.counts[r]!;
       total += countTop(top, gi, usedAT + (g === at ? 1 : 0), usedF + (g.kind === '5' ? 1 : 0));
-      for (let r = 0; r < NUM_RANKS; r++) rem[r]! += g.counts[r]!;
+      for (let r = 0; r < NR; r++) rem[r]! += g.counts[r]!;
     }
     return total;
   };
@@ -855,7 +857,7 @@ function section3(): void {
     let code = 0;
     let at = -1;
     for (let i = 0; i < o.length; i++) {
-      const j = code * NUM_RANKS + o[i]!;
+      const j = code * RANK_STRIDE + o[i]!;
       if (T.flags[j]! & F_CLEARS) {
         at = i + 1;
         break;
@@ -891,7 +893,7 @@ function section3(): void {
 function section4(): void {
   head('§4 FIVE-CARD CEILING');
   const sortedPips: number[] = [];
-  for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < FULL[r]!; i++) sortedPips.push(PIP[r]!);
+  for (let r = 0; r < NR; r++) for (let i = 0; i < FULL[r]!; i++) sortedPips.push(PIP[r]!);
   sortedPips.sort((a, b) => a - b);
   const smallest = (m: number) => sortedPips.slice(0, m).reduce((a, b) => a + b, 0);
   let kMax = 0;
@@ -914,13 +916,13 @@ function section4(): void {
       for (let i = start; i < list.length; i++) {
         const g = list[i]!;
         let fits = true;
-        for (let r = 0; r < NUM_RANKS; r++) if (g.counts[r]! > rem[r]!) { fits = false; break; }
+        for (let r = 0; r < NR; r++) if (g.counts[r]! > rem[r]!) { fits = false; break; }
         if (!fits) continue;
-        for (let r = 0; r < NUM_RANKS; r++) rem[r]! -= g.counts[r]!;
+        for (let r = 0; r < NR; r++) rem[r]! -= g.counts[r]!;
         out.push(g);
         if (rec(i)) return true;
         out.pop();
-        for (let r = 0; r < NUM_RANKS; r++) rem[r]! += g.counts[r]!;
+        for (let r = 0; r < NR; r++) rem[r]! += g.counts[r]!;
       }
       return false;
     };
@@ -959,8 +961,8 @@ function section5(): void {
   const kMaxAny = any.max[0]!;
   // rank-level: find a partial partition with kMaxAny clears (leftover cards allowed)
   const singles: Group[] = [];
-  for (let r = 0; r < NUM_RANKS; r++) {
-    const c = new Array<number>(NUM_RANKS).fill(0);
+  for (let r = 0; r < NR; r++) {
+    const c = new Array<number>(NR).fill(0);
     c[r] = 1;
     singles.push({ counts: c, key: `s${r}`, size: 1, hard: PIP[r]!, aces: r === ACE ? 1 : 0, tens: r === TEN ? 1 : 0, kind: '21', soft: false, order: [r] });
   }
@@ -975,24 +977,24 @@ function section5(): void {
       const failed = new Set<string>();
       const rec = (clears: number): boolean => {
         let top = -1;
-        for (let r = NUM_RANKS - 1; r >= 0; r--) if (rem[r]! > 0) { top = r; break; }
+        for (let r = NR - 1; r >= 0; r--) if (rem[r]! > 0) { top = r; break; }
         if (top < 0) return clears === need;
         const key = `${rem.join(',')}|${clears}`;
         if (failed.has(key)) return false;
         // bound: remaining clears ≤ remaining cards / 2
         let left = 0;
-        for (let r = 0; r < NUM_RANKS; r++) left += rem[r]!;
+        for (let r = 0; r < NR; r++) left += rem[r]!;
         if (clears + Math.floor(left / 2) < need) { failed.add(key); return false; }
         for (const g of list) {
           if (g.counts[top] === 0) continue;
           let fits = true;
-          for (let r = 0; r < NUM_RANKS; r++) if (g.counts[r]! > rem[r]!) { fits = false; break; }
+          for (let r = 0; r < NR; r++) if (g.counts[r]! > rem[r]!) { fits = false; break; }
           if (!fits) continue;
-          for (let r = 0; r < NUM_RANKS; r++) rem[r]! -= g.counts[r]!;
+          for (let r = 0; r < NR; r++) rem[r]! -= g.counts[r]!;
           chosen.push(g);
           if (rec(clears + (g.size > 1 ? 1 : 0))) return true;
           chosen.pop();
-          for (let r = 0; r < NUM_RANKS; r++) rem[r]! += g.counts[r]!;
+          for (let r = 0; r < NR; r++) rem[r]! += g.counts[r]!;
         }
         failed.add(key);
         return false;
@@ -1064,7 +1066,7 @@ function unKey(k: number, out: Int32Array): void {
  * makes a full clearance impossible (bust, a forbidden clear, or a lane that can no longer become an allowed group).
  */
 function structuredPlacement(code: number, r: number, flags: number): number {
-  const f = T.flags[code * NUM_RANKS + r]!;
+  const f = T.flags[code * RANK_STRIDE + r]!;
   if (f & F_BUST) return -1;
   const cnt = T.count[code]! + 1;
   const hard = T.hard[code]! + PIP[r]!;
@@ -1102,7 +1104,7 @@ function clearanceDP(startCols: ArrayLike<number>, startFlags: number, order: Ar
         let dup = false;
         for (let p = 0; p < t; p++) if (cols[p] === code) { dup = true; break; }
         if (dup) continue;
-        const j = code * NUM_RANKS + r;
+        const j = code * RANK_STRIDE + r;
         let nf = flags;
         if (structured) {
           nf = structuredPlacement(code, r, flags);
@@ -1152,7 +1154,7 @@ function zeroStrandedDFS(order: ArrayLike<number>, budget: number): boolean | nu
       if (h >= 0 && (holds === 0 || cols[h] === 0)) continue;
       for (let t = 0; t < 4; t++) {
         const code = h === t ? 0 : cols[t]!;
-        const f = T.flags[code * NUM_RANKS + r]!;
+        const f = T.flags[code * RANK_STRIDE + r]!;
         if (f & F_BUST) continue;
         const pri = (f & F_CLEARS ? 0 : code !== 0 ? 1 : 2) + (h >= 0 ? 3 : 0);
         moves.push(pri * 64 + (h + 1) * 8 + t);
@@ -1165,7 +1167,7 @@ function zeroStrandedDFS(order: ArrayLike<number>, budget: number): boolean | nu
       const savedH = h >= 0 ? cols[h]! : 0;
       const savedT = cols[t]!;
       if (h >= 0) cols[h] = 0;
-      cols[t] = T.next[cols[t]! * NUM_RANKS + r]!;
+      cols[t] = T.next[cols[t]! * RANK_STRIDE + r]!;
       const nh = h >= 0 ? holds - 1 : holds;
       let nonEmpty = 0;
       for (let q = 0; q < 4; q++) if (cols[q] !== 0) nonEmpty++;
@@ -1203,7 +1205,7 @@ function zeroStrandedBFS(order: ArrayLike<number>): { ok: boolean; maxLayer: num
         const nh = h >= 0 ? holds - 1 : holds;
         for (let t = 0; t < 4; t++) {
           const code = cols[t]!;
-          const j = code * NUM_RANKS + r;
+          const j = code * RANK_STRIDE + r;
           if (T.flags[j]! & F_BUST) continue;
           cols[t] = T.next[j]!;
           let nonEmpty = 0;
@@ -1251,7 +1253,7 @@ function playOnline(order: Uint8Array, K: number, rng: () => number): { ok: bool
       const nf = structuredPlacement(cols[t]!, r, flags);
       if (nf < 0) continue;
       cols2.set(cols);
-      cols2[t] = T.next[cols[t]! * NUM_RANKS + r]!;
+      cols2[t] = T.next[cols[t]! * RANK_STRIDE + r]!;
       let nonEmpty = 0;
       let big = 0;
       for (let q = 0; q < 4; q++) {
@@ -1267,7 +1269,7 @@ function playOnline(order: Uint8Array, K: number, rng: () => number): { ok: bool
       const futures: Uint8Array[] = [];
       for (let k = 0; k < K; k++) {
         let q = 0;
-        for (let x = 0; x < NUM_RANKS; x++) for (let c = 0; c < m[x]!; c++) future[q++] = x;
+        for (let x = 0; x < NR; x++) for (let c = 0; c < m[x]!; c++) future[q++] = x;
         for (let a = q - 1; a > 0; a--) {
           const b = Math.floor(rng() * (a + 1));
           const tmp = future[a]!;
@@ -1279,7 +1281,7 @@ function playOnline(order: Uint8Array, K: number, rng: () => number): { ok: bool
       let bestScore = -1;
       for (const c of cands) {
         cols2.set(cols);
-        cols2[c.t] = T.next[cols[c.t]! * NUM_RANKS + r]!;
+        cols2[c.t] = T.next[cols[c.t]! * RANK_STRIDE + r]!;
         let score = 0;
         for (const fut of futures) if (clearanceDP(cols2, c.nf, fut, true).ok) score++;
         if (score > bestScore) {
@@ -1290,7 +1292,7 @@ function playOnline(order: Uint8Array, K: number, rng: () => number): { ok: bool
       }
     }
     lanes.push(best.t);
-    cols[best.t] = T.next[cols[best.t]! * NUM_RANKS + r]!;
+    cols[best.t] = T.next[cols[best.t]! * RANK_STRIDE + r]!;
     flags = best.nf;
   }
   return { ok: cols.every((c) => c === 0), lanes, failedAt: 0 };
@@ -1300,13 +1302,13 @@ function section6(): void {
   head('§6 END OF DECK – what must hold for zero stranded cards');
   // (a) no single card clears an empty lane
   let emptyClears = 0;
-  for (let r = 0; r < NUM_RANKS; r++) if (T.flags[r]! & (F_CLEARS | F_BUST)) emptyClears++;
+  for (let r = 0; r < NR; r++) if (T.flags[r]! & (F_CLEARS | F_BUST)) emptyClears++;
   // (b) which non-empty lane codes can be finished by one card, and by which ranks
   let oneAway = 0;
   for (const c of T.reachable) {
     let any = false;
-    for (let r = 0; r < NUM_RANKS; r++) {
-      const f = T.flags[c * NUM_RANKS + r]!;
+    for (let r = 0; r < NR; r++) {
+      const f = T.flags[c * RANK_STRIDE + r]!;
       if (f & F_CLEARS && !(f & F_BUST)) any = true;
     }
     if (any) oneAway++;
@@ -1321,7 +1323,7 @@ function section6(): void {
   const addEv = (what: string, counts: readonly number[], example: string, allowed: boolean) => {
     let cards = 0;
     let hard = 0;
-    for (let q = 0; q < NUM_RANKS; q++) {
+    for (let q = 0; q < NR; q++) {
       cards += counts[q]!;
       hard += counts[q]! * PIP[q]!;
     }
@@ -1331,9 +1333,9 @@ function section6(): void {
   for (const [code, lists] of LANE_CONTENTS) {
     for (const m of lists) {
       addEv('STAY', m, groupStr(m), false);
-      for (let r = 0; r < NUM_RANKS; r++) {
+      for (let r = 0; r < NR; r++) {
         if (m[r]! >= FULL[r]!) continue;
-        const f = T.flags[code * NUM_RANKS + r]!;
+        const f = T.flags[code * RANK_STRIDE + r]!;
         if (!(f & (F_BUST | F_CLEARS))) continue;
         const m2 = [...m];
         m2[r]!++;
@@ -1387,7 +1389,7 @@ function section6(): void {
     .join('\n');
   console.log(`
   (a) A lane is emptied only by a clear (21 / 5th card), a bust, or a STAY. A STAY is followed by placing the current
-      card, and one card never clears or busts an empty lane (checked for all ${NUM_RANKS} ranks: ${emptyClears} do). Hence after the
+      card, and one card never clears or busts an empty lane (checked for all ${NR} ranks: ${emptyClears} do). Hence after the
       LAST card the lane that received it is empty only if that card CLEARED (or busted) a non-empty lane:
         · an all-empty board with one card left ALWAYS strands that card;
         · before the last card at most 1 lane may be non-empty, or 2 if a STAY is left (STAY one, close the other).
@@ -1414,7 +1416,7 @@ ${leakLines}`);
     const { order } = playPartition(ex.groups.map((g) => [g]));
     // walk the order again, tracking P, C and the pending specials
     const s = createCompactState(4);
-    for (let r = 0; r < NUM_RANKS; r++) s.deck[r] = FULL[r]!;
+    for (let r = 0; r < NR; r++) s.deck[r] = FULL[r]!;
     s.n = DECK_SIZE;
     s.holds = RULES.maxHolds;
     let k = 17;
@@ -1436,7 +1438,7 @@ ${leakLines}`);
       }
       let P = 0;
       let C = 0;
-      for (let q = 0; q < NUM_RANKS; q++) {
+      for (let q = 0; q < NR; q++) {
         P += s.deck[q]! * PIP[q]!;
         C += s.deck[q]!;
       }
@@ -1526,7 +1528,7 @@ ${leakLines}`);
     if (!clearable[g]) replayOk = false; // impossible: an online success is a perfect-foresight success
     // replay the online game through the real engine
     const s = createCompactState(4);
-    for (let r = 0; r < NUM_RANKS; r++) s.deck[r] = FULL[r]!;
+    for (let r = 0; r < NR; r++) s.deck[r] = FULL[r]!;
     s.n = DECK_SIZE;
     s.holds = RULES.maxHolds;
     let scoredCards = 0;
@@ -1601,7 +1603,7 @@ function section7(): void {
   // deck vectors per level
   const perLevel = new Float64Array(DECK_SIZE + 1);
   const rec = (r: number, n: number) => {
-    if (r === NUM_RANKS) {
+    if (r === NR) {
       perLevel[n]!++;
       return;
     }
@@ -1623,7 +1625,7 @@ function section7(): void {
     const v = Array.from(x.cols, (c) => CODE_IDX[c]!).sort((a, b) => a - b);
     const li = v[0]! + binom(v[1]! + 1, 2) + binom(v[2]! + 2, 3) + binom(v[3]! + 3, 4); // combinatorial rank of the multiset
     let mi = 0;
-    for (let r = 0; r < NUM_RANKS; r++) mi += x.m[r]! * radix[r]!;
+    for (let r = 0; r < NR; r++) mi += x.m[r]! * radix[r]!;
     return (li * deckVectors + mi) * sbt + (x.s * RULES.maxLives + x.b) * NT + Math.min(x.t, NT - 1);
   };
   const decode = (key: number): St => {
@@ -1638,9 +1640,9 @@ function section7(): void {
       v[j] = d;
       rem -= binom(d + j, j + 1);
     }
-    const m = new Int32Array(NUM_RANKS);
+    const m = new Int32Array(NR);
     let x = mi;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       m[r] = x % (FULL[r]! + 1);
       x = Math.floor(x / (FULL[r]! + 1));
     }
@@ -1658,7 +1660,7 @@ function section7(): void {
     const pairs = new Set<number>();
     for (const key of layer) {
       const x = decode(key);
-      for (let r = 0; r < NUM_RANKS; r++) {
+      for (let r = 0; r < NR; r++) {
         if (x.m[r] === 0) continue;
         // every legal move: plain plays and every STAY h + target t
         const moves: [number, number][] = [];
@@ -1701,18 +1703,18 @@ function section7(): void {
   for (const lists of LANE_CONTENTS.values()) for (const c of lists) contentSet.set(c.join(','), c);
   const bustSet = new Map<string, number[]>();
   for (const [code, lists] of LANE_CONTENTS)
-    for (let r = 0; r < NUM_RANKS; r++)
-      if (T.flags[code * NUM_RANKS + r]! & F_BUST)
+    for (let r = 0; r < NR; r++)
+      if (T.flags[code * RANK_STRIDE + r]! & F_BUST)
         for (const c of lists) {
           const bg = [...c];
           bg[r]!++;
           if (bg[r]! <= FULL[r]!) bustSet.set(bg.join(','), bg);
         }
   const topOf = (c: readonly number[]) => {
-    for (let r = NUM_RANKS - 1; r >= 0; r--) if (c[r]! > 0) return r;
+    for (let r = NR - 1; r >= 0; r--) if (c[r]! > 0) return r;
     return -1;
   };
-  const byTopK: { c: readonly number[]; kind: 0 | 1 | 2 }[][] = Array.from({ length: NUM_RANKS }, () => []);
+  const byTopK: { c: readonly number[]; kind: 0 | 1 | 2 }[][] = Array.from({ length: NR }, () => []);
   for (const g of GROUPS) byTopK[topOf(g.counts)]!.push({ c: g.counts, kind: 0 });
   for (const c of contentSet.values()) byTopK[topOf(c)]!.push({ c, kind: 1 });
   for (const c of bustSet.values()) byTopK[topOf(c)]!.push({ c, kind: 2 });
@@ -1753,11 +1755,11 @@ function section7(): void {
       if (i === nonEmpty.length) return disposable(X, RULES.maxHolds - s, b, t);
       for (const cand of LANE_CONTENTS.get(nonEmpty[i]!)!) {
         let fits = true;
-        for (let r = 0; r < NUM_RANKS; r++) if (cand[r]! > X[r]!) { fits = false; break; }
+        for (let r = 0; r < NR; r++) if (cand[r]! > X[r]!) { fits = false; break; }
         if (!fits) continue;
-        for (let r = 0; r < NUM_RANKS; r++) X[r]! -= cand[r]!;
+        for (let r = 0; r < NR; r++) X[r]! -= cand[r]!;
         const ok = recL(i + 1);
-        for (let r = 0; r < NUM_RANKS; r++) X[r]! += cand[r]!;
+        for (let r = 0; r < NR; r++) X[r]! += cand[r]!;
         if (ok) return true;
       }
       return false;
@@ -1808,14 +1810,14 @@ function section7(): void {
   console.log(`  reachability predicate vs exact BFS (k ≤ ${bfsLevels}): ${fmt(vPos)} BFS states + ${fmt(vNeg)} mutated states (${fmt(vNegIn)} of them reachable) tested → ${vBad} disagreements, ${vUnd} undecided`);
 
   // uniform sampling of (L, m, s, b, t) per level
-  const ways: Float64Array[] = Array.from({ length: NUM_RANKS + 1 }, () => new Float64Array(DECK_SIZE + 1));
-  ways[NUM_RANKS]![0] = 1;
-  for (let r = NUM_RANKS - 1; r >= 0; r--) for (let n = 0; n <= DECK_SIZE; n++) for (let d = 0; d <= FULL[r]! && d <= n; d++) ways[r]![n]! += ways[r + 1]![n - d]!;
+  const ways: Float64Array[] = Array.from({ length: NR + 1 }, () => new Float64Array(DECK_SIZE + 1));
+  ways[NR]![0] = 1;
+  for (let r = NR - 1; r >= 0; r--) for (let n = 0; n <= DECK_SIZE; n++) for (let d = 0; d <= FULL[r]! && d <= n; d++) ways[r]![n]! += ways[r + 1]![n - d]!;
   const rng = createRng(777);
   const sampleDeck = (n: number): number[] => {
     const m: number[] = [];
     let left = n;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       let u = rng() * ways[r]![left]!;
       let d = 0;
       for (; d <= FULL[r]!; d++) {

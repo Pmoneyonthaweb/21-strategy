@@ -16,7 +16,7 @@
  *    completed depth is returned (or nothing → caller uses the fast result).
  */
 
-import { F_BUST, NUM_RANKS } from './columnTable';
+import { F_BUST, RANK_STRIDE } from './columnTable';
 import { bustCost, hasSafeAlternative, staticEval, type EvalContext } from './boardEvaluator';
 import {
   STEP,
@@ -58,7 +58,9 @@ const ROOT_PRUNE_KEEP = 5;
 /** … and only those within this many points of the best shallower value. */
 const ROOT_PRUNE_MARGIN = 1500;
 const MAX_PLY = 8;
-const POW17: number[] = Array.from({ length: NUM_RANKS }, (_, i) => 17 ** i);
+/** Base-17 deck key over ranks 0 … 9 only (as in strategyEngineV2); ranks ≥ 10 are folded into k2. */
+const POW17_RANKS = 10;
+const POW17: number[] = Array.from({ length: POW17_RANKS }, (_, i) => 17 ** i);
 
 const now: () => number =
   typeof performance !== 'undefined' && typeof performance.now === 'function' ? () => performance.now() : () => Date.now();
@@ -103,11 +105,13 @@ class Searcher {
     if (s.n <= 0) return 0;
     if (depth === 0) return staticEval(s.cols, s.deck, s.n, s.holds, s.busts, s.streak, this.ctx, null);
 
+    const nr = this.ctx.cr.nr;
     let deckKey = 0;
-    for (let r = 0; r < NUM_RANKS; r++) deckKey += s.deck[r]! * POW17[r]!;
+    for (let r = 0; r < Math.min(nr, POW17_RANKS); r++) deckKey += s.deck[r]! * POW17[r]!;
     const misc = ((s.holdsUsed > 0 ? 1 : 0) << 8) | (s.holds << 6) | (s.busts << 4) | depth;
     const k1 = deckKey * 512 + misc;
-    const k2 = this.boardKey(s.cols) * 64 + (this.ctx.cr.streakActive ? Math.min(s.streak, 63) : 0);
+    let k2 = this.boardKey(s.cols) * 64 + (this.ctx.cr.streakActive ? Math.min(s.streak, 63) : 0);
+    for (let r = POW17_RANKS; r < nr; r++) k2 = k2 * (this.ctx.cr.rules.deckComposition[r]! + 1) + s.deck[r]!;
     let inner = this.memo.get(k1);
     if (inner) {
       const hit = inner.get(k2);
@@ -119,7 +123,7 @@ class Searcher {
 
     let sum = 0;
     const n = s.n;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < nr; r++) {
       const c = s.deck[r]!;
       if (c === 0) continue;
       s.deck[r] = c - 1;
@@ -160,7 +164,7 @@ class Searcher {
     const score = s.score;
     const deliberate =
       hold !== target &&
-      (this.ctx.cr.table.flags[savedTarget * NUM_RANKS + r]! & F_BUST) !== 0 &&
+      (this.ctx.cr.table.flags[savedTarget * RANK_STRIDE + r]! & F_BUST) !== 0 &&
       hasSafeAlternative(s.cols, r, s.holds, this.ctx);
 
     let v = compactApply(s, r, hold, target, this.ctx.cr);

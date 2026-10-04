@@ -11,6 +11,7 @@ import {
   columnToCode,
   getColumnTable,
   scoreTypesFromFlags,
+  RANK_STRIDE,
 } from '../engine/columnTable';
 
 function checkTable(rules: GameRules) {
@@ -26,10 +27,10 @@ function checkTable(rules: GameRules) {
     const hv = evaluateHand(col);
     expect(table.total[code]).toBe(hv.total);
     expect(table.count[code]).toBe(col.length);
-    for (let r = 0; r < RANKS.length; r++) {
+    for (let r = 0; r < table.nr; r++) {
       const next = [...col, RANKS[r]!];
       const ev = evaluateColumn(next, rules);
-      const i = code * 10 + r;
+      const i = code * RANK_STRIDE + r;
       const f = table.flags[i]!;
       expect(!!(f & F_BUST)).toBe(ev.busted);
       expect(!!(f & F_CLEARS)).toBe(ev.clears);

@@ -23,7 +23,7 @@ import type { CardMove, GameState, Rank } from '../types/game';
 import { GAME_RULES } from '../config/gameRules';
 import { optimalModel } from '../config/optimalEngine';
 import { createRng, deriveSeed, rankIndex, shuffledDeckIndices } from '../engine/cards';
-import { F_BUST, NUM_RANKS } from '../engine/columnTable';
+import { F_BUST, RANK_STRIDE } from '../engine/columnTable';
 import { compactApply, compactFromGame, copyCompact, createCompactState, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../engine/compactGame';
 import { endgameSolverFor } from '../engine/endgameSolver';
 import { applyCard, createInitialState } from '../engine/gameEngine';
@@ -169,10 +169,10 @@ function referencePick(s: CompactState, r: number, moves: ArrayLike<number>, val
     const w = createCopy(s);
     compactApply(w, r, moveHold(m), moveTarget(m), cr);
     let safe = 0;
-    for (let q = 0; q < NUM_RANKS; q++) {
+    for (let q = 0; q < RANK_STRIDE; q++) {
       if (w.deck[q] === 0) continue;
       let any = false;
-      for (let c = 0; c < w.cols.length; c++) if (!(cr.table.flags[w.cols[c]! * NUM_RANKS + q]! & F_BUST)) any = true;
+      for (let c = 0; c < w.cols.length; c++) if (!(cr.table.flags[w.cols[c]! * RANK_STRIDE + q]! & F_BUST)) any = true;
       if (any) safe += w.deck[q]!;
     }
     return (moveHold(m) >= 0 ? 0 : 1000) + safe;
@@ -301,7 +301,7 @@ describe('rollout tie-break – the gate (pure)', () => {
       const r = rankIndex(rank);
       const k = plain.rootMoveList(s, r, buf);
       const moves = buf.slice(0, k);
-      if (k >= 6 && s.n >= ROLLOUT_TIE_MIN_CARDS_TO_COME && moves.every((m) => (cr.table.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * NUM_RANKS + r]! & F_BUST) === 0)) found = { s, r, moves };
+      if (k >= 6 && s.n >= ROLLOUT_TIE_MIN_CARDS_TO_COME && moves.every((m) => (cr.table.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * RANK_STRIDE + r]! & F_BUST) === 0)) found = { s, r, moves };
     }
     expect(found).not.toBeNull();
     const { s, r, moves } = found!;
@@ -518,7 +518,7 @@ describe('rollout tie-break – what it does', () => {
           expect(mb).toBe(ma);
           expect(b.lastRolloutTieBreak).toEqual(ra);
           tried++;
-          expect(ra.seed).toBe(rolloutSeed(s, r));
+          expect(ra.seed).toBe(rolloutSeed(s, r, cr.nr));
           expect(ra.candidates.length).toBeGreaterThanOrEqual(2);
           expect(ra.candidates.length).toBeLessThanOrEqual(ROLLOUT_TIE_MAX_CANDIDATES);
           expect(ra.candidates).toContain(ra.pick);
@@ -536,12 +536,12 @@ describe('rollout tie-break – what it does', () => {
           const vals = a.search(compactFromGame(state, rank, GAME_RULES), r, moves, Infinity).values;
           let top = -Infinity;
           for (let j = 0; j < k; j++) {
-            const busts = (cr.table.flags[(moveHold(moves[j]!) === moveTarget(moves[j]!) ? 0 : s.cols[moveTarget(moves[j]!)]!) * NUM_RANKS + r]! & F_BUST) !== 0;
+            const busts = (cr.table.flags[(moveHold(moves[j]!) === moveTarget(moves[j]!) ? 0 : s.cols[moveTarget(moves[j]!)]!) * RANK_STRIDE + r]! & F_BUST) !== 0;
             if (!busts && vals[j]! > top) top = vals[j]!;
           }
           for (const c of ra.candidates) if (c !== ra.pick) expect(top - vals[c]!).toBeLessThanOrEqual(CHEAP.gap);
           // never a busting move
-          expect(cr.table.flags[(moveHold(ma) === moveTarget(ma) ? 0 : s.cols[moveTarget(ma)]!) * NUM_RANKS + r]! & F_BUST).toBe(0);
+          expect(cr.table.flags[(moveHold(ma) === moveTarget(ma) ? 0 : s.cols[moveTarget(ma)]!) * RANK_STRIDE + r]! & F_BUST).toBe(0);
         }
         const res = applyCard(state, rank, decode(ma), { recommendedMove: null, reason: 'test', decisionTimeMs: null, timestamp: i }, GAME_RULES);
         if (!res.ok) throw new Error(`deck ${deckIndex} card ${i + 1}: ${res.error.message}`);
@@ -557,10 +557,10 @@ describe('rollout tie-break – what it does', () => {
     const s1 = compactFromGame(state, rank, GAME_RULES);
     const s2 = compactFromGame(state, rank, GAME_RULES);
     const r = rankIndex(rank);
-    expect(rolloutSeed(s1, r)).toBe(rolloutSeed(s2, r));
-    expect(rolloutSeed(s1, (r + 1) % NUM_RANKS)).not.toBe(rolloutSeed(s1, r));
+    expect(rolloutSeed(s1, r, cr.nr)).toBe(rolloutSeed(s2, r, cr.nr));
+    expect(rolloutSeed(s1, (r + 1) % cr.nr, cr.nr)).not.toBe(rolloutSeed(s1, r, cr.nr));
     s2.streak++;
-    expect(rolloutSeed(s2, r)).not.toBe(rolloutSeed(s1, r));
+    expect(rolloutSeed(s2, r, cr.nr)).not.toBe(rolloutSeed(s1, r, cr.nr));
   });
 
   it('the pre-search consumer (live path, knob on) plays the simulation\'s move on fresh positions', { timeout: 600_000 }, () => {

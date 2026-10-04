@@ -3,13 +3,18 @@
  * ten-value rank "T". Everything else in the app builds on these types.
  */
 
-export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T'] as const;
+/**
+ * The full rank alphabet of every preset. W = the wild black Jack, only present in presets whose deckComposition has
+ * 11 entries (it never appears in Triumph, whose composition has 10). A rules object's rank count is
+ * `deckComposition.length`; everything that iterates ranks loops to that count, never to RANKS.length.
+ */
+export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'W'] as const;
 export type Rank = (typeof RANKS)[number];
 
-/** Index of a rank inside RANKS / deck-count arrays: A=0, 2=1 … 9=8, T=9. */
+/** Index of a rank inside RANKS / deck-count arrays: A=0, 2=1 … 9=8, T=9, W=10. */
 export type RankIndex = number;
 
-/** Remaining copies per rank, indexed by RankIndex (length 10). */
+/** Remaining copies per rank, indexed by RankIndex. Length = the rules' rank count (deckComposition.length; 10 for Triumph). */
 export type DeckCounts = readonly number[];
 
 /** A column holds the ACTUAL cards in play order. Totals are always derived. */

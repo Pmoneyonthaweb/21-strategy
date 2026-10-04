@@ -20,7 +20,7 @@ import { createRng, deriveSeed, rankAt, shuffledDeckIndices } from '../src/engin
 import { GAME_RULES } from '../src/config/gameRules';
 import { STRATEGY_WEIGHTS } from '../src/config/strategyWeights';
 import { makeEvalContext } from '../src/engine/boardEvaluator';
-import { F_BUST, NUM_RANKS } from '../src/engine/columnTable';
+import { F_BUST, RANK_STRIDE } from '../src/engine/columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { resetCompactForNewGame } from '../src/engine/simulator';
 import { chooseMoveExpectimax } from '../src/engine/strategyEngineExpectimax';
@@ -76,11 +76,11 @@ function categorize(s: CompactState, r: number, chosen: number, best: number): C
   if (hc !== hb) return 'holdTiming';
   const tc = moveTarget(chosen);
   const tb = moveTarget(best);
-  const bustC = (T.flags[s.cols[tc]! * NUM_RANKS + r]! & F_BUST) !== 0 && moveHold(chosen) !== tc;
-  const bustB = (T.flags[s.cols[tb]! * NUM_RANKS + r]! & F_BUST) !== 0 && moveHold(best) !== tb;
+  const bustC = (T.flags[s.cols[tc]! * RANK_STRIDE + r]! & F_BUST) !== 0 && moveHold(chosen) !== tc;
+  const bustB = (T.flags[s.cols[tb]! * RANK_STRIDE + r]! & F_BUST) !== 0 && moveHold(best) !== tb;
   if (bustC !== bustB) return 'lifeUsage';
   let safe = 0;
-  for (let c = 0; c < 4; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe++;
+  for (let c = 0; c < 4; c++) if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safe++;
   if (safe <= 1) return 'boardLock';
   if (r === 0 || T.soft[s.cols[tc]!] === 1 || T.soft[s.cols[tb]!] === 1) return 'ace';
   if (r === 6 || T.allSevens[s.cols[tc]!] === 1 || T.allSevens[s.cols[tb]!] === 1) return 'sevens';

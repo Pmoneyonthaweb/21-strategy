@@ -18,7 +18,7 @@
  */
 import type { StrategyProfile } from '../config/strategyProfiles';
 import { rulesVersion } from '../config/gameRules';
-import { F_BUST, NUM_RANKS } from './columnTable';
+import { F_BUST, RANK_STRIDE } from './columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 import { TranspositionTable } from './transpositionTable';
 import { LEAF, modelFuture, modelFutureAndHazard, stateValue, type ValueModel } from './valueModel';
@@ -581,7 +581,12 @@ const ABORT: unique symbol = Symbol('search-abort');
  */
 export const SEARCH_COUNTERS = { fallbacks: 0 };
 const MAX_PLY = 64;
-const POW17: number[] = Array.from({ length: NUM_RANKS }, (_, i) => 17 ** i);
+/**
+ * Base-17 packing of the deck counts of ranks 0 … 9 ONLY (every Triumph rank has ≤ 16 copies). Ranks ≥ 10 (the wild
+ * Jack of an 11-rank preset) are folded into k2 instead – k1 has no headroom, and the Triumph keys must stay byte-identical.
+ */
+const POW17_RANKS = 10;
+const POW17: number[] = Array.from({ length: POW17_RANKS }, (_, i) => 17 ** i);
 /**
  * Cost multiplier per extra chance layer (ranks × replies, minus memo hits).
  * Measured ≈ 8–12× live; being conservative avoids starting a layer that will
@@ -596,6 +601,8 @@ export class SearchV2 {
   private readonly tt: TranspositionTable;
   private readonly moveBufs: Int32Array[] = Array.from({ length: MAX_PLY }, () => new Int32Array(64));
   private readonly codeIndex: Int32Array;
+  /** Ranks packed into k1's base-17 deck key: min(nr, 10). */
+  private readonly keyRanks: number;
   private readonly work: CompactState;
   private readonly rootMoves = new Int32Array(64);
   private readonly holdPolicy: 0 | 1 | 2 | 3;
@@ -756,6 +763,22 @@ export class SearchV2 {
     for (const code of cr.table.reachable) this.codeIndex[code] = k++;
     for (let c = 0; c < 1024; c++) if (cr.table.valid[c] && this.codeIndex[c]! < 0) this.codeIndex[c] = k++;
     this.work = createCompactState(cr.rules.columnCount);
+    // Transposition-key budget (one-time): k1 = deckKey · 2048 + misc with deckKey base-17 over ranks 0 … 9, so every one of
+    // those ranks needs < 17 copies and the largest packed k1 must stay below 2^53; ranks ≥ 10 are folded into k2 (see chance).
+    const comp = cr.rules.deckComposition;
+    this.keyRanks = Math.min(cr.nr, POW17_RANKS);
+    let maxDeckKey = 0;
+    for (let r = 0; r < this.keyRanks; r++) {
+      if (!(comp[r]! < 17)) throw new Error(`SearchV2: rank ${r} has ${comp[r]} copies; the base-17 transposition key supports at most 16`);
+      maxDeckKey += comp[r]! * POW17[r]!;
+    }
+    const maxK1 = maxDeckKey * 2048 + 2047;
+    if (!(maxK1 < 2 ** 53)) throw new Error(`SearchV2: the packed transposition key k1 (max ${maxK1}) exceeds 2^53 for this deck composition`);
+    let maxK2 = (512 ** 4 - 1) * 64 + 63;
+    if (!vm.profile.linear) maxK2 = maxK2 * 512 + 511;
+    if (this.persistent) maxK2 = maxK2 * 2 + 1;
+    for (let r = POW17_RANKS; r < cr.nr; r++) maxK2 = maxK2 * (comp[r]! + 1) + comp[r]!;
+    if (!(maxK2 < 2 ** 53)) throw new Error(`SearchV2: the packed transposition key k2 (max ${maxK2}) exceeds 2^53 for this deck composition / profile`);
   }
 
   get profile(): StrategyProfile {
@@ -793,8 +816,9 @@ export class SearchV2 {
       return stateValue(this.vm, s, this.cr, false);
     }
     if (depth > 0) this.chanceNodes++;
+    const nr = this.cr.nr;
     let deckKey = 0;
-    for (let r = 0; r < NUM_RANKS; r++) deckKey += s.deck[r]! * POW17[r]!;
+    for (let r = 0; r < this.keyRanks; r++) deckKey += s.deck[r]! * POW17[r]!;
     // a leaf's value does not depend on the extensions still available on the line that reached it
     const misc = ((depth === 0 ? 0 : Math.min(ext, 3)) << 9) | ((s.holdsUsed > 0 ? 1 : 0) << 8) | (s.holds << 6) | (s.busts << 4) | Math.min(depth, 15);
     const k1 = deckKey * 2048 + misc;
@@ -803,6 +827,8 @@ export class SearchV2 {
     // persistent table: whether this node's reply ply searches every STAY is part of its identity (k2 has the
     // headroom: boardKey < 512^4 ≈ 7·10^10; k1 is within 2.3× of 2^53 and cannot take another bit)
     if (this.persistent) k2 = k2 * 2 + (depth > 0 && ply <= this.cfg.innerHoldsMaxPly ? 1 : 0);
+    // ranks beyond the base-17 key (only an 11-rank preset has any): mixed-radix fold into k2, radix = copies + 1
+    for (let r = POW17_RANKS; r < nr; r++) k2 = k2 * (this.cr.rules.deckComposition[r]! + 1) + s.deck[r]!;
     const cached = this.tt.get(k1, k2);
     if (cached === cached) return cached; // not NaN
     if (depth === 0) {
@@ -824,7 +850,7 @@ export class SearchV2 {
 
     let sum = 0;
     const n = s.n;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < nr; r++) {
       const c = s.deck[r]!;
       if (c === 0) continue;
       s.deck[r] = c - 1;
@@ -1066,11 +1092,11 @@ export class SearchV2 {
     if (C.armedLanes >= 2) return true;
     // Lock danger: a meaningful chance that the next card has no safe column.
     let stuck = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < this.cr.nr; r++) {
       const k = s.deck[r]!;
       if (k === 0) continue;
       let safe = false;
-      for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe = true;
+      for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safe = true;
       if (!safe) stuck += k;
     }
     return s.n > 0 && stuck / s.n >= 0.15;
@@ -1098,14 +1124,14 @@ export class SearchV2 {
     for (let i = 0; i < k; i++) {
       const m = out[i]!;
       const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-      if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) safe++;
+      if (!(T.flags[code * RANK_STRIDE + r]! & F_BUST)) safe++;
     }
     if (safe === 0 || safe === k) return k; // every move busts (locally unavoidable) – or none does
     let j = 0;
     for (let i = 0; i < k; i++) {
       const m = out[i]!;
       const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-      if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) out[j++] = m;
+      if (!(T.flags[code * RANK_STRIDE + r]! & F_BUST)) out[j++] = m;
     }
     return j;
   }
@@ -1176,11 +1202,11 @@ export class SearchV2 {
     copyCompact(s, w);
     compactApply(w, r, hold, target, this.cr);
     let safeCards = 0;
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+    for (let r2 = 0; r2 < this.cr.nr; r2++) {
       const k = w.deck[r2]!;
       if (k === 0) continue;
       for (let c = 0; c < w.cols.length; c++) {
-        if (!(T.flags[w.cols[c]! * NUM_RANKS + r2]! & F_BUST)) {
+        if (!(T.flags[w.cols[c]! * RANK_STRIDE + r2]! & F_BUST)) {
           safeCards += k;
           break;
         }
@@ -1253,7 +1279,7 @@ export class SearchV2 {
   private positionHash(s: CompactState, r: number): number {
     let h = (0x811c9dc5 ^ r) >>> 0;
     for (let c = 0; c < s.cols.length; c++) h = Math.imul(h ^ s.cols[c]!, 0x01000193) >>> 0;
-    for (let i = 0; i < NUM_RANKS; i++) h = Math.imul(h ^ s.deck[i]!, 0x01000193) >>> 0;
+    for (let i = 0; i < this.cr.nr; i++) h = Math.imul(h ^ s.deck[i]!, 0x01000193) >>> 0;
     h = Math.imul(h ^ (s.streak * 31 + s.holds * 7 + s.busts), 0x01000193) >>> 0;
     h ^= h >>> 15;
     h = Math.imul(h, 0x2c1b3c6d) >>> 0;
@@ -1333,7 +1359,7 @@ export class SearchV2 {
   /** True when the card busts in every column (used by callers for telemetry / reasons). */
   allPlaysBust(s: CompactState, r: number): boolean {
     const T = this.cr.table;
-    for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) return false;
+    for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) return false;
     return true;
   }
 }

@@ -10,7 +10,7 @@
  *                     model's blind spots, it only removes the search-depth error.
  * Decisions are bucketed by game phase and by what the position is about.
  */
-import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, NUM_RANKS } from '../src/engine/columnTable';
+import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, RANK_STRIDE } from '../src/engine/columnTable';
 import { compactApply, createCompactState, enumerateMoves, moveHold, moveTarget, STEP } from '../src/engine/compactGame';
 import { stateVars } from '../src/engine/dynamicMode';
 import { resetCompactForNewGame } from '../src/engine/simulator';
@@ -72,7 +72,7 @@ for (let g = 0; g < games; g++) {
           let premium = false;
           let allBust = true;
           for (let c = 0; c < 4; c++) {
-            const f = T.flags[s.cols[c]! * NUM_RANKS + r]!;
+            const f = T.flags[s.cols[c]! * RANK_STRIDE + r]!;
             if (!(f & F_BUST)) allBust = false;
             if (!(f & F_BUST) && f & F_CLEARS && f & (F_T5 | F_T521 | F_T777)) premium = true;
           }

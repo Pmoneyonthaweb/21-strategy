@@ -18,10 +18,12 @@
 import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { GAME_RULES } from '../src/config/gameRules';
 import { createRng, deriveSeed } from '../src/engine/cards';
-import { NUM_RANKS } from '../src/engine/columnTable';
+
 import { compactApply, copyCompact, createCompactState, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { chooserFor, engineSpec } from './engines';
 import { arg } from './simulate';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const cr = getCompactRules(GAME_RULES);
 interface MoveRow { m: number; value: number; cand: boolean; roll?: number[]; bust: boolean }
@@ -45,7 +47,7 @@ function loadLabels(): PosRow[] {
 
 function remainingOrder(s: CompactState, rng: () => number): number[] {
   const pool: number[] = [];
-  for (let r = 0; r < NUM_RANKS; r++) for (let k = 0; k < s.deck[r]!; k++) pool.push(r);
+  for (let r = 0; r < NR; r++) for (let k = 0; k < s.deck[r]!; k++) pool.push(r);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [pool[i], pool[j]] = [pool[j]!, pool[i]!];

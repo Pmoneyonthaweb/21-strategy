@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Rank } from '../types/game';
 import { GAME_RULES, LONGEST_VERIFIED_STREAK, rulesForStreakHypothesis, STREAK_HYPOTHESES, streakTableBonus, withRules } from '../config/gameRules';
 import { createRng, rankAt, shuffledDeckIndices } from '../engine/cards';
-import { NUM_RANKS } from '../engine/columnTable';
+
 import { compactApply, compactFromGame, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP } from '../engine/compactGame';
 import { createSearchV2, DEFAULT_SIM_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
 import { loadValueModel } from '../engine/valueModel';
@@ -17,6 +17,8 @@ import { oracleCheck } from '../engine/replayOracle';
 import { pickExpert, REGIMES, stateVars } from '../engine/dynamicMode';
 import { referenceValues } from './endgameReference';
 import { syntheticState } from './testUtils';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const cr = getCompactRules(GAME_RULES);
 const MODEL = STRATEGY_MODELS['streak-full-v2']!;
@@ -53,13 +55,13 @@ describe('dominated STAYs', () => {
       const s = createCompactState(4);
       for (let c = 0; c < 4; c++) s.cols[c] = codes[Math.floor(rng() * codes.length)]!;
       const pool: number[] = [];
-      for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < GAME_RULES.deckComposition[r]!; i++) pool.push(r);
+      for (let r = 0; r < NR; r++) for (let i = 0; i < GAME_RULES.deckComposition[r]!; i++) pool.push(r);
       for (let i = 0; i < 4; i++) s.deck[pool.splice(Math.floor(rng() * pool.length), 1)[0]!]!++;
       s.holds = 1 + Math.floor(rng() * 2);
       s.holdsUsed = 2 - s.holds;
       s.streak = Math.floor(rng() * 3);
       let r = 0;
-      do r = Math.floor(rng() * NUM_RANKS);
+      do r = Math.floor(rng() * NR);
       while (s.deck[r] === 0);
       s.deck[r]!--;
       s.n = 3;
@@ -101,7 +103,7 @@ describe('root confidence and the exact endgame inside the engine', () => {
       const order = shuffledDeckIndices(createRng(7000 + g));
       const s = createCompactState(4);
       s.holds = 2;
-      for (let r = 0; r < NUM_RANKS; r++) s.deck[r] = GAME_RULES.deckComposition[r]!;
+      for (let r = 0; r < NR; r++) s.deck[r] = GAME_RULES.deckComposition[r]!;
       s.n = 52;
       // put the first 45 cards somewhere safe-ish with the search engine, then compare on card 46
       let idx = 0;

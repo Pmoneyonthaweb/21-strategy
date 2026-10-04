@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GAME_RULES, withRules, type GameRules } from '../config/gameRules';
 import { createRng } from '../engine/cards';
-import { CODE_SPACE, NUM_RANKS } from '../engine/columnTable';
+import { CODE_SPACE, RANK_STRIDE } from '../engine/columnTable';
 import { createCompactState, encodeMove, enumerateMoves, getCompactRules, type CompactRules, type CompactState } from '../engine/compactGame';
 import { EndgameSolver, MS_REPS_PER_GENERATION } from '../engine/endgameSolver';
 import { createSearchV2, EXACT_ORACLE_SEARCH, OPTIMAL_SIM_SEARCH } from '../engine/strategyEngineV2';
@@ -20,6 +20,8 @@ import { NF, NUM_PHASES } from '../engine/features';
 import { referenceValues } from './endgameReference';
 import { cards } from './testUtils';
 import { columnToCode } from '../engine/columnTable';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const ZERO_MODEL: ValueModelData = {
   name: 'zero',
@@ -39,7 +41,7 @@ function randomPosition(rng: () => number, k: number, cr: CompactRules): { s: Co
   const s = createCompactState(4);
   for (let c = 0; c < 4; c++) s.cols[c] = codes[Math.floor(rng() * codes.length)]!;
   const pool: number[] = [];
-  for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < cr.rules.deckComposition[r]!; i++) pool.push(r);
+  for (let r = 0; r < NR; r++) for (let i = 0; i < cr.rules.deckComposition[r]!; i++) pool.push(r);
   for (let i = 0; i < k; i++) {
     const j = Math.floor(rng() * pool.length);
     s.deck[pool[j]!]!++;
@@ -51,7 +53,7 @@ function randomPosition(rng: () => number, k: number, cr: CompactRules): { s: Co
   s.streak = Math.floor(rng() * 5);
   s.score = Math.floor(rng() * 20) * 400;
   let r = 0;
-  do r = Math.floor(rng() * NUM_RANKS);
+  do r = Math.floor(rng() * NR);
   while (s.deck[r] === 0);
   s.deck[r]!--;
   s.n = k - 1;
@@ -158,7 +160,7 @@ describe('phase-15 research options (multiset lane partitions, streak-by-board) 
     const T = cr.table;
     const ranks: number[] = [];
     const kids: Uint16Array[] = [];
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       if (deck[r] === 0) continue;
       ranks.push(r);
       const sub = deck.slice();
@@ -171,7 +173,7 @@ describe('phase-15 research options (multiset lane partitions, streak-by-board) 
         if (!T.valid[c]) continue;
         let sig = '';
         for (let k = 0; k < ranks.length; k++) {
-          const i = c * NUM_RANKS + ranks[k]!;
+          const i = c * RANK_STRIDE + ranks[k]!;
           sig += `${T.flags[i]}:${T.points[i]}:${kids[k]![T.next[i]!]}|`;
         }
         if (!firstOf.has(sig)) firstOf.set(sig, c);
@@ -184,8 +186,8 @@ describe('phase-15 research options (multiset lane partitions, streak-by-board) 
   const deckKeyOf = (deck: number[]) => deck.reduce((a, c, r) => a + c * 8 ** r, 0);
   const randomDeck = (rng: () => number, cr: CompactRules, k: number): number[] => {
     const pool: number[] = [];
-    for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < cr.rules.deckComposition[r]!; i++) pool.push(r);
-    const deck = new Array<number>(NUM_RANKS).fill(0);
+    for (let r = 0; r < NR; r++) for (let i = 0; i < cr.rules.deckComposition[r]!; i++) pool.push(r);
+    const deck = new Array<number>(NR).fill(0);
     for (let i = 0; i < k; i++) deck[pool.splice(Math.floor(rng() * pool.length), 1)[0]!]!++;
     return deck;
   };

@@ -9,6 +9,7 @@
  *  · ONE CHOKE POINT: with the knob on, the simulation (chooseForSimulation), the pre-search consumer and the live input
  *    path (recommendMoveV2) play the same move on fresh positions; below the gate nothing changes.
  */
+import { RANK_STRIDE } from '../engine/columnTable';
 import { describe, expect, it } from 'vitest';
 import type { CardMove, Rank } from '../types/game';
 import { GAME_RULES } from '../config/gameRules';
@@ -56,7 +57,7 @@ function pickLikeProduction(s: CompactState, r: number, moves: number[], values:
     for (let r2 = 0; r2 < 10; r2++) {
       const k = w.deck[r2]!;
       if (k === 0) continue;
-      for (let c = 0; c < 4; c++) if (!(T.flags[w.cols[c]! * 10 + r2]! & 1)) { safe += k; break; }
+      for (let c = 0; c < 4; c++) if (!(T.flags[w.cols[c]! * RANK_STRIDE + r2]! & 1)) { safe += k; break; }
     }
     return (moveHold(m) >= 0 ? 0 : 1000) + safe;
   };

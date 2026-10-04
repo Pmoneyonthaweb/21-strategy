@@ -17,7 +17,7 @@ import {
 } from '../config/gameRules';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../engine/cards';
-import { F_BUST, F_CLEARS, NUM_RANKS, getColumnTable, packSummary } from '../engine/columnTable';
+import { F_BUST, F_CLEARS, getColumnTable, packSummary, RANK_STRIDE } from '../engine/columnTable';
 import { createCompactState, encodeMove, getCompactRules } from '../engine/compactGame';
 import { EndgameSolver } from '../engine/endgameSolver';
 import { summarizeColumn } from '../engine/handEvaluator';
@@ -30,6 +30,8 @@ import { DECK_SETS } from '../training/seeds';
 import { columnToCode } from '../engine/columnTable';
 import { cards } from './testUtils';
 import type { Rank } from '../types/game';
+/** Triumph's rank count (this file is Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 /** rulesVersion(GAME_RULES) measured BEFORE the knob existed (2026-09-26). The knob must never change it. */
 const PRODUCTION_RULES_VERSION = 'r130489e2';
@@ -37,7 +39,7 @@ const X = 150;
 const TEN = 9;
 
 const code = (c: Rank[]) => packSummary(summarizeColumn(c));
-const idx = (c: Rank[], r: number) => code(c) * NUM_RANKS + r;
+const idx = (c: Rank[], r: number) => code(c) * RANK_STRIDE + r;
 
 /** Four lanes of 11, three 10s left in the deck and a 10 incoming: four 3-card 21s in a row + chain bonuses + Perfect. */
 const fourElevens = (rules = GAME_RULES) => {
@@ -174,8 +176,8 @@ describe('card-usage tilt (researchBonusPerClearedCard)', () => {
     expect(Array.from(tilted.flags)).toEqual(Array.from(real.flags));
     let clears = 0;
     for (const c of [0, ...real.reachable]) {
-      for (let r = 0; r < NUM_RANKS; r++) {
-        const i = c * NUM_RANKS + r;
+      for (let r = 0; r < NR; r++) {
+        const i = c * RANK_STRIDE + r;
         const scoringClear = (real.flags[i]! & F_CLEARS) !== 0 && (real.flags[i]! & F_BUST) === 0;
         if (scoringClear) {
           clears++;

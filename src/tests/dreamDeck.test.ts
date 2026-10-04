@@ -20,6 +20,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Rank } from '../types/game';
 import { RANKS } from '../types/game';
+/** Triumph's rank count (the dream-deck analysis is Triumph-only). */
+const NRANKS = 10;
 import { GAME_RULES } from '../config/gameRules';
 import { RANK_VALUES } from '../engine/cards';
 import { evaluateColumn } from '../engine/scoringEngine';
@@ -77,10 +79,10 @@ function bruteForce() {
   const clears = new Map<string, number>();
   const lanes = new Set<string>();
   const busts = new Set<string>();
-  const cnt = new Array<number>(RANKS.length).fill(0);
+  const cnt = new Array<number>(NRANKS).fill(0);
   const cards: Rank[] = [];
   const rec = (): void => {
-    for (let r = 0; r < RANKS.length; r++) {
+    for (let r = 0; r < NRANKS; r++) {
       if (cnt[r]! >= DECK[r]!) continue;
       cards.push(RANKS[r]!);
       cnt[r]!++;
@@ -116,7 +118,7 @@ describe('dream game – enumeration of clear groups', () => {
       expect(full.clears).toBe(true);
       expect(full.points).toBe(g.base);
       // multiset bookkeeping
-      const counts = new Array<number>(RANKS.length).fill(0);
+      const counts = new Array<number>(NRANKS).fill(0);
       for (const r of g.order) counts[r]!++;
       expect(counts).toEqual(g.counts);
       expect(g.hard).toBe(g.order.reduce((a, r) => a + RANK_VALUES[r]!, 0));
@@ -202,7 +204,7 @@ describe('dream game – the integer programme\'s accounting (sim-results/dream/
     ];
     expect(all.length).toBeGreaterThanOrEqual(6);
     for (const { s, streakTable } of all) {
-      const perRank = new Array<number>(RANKS.length).fill(0);
+      const perRank = new Array<number>(NRANKS).fill(0);
       let base = 0;
       let clears = 0;
       for (const it of s.groups) {
@@ -310,7 +312,7 @@ describe('dream game – the witnesses replay to the ILP optimum on both engines
         expect(rg.rows.map((r) => [r.points, r.streak])).toEqual(rc.rows.map((r) => [r.points, r.streak]));
       }
       // the deck is used exactly once
-      const used = new Array<number>(RANKS.length).fill(0);
+      const used = new Array<number>(NRANKS).fill(0);
       for (const s of rebuilt) used[s.rank]!++;
       expect(used).toEqual([...DECK]);
     },

@@ -33,13 +33,15 @@ import { dirname } from 'node:path';
 import type { Rank, RankIndex } from '../src/types/game';
 import { GAME_RULES } from '../src/config/gameRules';
 import { createRng, deriveSeed, rankAt, shuffledDeckIndices } from '../src/engine/cards';
-import { F_CLEARS, F_T5, F_T521, NUM_RANKS } from '../src/engine/columnTable';
+import { F_CLEARS, F_T5, F_T521 } from '../src/engine/columnTable';
 import { compactApply, copyCompact, createCompactState, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { createSearchV2, SEARCH_COUNTERS, type SearchV2 } from '../src/engine/strategyEngineV2';
 import { loadValueModel } from '../src/engine/valueModel';
 import { DECK_SETS } from '../src/training/seeds';
 import { chooserFor, engineSpec } from './engines';
 import { arg, gitCommit } from './simulate';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const cr = getCompactRules(GAME_RULES);
 const RANKS: readonly Rank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T'];
@@ -81,7 +83,7 @@ function playOut(from: CompactState, order: readonly number[], choose: (s: Compa
 /** A random order of the cards still in `s.deck` (the card being decided is already removed). */
 function remainingOrder(s: CompactState, rng: () => number): number[] {
   const pool: number[] = [];
-  for (let r = 0; r < NUM_RANKS; r++) for (let k = 0; k < s.deck[r]!; k++) pool.push(r);
+  for (let r = 0; r < NR; r++) for (let k = 0; k < s.deck[r]!; k++) pool.push(r);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [pool[i], pool[j]] = [pool[j]!, pool[i]!];

@@ -11,7 +11,6 @@ import { PROFILE_CANDIDATES, type StrategyProfile } from '../config/strategyProf
 import type { CompactRules, CompactState } from './compactGame';
 import { extractFeatures, NF, NF_V1, NF_V2, NUM_PHASES, phaseOf } from './features';
 import { compactApply, enumerateMoves, moveHold, moveTarget, STEP } from './compactGame';
-import { NUM_RANKS } from './columnTable';
 import { canonicalLanes, laneInputs, loadValueNet, netCorrection, NET_BASE_FEATURES, type NetModelData } from './valueNet';
 import type { ValueNet } from './valueNet';
 import { laneTableValue, loadLaneTables, type LaneTableData, type LaneTables } from './laneTables';
@@ -252,7 +251,7 @@ export function chooseMoveValueD1(s: CompactState, r: number, m: ValueModel, cr:
       // Chance node over the next card.
       let sum = 0;
       const n = s.n;
-      for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+      for (let r2 = 0; r2 < cr.nr; r2++) {
         const c = s.deck[r2]!;
         if (c === 0) continue;
         s.deck[r2] = c - 1;

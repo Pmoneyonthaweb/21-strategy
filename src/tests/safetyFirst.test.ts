@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import type { CandidateEvaluation, Recommendation } from '../types/game';
 import { GAME_RULES, HISTORICAL_PHASE5_RULES, LONGEST_VERIFIED_STREAK, RULE_ASSUMPTIONS, rulesVersion, streakLabel, streakTableBonus } from '../config/gameRules';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../engine/cards';
-import { columnToCode, NUM_RANKS } from '../engine/columnTable';
+import { columnToCode, RANK_STRIDE } from '../engine/columnTable';
 import { compactApply, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from '../engine/compactGame';
 import { EndgameSolver, endgameSolverFor } from '../engine/endgameSolver';
 import { enforceNoAvoidableBust } from '../engine/optimalRecommender';
@@ -25,6 +25,8 @@ import { STRATEGY_MODELS } from '../strategies/index';
 import { loadHumanFixture, parseToken, replayHuman, validateDeck } from '../../scripts/humanReplay';
 import { referenceValues } from './endgameReference';
 import { cards } from './testUtils';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const cr = getCompactRules(GAME_RULES);
 const model = STRATEGY_MODELS['streak-full-v2']!;
@@ -128,7 +130,7 @@ describe('safety rule: no avoidable immediate bust', () => {
     s.n--;
     return s;
   };
-  const busts = (s: CompactState, r: number, m: number) => (cr.table.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * NUM_RANKS + r]! & 1) !== 0;
+  const busts = (s: CompactState, r: number, m: number) => (cr.table.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * RANK_STRIDE + r]! & 1) !== 0;
 
   it('with a STAY left, every busting play is removed from the root moves (only STAY-then-play remains)', () => {
     const s = board(['T,T', 'T,9', 'T,8', '9,8'], 1, 4); // a 5 busts every lane
@@ -238,7 +240,7 @@ describe('safety-first exact endgame', () => {
     const s = createCompactState(4);
     for (let i = 0; i < 4; i++) s.cols[i] = codes[Math.floor(rng() * codes.length)]!;
     const pool: number[] = [];
-    for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < c.rules.deckComposition[r]!; i++) pool.push(r);
+    for (let r = 0; r < NR; r++) for (let i = 0; i < c.rules.deckComposition[r]!; i++) pool.push(r);
     for (let i = 0; i < k; i++) {
       const j = Math.floor(rng() * pool.length);
       s.deck[pool[j]!]!++;
@@ -249,7 +251,7 @@ describe('safety-first exact endgame', () => {
     s.busts = Math.floor(rng() * 3);
     s.streak = Math.floor(rng() * 4);
     let r = 0;
-    do r = Math.floor(rng() * NUM_RANKS);
+    do r = Math.floor(rng() * NR);
     while (s.deck[r] === 0);
     s.deck[r]!--;
     s.n = k - 1;

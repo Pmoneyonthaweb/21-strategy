@@ -20,7 +20,13 @@ import { addCardToSummary, bestTotal, summarizeColumn, type ColumnSummary } from
 import { resolveColumnSummary } from './scoringEngine';
 import { rankIndex } from './cards';
 
-export const NUM_RANKS = 10;
+/**
+ * Row width of every per-(code, rank) table: `code * RANK_STRIDE + r`. It is the size of the full RANKS alphabet
+ * (11, including the wild black Jack), NOT the number of ranks a rule set uses – that is `ColumnTable.nr` /
+ * `CompactRules.nr` (= rules.deckComposition.length, 10 for Triumph). Use RANK_STRIDE for array sizing and index
+ * math only; loops over ranks / deck entries go to `nr`. A rank row outside the rules' alphabet is a loud bust.
+ */
+export const RANK_STRIDE = 11;
 export const CODE_SPACE = 1024;
 
 export const F_BUST = 1;
@@ -66,11 +72,13 @@ export function scoreTypesFromFlags(flags: number): ScoreType[] {
 
 export interface ColumnTable {
   readonly rules: GameRules;
-  /** [code*10 + rank] → code after placing (0 when the column cleared). */
+  /** Number of ranks in the rules' alphabet (rules.deckComposition.length; 10 for Triumph). Rows nr … RANK_STRIDE−1 are busts. */
+  readonly nr: number;
+  /** [code*RANK_STRIDE + rank] → code after placing (0 when the column cleared). */
   readonly next: Uint16Array;
-  /** [code*10 + rank] → base points scored (before streak bonus). */
+  /** [code*RANK_STRIDE + rank] → base points scored (before streak bonus). */
   readonly points: Int32Array;
-  /** [code*10 + rank] → F_* flags. */
+  /** [code*RANK_STRIDE + rank] → F_* flags. */
   readonly flags: Uint8Array;
   /** [code] → best total (Ace-adjusted). */
   readonly total: Uint8Array;
@@ -96,9 +104,11 @@ export function getColumnTable(rules: GameRules = GAME_RULES): ColumnTable {
 }
 
 function buildColumnTable(rules: GameRules): ColumnTable {
-  const next = new Uint16Array(CODE_SPACE * NUM_RANKS);
-  const points = new Int32Array(CODE_SPACE * NUM_RANKS);
-  const flags = new Uint8Array(CODE_SPACE * NUM_RANKS);
+  const nr = rules.deckComposition.length;
+  if (!(nr >= 1 && nr <= RANK_STRIDE)) throw new RangeError(`deckComposition has ${nr} ranks; the column table supports 1 … ${RANK_STRIDE}`);
+  const next = new Uint16Array(CODE_SPACE * RANK_STRIDE);
+  const points = new Int32Array(CODE_SPACE * RANK_STRIDE);
+  const flags = new Uint8Array(CODE_SPACE * RANK_STRIDE);
   const total = new Uint8Array(CODE_SPACE);
   const hard = new Uint8Array(CODE_SPACE);
   const count = new Uint8Array(CODE_SPACE);
@@ -108,7 +118,18 @@ function buildColumnTable(rules: GameRules): ColumnTable {
   const valid = new Uint8Array(CODE_SPACE);
   const reachable: number[] = [];
 
-  // Breadth-first enumeration of every column state reachable from empty.
+  // Ranks outside the rules' alphabet (rows nr … RANK_STRIDE−1, e.g. the wild row of a 10-rank preset) must be a LOUD
+  // bust on every code – never a free clear – so an out-of-alphabet index can only ever lose a life, not score.
+  for (let code = 0; code < CODE_SPACE; code++) {
+    for (let r = nr; r < RANK_STRIDE; r++) {
+      const i = code * RANK_STRIDE + r;
+      flags[i] = F_BUST;
+      next[i] = DEAD_CODE;
+      points[i] = 0;
+    }
+  }
+
+  // Breadth-first enumeration of every column state reachable from empty (over the rules' ranks only).
   const queue: ColumnSummary[] = [{ cardCount: 0, hardTotal: 0, hasAce: false, allSevens: false }];
   valid[0] = 1;
   while (queue.length > 0) {
@@ -120,10 +141,10 @@ function buildColumnTable(rules: GameRules): ColumnTable {
     soft[code] = s.hasAce && s.hardTotal + 10 <= 21 ? 1 : 0;
     hasAce[code] = s.hasAce ? 1 : 0;
     allSevens[code] = s.allSevens ? 1 : 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < nr; r++) {
       const ns = addCardToSummary(s, r);
       const ev = resolveColumnSummary(ns, rules);
-      const i = code * NUM_RANKS + r;
+      const i = code * RANK_STRIDE + r;
       let f = 0;
       if (ev.busted) f |= F_BUST;
       if (ev.points > 0 || ev.scores.length > 0) f |= F_SCORED;
@@ -146,8 +167,8 @@ function buildColumnTable(rules: GameRules): ColumnTable {
           total[DEAD_CODE] = 21;
           hard[DEAD_CODE] = 31;
           count[DEAD_CODE] = 7;
-          for (let r2 = 0; r2 < NUM_RANKS; r2++) {
-            const j = DEAD_CODE * NUM_RANKS + r2;
+          for (let r2 = 0; r2 < nr; r2++) {
+            const j = DEAD_CODE * RANK_STRIDE + r2;
             next[j] = DEAD_CODE;
             flags[j] = F_BUST;
             points[j] = 0;
@@ -164,10 +185,10 @@ function buildColumnTable(rules: GameRules): ColumnTable {
       }
     }
   }
-  return { rules, next, points, flags, total, hard, count, soft, hasAce, allSevens, valid, reachable };
+  return { rules, nr, next, points, flags, total, hard, count, soft, hasAce, allSevens, valid, reachable };
 }
 
 /** Convenience used by tests: code after adding a Rank to a code. */
 export function codeAfter(table: ColumnTable, code: number, rank: Rank): number {
-  return table.next[code * NUM_RANKS + rankIndex(rank)]!;
+  return table.next[code * RANK_STRIDE + rankIndex(rank)]!;
 }

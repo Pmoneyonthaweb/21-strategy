@@ -14,7 +14,7 @@
 import type { StrategyProfile } from '../config/strategyProfiles';
 import type { GameRules } from '../config/gameRules';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../engine/cards';
-import { NUM_RANKS } from '../engine/columnTable';
+import { RANK_STRIDE } from '../engine/columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from '../engine/compactGame';
 import { extractFeatures, NF } from '../engine/features';
 import { makeEvalContext } from '../engine/boardEvaluator';
@@ -100,7 +100,7 @@ function exploringMove(s: CompactState, r: number, choose: Chooser, epsilon: num
       const hold = moveHold(m);
       const target = moveTarget(m);
       const code = hold === target ? 0 : s.cols[target]!;
-      if (!(cr.table.flags[code * NUM_RANKS + r]! & 1)) MOVES[count++] = m;
+      if (!(cr.table.flags[code * RANK_STRIDE + r]! & 1)) MOVES[count++] = m;
     }
     if (count > 0) return MOVES[Math.floor(rng() * count)]!;
   }
@@ -114,7 +114,7 @@ function exploringMove(s: CompactState, r: number, choose: Chooser, epsilon: num
 export function rolloutFrom(root: CompactState, choose: Chooser, cr: CompactRules, rng: () => number, work: CompactState, order: Uint8Array): number {
   copyCompact(root, work);
   let k = 0;
-  for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < work.deck[r]!; i++) order[k++] = r;
+  for (let r = 0; r < cr.nr; r++) for (let i = 0; i < work.deck[r]!; i++) order[k++] = r;
   for (let i = k - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     const t = order[i]!;
