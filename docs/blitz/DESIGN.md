@@ -138,6 +138,36 @@ behaviour. Until a trained model exists the preset uses `blitz-fallback-v0` = V1
 - History/replay: schema v2 adds `preset`, `rulesVersion`, card faces (`JB`/`JR`), `UNDO` actions, `knownNext`
   observations, `timeSec`; v1 records load unchanged (preset defaults to triumph).
 
+### 2.9a Audit refinements (readers 3–6, 2026-10-04)
+- `perfectModel.ts` returns 1 / null whenever `PERFECT_MODEL.featureCount !== NF`; appending Blitz features must leave
+  that gate on 113 (`NF_V3`) and compute its features with `needed = 113`, or Triumph's bust-hazard and Perfect display
+  silently switch off. Under Blitz rules the Perfect probability is `null` (model is Triumph-trained), never 0.
+- Time stays out of `CompactState`, every key and the value model. Argument: within one decision the clock is the same
+  for every move, so it cannot change the argmax; it differs only through (a) peeks/undos (charged at the decision layer
+  as seconds × 10) and (b) the early-end scaling after a third bust, which the policy already avoids as "game over,
+  no future points". The simulator keeps the clock and pays the time award in the final ledger. Documented
+  simplification; the benchmark is labelled conditional on the ASSUMED timing model.
+- `rulesVersion(GAME_RULES)` stays `r130489e2` (asserted by `blitzRules.test.ts`); untagged Triumph models are refused
+  under Blitz rules by the preset layer (not by the loader, which is unchanged).
+- Persistence: settings are boolean-only (`twentyone.settings.v2` whitelist) → the preset gets its own key
+  `twentyone.preset.v1`; the serialized session gets `preset` beside `v: 1` and is deserialised with that preset's rules;
+  the history recorder's ACTIVE_KEY meta gets `preset`; `RealGame` gets `preset` and Blitz results are tagged with the
+  Blitz engine id and compared against the Blitz benchmark distribution, never against `OPTIMAL_ENGINE.sim`.
+- Coach: `deckOfReplay`, `DeckReplayJob`, foresight/oracle/practice messages and the simulation worker carry the preset
+  and resolve rules per record; `CoachAnalysis` gets `preset`; `ENGINE_IDS` gains the Blitz ids. Foresight (hindsight
+  bound) under Blitz is supported only if `foresight.ts`/`clairvoyant.ts` generalise cleanly; otherwise labelled
+  "Triumph only" in the Coach view rather than computed wrongly.
+- Replay schema v2: `preset` (default 'triumph' on read), `faces` per CARD (`JR`/`JB`/`10`/`Q`/`K`/null), journal
+  `GAME_UNDO` and `OBSERVED_NEXT`, `clock {limitSec, elapsedSec}`, summary `{wildClears, noBustBonus, timeAwardPoints,
+  secondsLeft, perfectBoard, gameUndos, peeks}`, `GameOverReason` gains `TIME_UP`; `startingDeck` indexes by `rankIndex`
+  (W counted); `EXPORT_SCHEMA_VERSION` 2 with preset/wild/time CSV columns; `humanReplay.parseToken` accepts `JB`/`JR`
+  for Blitz traces (a bare `J` is rejected for Blitz fixtures, folded into T for Triumph as today).
+- Hold-specific UI (hold button, hold dots, "I didn't hold", hold alert, Overlays' holds/three-7s lines) and the
+  unverified-streak prompt (`LONGEST_VERIFIED_STREAK` 4) are gated per preset (Blitz: no holds; streak 6 is in the rules).
+- ScoreType `'WILD'` is in; `F_WILD = 128` is the last free flag bit; `compactGame.getCompactRules` must include it in
+  the scoreTypes mask; `gameEngine.applyCard`'s tally catch-all (`else fiveCard21s++`) must get an explicit WILD branch
+  (tally gains `wildClears`).
+
 ### 2.10 Seeds
 Blitz decks come from the same deck-set streams (different composition → different decks). Development: VALIDATION
 600,000–600,399. Final test: VALIDATION 610,000–610,999 (touched once). Training: TRAIN set. Never used before.
