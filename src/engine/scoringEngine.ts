@@ -11,6 +11,7 @@ import { bestTotal, isSoft, summarizeColumn, type ColumnSummary } from './handEv
 
 /** Priority used when combinations are EXCLUSIVE and two have equal points. */
 const SCORE_PRIORITY: Readonly<Record<ScoreType, number>> = {
+  WILD: 5,
   FIVE_CARD_21: 4,
   THREE_SEVENS: 3,
   FIVE_CARD: 2,
@@ -27,6 +28,8 @@ export function pointsFor(type: ScoreType, rules: GameRules = GAME_RULES): numbe
       return rules.scoreFiveCard;
     case 'FIVE_CARD_21':
       return rules.scoreFiveCard21;
+    case 'WILD':
+      return rules.blitz?.scoreWildClear ?? 0;
   }
 }
 
@@ -135,5 +138,7 @@ export function scoreTypeLabel(t: ScoreType): string {
       return 'FIVE CARDS';
     case 'FIVE_CARD_21':
       return 'FIVE-CARD 21';
+    case 'WILD':
+      return 'WILD CLEAR';
   }
 }

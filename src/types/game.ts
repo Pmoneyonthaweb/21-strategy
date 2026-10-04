@@ -15,7 +15,8 @@ export type DeckCounts = readonly number[];
 /** A column holds the ACTUAL cards in play order. Totals are always derived. */
 export type Column = readonly Rank[];
 
-export type ScoreType = 'TWENTY_ONE' | 'THREE_SEVENS' | 'FIVE_CARD' | 'FIVE_CARD_21';
+/** 'WILD' = a 21 Blitz wild (black Jack) clear; never produced under Triumph rules. */
+export type ScoreType = 'TWENTY_ONE' | 'THREE_SEVENS' | 'FIVE_CARD' | 'FIVE_CARD_21' | 'WILD';
 
 export type GameOverReason = 'DECK_COMPLETE' | 'OUT_OF_LIVES';
 

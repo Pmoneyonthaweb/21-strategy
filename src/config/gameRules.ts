@@ -156,6 +156,63 @@ export interface GameRules {
    * early more often). Benchmark sweeps control for that with `gapscale=` / `easy=inf` arms (scripts/engines.ts).
    */
   readonly researchBonusPerClearedCard?: number;
+
+  // ---- Game-variant extension (21 Blitz) ------------------------------------
+  /**
+   * PRESENT ONLY on the 21 Blitz rule set (src/config/blitzRules.ts). Everything a Blitz game does that Triumph's rules
+   * cannot express: the wild rank and its award, the no-bust and board-empty terminal awards, the clock, and the game's
+   * own one-step Undo. ABSENT (not `undefined` – absent) on GAME_RULES: rulesVersion hashes the key set, so adding the
+   * key to the Triumph rules would change the production rules version and every engine path that branches on
+   * `rules.blitz` must keep Triumph's behaviour byte for byte when it is absent.
+   */
+  readonly blitz?: BlitzExtension;
+}
+
+/**
+ * 21 Blitz (Tether Studios / Skillz) specifics. Evidence per field: see BLITZ_RULE_EVIDENCE in blitzRules.ts –
+ * TRANSCRIBED (from the published rules as transcribed in the brief), INFERRED (derived from them) or PROVISIONAL
+ * (unspecified; a conservative default behind the field; listed in the calibration checklist).
+ */
+export interface BlitzExtension {
+  /** Rank index of the wild (black Jack); its deckComposition entry is its copy count. */
+  readonly wildRank: number;
+  /** Award for a wild clear (TRANSCRIBED 200). */
+  readonly scoreWildClear: number;
+  /** A wild placed on an EMPTY column clears it (scores, extends the streak). INFERRED from the 5th/6th streak bonus. */
+  readonly wildClearsEmptyColumn: boolean;
+  /**
+   * PROVISIONAL (false = conservative): whether the wild also counts as the value that completes 21 (400 + 200) or as
+   * a fifth card (600 + 200). With false a wild pays exactly scoreWildClear.
+   */
+  readonly wildCountsTowardsTotal: boolean;
+  /** Terminal award for completing the deck with zero busts (TRANSCRIBED 100). */
+  readonly noBustBonus: number;
+  /** Perfect (perfectDeckBonus) requires every column empty after the last card (TRANSCRIBED "all cards cleared from board"). */
+  readonly perfectRequiresEmptyBoard: boolean;
+  /** PROVISIONAL (false): whether a bust earlier in the game forfeits Perfect. */
+  readonly perfectRequiresNoBusts: boolean;
+  readonly time: {
+    /** Seconds on the clock at the start (TRANSCRIBED 180). */
+    readonly limitSec: number;
+    /** Points per second left on the clock when the game ends (TRANSCRIBED 10). */
+    readonly pointsPerSecond: number;
+    /**
+     * PROVISIONAL formula for an EARLY ending (third bust, or a timeout): the time award is scaled by deck progress
+     * (cards played / deck size). 'none' = full remaining time regardless; 'deck-progress' = scaled. The published text
+     * says the award "scales with deck progress" without a formula.
+     */
+    readonly earlyEndScaling: 'none' | 'deck-progress';
+  };
+  readonly undo: {
+    /** Only the latest action can be reversed (TRANSCRIBED "unlimited but only reverses the latest action"). */
+    readonly depth: 1;
+    /** PROVISIONAL (false = never planned on): whether a clearing placement can be undone. */
+    readonly afterClear: boolean;
+    /** PROVISIONAL (false): whether a busting placement can be undone. */
+    readonly afterBust: boolean;
+    /** PROVISIONAL (false): whether the final card / the third bust can be undone. Never assumed. */
+    readonly afterTerminal: boolean;
+  };
 }
 
 /**
