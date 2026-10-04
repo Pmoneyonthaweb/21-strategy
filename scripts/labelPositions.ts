@@ -37,6 +37,7 @@ import { F_CLEARS, F_T5, F_T521, NUM_RANKS } from '../src/engine/columnTable';
 import { compactApply, copyCompact, createCompactState, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { createSearchV2, SEARCH_COUNTERS, type SearchV2 } from '../src/engine/strategyEngineV2';
 import { loadValueModel } from '../src/engine/valueModel';
+import { RECORD_SIZE, runSimulation } from '../src/engine/simulator';
 import { DECK_SETS } from '../src/training/seeds';
 import { chooserFor, engineSpec } from './engines';
 import { arg, gitCommit } from './simulate';
@@ -160,7 +161,7 @@ function decide(s: CompactState, r: number): { m: number; moves: Int32Array | nu
   return { m: moves[pick]!, moves, values: res.values, pick, depth: res.telemetry.depth, nodes: res.telemetry.nodes };
 }
 
-interface GameSummary { t: 'game'; deck: number; score: number; decisions: number; pastGate: number; close: number; labelled: number; playouts: number; seconds: number }
+interface GameSummary { t: 'game'; deck: number; score: number; decisions: number; pastGate: number; close: number; labelled: number; playouts: number; seconds: number; moves?: number[] }
 
 /** One production game on `order`; close decisions are labelled when `label` is true. */
 function playGame(deckIndex: number, order: Uint8Array, label: boolean, emit: (row: PosRow) => void): GameSummary {
@@ -175,6 +176,7 @@ function playGame(deckIndex: number, order: Uint8Array, label: boolean, emit: (r
   let close = 0;
   let labelled = 0;
   let playouts = 0;
+  const playedMoves: number[] | undefined = selfCheck ? [] : undefined;
   const after = createCompactState(GAME_RULES.columnCount);
   for (let i = 0; i < order.length; i++) {
     const r = order[i]!;
@@ -182,6 +184,7 @@ function playGame(deckIndex: number, order: Uint8Array, label: boolean, emit: (r
     s.n--;
     decisions++;
     const d = decide(s, r);
+    playedMoves?.push(d.m);
     if (d.moves && d.values && s.n >= MIN_CARDS) {
       pastGate++;
       const k = d.moves.length;
@@ -257,26 +260,29 @@ function playGame(deckIndex: number, order: Uint8Array, label: boolean, emit: (r
     if (STEP.bust || STEP.flags & F_CLEARS) lanes[target] = [];
     if (STEP.gameOver) break;
   }
-  return { t: 'game', deck: deckIndex, score: s.score, decisions, pastGate, close, labelled, playouts, seconds: (performance.now() - t0) / 1000 };
+  return { t: 'game', deck: deckIndex, score: s.score, decisions, pastGate, close, labelled, playouts, seconds: (performance.now() - t0) / 1000, ...(playedMoves ? { moves: playedMoves } : {}) };
 }
 
 if (selfCheck) {
-  // the labeller's loop must give production's own scores on the opponent's five decks (scripts/opponentMatch.ts: 9300, 7350, 8600, 9550, 8000)
-  const expected = [9300, 7350, 8600, 9550, 8000];
+  // Compare against the CURRENT engine, including every move, on deterministic
+  // train decks. Historic opponent-game scores belong to an older engine.
+  const orders = Array.from({ length: 2 }, (_, i) => shuffledDeckIndices(createRng(deriveSeed(SET.seed, startIndex + i)), GAME_RULES));
+  const actual = orders.map((order, i) => playGame(startIndex + i, order, false, () => {}));
+  const reference = runSimulation({ ...engine, games: orders.length, seed: SET.seed, decks: orders, rules: GAME_RULES, keepRecords: true, keepReplays: true });
   let ok = true;
-  for (let v = 1; v <= 5; v++) {
-    const fx = JSON.parse(readFileSync(`sim-results/opponent/v${v}.json`, 'utf8')) as { deck: string };
-    const order = Uint8Array.from(fx.deck.split('').map((c) => RANKS.indexOf(c as Rank)));
-    const g = playGame(-v, order, false, () => {});
-    const pass = g.score === expected[v - 1];
+  for (let v = 0; v < orders.length; v++) {
+    const g = actual[v]!;
+    const expected = reference.records![v * RECORD_SIZE]!;
+    const expectedMoves = reference.replays![v]!.moves;
+    const pass = g.score === expected && g.moves!.length === expectedMoves.length && g.moves!.every((m, i) => m === expectedMoves[i]);
     ok &&= pass;
-    console.log(`v${v}: labeller loop ${g.score} · production ${expected[v - 1]} · ${pass ? 'OK' : 'MISMATCH'} · decisions ${g.decisions}, past gate ${g.pastGate}, close (gap ≤ ${GAP}) ${g.close}`);
+    console.log(`deck ${startIndex + v}: labeller ${g.score} · current engine ${expected} · moves ${g.moves!.length}/${expectedMoves.length} · ${pass ? 'OK' : 'MISMATCH'}`);
   }
   if (!ok) {
     console.error('SELF-CHECK FAILED: the labeller does not reproduce production');
     process.exit(1);
   }
-  console.log('self-check passed: the labeller plays production bit for bit');
+  console.log('self-check passed: the labeller matches the current engine move for move');
   process.exit(0);
 }
 
