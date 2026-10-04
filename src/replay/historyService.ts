@@ -15,7 +15,7 @@
  *  - Simulations never reach this file: it is wired into the app store only, not into the engine.
  */
 import type { CardMove, GameState, Rank, Recommendation } from '../types/game';
-import { GAME_RULES } from '../config/gameRules';
+import { GAME_RULES, type GameRules } from '../config/gameRules';
 import { buildRecord, decisionFrom, holdDecision, journalEntry, withCorrection } from './recorder';
 import { isEmptyGame, isFinal, outcomeOf, type JournalEntry, type ReplayDecision, type ReplayOutcome, type ReplayRecord, type ReplaySource } from './schema';
 import { createMemoryReplayDb, openIndexedDbReplays, type ReplayDb } from './replayDb';
@@ -44,6 +44,10 @@ export interface HistoryDeps {
   /** Runs the serialise + write step; default: requestIdleCallback / setTimeout. */
   readonly schedule?: (run: () => void) => void;
   readonly storage?: Storage2 | null;
+  /** The rules the recorded games are scored with (default: the Triumph rules). One recorder per game preset. */
+  readonly rules?: GameRules;
+  /** localStorage key of the "game being recorded" marker (default ACTIVE_KEY – Triumph's historical key). Each preset needs its own. */
+  readonly activeKey?: string;
 }
 
 interface ActiveMeta {
@@ -82,6 +86,8 @@ export class HistoryRecorder {
   private readonly newId: () => string;
   private readonly schedule: (run: () => void) => void;
   private readonly storage: Storage2 | null;
+  readonly rules: GameRules;
+  private readonly activeKey: string;
   private readonly dbPromise: Promise<ReplayDb>;
   private db: ReplayDb | null = null;
   private dbError: string | null = null;
@@ -117,6 +123,8 @@ export class HistoryRecorder {
     this.newId = deps.newId ?? defaultId;
     this.schedule = deps.schedule ?? defaultSchedule;
     this.storage = deps.storage === undefined ? defaultStorage() : deps.storage;
+    this.rules = deps.rules ?? GAME_RULES;
+    this.activeKey = deps.activeKey ?? ACTIVE_KEY;
     this.dbPromise = (deps.openDb ??
       (() =>
         openIndexedDbReplays({
@@ -223,7 +231,7 @@ export class HistoryRecorder {
   noteCard(game: GameState, rec: Recommendation | null, card: Rank): void {
     this.ensureStarted(game);
     const index = game.actionHistory.length - 1;
-    this.decisions[index] = rec ? decisionFrom(index, rec, game, GAME_RULES) : null;
+    this.decisions[index] = rec ? decisionFrom(index, rec, game, this.rules) : null;
     this.appendJournal({ type: 'CARD', at: this.now(), moveIndex: index, card, move: rec ? rec.move : null });
     this.save();
   }
@@ -240,7 +248,7 @@ export class HistoryRecorder {
   noteCorrection(game: GameState, applied: CardMove): void {
     this.ensureStarted(game);
     const index = game.actionHistory.length - 1;
-    this.decisions[index] = withCorrection(this.decisions[index] ?? null, applied, game, GAME_RULES);
+    this.decisions[index] = withCorrection(this.decisions[index] ?? null, applied, game, this.rules);
     this.corrections++;
     const cardEntry = [...this.journal].reverse().find((e) => e.type === 'CARD' && e.moveIndex === index) ?? null;
     this.appendJournal({
@@ -271,6 +279,35 @@ export class HistoryRecorder {
     // An undo can un-end a finished game: the record goes back to IN_PROGRESS unless the state says otherwise.
     if (this.outcomeOverride && !game.gameOver) this.outcomeOverride = null;
     this.appendJournal({ type: 'UNDO', at: this.now(), moveIndex: game.actionHistory.length });
+    this.save();
+  }
+
+  /**
+   * 21 Blitz: the player used the GAME's Undo (the latest placement taken back). The board goes back one step like an
+   * app undo, but the journal says what it was – the two are different things in the real game.
+   */
+  noteGameUndo(game: GameState): void {
+    this.game = game;
+    if (!this.id) return;
+    if (isEmptyGame(game)) {
+      const id = this.id;
+      this.pending.delete(id);
+      if (this.failed?.gameId === id) this.failed = null;
+      void this.dropRecord(id);
+      this.resetForNewGame(this.source);
+      return;
+    }
+    this.decisions.length = Math.min(this.decisions.length, game.actionHistory.length);
+    if (this.outcomeOverride && !game.gameOver) this.outcomeOverride = null;
+    this.appendJournal({ type: 'GAME_UNDO', at: this.now(), moveIndex: game.actionHistory.length, note: "the player used the game's Undo" });
+    this.save();
+  }
+
+  /** 21 Blitz: the player looked at the next card (`card`), or cleared that observation (null). */
+  noteObservedNext(game: GameState, card: Rank | null): void {
+    this.ensureStarted(game);
+    if (!this.id) return;
+    this.appendJournal({ type: 'OBSERVED_NEXT', at: this.now(), moveIndex: game.actionHistory.length, card, note: card ? 'the player looked at the next card' : 'next-card observation cleared' });
     this.save();
   }
 
@@ -336,6 +373,7 @@ export class HistoryRecorder {
       provenance: 'app · live play',
       corrections: this.corrections,
       engineErrors: this.engineErrors,
+      rules: this.rules,
     });
     this.lastBuilt = record;
     return record;
@@ -485,7 +523,7 @@ export class HistoryRecorder {
 
   private readActive(): ActiveMeta | null {
     try {
-      const raw = this.storage?.getItem(ACTIVE_KEY) ?? null;
+      const raw = this.storage?.getItem(this.activeKey) ?? null;
       if (!raw) return null;
       const meta = JSON.parse(raw) as Partial<ActiveMeta>;
       if (typeof meta.id !== 'string' || !meta.id) return null;
@@ -498,7 +536,7 @@ export class HistoryRecorder {
   private writeActive(): void {
     if (!this.id) return;
     try {
-      this.storage?.setItem(ACTIVE_KEY, JSON.stringify({ id: this.id, startedAt: this.startedAt, source: this.source } satisfies ActiveMeta));
+      this.storage?.setItem(this.activeKey, JSON.stringify({ id: this.id, startedAt: this.startedAt, source: this.source } satisfies ActiveMeta));
     } catch {
       /* the recording still works in memory; the id simply will not survive a reload */
     }
@@ -506,7 +544,7 @@ export class HistoryRecorder {
 
   private clearActive(): void {
     try {
-      this.storage?.removeItem(ACTIVE_KEY);
+      this.storage?.removeItem(this.activeKey);
     } catch {
       /* ignore */
     }

@@ -67,6 +67,7 @@ function makeRecord(gameId: string, savedAt: number | null): ReplayRecord {
       rulesVersion: '1',
       rules: null,
       deck: null,
+      preset: null,
     },
     initialState: {
       columns: [[], [], [], []],
@@ -99,6 +100,8 @@ function makeRecord(gameId: string, savedAt: number | null): ReplayRecord {
       elapsedMs: 1000,
       corrections: 0,
       engineErrors: 0,
+      wildClears: null,
+      noBustBonusAwarded: null,
     },
     analysis: null,
   };

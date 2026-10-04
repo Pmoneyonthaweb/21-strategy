@@ -2,7 +2,10 @@
 import type { PonderState } from '../engine/ponderCore';
 import type { PrecomputedSearch } from '../engine/strategyEngineV2Live';
 
-export type PonderRequest = { readonly type: 'ponder'; readonly id: number; readonly state: PonderState } | { readonly type: 'cancel'; readonly id: number };
+import type { PresetId } from '../config/presets';
+
+/** `preset` selects the rules / model / search the worker ponders with (absent = Triumph, the historical behaviour). */
+export type PonderRequest = { readonly type: 'ponder'; readonly id: number; readonly state: PonderState; readonly preset?: PresetId } | { readonly type: 'cancel'; readonly id: number };
 
 export type PonderResponse =
   | { readonly type: 'result'; readonly id: number; readonly rank: number; readonly precomputed: PrecomputedSearch }

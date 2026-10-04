@@ -8,13 +8,12 @@
  * (it calls recommendMove) and no rule logic (it calls the session functions).
  */
 import { useSyncExternalStore } from 'react';
-import type { GameEvent, GameState, Rank } from '../types/game';
-import { GAME_RULES } from '../config/gameRules';
-import { optimalModel } from '../config/optimalEngine';
+import type { GameEvent, GameState, Rank, Recommendation } from '../types/game';
+import { PRESETS, type GamePreset, type PresetId } from '../config/presets';
+import { undoReplaceCostPoints } from '../config/blitzEngine';
 import { createOptimalRecommender, setPrecomputedLookup } from '../engine/optimalRecommender';
-import { OPTIMAL_LIVE_SEARCH } from '../engine/strategyEngineV2';
 import { PonderClient } from './ponderClient';
-import { ponderEndgame } from '../engine/strategyEngineV2Live';
+import { planUndoRecoveryLive, ponderEndgame } from '../engine/strategyEngineV2Live';
 import {
   clearError,
   correctLastCard,
@@ -22,10 +21,13 @@ import {
   createSession,
   deserializeSession,
   enterCard,
+  gameUndo,
+  gameUndoTarget,
   holdColumn,
   lastCardAction,
   newGame,
   serializeSession,
+  setKnownNext,
   undo,
   type Recommender,
   type SessionState,
@@ -33,6 +35,7 @@ import {
 import type { CardMove } from '../types/game';
 import { cosmeticFace, createRng, shuffledDeck } from '../engine/cards';
 import { settingsStore } from './settingsStore';
+import { presetStore } from './presetStore';
 import { feedback } from './feedback';
 import { HistoryRecorder, type HistoryStatus } from '../replay/historyService';
 
@@ -87,6 +90,10 @@ export interface AppSnapshot {
   readonly session: SessionState;
   readonly perf: PerfStats;
   readonly holdMode: boolean;
+  /** The game preset the session belongs to (rules, engine, client features). */
+  readonly preset: GamePreset;
+  /** 21 Blitz: the next rank key entered is the OBSERVED next card, not the card in hand (key N). */
+  readonly nextCardMode: boolean;
   readonly practice: PracticeState | null;
   readonly timer: TimerState | null;
   readonly timerSummary: TimerSummary | null;
@@ -107,7 +114,6 @@ const EMPTY_PERF: PerfStats = {
   lastFrameMs: 0,
 };
 
-const SESSION_KEY = 'twentyone.session.v1';
 const POINTER_GUARD_MS = 35;
 /** Idle-time pondering: slice length, pause between slices, delay after a state change, and total cap per position. */
 const PONDER_SLICE_MS = 8;
@@ -128,12 +134,12 @@ function browserStorage(): Storage | null {
   }
 }
 
-function restoreSession(): SessionState | null {
+function restoreSession(preset: GamePreset): SessionState | null {
   try {
-    const raw = browserStorage()?.getItem(SESSION_KEY) ?? null;
+    const raw = browserStorage()?.getItem(preset.sessionKey) ?? null;
     if (!raw) return null;
-    const session = deserializeSession(JSON.parse(raw), GAME_RULES);
-    if (!session) console.warn('[21] discarded saved game: failed consistency check');
+    const session = deserializeSession(JSON.parse(raw), preset.rules);
+    if (!session) console.warn(`[21] discarded saved ${preset.label} game: failed consistency check`);
     return session;
   } catch {
     return null;
@@ -166,32 +172,56 @@ class GameStore {
   private persistWarned = false;
   private engineErrors = 0;
   private engineErrorWarned = false;
-  /** The production value model – ONE object for the lifetime of the app (the engine caches its searcher per model). */
-  private readonly model = optimalModel();
-  /** Always the Optimal engine; an engine exception falls back to the fast heuristic instead of dropping the card. */
-  /** Automatic game history: every nonempty game is saved with its full replay (off the input path). */
-  readonly history = new HistoryRecorder();
-  private readonly recommend: Recommender = createOptimalRecommender({
-    model: this.model,
-    onEngineError: (error) => {
-      this.engineErrors++;
-      this.history.noteEngineError();
-      if (this.engineErrorWarned) return;
-      this.engineErrorWarned = true;
-      console.warn('[21] engine error – the built-in fast fallback answered this card', error);
-    },
-  });
+  /** The active preset: rules, value model (ONE object per preset – the engine caches its searcher per model), engine configuration. */
+  private preset: GamePreset = PRESETS[presetStore.get()];
+  /** Automatic game history: every nonempty game is saved with its full replay (off the input path). One recorder per preset. */
+  history: HistoryRecorder;
+  /** Always the Optimal engine of the active preset; an engine exception falls back to the fast heuristic instead of dropping the card. */
+  private recommend: Recommender;
 
   /** Background pre-search of the next decision (a Web Worker; silently absent where workers are unavailable). */
   readonly ponder = new PonderClient();
 
+  private makeRecommender(preset: GamePreset): Recommender {
+    return createOptimalRecommender({
+      model: preset.model,
+      rules: preset.rules,
+      search: preset.liveSearch,
+      timeBudgetMs: preset.timeBudgetMs,
+      engineLabel: `${preset.engineLabel} · ${preset.model.name}`,
+      onEngineError: (error) => {
+        this.engineErrors++;
+        this.history.noteEngineError();
+        if (this.engineErrorWarned) return;
+        this.engineErrorWarned = true;
+        console.warn('[21] engine error – the built-in fast fallback answered this card', error);
+      },
+    });
+  }
+
+  /** One recorder per preset (each with its own rules and its own "active game" key), created on first use. */
+  private readonly recorders = new Map<PresetId, HistoryRecorder>();
+  private historyFor(preset: GamePreset): HistoryRecorder {
+    let h = this.recorders.get(preset.id);
+    if (!h) {
+      h = new HistoryRecorder({ rules: preset.rules, activeKey: preset.id === 'triumph' ? undefined : `twentyone.history.active.${preset.id}` });
+      this.recorders.set(preset.id, h);
+    }
+    return h;
+  }
+
   constructor() {
     setPrecomputedLookup((state, card) => this.ponder.lookup(state, card));
-    const restored = browserStorage() ? restoreSession() : null;
+    this.history = this.historyFor(this.preset);
+    this.recommend = this.makeRecommender(this.preset);
+    this.ponder.setPreset(this.preset);
+    const restored = browserStorage() ? restoreSession(this.preset) : null;
     this.snap = {
-      session: restored ?? createSession(),
+      session: restored ?? createSession(this.preset.rules),
       perf: EMPTY_PERF,
       holdMode: false,
+      preset: this.preset,
+      nextCardMode: false,
       practice: null,
       timer: null,
       timerSummary: null,
@@ -204,6 +234,8 @@ class GameStore {
     // A restored game keeps its recording id (stored beside the session), so a refresh never doubles a record.
     // Its source is honestly 'unknown': practice state does not survive a reload.
     if (restored) this.history.adopt(restored.game, 'unknown');
+    // the preset is switched through presetStore (menu); the store follows
+    presetStore.subscribe(() => this.switchPreset(presetStore.get()));
     // Phones: an app switch can kill the tab before the idle save runs – flush first.
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -246,7 +278,7 @@ class GameStore {
     }
     const game = this.snap.session.game;
     if (game.gameOver) return;
-    const model = this.model;
+    const model = this.preset.model;
     let spentMs = 0;
     const tick = (): void => {
       this.ponderTimer = null;
@@ -254,7 +286,7 @@ class GameStore {
       const t = now();
       let done = true;
       try {
-        done = ponderEndgame(game, { model, search: OPTIMAL_LIVE_SEARCH }, PONDER_SLICE_MS);
+        done = ponderEndgame(game, { model, rules: this.preset.rules, search: this.preset.liveSearch }, PONDER_SLICE_MS);
       } catch {
         /* pondering is an optimisation only: on an engine error the card is simply searched when it arrives */
       }
@@ -267,7 +299,7 @@ class GameStore {
 
   /** Few enough cards left for the exact endgame solver (the only thing main-thread pondering prepares). */
   private inEndgameRange(game: GameState): boolean {
-    const maxCards = OPTIMAL_LIVE_SEARCH.endgame?.maxCards ?? 0;
+    const maxCards = this.preset.liveSearch.endgame?.maxCards ?? 0;
     const left = game.remainingDeck.reduce((a, b) => a + b, 0);
     return !game.gameOver && left > 1 && left <= maxCards;
   }
@@ -285,7 +317,7 @@ class GameStore {
     if (!this.persistPending || !storage) return;
     this.persistPending = false;
     try {
-      storage.setItem(SESSION_KEY, JSON.stringify(serializeSession(this.snap.session)));
+      storage.setItem(this.preset.sessionKey, JSON.stringify(serializeSession(this.snap.session)));
     } catch {
       if (!this.persistWarned) {
         this.persistWarned = true;
@@ -324,10 +356,21 @@ class GameStore {
         return;
       }
     }
+    // 21 Blitz: in next-card mode the rank is the OBSERVED next card, not the card in hand
+    if (this.snap.nextCardMode) {
+      const observed = setKnownNext(session, rank, this.preset.rules);
+      if (observed.lastError) {
+        this.publish({ ...this.snap, session: clearError(observed), nextCardMode: false, error: { message: observed.lastError.message, key: (this.snap.error?.key ?? 0) + 1 } });
+        return;
+      }
+      this.publish({ ...this.snap, session: observed, nextCardMode: false, error: null });
+      this.history.noteObservedNext(observed.game, rank);
+      return;
+    }
     // Invariant check after every move (a few µs): an impossible state stops the move with an explanation.
     let next: SessionState;
     try {
-      next = enterCard(session, rank, this.recommend, { verify: true });
+      next = enterCard(session, rank, this.recommend, { verify: true, recovery: this.preset.features.gameUndo ? this.recoveryPlanner : undefined }, this.preset.rules);
     } catch (error) {
       // Both engine tiers threw (never observed): keep the app alive and the game untouched, and say so.
       console.error('[21] no recommendation for this card', error);
@@ -340,6 +383,11 @@ class GameStore {
       return;
     }
     const rec = next.lastRecommendation!;
+    if (next.lastRecovery) {
+      // the recovery rewrote the previous action too: tell the recorder before the new card is noted
+      this.history.noteGameUndo(next.past[next.past.length - 2] ?? next.game);
+      this.history.noteCorrection(next.past[next.past.length - 1] ?? next.game, next.lastRecovery.replaceMove);
+    }
     const p = this.snap.perf;
     const count = p.count + 1;
     const totalMs = p.totalMs + rec.decisionMs;
@@ -394,7 +442,7 @@ class GameStore {
     }
     const { session, holdMode } = this.snap;
     if (holdMode) {
-      const next = holdColumn(session, column);
+      const next = holdColumn(session, column, {}, this.preset.rules);
       if (next.lastError) {
         this.publish({ ...this.snap, holdMode: false, error: { message: next.lastError.message, key: (this.snap.error?.key ?? 0) + 1 } });
         return;
@@ -421,7 +469,7 @@ class GameStore {
   }
 
   private applyCorrection(move: CardMove): void {
-    const next = correctLastCard(this.snap.session, move, { verify: true });
+    const next = correctLastCard(this.snap.session, move, { verify: true }, this.preset.rules);
     if (next.lastError) {
       this.setError(next.lastError.message);
       return;
@@ -435,6 +483,7 @@ class GameStore {
   toggleHoldMode(): void {
     const { session, holdMode } = this.snap;
     if (!holdMode) {
+      if (!this.preset.features.holds) return this.setError('THIS GAME HAS NO HOLD');
       if (session.game.gameOver) return this.setError('GAME OVER');
       if (session.game.holdsRemaining <= 0) return this.setError('NO HOLDS REMAINING');
       if (session.game.columns.every((c) => c.length === 0)) return this.setError('NOTHING TO HOLD');
@@ -443,15 +492,97 @@ class GameStore {
   }
 
   cancelModes(): void {
-    if (this.snap.holdMode || this.snap.error) this.publish({ ...this.snap, holdMode: false, error: null });
+    if (this.snap.holdMode || this.snap.nextCardMode || this.snap.error) this.publish({ ...this.snap, holdMode: false, nextCardMode: false, error: null });
   }
 
+  /** Input correction (Backspace / U): the previous entry was a typo. Clears an observed next card as well. */
   undo(): void {
     const next = undo(this.snap.session);
     if (next.lastError) return this.setError(next.lastError.message);
-    this.publish({ ...this.snap, session: next, holdMode: false, error: null, flashes: [] });
+    this.publish({ ...this.snap, session: next, holdMode: false, nextCardMode: false, error: null, flashes: [] });
     // Undo can un-end a finished game; the SAME record is updated, never archived twice.
     this.history.noteUndo(next.game);
+  }
+
+  // ---- 21 Blitz: observed next card and the game's own Undo ------------------------------------------------
+  /** Key N: the next rank entered is the card the player has SEEN coming next (not the card in hand). */
+  toggleNextCardMode(): void {
+    if (!this.preset.features.nextCard) return this.setError('THIS GAME HAS NO NEXT-CARD PEEK');
+    const { session, nextCardMode } = this.snap;
+    if (!nextCardMode) {
+      if (session.game.gameOver) return this.setError('GAME OVER');
+      if (session.knownNext) {
+        // pressing N again with a card already observed clears the observation
+        const cleared = setKnownNext(session, null, this.preset.rules);
+        this.publish({ ...this.snap, session: cleared, nextCardMode: false, error: null });
+        this.history.noteObservedNext(cleared.game, null);
+        return;
+      }
+    }
+    this.publish({ ...this.snap, nextCardMode: !nextCardMode, holdMode: false, error: null });
+  }
+
+  /** Key Z: the player pressed Undo IN THE GAME. Allowed only for what the client allows; the observed next card is kept. */
+  gameUndo(): void {
+    if (!this.preset.features.gameUndo) return this.setError('THIS GAME HAS NO UNDO · use ⌫ to correct an input');
+    const next = gameUndo(this.snap.session, this.preset.rules);
+    if (next.lastError) return this.setError(next.lastError.message);
+    this.publish({ ...this.snap, session: next, holdMode: false, nextCardMode: false, error: null, flashes: [] });
+    this.history.noteGameUndo(next.game);
+  }
+
+  /** Whether the game's Undo could take the latest placement back right now (for the button state). */
+  canGameUndo(): boolean {
+    return this.preset.features.gameUndo && gameUndoTarget(this.snap.session, this.preset.rules) !== null;
+  }
+
+  /**
+   * 21 Blitz undo recovery (session.enterCard `recovery`): when every placement of the card busts and the previous
+   * placement can be undone, where should the previous card go instead? Expected final scores, net of the time cost.
+   */
+  private readonly recoveryPlanner = (prevState: GameState, prevCard: Rank, prevMove: CardMove, rec: Recommendation): CardMove | null => {
+    try {
+      const plan = planUndoRecoveryLive(prevState, prevCard, prevMove, rec.incomingCard, rec.value, undoReplaceCostPoints(), {
+        model: this.preset.model,
+        rules: this.preset.rules,
+        search: this.preset.liveSearch,
+      });
+      return plan ? plan.replace : null;
+    } catch {
+      return null; // a recovery is an optimisation: on any error the forced bust is simply accepted
+    }
+  };
+
+  // ---- preset ------------------------------------------------------------------------------------------------
+  /**
+   * Switch the game (Triumph ↔ 21 Blitz). The outgoing game is written to History as it stands (unfinished = ABANDONED
+   * when a new one replaces it later; here it is kept IN_PROGRESS in its own saved session, so switching back resumes it).
+   */
+  switchPreset(id: PresetId): void {
+    if (id === this.preset.id) return;
+    this.flushPersist();
+    this.history.saveNow();
+    const preset = PRESETS[id];
+    this.preset = preset;
+    this.history = this.historyFor(preset);
+    this.recommend = this.makeRecommender(preset);
+    this.ponder.setPreset(preset);
+    const restored = browserStorage() ? restoreSession(preset) : null;
+    const session = restored ?? createSession(preset.rules);
+    if (restored) this.history.adopt(restored.game, 'unknown');
+    this.publish({
+      ...this.snap,
+      session,
+      preset,
+      holdMode: false,
+      nextCardMode: false,
+      practice: null,
+      timer: null,
+      timerSummary: null,
+      flashes: [],
+      error: null,
+      perf: EMPTY_PERF,
+    });
   }
 
   newGame(): void {
@@ -459,11 +590,12 @@ class GameStore {
     this.history.startNewGame(this.snap.session.game, this.snap.practice ? 'practice' : 'real');
     this.publish({
       ...this.snap,
-      session: newGame(this.snap.session),
+      session: newGame(this.snap.session, this.preset.rules),
       holdMode: false,
+      nextCardMode: false,
       error: null,
       flashes: [],
-      practice: this.snap.practice ? makePractice(this.snap.practice.mode, this.snap.practice.autoMs) : null,
+      practice: this.snap.practice ? makePractice(this.snap.practice.mode, this.snap.practice.autoMs, this.preset) : null,
       timer: null,
       timerSummary: null,
     });
@@ -483,9 +615,10 @@ class GameStore {
     this.history.startNewGame(this.snap.session.game, 'practice');
     this.publish({
       ...this.snap,
-      session: newGame(this.snap.session),
-      practice: makePractice(mode, autoMs),
+      session: newGame(this.snap.session, this.preset.rules),
+      practice: makePractice(mode, autoMs, this.preset),
       holdMode: false,
+      nextCardMode: false,
       error: null,
       flashes: [],
       // A running practice timer restarts with the new deck (its history baseline would be stale otherwise).
@@ -554,12 +687,12 @@ class GameStore {
   }
 }
 
-function makePractice(mode: 'tap' | 'auto', autoMs: number): PracticeState {
+function makePractice(mode: 'tap' | 'auto', autoMs: number, preset: GamePreset): PracticeState {
   const seed = (Math.random() * 2 ** 31) >>> 0;
   const rng = createRng(seed);
-  const order = shuffledDeck(rng);
+  const order = shuffledDeck(rng, preset.rules);
   const faceRng = createRng(seed ^ 0xa5a5a5);
-  return { order, faces: order.map((r) => cosmeticFace(r, faceRng)), seed, mode, autoMs };
+  return { order, faces: order.map((r) => cosmeticFace(r, faceRng, preset.features.wild)), seed, mode, autoMs };
 }
 
 export const gameStore = new GameStore();

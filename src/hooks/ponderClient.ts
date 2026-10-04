@@ -12,12 +12,10 @@
  * error, it is switched off for the rest of the session and the app plays exactly as without it.
  */
 import type { GameState, Rank } from '../types/game';
-import { GAME_RULES } from '../config/gameRules';
-import { optimalModel } from '../config/optimalEngine';
+import { PRESETS, type GamePreset } from '../config/presets';
 import { rankIndex } from '../engine/cards';
 import { compactFromGame } from '../engine/compactGame';
 import { PonderCache, ponderKey, ponderSignature, ponderStateKey, toPonderState, wantsPonder } from '../engine/ponderCore';
-import { OPTIMAL_WORKER_SEARCH } from '../engine/strategyEngineV2';
 import type { PrecomputedSearch } from '../engine/strategyEngineV2Live';
 import type { PonderRequest, PonderResponse } from '../workers/ponderProtocol';
 
@@ -59,7 +57,9 @@ export class PonderClient {
   private id = 0;
   private stateKey: string | null = null;
   private readonly cache = new PonderCache(16);
-  private readonly sig = ponderSignature(optimalModel(), GAME_RULES, OPTIMAL_WORKER_SEARCH);
+  /** The preset being pondered: its rules / model / search identify every key, so a switch can never serve stale values. */
+  private preset: GamePreset = PRESETS.triumph;
+  private sig = ponderSignature(this.preset.model, this.preset.rules, this.preset.workerSearch);
   private pendingWhileHidden: GameState | null = null;
   private counters = { requests: 0, results: 0, hits: 0, misses: 0, errors: 0, lastDepth: 0, lastNodes: 0, completed: 0, lastPositionMs: 0, maxPositionMs: 0, totalPositionMs: 0 };
   private requestedAt = 0;
@@ -76,6 +76,18 @@ export class PonderClient {
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVisibility);
   }
 
+  /** Switch the game preset (rules, model, search). Clears everything pondered so far. */
+  setPreset(preset: GamePreset): void {
+    if (preset.id === this.preset.id) return;
+    this.preset = preset;
+    this.sig = ponderSignature(preset.model, preset.rules, preset.workerSearch);
+    this.id++;
+    this.cache.clear();
+    this.stateKey = null;
+    this.pendingWhileHidden = null;
+    this.cancel();
+  }
+
   /** Pre-search the next decision of `game`. Cheap to call after every change; never throws. */
   request(game: GameState): void {
     try {
@@ -84,7 +96,7 @@ export class PonderClient {
       this.stateKey = null;
       this.pendingWhileHidden = null; // only the newest position is ever worth pondering
       if (this.disabled || game.gameOver) return this.cancel();
-      const s = compactFromGame(game, null, GAME_RULES);
+      const s = compactFromGame(game, null, this.preset.rules);
       if (!wantsPonder(s)) return this.cancel();
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
         this.pendingWhileHidden = game;
@@ -95,7 +107,7 @@ export class PonderClient {
       this.stateKey = ponderStateKey(this.sig, s);
       this.counters.requests++;
       this.requestedAt = now();
-      worker.postMessage({ type: 'ponder', id: this.id, state: toPonderState(s) });
+      worker.postMessage({ type: 'ponder', id: this.id, state: toPonderState(s), preset: this.preset.id });
     } catch {
       this.fail();
     }
@@ -105,7 +117,7 @@ export class PonderClient {
   lookup(game: GameState, card: Rank): PrecomputedSearch | null {
     try {
       if (this.disabled || this.stateKey === null || game.gameOver) return null;
-      const key = ponderStateKey(this.sig, compactFromGame(game, null, GAME_RULES));
+      const key = ponderStateKey(this.sig, compactFromGame(game, null, this.preset.rules));
       if (key !== this.stateKey) return null; // not the position that was pondered
       const hit = this.cache.get(ponderKey(key, rankIndex(card)));
       if (hit) this.counters.hits++;

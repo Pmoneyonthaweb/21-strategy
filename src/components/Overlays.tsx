@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import type { GameState } from '../types/game';
 import { gameStore, type TimerSummary } from '../hooks/gameStore';
 import type { HistoryStatus } from '../replay/historyService';
+import { presetStore } from '../hooks/presetStore';
 import { loadResults, newOptimalGame, outcomeOf, saveResults, summariseResults, type Outcome } from '../hooks/realResults';
 
 const f0 = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -102,6 +103,7 @@ export const GameOverSheet = memo(function GameOverSheet({
 }) {
   const t = game.tally;
   const complete = game.gameOverReason === 'DECK_COMPLETE';
+  const blitz = presetStore.get() === 'blitz';
   const [downloadFailed, setDownloadFailed] = useState(false);
   const notSaved = saveStatus.phase === 'failed' || saveStatus.phase === 'unavailable';
   return (
@@ -113,7 +115,9 @@ export const GameOverSheet = memo(function GameOverSheet({
         <button type="button" className="icon-btn sheet__close" onClick={onHide} aria-label="Show board">
           ✕
         </button>
-        <div className="sheet__kicker">{complete ? (game.perfectBonusAwarded ? 'PERFECT DECK' : 'DECK COMPLETE') : 'OUT OF LIVES'}</div>
+        <div className="sheet__kicker">
+          {complete ? (game.perfectBonusAwarded ? (blitz ? 'PERFECT · BOARD CLEARED' : 'PERFECT DECK') : blitz && game.bustsUsed === 0 ? 'DECK COMPLETE · NO BUSTS' : 'DECK COMPLETE') : 'OUT OF LIVES'}
+        </div>
         <div className="sheet__score">{f0(game.currentScore)}</div>
         <div className="sheet__grid">
           <div>
@@ -124,10 +128,18 @@ export const GameOverSheet = memo(function GameOverSheet({
             <b>{game.bustsUsed}</b>
             <span>busts</span>
           </div>
-          <div>
-            <b>{game.holdsUsed}</b>
-            <span>holds used</span>
-          </div>
+          {!blitz && (
+            <div>
+              <b>{game.holdsUsed}</b>
+              <span>holds used</span>
+            </div>
+          )}
+          {blitz && (
+            <div>
+              <b>{t.wildClears}</b>
+              <span>wild clears</span>
+            </div>
+          )}
           <div>
             <b>{t.twentyOnes}</b>
             <span>21s</span>
@@ -140,10 +152,12 @@ export const GameOverSheet = memo(function GameOverSheet({
             <b>{t.fiveCard21s}</b>
             <span>five-card 21</span>
           </div>
-          <div>
-            <b>{t.threeSevens}</b>
-            <span>three 7s</span>
-          </div>
+          {!blitz && (
+            <div>
+              <b>{t.threeSevens}</b>
+              <span>three 7s</span>
+            </div>
+          )}
           <div>
             <b>{t.longestStreak}</b>
             <span>best streak</span>

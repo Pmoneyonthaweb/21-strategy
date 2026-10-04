@@ -393,9 +393,10 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     reasons.push(
       `${ch.armedLanes} armed lane${ch.armedLanes === 1 ? '' : 's'} · ${ch.scoringOuts} of ${ch.cardsRemaining} cards score next (${pc(ch.pScoreNext)}) · 2-card chain ${pc(ch.pChain2)} · 3-card chain ${pc(ch.pChain3)}`,
     );
-    if (ch.pNoSafeColumn >= 0.02) reasons.push(`Perfect-run risk: ${(ch.pNoSafeColumn * 100).toFixed(1)}% the next card has no safe column`);
-    // calibrated P(the deck is finished with the Perfect bonus) after this move – information only
-    if (state.perfectRunStillPossible && !bestImm.bust) {
+    if (ch.pNoSafeColumn >= 0.02) reasons.push(`${rules.blitz ? 'Bust risk' : 'Perfect-run risk'}: ${(ch.pNoSafeColumn * 100).toFixed(1)}% the next card has no safe column`);
+    // calibrated P(the deck is finished with the Perfect bonus) after this move – information only. Triumph only: the
+    // calibration is Triumph's, and the Blitz "perfect" (an empty board) is a different event.
+    if (!rules.blitz && state.perfectRunStillPossible && !bestImm.bust) {
       const afterBest = compactFromGame(state, incomingCard, rules);
       compactApply(afterBest, r, moveHold(moves[bestI]!), moveTarget(moves[bestI]!), cr);
       const pPerfect = perfectProbability(afterBest, cr);

@@ -121,6 +121,7 @@ npm run dev          # http://localhost:5173
 | `Backspace` / `U` | Undo |
 | `Esc` | Cancel Hold mode / close menu |
 | `Space` / `Enter` | Practice mode: enter the dealt card |
+| `B` · `J` · `N` · `Z` | **21 Blitz preset only:** wild black Jack · red Jack (a ten) · "I saw the next card" (then its rank) · the game's own Undo |
 
 ### Menu (☰)
 
@@ -132,6 +133,57 @@ research baseline) · the rule assumptions, each labelled VERIFIED / OBSERVED / 
 Settings saved by earlier builds (strategy mode SCORE / SAFE / HIGH-ROLL / Classic, Fast / Expectimax, depth,
 time budget, custom weights) are migrated once on load: the display preferences are kept, everything else is
 dropped, the saved game is not touched. Results recorded with an earlier engine are listed as "Legacy".
+
+## 21 Blitz preset (Tether Studios / Skillz) – phase 16, 2026-10-04
+
+The app now has **two game presets** (menu → Game): **Triumph 21** (everything above and below, unchanged – same
+rules object, same rules version `r130489e2`, same saved-game key, same recorded games) and **21 Blitz**. Switching
+keeps each game's own saved session and history; switching back resumes where you were.
+
+**Blitz rules as implemented** (`src/config/blitzRules.ts`, transcribed from tetherstudios.com/game-rules/21-blitz,
+checked 2026-10-04; every rule carries an evidence label – TRANSCRIBED / INFERRED / PROVISIONAL – and the open
+questions are listed in the menu): 4 columns, one 52-card deck (A–9 ×4, **14** ordinary ten-value cards = 10/Q/K ×4
++ **2 red Jacks**, **2 wild black Jacks**), 180 s, third bust ends play, no Holds. 21 = **400**; wild clear = **200**
+(a wild always clears the column it is placed on – the empty column too, INFERRED); five cards ≤ 21 = **600** (a
+five-card 21 pays 1,000, additive); consecutive clears **+250 / +500 / +750 / +1,000 / +1,250** for the 2nd–6th; no
+busts = **+100**; perfect (every column empty at the end) = **+1,000**; **10 points per remaining second**. No
+two-card blackjack award. Undo is unlimited in the client but only reverses the latest action; looking at the next
+card is allowed.
+
+**What the Blitz engine is:** Optimal 8's decision procedure under the Blitz rules (`blitz-optimal-8-v1`): never a
+deliberate bust, look-ahead search, exact solver for the last 12 cards, no Triumph 9,000-target. Three things are new:
+
+* **The observed next card** – press `N` (or SAW NEXT) and then the rank you saw; the next recommendation is
+  conditioned on it (the search and the exact solver branch on that card at the root; nothing is cached under it).
+* **The game's Undo** – `Z` (GAME UNDO) is the client's own Undo of the latest plain placement; `⌫`/`U` stays the
+  app's input correction ("I typed the wrong card"). The two are recorded differently in the replay journal.
+* **Undo recovery** – when every column busts for the card in hand and the previous placement can still be taken
+  back, the engine checks whether undoing it and putting the previous card elsewhere (knowing this card follows) is
+  worth more than the forced bust, net of the time cost; if so the panel shows the three steps (UNDO · re-place · place).
+
+Keys in Blitz: `B` = wild black Jack, `J` = red Jack (an ordinary ten), `0`/`T` = 10/Q/K, `N` next card, `Z` game
+Undo. A generic "J" is never a button: the colour decides the type, so it has to be typed as `B` or `J`.
+
+**Leaf evaluator:** the Triumph production model `streak-full-v2`, used as a **labelled fallback** (the menu says so).
+A model trained under the Blitz rules by the existing pipeline (`npm run train -- --rules blitz --name blitz-lin-v1`:
+3,000 TRAIN games, 32 V1-heuristic rollouts per state, 37,027 states, hold-out R² 0.76, records
+`rulesVersion(BLITZ_RULES)`) was measured inside the full search on 400 identical dev decks and did **not** beat the
+fallback: 9,083 vs 9,193 displayed, paired −110 ± 152, 158 wins / 185 losses. It stays in the registry (benchmark
+`--model blitz-lin-v1`) and is not promoted; a better Blitz model needs targets from the search policy itself.
+
+**Time model (ASSUMED, not measured):** 2.0 s per card, 0.5 s per undo, 0.8 s to re-place (`src/config/blitzEngine.ts`).
+Time is not part of the search tree: it is charged per action and converted at 10 points/s; the planner compares an
+action's expected points with its time cost directly. Every Blitz number is conditional on this and on the PROVISIONAL
+rule fields.
+
+**Benchmark** (`npx tsx scripts/blitzBenchmark.ts`, identical seeded Blitz decks, paired): see `HANDOFF.md` and
+`sim-results/blitz/` for the dev (400 decks, 600,000–600,399) and final (1,000 held-out decks, 610,000–610,999) runs of
+the four arms – `base` (no peek, no recovery), `none` (recovery only), `always` (peek whenever a reversible placement
+exists), `selective` (peek when the value of information beats the expected undo + re-place cost).
+
+Triumph is **bit-for-bit unchanged** by all of this: the paired benchmark of `optimal`, `optimal7` and `optimal6` on 40
+VALIDATION decks produced identical records before and after the engine generalisation (`sim-results/` compare log in
+`HANDOFF.md`), and the full test suite pins the Triumph rules version.
 
 ## How 9,000+ games are actually won
 

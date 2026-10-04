@@ -186,3 +186,17 @@ Blitz decks come from the same deck-set streams (different composition → diffe
 
 ## 4. Out of scope / refused
 No game-client automation, screen reading, input injection or concealment. Standalone simulator / trainer only.
+
+## 5. Implementation status and deviations (2026-10-04, end of the campaign)
+
+| Design item | Status |
+|---|---|
+| §2.1 rank alphabet, stride 11, per-rules `nr` | done (commit f34b65c) – Triumph bit-for-bit, 40-deck paired check IDENTICAL |
+| §2.2–2.4 Blitz rules, wild row, shared terminal awards | done (624600c) – solver partitions keep empty lanes distinct; brute-force agreement with wilds |
+| §2.6 known next card | done, as an explicit `known` parameter of `search()` / `solve()` (not a `CompactState` field: nothing on the hot copy path, nothing in any key) |
+| §2.6 game Undo and recovery | done – session `gameUndo` / `gameUndoTarget`, `enterCard({ recovery })`, `planUndoRecovery(Live)` |
+| §2.7 peek policies and time model | done – `simulateBlitzGame`, `decidePeek`; time stays outside the tree; `BLITZ_TIME_MODEL` ASSUMED |
+| §2.8 evaluator | `blitz-lin-v1` trained (`train.ts --rules blitz`) and measured: −110 ± 152 vs the Triumph model inside the search → Triumph model kept as the labelled fallback (`blitzEvaluator()`); Blitz-specific features not added (no model to use them yet) |
+| §2.9 app | done – presets, keys B/J/N/Z, NEXT indicator, game Undo, recovery steps, replay schema v2, per-preset session + history keys; Coach / Results stay Triumph-only and say so |
+| §2.10 seeds | dev 600,000–600,399 and final 610,000–610,999 of the VALIDATION stream (Blitz composition) |
+| §3 calibration | all 11 items still open – see HANDOFF.md "Evidence gaps" |

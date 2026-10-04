@@ -65,6 +65,18 @@ export function isRank(value: unknown): value is Rank {
  * A = Ace, 2-9, 0 / T = ten-value card.
  * "1" is deliberately NOT Ace: someone typing "10" for a ten must not enter two cards.
  */
+/**
+ * Keyboard → rank. `blitz`: the 21 Blitz keys as well – B = the wild black Jack (W), J = a RED Jack (an ordinary
+ * ten-value card, T). A generic "J" is never accepted for a wild: the colour decides the type, so it must be typed.
+ */
+export function keyToRankFor(key: string, blitz: boolean): Rank | null {
+  if (blitz) {
+    if (key === 'b' || key === 'B') return 'W';
+    if (key === 'j' || key === 'J') return 'T';
+  }
+  return keyToRank(key);
+}
+
 export function keyToRank(key: string): Rank | null {
   switch (key) {
     case 'a':
@@ -148,9 +160,11 @@ const SUITS = ['♠', '♥', '♦', '♣'] as const;
 const TEN_FACES = ['10', 'J', 'Q', 'K'] as const;
 
 /** Cosmetic face for practice mode (suits never matter to the strategy). A wild is always a black Jack. */
-export function cosmeticFace(rank: Rank, rng: () => number): { face: string; suit: string; red: boolean } {
+export function cosmeticFace(rank: Rank, rng: () => number, blitz = false): { face: string; suit: string; red: boolean } {
   if (rank === 'W') return { face: 'J', suit: rng() < 0.5 ? '♠' : '♣', red: false };
-  const suit = SUITS[Math.floor(rng() * 4)]!;
+  let suit = SUITS[Math.floor(rng() * 4)]!;
   const face = rank === 'T' ? TEN_FACES[Math.floor(rng() * 4)]! : rank;
+  // 21 Blitz: an ordinary ten-value Jack is RED (the black Jacks are the wilds) – two red Jacks among 14 ten-value cards
+  if (blitz && face === 'J') suit = rng() < 0.5 ? '♥' : '♦';
   return { face, suit, red: suit === '♥' || suit === '♦' };
 }

@@ -31,17 +31,23 @@ export interface BlitzEvaluator {
 }
 
 /**
- * The leaf evaluator of the Blitz preset. UNTIL a model trained under the Blitz rules is generated into
- * src/strategies/generated and wired here, the Triumph production model is used as a clearly labelled FALLBACK: its
- * features are rules-agnostic (lane shapes, remaining counts, streak, busts), but its weights were fitted to Triumph's
- * awards (2-card 21 = 500 … perfect 1,000 on no busts), so Blitz leaf values are approximate. The exact endgame solver
- * and every immediate reward in the tree use the Blitz rules exactly regardless.
+ * The leaf evaluator of the Blitz preset: the Triumph production model, as a clearly labelled FALLBACK. Its features
+ * are rules-agnostic (lane shapes, remaining counts, streak, busts) but its weights were fitted to Triumph's awards
+ * (2-card 21 = 500 … perfect 1,000 on no busts), so Blitz leaf values are approximate. The exact endgame solver and
+ * every immediate reward in the tree use the Blitz rules exactly regardless.
+ *
+ * MEASURED 2026-10-04: a model trained under the Blitz rules by the existing pipeline (`blitz-lin-v1`, 3,000 TRAIN
+ * games, 32 V1-heuristic rollouts per state, hold-out R² 0.76; src/strategies/generated/blitz-lin-v1.ts) did NOT beat
+ * this fallback inside the full search – base arm, 400 identical dev decks (600,000–600,399): displayed 9,083 vs
+ * 9,193, paired −110 ± 152 (95 %), 158 wins / 185 losses (sim-results/blitz/dev-400-blitz-lin-v1-base.json). It is
+ * kept in the registry (benchmark `--model blitz-lin-v1`) and not promoted. A better Blitz model needs targets from the
+ * search policy itself (the phase-5 pipeline, training-data/), not one V1-rollout iteration.
  */
 export function blitzEvaluator(): BlitzEvaluator {
   return {
     model: TRIUMPH_PRODUCTION_MODEL,
     status: 'fallback',
-    note: `fallback: Triumph production model "${TRIUMPH_PRODUCTION_MODEL.name}" (features rules-agnostic, weights fitted under Triumph awards)`,
+    note: `fallback: Triumph production model "${TRIUMPH_PRODUCTION_MODEL.name}" (features rules-agnostic, weights fitted under Triumph awards); the Blitz-trained blitz-lin-v1 measured −110 ± 152 against it on 400 paired dev decks and was not promoted`,
   };
 }
 

@@ -9,7 +9,7 @@
  * clears, lives, streak, perfect-run flag…) is recomputed exactly.
  */
 
-import type { CardMove, GameState, Rank, RecommendContext, Recommendation } from '../types/game';
+import { RANKS, type CardMove, type GameState, type Rank, type RecommendContext, type Recommendation } from '../types/game';
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 import {
   applyCard,
@@ -31,6 +31,21 @@ export interface SessionState {
   readonly lastError: GameError | null;
   /** Monotonic counter so the UI can re-trigger error/flash animations. */
   readonly revision: number;
+  /**
+   * 21 Blitz: the NEXT card, when the player has looked at it (information, not physical state). The next card entered
+   * is decided with it; entering a card consumes it (the marker never outlives the card it described).
+   */
+  readonly knownNext?: Rank | null;
+  /** 21 Blitz: the undo recovery the last card was entered through (see enterCard's `recovery`), for the UI. */
+  readonly lastRecovery?: UndoRecoveryApplied | null;
+}
+
+/** What an undo recovery did: the previous card was undone and re-placed, then the current card was placed. */
+export interface UndoRecoveryApplied {
+  readonly undoneCard: Rank;
+  readonly undoneMove: CardMove;
+  readonly replaceMove: CardMove;
+  readonly card: Rank;
 }
 
 export type Recommender = (state: GameState, card: Rank, context?: RecommendContext) => Recommendation;
@@ -53,8 +68,14 @@ export interface EnterCardOptions {
   readonly now?: number;
   /** Run full invariant checks after the move (on in dev + tests; cheap). */
   readonly verify?: boolean;
-  /** 21 Blitz: the next card, when the player has looked at it (the recommendation is conditioned on it). */
+  /** 21 Blitz: the next card, when the player has looked at it (the recommendation is conditioned on it). Defaults to session.knownNext. */
   readonly knownNext?: Rank | null;
+  /**
+   * 21 Blitz UNDO RECOVERY. Called when the recommendation for `card` is a forced bust (every placement busts) and the
+   * previous action was a reversible placement: returns where the previous card should go instead (knowing `card`
+   * follows), or null to accept the bust. The session then undoes the previous card, re-places it and enters `card`.
+   */
+  readonly recovery?: (prevState: GameState, prevCard: Rank, prevMove: CardMove, rec: Recommendation) => CardMove | null;
 }
 
 /** Enter an incoming card: recommend → auto-apply the recommendation. */
@@ -74,7 +95,48 @@ export function enterCard(
     return withError(session, { code: 'RANK_EXHAUSTED', message: rankExhaustedMessage(card) });
   }
 
-  const rec = recommend(game, card, { knownNext: options.knownNext ?? null });
+  // the observed next card (if any) describes exactly this card: it is consumed here whatever happens next
+  const knownNext = options.knownNext !== undefined ? options.knownNext : (session.knownNext ?? null);
+  const rec = recommend(game, card, { knownNext: knownNext && knownNext !== card ? knownNext : null });
+
+  // 21 Blitz: a FORCED bust may still be avoided by undoing the previous (reversible) placement
+  if (options.recovery && rec.outcome.busts && rec.bustClass === 'locally_forced_bust') {
+    const undoable = gameUndoTarget(session, rules);
+    if (undoable) {
+      const replace = options.recovery(undoable.before, undoable.card, undoable.move, rec);
+      if (replace) {
+        const replaced = applyCard(
+          undoable.before,
+          undoable.card,
+          replace,
+          { recommendedMove: replace, reason: `Undo recovery: ${describeMove(replace)} so the ${card} has a safe column`, decisionTimeMs: rec.decisionMs, timestamp: options.now ?? Date.now() },
+          rules,
+        );
+        if (replaced.ok && !replaced.state.gameOver) {
+          const rec2 = recommend(replaced.state, card, { knownNext: null });
+          const result2 = applyCard(
+            replaced.state,
+            card,
+            rec2.move,
+            { recommendedMove: rec2.move, reason: rec2.reasons[0] ?? describeMove(rec2.move), decisionTimeMs: rec.decisionMs + rec2.decisionMs, timestamp: options.now ?? Date.now() },
+            rules,
+          );
+          if (result2.ok && !(options.verify && invariantError(result2.state, rules))) {
+            return {
+              game: result2.state,
+              past: [...session.past.slice(0, -1), undoable.before, replaced.state],
+              lastRecommendation: { ...rec2, reasons: [`UNDO the ${undoable.card} (was ${describeMove(undoable.move)}) → ${describeMove(replace)} · then ${describeMove(rec2.move)}`, ...rec2.reasons] },
+              lastError: null,
+              revision: session.revision + 1,
+              knownNext: null,
+              lastRecovery: { undoneCard: undoable.card, undoneMove: undoable.move, replaceMove: replace, card },
+            };
+          }
+        }
+      }
+    }
+  }
+
   const result = applyCard(
     game,
     card,
@@ -98,6 +160,56 @@ export function enterCard(
     lastRecommendation: rec,
     lastError: null,
     revision: session.revision + 1,
+    knownNext: null,
+    lastRecovery: null,
+  };
+}
+
+/** 21 Blitz: record (or clear) the observed next card. Information only – the board does not change. */
+export function setKnownNext(session: SessionState, card: Rank | null, rules: GameRules = GAME_RULES): SessionState {
+  if (card !== null) {
+    if (!rules.blitz) return withError(session, { code: 'INVALID_STATE', message: 'THIS GAME HAS NO NEXT-CARD PEEK' });
+    if (session.game.gameOver) return withError(session, { code: 'GAME_OVER', message: 'GAME OVER' });
+    if (!isRankAvailable(session.game, card)) return withError(session, { code: 'RANK_EXHAUSTED', message: rankExhaustedMessage(card) });
+  }
+  return { ...session, knownNext: card, lastError: null, revision: session.revision + 1 };
+}
+
+/**
+ * 21 Blitz: the previous action, when the client's one-step Undo could still take it back – the latest action, a plain
+ * placement that neither cleared nor busted (rules.blitz.undo), and the game not over. Null otherwise.
+ */
+export function gameUndoTarget(session: SessionState, rules: GameRules = GAME_RULES): { before: GameState; card: Rank; move: CardMove } | null {
+  const bz = rules.blitz;
+  if (!bz || bz.undo.depth < 1) return null;
+  const last = lastCardAction(session);
+  if (!last) return null;
+  const { record, before } = last;
+  if (record.actualMove.type === 'HOLD' || !record.incomingCard) return null;
+  if (session.game.gameOver && !bz.undo.afterTerminal) return null;
+  const cleared = record.events.some((e) => e.type === 'SCORE');
+  const busted = record.events.some((e) => e.type === 'BUST');
+  if (cleared && !bz.undo.afterClear) return null;
+  if (busted && !bz.undo.afterBust) return null;
+  return { before, card: record.incomingCard, move: record.actualMove };
+}
+
+/**
+ * 21 Blitz IN-GAME UNDO (key Z): the player pressed Undo in the game. Physically the same restoration as the app's
+ * input correction, but only when the client allows it (gameUndoTarget) and the observed next card is KEPT – the player
+ * still knows it. The undone card is remembered as the next card to enter (it is still the card in hand).
+ */
+export function gameUndo(session: SessionState, rules: GameRules = GAME_RULES): SessionState {
+  const target = gameUndoTarget(session, rules);
+  if (!target) return withError(session, { code: 'INVALID_STATE', message: rules.blitz ? 'THE GAME CANNOT UNDO THAT (only the latest plain placement)' : 'THIS GAME HAS NO UNDO' });
+  return {
+    game: target.before,
+    past: session.past.slice(0, -1),
+    lastRecommendation: null,
+    lastError: null,
+    revision: session.revision + 1,
+    knownNext: session.knownNext ?? null,
+    lastRecovery: null,
   };
 }
 
@@ -194,6 +306,8 @@ export function undo(session: SessionState): SessionState {
     lastRecommendation: null,
     lastError: null,
     revision: session.revision + 1,
+    knownNext: null,
+    lastRecovery: null,
   };
 }
 
@@ -216,6 +330,8 @@ export interface SerializedSession {
   readonly game: GameState;
   /** past[k] without its actionHistory (rebuilt on restore). */
   readonly past: readonly Omit<GameState, 'actionHistory'>[];
+  /** 21 Blitz: the observed next card (absent / null when unknown). */
+  readonly knownNext?: Rank | null;
 }
 
 function stripHistory(g: GameState): Omit<GameState, 'actionHistory'> {
@@ -225,7 +341,7 @@ function stripHistory(g: GameState): Omit<GameState, 'actionHistory'> {
 }
 
 export function serializeSession(session: SessionState): SerializedSession {
-  return { v: 1, game: session.game, past: session.past.map(stripHistory) };
+  return { v: 1, game: session.game, past: session.past.map(stripHistory), knownNext: session.knownNext ?? null };
 }
 
 /** Rebuild a session from `serializeSession` output. Returns null for anything inconsistent. */
@@ -244,5 +360,6 @@ export function deserializeSession(data: unknown, rules: GameRules = GAME_RULES)
     if (full.cardsProcessed > game.cardsProcessed || checkInvariants(full, rules).length > 0) return null;
     past.push(full);
   }
-  return { game, past, lastRecommendation: null, lastError: null, revision: 0 };
+  const knownNext = typeof d.knownNext === 'string' && (RANKS as readonly string[]).includes(d.knownNext) && isRankAvailable(game, d.knownNext) ? d.knownNext : null;
+  return { game, past, lastRecommendation: null, lastError: null, revision: 0, knownNext, lastRecovery: null };
 }

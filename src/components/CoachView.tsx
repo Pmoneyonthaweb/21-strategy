@@ -14,6 +14,7 @@
  * worker is terminated on Cancel or when the view unmounts. Analyses and the ledger persist in localStorage.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { usePreset } from '../hooks/presetStore';
 import { gameStore } from '../hooks/gameStore';
 import type { ReplayRecord } from '../replay/schema';
 import { loadResults, outcomeOf, summariseResults, type RealGame } from '../hooks/realResults';
@@ -121,6 +122,7 @@ interface Busy {
 }
 
 export function CoachView({ onBack }: { onBack: () => void }) {
+  const preset = usePreset();
   const [records, setRecords] = useState<readonly ReplayRecord[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [results] = useState<RealGame[]>(() => {
@@ -167,6 +169,11 @@ export function CoachView({ onBack }: { onBack: () => void }) {
     );
     return () => {
       alive = false;
+      {preset.id !== 'triumph' && (
+        <p className="lab__hint">
+          The Coach analyses Triumph 21 games with the Triumph engine. 21 Blitz games (wild Jacks, Blitz awards) are not analysed here yet – their replays are in History.
+        </p>
+      )}
       aliveRef.current = false;
       // Leaving the view ends any job: a worker must never keep the CPU busy while the player is back at the table.
       cancelledRef.current = true;

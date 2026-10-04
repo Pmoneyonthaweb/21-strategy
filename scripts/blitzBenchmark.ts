@@ -31,6 +31,7 @@ import { createSearchV2 } from '../src/engine/strategyEngineV2';
 import { loadValueModel } from '../src/engine/valueModel';
 import { BLITZ_RECORD_FIELDS, blitzRecord, DEFAULT_BLITZ_SIM, simulateBlitzGame, type BlitzSimConfig, type BlitzTraceStep } from '../src/engine/blitzPlanning';
 import { DECK_SETS } from '../src/training/seeds';
+import { STRATEGY_MODELS } from '../src/strategies/index';
 
 type ArmName = 'base' | 'none' | 'always' | 'selective';
 const ARMS: Record<ArmName, { label: string; cfg: BlitzSimConfig }> = {
@@ -46,6 +47,7 @@ interface Job {
   start: number;
   games: number;
   replays: boolean;
+  model?: string;
 }
 interface JobResult {
   records: number[][];
@@ -65,9 +67,17 @@ function dealDeck(index: number): Uint8Array {
   return out;
 }
 
+/** --model <name>: evaluate leaves with this registered model instead of the preset's evaluator (model comparisons). */
+function evaluatorModel(name: string | undefined) {
+  if (!name) return blitzEvaluator().model;
+  const m = STRATEGY_MODELS[name];
+  if (!m) throw new Error(`Unknown model "${name}" (available: ${Object.keys(STRATEGY_MODELS).join(', ')})`);
+  return m;
+}
+
 function runJob(job: Job): JobResult {
   const cr = getCompactRules(BLITZ_RULES);
-  const search = createSearchV2(loadValueModel(blitzEvaluator().model), cr, BLITZ_SIM_SEARCH);
+  const search = createSearchV2(loadValueModel(evaluatorModel(job.model)), cr, BLITZ_SIM_SEARCH);
   const cfg = ARMS[job.arm].cfg;
   const records: number[][] = [];
   const traces: JobResult['traces'] = [];
@@ -97,14 +107,14 @@ function runJob(job: Job): JobResult {
 const TSX_API = pathToFileURL(createRequire(import.meta.url).resolve('tsx/esm/api')).href;
 const WORKER_BOOT = `import(${JSON.stringify(TSX_API)}).then(({ register }) => { register(); return import(${JSON.stringify(import.meta.url)}); })`;
 
-async function runArm(arm: ArmName, start: number, games: number, threads: number, replays: boolean): Promise<JobResult> {
+async function runArm(arm: ArmName, start: number, games: number, threads: number, replays: boolean, model?: string): Promise<JobResult> {
   const per = Math.ceil(games / threads);
   const jobs: Promise<JobResult>[] = [];
   for (let t = 0; t < threads; t++) {
     const s = start + t * per;
     const g = Math.min(per, games - t * per);
     if (g <= 0) break;
-    const job: Job = { kind: 'blitz', arm, start: s, games: g, replays };
+    const job: Job = { kind: 'blitz', arm, start: s, games: g, replays, model };
     jobs.push(
       new Promise((resolve, reject) => {
         const w = new Worker(WORKER_BOOT, { eval: true, workerData: job });
@@ -216,13 +226,14 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
   const threads = Number(arg('threads', String(Math.max(1, availableParallelism() - 1))));
   const out = arg('out');
   const replayDir = arg('replays');
-  const ev = blitzEvaluator();
+  const modelName = arg('model');
+  const ev = modelName ? { model: evaluatorModel(modelName), status: 'override' as const, note: `--model ${modelName} (${evaluatorModel(modelName).provenance.rolloutPolicy})` } : blitzEvaluator();
   console.log(`\n21 Blitz paired benchmark · ${games.toLocaleString()} VALIDATION-stream decks (${start}…${start + games - 1}) · rules ${blitzRulesVersion()} · evaluator ${ev.status}: ${ev.note}`);
   console.log(`time model (ASSUMED): ${BLITZ_TIME_MODEL.secondsPerCard}s/card, undo ${BLITZ_TIME_MODEL.secondsPerUndo}s, re-place ${BLITZ_TIME_MODEL.secondsPerReplace}s, ${BLITZ_TIME_MODEL.limitSec}s at ${BLITZ_TIME_MODEL.pointsPerSecond} pts/s · engine ${BLITZ_ENGINE.id} · threads ${threads}\n`);
   const runs: { arm: ArmName; label: string; result: JobResult; seconds: number; stats: ReturnType<typeof summarize> }[] = [];
   for (const arm of arms) {
     const t0 = performance.now();
-    const result = await runArm(arm, start, games, threads, replayDir !== undefined);
+    const result = await runArm(arm, start, games, threads, replayDir !== undefined, modelName);
     const seconds = (performance.now() - t0) / 1000;
     const stats = summarize(result.records);
     runs.push({ arm, label: ARMS[arm].label, result, seconds, stats });

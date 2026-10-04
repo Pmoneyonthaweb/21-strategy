@@ -6,6 +6,7 @@
  * games played with the current Optimal engine (all data logic: hooks/realResults.ts).
  */
 import { useMemo, useState } from 'react';
+import { usePreset } from '../hooks/presetStore';
 import { OPTIMAL_ENGINE } from '../config/optimalEngine';
 import {
   engineTagLabel,
@@ -39,6 +40,7 @@ function dateLabel(at: string): string {
 }
 
 export function ResultsTracker({ onBack }: { onBack: () => void }) {
+  const preset = usePreset();
   const [games, setGames] = useState<RealGame[]>(() => {
     const store = browserStorage();
     return store ? loadResults(store) : [];
@@ -86,6 +88,11 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="lab">
+      {preset.id !== 'triumph' && (
+        <p className="lab__hint">
+          The results tracker and its simulated distribution describe the Triumph 21 engine. You are playing {preset.label}: record Blitz scores here only for your own notes – the comparison below is Triumph-only.
+        </p>
+      )}
       <div className="lab__head">
         <button type="button" className="btn btn--sm" onClick={onBack}>
           ← Play

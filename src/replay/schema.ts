@@ -17,8 +17,12 @@
  */
 import type { ActionRecord, CardMove, ChainInfo, Column, DeckCounts, EngineId, GameOverReason, GameState, Rank, RecommendedAction } from '../types/game';
 
-/** Bump ONLY for a breaking change; readers reject a higher version instead of guessing. */
-export const REPLAY_SCHEMA_VERSION = 1;
+/**
+ * Bump ONLY for a breaking change; readers reject a higher version instead of guessing.
+ * v2 (21 Blitz preset): environment.preset, journal types GAME_UNDO / OBSERVED_NEXT, decision.knownNext, summary
+ * wildClears / noBustBonusAwarded. Every v2 field is optional-with-null, so v1 files read unchanged.
+ */
+export const REPLAY_SCHEMA_VERSION = 2;
 
 /** How the game ended (or that it has not). `ABANDONED` = a nonempty game replaced by a new one. */
 export type ReplayOutcome = 'IN_PROGRESS' | 'DECK_COMPLETE' | 'OUT_OF_LIVES' | 'TIMER_EXPIRED' | 'ABANDONED';
@@ -45,7 +49,11 @@ export type JournalType =
   | 'NEW_GAME'
   | 'TIMER_END'
   | 'RESTORED'
-  | 'FINALISED';
+  | 'FINALISED'
+  /** 21 Blitz (v2): the player used the game's own Undo (the latest placement taken back; the board state is restored). */
+  | 'GAME_UNDO'
+  /** 21 Blitz (v2): the player looked at the next card (`card`), which the following decision was conditioned on. */
+  | 'OBSERVED_NEXT';
 
 /** One thing that happened to this game, in order. Never rewritten – a correction supersedes, it does not edit. */
 export interface JournalEntry {
@@ -120,6 +128,8 @@ export interface ReplayDecision {
   readonly endgame: { readonly expectedRemaining: number; readonly planRows: number } | null;
   /** Phase 14 (optional, absent in older files): see Recommendation.bustClass. */
   readonly bustClass?: 'locally_forced_bust' | 'safety_override' | null;
+  /** v2 (21 Blitz): the observed next card this decision was conditioned on, else null / absent. */
+  readonly knownNext?: Rank | null;
 }
 
 /** Risk estimates recorded with a decision. Every field is `null` when the estimate was unavailable. */
@@ -150,6 +160,8 @@ export interface ReplayEnvironment {
   /** The ACTUAL rules snapshot the game was scored with (plain JSON, not a reference). */
   readonly rules: unknown | null;
   readonly deck: { readonly size: number; readonly counts: DeckCounts } | null;
+  /** v2: the game preset ('triumph' | 'blitz'); null in v1 files (all of which are Triumph). */
+  readonly preset?: string | null;
 }
 
 export interface ReplayInitialState {
@@ -182,6 +194,9 @@ export interface ReplaySummary {
   readonly elapsedMs: number | null;
   readonly corrections: number;
   readonly engineErrors: number;
+  /** v2 (21 Blitz): wild clears, and whether the no-bust award was paid. Absent / null in v1 files. */
+  readonly wildClears?: number | null;
+  readonly noBustBonusAwarded?: boolean | null;
 }
 
 /**
@@ -272,6 +287,8 @@ export function summaryOf(game: GameState, extra: { readonly corrections: number
     perfectRunStillPossible: game.perfectRunStillPossible,
     completionReason: game.gameOverReason,
     elapsedMs: elapsed,
+    wildClears: game.tally.wildClears ?? 0,
+    noBustBonusAwarded: game.actionHistory.some((r) => r.events.some((e) => e.type === 'NO_BUST_BONUS')),
     corrections: extra.corrections,
     engineErrors: extra.engineErrors,
   };
@@ -353,6 +370,7 @@ export function normaliseReplay(raw: unknown): ReplayRecord | null {
       rulesVersion: str(envRaw.rulesVersion),
       rules: envRaw.rules ?? null,
       deck: typeof envRaw.deck === 'object' && envRaw.deck !== null ? (envRaw.deck as ReplayEnvironment['deck']) : null,
+      preset: str(envRaw.preset),
     },
     initialState: {
       columns: Array.isArray(initRaw.columns) ? (initRaw.columns as readonly Column[]) : [],
@@ -385,6 +403,8 @@ export function normaliseReplay(raw: unknown): ReplayRecord | null {
       elapsedMs: num(summaryRaw.elapsedMs),
       corrections: num(summaryRaw.corrections) ?? 0,
       engineErrors: num(summaryRaw.engineErrors) ?? 0,
+      wildClears: num(summaryRaw.wildClears),
+      noBustBonusAwarded: bool(summaryRaw.noBustBonusAwarded),
     },
     analysis: Array.isArray(r.analysis) ? (r.analysis as readonly ReplayAnalysis[]) : null,
   };
