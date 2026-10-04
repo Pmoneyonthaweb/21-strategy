@@ -1,0 +1,91 @@
+/**
+ * THE 21 Blitz preset of the Optimal engine ("Optimal 8 for 21 Blitz"). One place for: the search configurations the
+ * preset runs with, the value model it evaluates leaves with (and whether that model was trained under the Blitz
+ * rules), and the time model the planner assumes for Undo / peek decisions.
+ *
+ * Decision procedure = Optimal 8's: safety filter at the root, inside the tree and in the exact endgame solver (a bust
+ * is only ever played when every legal action busts), look-ahead search over a learned value estimate, exact solver for
+ * the last cards. Differences from the Triumph preset, all deliberate:
+ *  - no 9,000-target objective in the endgame (Triumph-specific product goal; Blitz maximises the expected final
+ *    displayed score – base + terminal awards + time – see docs/blitz/DESIGN.md §2.8);
+ *  - no Holds (BLITZ_RULES.maxHolds = 0 – enumerateMoves never lists one);
+ *  - a known next card and a one-step Undo are planning inputs (engine/blitzPlanning.ts).
+ */
+import { OPTIMAL_LIVE_SEARCH, OPTIMAL_SIM_SEARCH, OPTIMAL_WORKER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
+import type { ValueModelData } from '../engine/valueModel';
+import { MODEL as TRIUMPH_PRODUCTION_MODEL } from '../strategies/generated/streak-full-v2';
+import { BLITZ_EXTENSION } from './blitzRules';
+
+/** Simulation / benchmark search (deterministic node budgets). */
+export const BLITZ_SIM_SEARCH: SearchConfig = { ...OPTIMAL_SIM_SEARCH, endgameTarget: undefined };
+/** Live input path (clock-bounded). */
+export const BLITZ_LIVE_SEARCH: SearchConfig = { ...OPTIMAL_LIVE_SEARCH, endgameTarget: undefined };
+/** Background pre-search worker. */
+export const BLITZ_WORKER_SEARCH: SearchConfig = { ...OPTIMAL_WORKER_SEARCH, endgameTarget: undefined };
+
+export interface BlitzEvaluator {
+  readonly model: ValueModelData;
+  /** 'trained': fitted under BLITZ_RULES; 'fallback': the Triumph production model, evaluating Blitz leaves (labelled). */
+  readonly status: 'trained' | 'fallback';
+  readonly note: string;
+}
+
+/**
+ * The leaf evaluator of the Blitz preset. UNTIL a model trained under the Blitz rules is generated into
+ * src/strategies/generated and wired here, the Triumph production model is used as a clearly labelled FALLBACK: its
+ * features are rules-agnostic (lane shapes, remaining counts, streak, busts), but its weights were fitted to Triumph's
+ * awards (2-card 21 = 500 … perfect 1,000 on no busts), so Blitz leaf values are approximate. The exact endgame solver
+ * and every immediate reward in the tree use the Blitz rules exactly regardless.
+ */
+export function blitzEvaluator(): BlitzEvaluator {
+  return {
+    model: TRIUMPH_PRODUCTION_MODEL,
+    status: 'fallback',
+    note: `fallback: Triumph production model "${TRIUMPH_PRODUCTION_MODEL.name}" (features rules-agnostic, weights fitted under Triumph awards)`,
+  };
+}
+
+/**
+ * TIME MODEL (ASSUMED – not measured on the real client; see docs/blitz/DESIGN.md §2.7 and BLITZ_CALIBRATION_CHECKLIST
+ * 'time-formula'). Seconds the planner charges for actions; the game clock itself is the rules' 180 s at 10 pts/s.
+ */
+export interface BlitzTimeModel {
+  readonly limitSec: number;
+  readonly pointsPerSecond: number;
+  /** Think + enter + place one card. */
+  readonly secondsPerCard: number;
+  /** Tap Undo. */
+  readonly secondsPerUndo: number;
+  /** Place the undone card again. */
+  readonly secondsPerReplace: number;
+  readonly evidence: 'ASSUMED';
+}
+
+export const BLITZ_TIME_MODEL: BlitzTimeModel = {
+  limitSec: BLITZ_EXTENSION.time.limitSec,
+  pointsPerSecond: BLITZ_EXTENSION.time.pointsPerSecond,
+  secondsPerCard: 2.0,
+  secondsPerUndo: 0.5,
+  secondsPerReplace: 0.8,
+  evidence: 'ASSUMED',
+};
+
+/** Points one undo + re-place costs under the time model (the price of changing a provisional placement). */
+export function undoReplaceCostPoints(t: BlitzTimeModel = BLITZ_TIME_MODEL): number {
+  return (t.secondsPerUndo + t.secondsPerReplace) * t.pointsPerSecond;
+}
+
+export interface BlitzEngine {
+  readonly id: string;
+  readonly label: string;
+  readonly timeBudgetMs: number;
+  readonly description: string;
+}
+
+export const BLITZ_ENGINE: BlitzEngine = {
+  id: 'blitz-optimal-8-v1',
+  label: 'Optimal · 21 Blitz',
+  timeBudgetMs: 28,
+  description:
+    'Optimal 8 under the 21 Blitz rules (Tether Studios / Skillz): wild black Jacks, 400 / 600 awards, consecutive-clear bonuses to 1,250, no-bust and empty-board awards, 10 points per remaining second. Never busts on purpose; when every placement busts it checks whether undoing the previous card avoids it. Can condition its advice on the next card when you have looked at it. Standalone trainer – it does not read or control the game.',
+};

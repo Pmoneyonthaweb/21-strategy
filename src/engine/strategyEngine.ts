@@ -60,6 +60,8 @@ export interface RecommendOptions {
   readonly search?: SearchConfig;
   /** engine 'v2': root values pre-searched in the background for exactly this state and card. */
   readonly precomputed?: PrecomputedSearch | null;
+  /** engine 'v2' (21 Blitz): the observed next card the decision is conditioned on. */
+  readonly knownNext?: Rank | null;
 }
 
 const now: () => number =
@@ -212,6 +214,7 @@ export function recommendMove(state: GameState, incomingCard: Rank, options: Rec
       engineLabel: options.engineLabel,
       search: options.search,
       precomputed: options.precomputed,
+      knownNext: options.knownNext,
     });
   }
   const t0 = now();

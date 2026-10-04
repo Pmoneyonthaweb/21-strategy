@@ -9,7 +9,7 @@
  * Both tiers are invisible parts of the same engine: there is nothing for the user to select.
  * The store creates ONE recommender (and with it one model object) for the lifetime of the app.
  */
-import type { GameState, Rank, Recommendation } from '../types/game';
+import type { GameState, Rank, RecommendContext, Recommendation } from '../types/game';
 import { OPTIMAL_ENGINE, optimalModel } from '../config/optimalEngine';
 import type { Recommender } from './session';
 import { recommendMove } from './strategyEngine';
@@ -75,7 +75,7 @@ export interface OptimalRecommenderDeps {
   /** Value model of tier (a) (default: the production model). */
   readonly model?: ValueModelData;
   /** Tier (a) (tests inject a throwing one). */
-  readonly primary?: (state: GameState, card: Rank, precomputed: PrecomputedSearch | null) => Recommendation;
+  readonly primary?: (state: GameState, card: Rank, precomputed: PrecomputedSearch | null, context?: RecommendContext) => Recommendation;
   /** Tier (b). */
   readonly fallback?: Recommender;
   /** Pre-search source (default: the module-level ponder hook above). */
@@ -90,20 +90,23 @@ export function createOptimalRecommender(deps: OptimalRecommenderDeps = {}): Rec
   const lookup = deps.precomputed ?? precomputedFor;
   const primary =
     deps.primary ??
-    ((state: GameState, card: Rank, precomputed: PrecomputedSearch | null): Recommendation =>
-      recommendMove(state, card, { engine: 'v2', model, timeBudgetMs: OPTIMAL_ENGINE.timeBudgetMs, engineLabel, precomputed, search: OPTIMAL_LIVE_SEARCH }));
+    ((state: GameState, card: Rank, precomputed: PrecomputedSearch | null, context?: RecommendContext): Recommendation =>
+      recommendMove(state, card, { engine: 'v2', model, timeBudgetMs: OPTIMAL_ENGINE.timeBudgetMs, engineLabel, precomputed, search: OPTIMAL_LIVE_SEARCH, knownNext: context?.knownNext ?? null }));
   const fallback = deps.fallback ?? ((state: GameState, card: Rank): Recommendation => recommendMove(state, card, { engine: 'fast' }));
 
-  return (state, card) => {
+  return (state, card, context) => {
     const t0 = now();
     try {
       let precomputed: PrecomputedSearch | null = null;
-      try {
-        precomputed = lookup(state, card);
-      } catch {
-        /* a broken pre-search source must not cost the search itself */
+      // a pre-search never knows the next card: with one observed, the decision is searched now (conditioned on it)
+      if (!context?.knownNext) {
+        try {
+          precomputed = lookup(state, card);
+        } catch {
+          /* a broken pre-search source must not cost the search itself */
+        }
       }
-      return enforceNoAvoidableBust(primary(state, card, precomputed));
+      return enforceNoAvoidableBust(primary(state, card, precomputed, context));
     } catch (error) {
       try {
         deps.onEngineError?.(error);

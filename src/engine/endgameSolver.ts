@@ -610,6 +610,11 @@ export class EndgameSolver {
     return this.msReps.size + this.msRepsOld.size;
   }
 
+  /** The lane partition a chance node with `n` cards to come uses (multiset, low-level horizon, or the root's). */
+  private repFor(n: number, rankMask: number, deckKey: number): Uint16Array {
+    return this.multiset ? this.msRep(deckKey) : n <= this.lowLevels ? this.lowRep(rankMask, n) : this.rep;
+  }
+
   private lowRep(rankMask: number, n: number): Uint16Array {
     const idx = rankMask * (this.lowLevels + 1) + n;
     let rep = this.lowReps[idx];
@@ -650,7 +655,7 @@ export class EndgameSolver {
    */
   private chance(n: number, rankMask: number, deckKey: number, holds: number, busts: number, streak: number, need: number): number {
     const deck = this.deck;
-    const rep = this.multiset ? this.msRep(deckKey) : n <= this.lowLevels ? this.lowRep(rankMask, n) : this.rep;
+    const rep = this.repFor(n, rankMask, deckKey);
     if (this.streakByBoard && streak !== 0) {
       // exact: the streak only changes the reward of a scoring NEXT card (see the field); a Hold empties a lane, so
       // the empty content's own mask is included for Hold-then-play moves
@@ -698,7 +703,7 @@ export class EndgameSolver {
   }
 
   /** Value of placing on lane `t` (after an optional Hold of the same lane) – reward + exact future. */
-  private place(r: number, t: number, code: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number, need: number): number {
+  private place(r: number, t: number, code: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number, need: number, known = -1): number {
     this.moveEvals++;
     const T = this.T;
     const i = code * RANK_STRIDE + r;
@@ -731,7 +736,16 @@ export class EndgameSolver {
       }
       return nd === 0 ? reward + this.targetBonus : reward;
     }
-    const v = reward + this.chance(nAfter, maskAfter, deckKey, holds, bu, st, nd);
+    let v: number;
+    if (known >= 0) {
+      // the next card is known (root only): branch on it directly, with the partition the chance node would have used
+      const deck = this.deck;
+      const c = deck[known]!;
+      deck[known] = c - 1;
+      const rep = this.repFor(nAfter, maskAfter, deckKey);
+      v = reward + this.best(known, nAfter - 1, c === 1 ? maskAfter & ~(1 << known) : maskAfter, deckKey - this.deckPow[known]!, holds, bu, st, rep, nd);
+      deck[known] = c;
+    } else v = reward + this.chance(nAfter, maskAfter, deckKey, holds, bu, st, nd);
     cols[t] = saved;
     return v;
   }
@@ -826,7 +840,7 @@ export class EndgameSolver {
   private rootMask = 0;
 
   /** Exact value of one root move (any legal Hold/target pair, including the dominated ones the UI lists). */
-  private rootMove(root: CompactState, r: number, m: number, deckKey: number): number {
+  private rootMove(root: CompactState, r: number, m: number, deckKey: number, known = -1): number {
     const hold = moveHold(m);
     const target = moveTarget(m);
     const cols = this.cols;
@@ -839,7 +853,7 @@ export class EndgameSolver {
       holds--;
       if (this.resetOnHold) streak = 0;
     }
-    const v = this.place(r, target, cols[target]!, root.n, this.rootMask, deckKey, holds, root.busts, streak, this.needFor(root.score));
+    const v = this.place(r, target, cols[target]!, root.n, this.rootMask, deckKey, holds, root.busts, streak, this.needFor(root.score), known);
     if (hold >= 0) cols[hold] = savedH;
     return v;
   }
@@ -849,8 +863,11 @@ export class EndgameSolver {
    * Stops at `deadlineMs` (absolute performance.now()) or after `maxExpanded` newly expanded states;
    * everything solved so far stays in the memo, so a later call resumes instead of restarting.
    */
-  solve(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs = Infinity, maxExpanded = Infinity): EndgameResult {
+  solve(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs = Infinity, maxExpanded = Infinity, known = -1): EndgameResult {
     const t0 = now();
+    // KNOWN NEXT CARD (Blitz): the root placement is followed by this rank for certain instead of a chance node. It is
+    // consumed in the root's own place() call and never reaches the memo (every deeper node is an ordinary chance node).
+    if (known >= 0 && !(root.deck[known]! > 0)) throw new Error(`EndgameSolver: the known next card (rank ${known}) is not in the remaining deck`);
     // The streak reduction is only guaranteed for `horizon` further cards.
     if (root.n + 1 > this.horizon) throw new Error(`EndgameSolver: ${root.n + 1} cards remaining exceeds the configured horizon (${this.horizon})`);
     this.deadline = deadlineMs;
@@ -863,7 +880,7 @@ export class EndgameSolver {
     const deckKey = this.load(root);
     let complete = true;
     try {
-      for (let i = 0; i < moves.length; i++) values[i] = this.rootMove(root, r, moves[i]!, deckKey);
+      for (let i = 0; i < moves.length; i++) values[i] = this.rootMove(root, r, moves[i]!, deckKey, known);
     } catch (e) {
       if (e !== ABORT) throw e;
       complete = false;

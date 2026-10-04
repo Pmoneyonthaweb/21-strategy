@@ -665,6 +665,14 @@ export class SearchV2 {
   }
   private readonly safetyLeaf: boolean;
   private lastRootCards = -1;
+  /**
+   * KNOWN NEXT CARD (21 Blitz: the player may look at the next card). Rank index of the card that will follow the one
+   * being decided, or −1. Consumed ONLY at the root's own chance node (ply 1): that node branches deterministically on
+   * this rank instead of averaging over the deck, and is never read from or written to the transposition table (every
+   * deeper node is an ordinary chance node over the then-remaining deck, so its cached values stay valid). It never
+   * enters a key: it is set for the duration of one `search` call and reset to −1 after it.
+   */
+  private known = -1;
   private readonly endgameSolver: EndgameSolver | null;
   private readonly ponderState: CompactState;
   /** Root-confidence telemetry (lifetime of this searcher): decisions stopped early / given the close-decision boost. */
@@ -816,6 +824,18 @@ export class SearchV2 {
       return stateValue(this.vm, s, this.cr, false);
     }
     if (depth > 0) this.chanceNodes++;
+    if (ply === 1 && this.known >= 0 && depth > 0) {
+      // the next card is KNOWN: no averaging, no transposition-table traffic for this node (see `known`)
+      const k = this.known;
+      const c = s.deck[k]!;
+      const n = s.n;
+      s.deck[k] = c - 1;
+      s.n = n - 1;
+      const v = this.maxNode(s, k, depth, ply, ext);
+      s.deck[k] = c;
+      s.n = n;
+      return v;
+    }
     const nr = this.cr.nr;
     let deckKey = 0;
     for (let r = 0; r < this.keyRanks; r++) deckKey += s.deck[r]! * POW17[r]!;
@@ -919,7 +939,17 @@ export class SearchV2 {
    * Search the root moves for card `r` (already removed from `root.deck`).
    * `deadlineMs` = absolute performance.now() deadline (Infinity = node budget only).
    */
-  search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs): SearchResultV2 {
+  search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs, known = -1): SearchResultV2 {
+    if (known >= 0 && !(root.deck[known]! > 0)) throw new Error(`search: the known next card (rank ${known}) is not in the remaining deck`);
+    this.known = known;
+    try {
+      return this.searchInner(root, r, moves, deadlineMs, nodeBudget, deadlineCeilingMs);
+    } finally {
+      this.known = -1;
+    }
+  }
+
+  private searchInner(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget: number, deadlineCeilingMs: number): SearchResultV2 {
     // late-game deepening (simulation: a node budget; the live path scales its time budget instead)
     const lb = this.cfg.lateBoost;
     if (lb && root.n + 1 <= lb.cards && Number.isFinite(nodeBudget)) nodeBudget *= lb.factor;
@@ -1216,25 +1246,37 @@ export class SearchV2 {
   }
 
   /** Deterministic best move for simulations (node budget, no clock). Ties keep enumeration order. */
-  chooseForSimulation(s: CompactState, r: number): number {
+  chooseForSimulation(s: CompactState, r: number, known = -1): number {
     this.lastRolloutTieBreak = null; // a single-move root never reaches pickBest
     const k = this.rootMoveList(s, r, this.rootMoves);
     if (k === 1) return this.ponder(s, r, this.rootMoves[0]!);
     const moves = this.rootMoves.subarray(0, k);
-    const exact = this.solveEndgame(s, r, moves, Infinity);
+    const exact = this.solveEndgame(s, r, moves, Infinity, undefined, known);
     if (exact) return this.ponder(s, r, moves[this.pickBest(s, r, moves, exact)]!);
-    return this.ponder(s, r, this.chooseBySearch(s, r, moves, k));
+    return this.ponder(s, r, this.chooseBySearch(s, r, moves, k, known));
+  }
+
+  /**
+   * Root values (expected FINAL score per move) for a simulation decision: the exact solver inside its range, else the
+   * budgeted search; `known` = the rank of the next card when it has been seen (−1 otherwise). Null when even depth 1
+   * did not complete.
+   */
+  rootValuesForSimulation(s: CompactState, r: number, moves: ArrayLike<number>, known = -1, nodeBudget = this.cfg.nodeBudget): Float64Array | null {
+    const exact = this.solveEndgame(s, r, moves, Infinity, undefined, known);
+    if (exact) return exact;
+    const res = this.search(s, r, moves, Infinity, nodeBudget, Infinity, known);
+    return res.telemetry.depth >= 1 ? res.values : null;
   }
 
   /**
    * Exact values (expected FINAL score per move) from the endgame solver, or null when the position is
    * outside its range / the objective is not linear / the solve did not finish within its budget.
    */
-  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, maxExpanded = this.cfg.endgame?.maxExpanded ?? Infinity): Float64Array | null {
+  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, maxExpanded = this.cfg.endgame?.maxExpanded ?? Infinity, known = -1): Float64Array | null {
     const eg = this.cfg.endgame;
     if (!eg || !this.endgameSolver || s.n + 1 > eg.maxCards) return null;
     this.endgameStats.decisions++;
-    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, maxExpanded);
+    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, maxExpanded, known);
     this.endgameStats.expanded += res.telemetry.expanded;
     this.endgameStats.ms += res.telemetry.timeMs;
     if (!res.telemetry.complete) return null;
@@ -1287,14 +1329,14 @@ export class SearchV2 {
     return (h >>> 0) / 4294967296;
   }
 
-  private chooseBySearch(s: CompactState, r: number, moves: Int32Array, k: number): number {
+  private chooseBySearch(s: CompactState, r: number, moves: Int32Array, k: number, known = -1): number {
     const pm = this.cfg.ponderModel;
     const missed = pm !== undefined && pm.missRate > 0 && this.positionHash(s, r) < pm.missRate;
     // search() multiplies the budget by cfg.tacticalBudgetFactor in tactical positions itself – apply the
     // synchronous factor only where the configuration does not already do so
     const syncFactor = missed && this.cfg.tacticalBudgetFactor === 1 && this.isTactical(s) ? pm!.syncTacticalFactor : 1;
     const budget = missed ? pm!.syncNodeBudget * syncFactor : this.cfg.nodeBudget;
-    const res = this.search(s, r, moves, Infinity, budget);
+    const res = this.search(s, r, moves, Infinity, budget, Infinity, known);
     if (res.telemetry.depth === 0) {
       SEARCH_COUNTERS.fallbacks++;
       // Budget too small even for depth 1: fall back to the one-ply value greedy.

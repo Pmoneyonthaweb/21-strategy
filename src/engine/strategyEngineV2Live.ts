@@ -9,7 +9,8 @@ import { GAME_RULES, streakLabel, type GameRules } from '../config/gameRules';
 import { computeChainStats } from './chainReadiness';
 import { rankAt, rankIndex, rankLabel } from './cards';
 import { F_BUST, F_CLEARS, RANK_STRIDE } from './columnTable';
-import { compactApply, compactFromGame, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
+import { compactApply, compactFromGame, encodeMove, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
+import { planUndoRecovery, type UndoRecoveryPlan } from './blitzPlanning';
 import { perfectProbability } from './perfectModel';
 import { scoreTypeLabel } from './scoringEngine';
 import { createSearchV2, DEFAULT_LIVE_SEARCH, type SearchConfig, type SearchV2 } from './strategyEngineV2';
@@ -126,6 +127,31 @@ function immediateOutcome(s: CompactState, r: number, m: number, cr: ReturnType<
 }
 
 /**
+ * 21 Blitz UNDO RECOVERY on real game states: when every placement of `card` busts, is undoing the previous card
+ * (`prevCard`, placed with `prevMove` on `prevState`) and putting it elsewhere – knowing `card` follows – worth more
+ * than accepting the bust (`acceptValue` = the expected final score of the best busting move now)? `costPoints` is the
+ * time price of undo + re-place. The caller checks that the previous placement is still undoable in the client
+ * (latest action, no clear / bust / game end since). Returns null when nothing beats accepting the bust.
+ */
+export function planUndoRecoveryLive(
+  prevState: GameState,
+  prevCard: Rank,
+  prevMove: CardMove,
+  card: Rank,
+  acceptValue: number,
+  costPoints: number,
+  options: Pick<RecommendV2Options, 'model' | 'rules' | 'search'>,
+): (UndoRecoveryPlan & { readonly replace: CardMove }) | null {
+  const rules = options.rules ?? GAME_RULES;
+  const cfg = options.search ?? DEFAULT_LIVE_SEARCH;
+  const { search } = searcherFor(options.model, rules, cfg);
+  const prev = compactFromGame(prevState, prevCard, rules);
+  const prevCode = prevMove.type === 'HOLD_AND_PLAY' ? encodeMove(prevMove.holdColumn, prevMove.column) : encodeMove(-1, prevMove.column);
+  const plan = planUndoRecovery(search, prev, rankIndex(prevCard), prevCode, rankIndex(card), acceptValue, costPoints);
+  return plan ? { ...plan, replace: toCardMove(plan.replaceMove) } : null;
+}
+
+/**
  * Share of the decision's time budget the exact endgame solver may use before the normal search
  * takes over (so the total stays inside the same latency ceiling whether or not the solve finishes).
  */
@@ -174,6 +200,12 @@ export interface RecommendV2Options {
   readonly engineLabel?: string;
   /** Background pre-search of this exact decision (see PrecomputedSearch); used instead of searching now. */
   readonly precomputed?: PrecomputedSearch | null;
+  /**
+   * 21 Blitz: the NEXT card when the player has looked at it. The root decision is then conditioned on it (the exact
+   * solver and the search branch deterministically on that rank after the incoming card); a background pre-search –
+   * computed without that knowledge – is ignored. Null / absent = the next card is unknown.
+   */
+  readonly knownNext?: Rank | null;
 }
 
 function usablePrecomputed(p: PrecomputedSearch | null | undefined, moves: Int32Array): p is PrecomputedSearch {
@@ -197,6 +229,9 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   if (state.gameOver) throw new Error('Game is over');
 
   const s = compactFromGame(state, incomingCard, rules);
+  // known next card: must still be in the deck once the incoming card is removed (a second copy when it is the same rank)
+  const known = options.knownNext ? rankIndex(options.knownNext) : -1;
+  if (known >= 0 && !(s.deck[known]! > 0)) throw new Error(`The next card cannot be a ${rankLabel(options.knownNext!)}: none remain in the deck`);
   const buf = new Int32Array(64);
   // the search's own root enumeration: without the provably dominated STAYs, and – safety-first – without the
   // immediately busting moves whenever a non-busting play or STAY-then-play exists
@@ -230,10 +265,11 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     // everything the solver did stays memoised for the next card.
     const eg = cfg.endgame;
     const expandedBefore = search.endgameStats.expanded;
-    const pre = options.precomputed;
+    // a pre-search never knows the next card: with one known, the decision is searched now, conditioned on it
+    const pre = known >= 0 ? null : options.precomputed;
     // the worker already solved this decision exactly (phase 13): no solve on the input path at all
     const preExact = usablePrecomputed(pre, moves) && pre.exact === true && eg !== undefined && s.n + 1 <= eg.maxCards;
-    const egValues = !preExact && eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE) : null;
+    const egValues = !preExact && eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE, undefined, known) : null;
     if (preExact) {
       values = Float64Array.from(pre!.values);
       depth = s.n + 1;
@@ -248,17 +284,16 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       endgameExact = true;
       telemetry = { ...telemetry, nodes: search.endgameStats.expanded - expandedBefore, timeMs: now() - t0, tactical: true };
       source = 'endgame';
-    } else if (usablePrecomputed(options.precomputed, moves)) {
+    } else if (usablePrecomputed(pre, moves)) {
       // BACKGROUND PONDERING: this exact decision (state + card) was already searched while the previous
       // card was being placed – with a larger budget than the input path could ever afford. No waiting.
-      const pre = options.precomputed;
       values = Float64Array.from(pre.values);
       depth = pre.depth;
       telemetry = { ...telemetry, nodes: pre.nodes, timeMs: pre.timeMs };
       source = 'ponder';
     } else {
       // a close decision in a quiet position may use the time up to the same hard ceiling a tactical one gets
-      const res = search.search(s, r, moves, t0 + budget, Infinity, t0 + baseBudget * cfg.tacticalBudgetFactor);
+      const res = search.search(s, r, moves, t0 + budget, Infinity, t0 + baseBudget * cfg.tacticalBudgetFactor, known);
       telemetry = res.telemetry;
       if (res.telemetry.depth >= 1) {
         values = res.values;
@@ -436,6 +471,7 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     decisionMs: now() - t0,
     fellBack: k > 1 && depth === 0,
     endgame,
+    knownNext: options.knownNext ?? null,
     search: {
       engineLabel: options.engineLabel ?? `${options.model.name} · ${vm.profile.label}`,
       depth,

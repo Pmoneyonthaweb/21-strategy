@@ -244,4 +244,11 @@ export interface Recommendation {
    * Absent / null: the recommended move does not bust.
    */
   readonly bustClass?: 'locally_forced_bust' | 'safety_override' | null;
+  /** 21 Blitz: the next card this recommendation was conditioned on (the player looked at it), else null / absent. */
+  readonly knownNext?: Rank | null;
+}
+
+/** Per-decision context the UI / session passes to a Recommender (21 Blitz: the observed next card). */
+export interface RecommendContext {
+  readonly knownNext?: Rank | null;
 }

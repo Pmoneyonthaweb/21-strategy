@@ -9,7 +9,7 @@
  * clears, lives, streak, perfect-run flag…) is recomputed exactly.
  */
 
-import type { CardMove, GameState, Rank, Recommendation } from '../types/game';
+import type { CardMove, GameState, Rank, RecommendContext, Recommendation } from '../types/game';
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 import {
   applyCard,
@@ -33,7 +33,7 @@ export interface SessionState {
   readonly revision: number;
 }
 
-export type Recommender = (state: GameState, card: Rank) => Recommendation;
+export type Recommender = (state: GameState, card: Rank, context?: RecommendContext) => Recommendation;
 
 export function createSession(rules: GameRules = GAME_RULES): SessionState {
   return { game: createInitialState(rules), past: [], lastRecommendation: null, lastError: null, revision: 0 };
@@ -53,6 +53,8 @@ export interface EnterCardOptions {
   readonly now?: number;
   /** Run full invariant checks after the move (on in dev + tests; cheap). */
   readonly verify?: boolean;
+  /** 21 Blitz: the next card, when the player has looked at it (the recommendation is conditioned on it). */
+  readonly knownNext?: Rank | null;
 }
 
 /** Enter an incoming card: recommend → auto-apply the recommendation. */
@@ -72,7 +74,7 @@ export function enterCard(
     return withError(session, { code: 'RANK_EXHAUSTED', message: rankExhaustedMessage(card) });
   }
 
-  const rec = recommend(game, card);
+  const rec = recommend(game, card, { knownNext: options.knownNext ?? null });
   const result = applyCard(
     game,
     card,
