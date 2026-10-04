@@ -38,7 +38,7 @@
  * the generic search.
  */
 import { F_BUST, F_CLEARS, RANK_STRIDE, CODE_SPACE } from './columnTable';
-import { moveHold, moveTarget, type CompactRules, type CompactState } from './compactGame';
+import { moveHold, moveTarget, terminalAwards, type CompactRules, type CompactState } from './compactGame';
 
 export interface EndgameTelemetry {
   /** True when every root value is exact (the solve was not interrupted). */
@@ -136,7 +136,6 @@ export class EndgameSolver {
   private readonly T;
   private readonly nc: number;
   private readonly maxLives: number;
-  private readonly perfectBonus: number;
   /**
    * SAFETY-FIRST objective (strategyEngineV2 SearchConfig.bustPenalty): every bust costs this many points on top of
    * its real consequences, so values are E[future points] − bustPenalty × E[future busts]. 0 = pure expected score.
@@ -159,7 +158,8 @@ export class EndgameSolver {
    */
   readonly target: number;
   readonly targetBonus: number;
-  private readonly perfectRequiresNoHolds: boolean;
+  /** Blitz: the terminal perfect needs an EMPTY board, so lane partitions must never merge empty with loaded lanes. */
+  private readonly emptyMatters: boolean;
   private readonly maxHolds: number;
   private readonly resetOnBust: boolean;
   private readonly resetOnNonScoring: boolean;
@@ -306,8 +306,7 @@ export class EndgameSolver {
     const rules = cr.rules;
     this.nc = rules.columnCount;
     this.maxLives = cr.maxLives;
-    this.perfectBonus = cr.perfectBonus;
-    this.perfectRequiresNoHolds = cr.perfectRequiresNoHolds;
+    this.emptyMatters = cr.blitz?.perfectRequiresEmptyBoard === true;
     this.maxHolds = rules.maxHolds;
     this.resetOnBust = cr.resetOnBust;
     this.resetOnNonScoring = cr.resetOnNonScoring;
@@ -398,13 +397,20 @@ export class EndgameSolver {
     for (let c = 0; c < CODE_SPACE; c++) if (T.valid[c]) codes.push(c);
     const ranks: number[] = [];
     for (let r = 0; r < this.nr; r++) if (rankMask & (1 << r)) ranks.push(r);
-    let cls = new Int32Array(CODE_SPACE); // horizon 0: nothing can happen – all contents are equivalent
+    // horizon 0: nothing can happen – all contents are equivalent, EXCEPT that an empty lane stays distinct from a
+    // loaded one when the terminal perfect award asks for an empty board (Blitz).
+    let cls = new Int32Array(CODE_SPACE);
     let classes = 1;
+    if (this.emptyMatters) {
+      for (const c of codes) cls[c] = c === 0 ? 0 : 1;
+      classes = 2;
+    }
     for (let iter = 0; iter < k; iter++) {
       const next = new Int32Array(CODE_SPACE);
       const ids = new Map<string, number>();
       for (const c of codes) {
-        let sig = '';
+        // the emptiness seed is not implied by the transitions (a lane may receive no further card), so it is carried
+        let sig = this.emptyMatters ? `${cls[c]}#` : '';
         const base = c * RANK_STRIDE;
         for (const r of ranks) sig += `${T.flags[base + r]}:${T.points[base + r]}:${cls[T.next[base + r]!]}|`;
         let id = ids.get(sig);
@@ -547,8 +553,12 @@ export class EndgameSolver {
    * exactly when they agree on every rank, i.e. the same relation as a signature over all ranks at once.
    */
   private buildMsRep(deckKey: number): Uint16Array {
-    const rep = new Uint16Array(CODE_SPACE); // empty deck: every content is represented by code 0
-    if (deckKey === 0) return rep;
+    const rep = new Uint16Array(CODE_SPACE); // empty deck: every content is represented by code 0 …
+    if (deckKey === 0) {
+      // … unless emptiness decides the terminal perfect award (Blitz): loaded lanes share the smallest loaded code
+      if (this.emptyMatters) for (const c of this.validCodes) if (c !== 0) rep[c] = this.validCodes[1]!;
+      return rep;
+    }
     const T = this.T;
     const ranks: number[] = [];
     const kids: Uint16Array[] = [];
@@ -565,6 +575,7 @@ export class EndgameSolver {
     const nCodes = codes.length;
     const cls = this.msCls;
     cls.fill(0);
+    if (this.emptyMatters) for (let j = 0; j < nCodes; j++) cls[j] = codes[j] === 0 ? 0 : 1;
     const ids = this.msIds;
     const cell = this.msCell;
     const stride = this.msCellCount * CODE_SPACE; // key = (class · cells + cell) · CODE_SPACE + child rep  < 2^53
@@ -709,14 +720,17 @@ export class EndgameSolver {
       st = this.streakCanon[st < MAX_STREAK ? st + 1 : MAX_STREAK + 1]!;
       if (nd > 0) nd = Math.max(0, nd - Math.floor(reward / TARGET_UNIT));
     } else if (this.resetOnNonScoring) st = 0;
+    cols[t] = T.next[i]!;
     if (nAfter === 0) {
-      if (bu === 0 && (!this.perfectRequiresNoHolds || holds === this.maxHolds)) {
-        reward += this.perfectBonus;
-        if (nd > 0) nd = Math.max(0, nd - Math.floor(this.perfectBonus / TARGET_UNIT));
+      // the board after the last card decides the terminal awards (Blitz perfect = every lane empty)
+      const award = terminalAwards(this.cr, cols, bu, this.maxHolds - holds);
+      cols[t] = saved;
+      if (award > 0) {
+        reward += award;
+        if (nd > 0) nd = Math.max(0, nd - Math.floor(award / TARGET_UNIT));
       }
       return nd === 0 ? reward + this.targetBonus : reward;
     }
-    cols[t] = T.next[i]!;
     const v = reward + this.chance(nAfter, maskAfter, deckKey, holds, bu, st, nd);
     cols[t] = saved;
     return v;

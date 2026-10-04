@@ -151,6 +151,8 @@ function eventsToFlashes(events: readonly GameEvent[], key: number): Flash[] {
       out.push({ kind: 'hold', column: e.column, text: 'HELD', key });
     } else if (e.type === 'PERFECT_BONUS') {
       out.push({ kind: 'perfect', column: null, text: `PERFECT +${e.points.toLocaleString('en-US')}`, key });
+    } else if (e.type === 'NO_BUST_BONUS') {
+      out.push({ kind: 'perfect', column: null, text: `NO BUSTS +${e.points.toLocaleString('en-US')}`, key });
     }
   }
   return out;

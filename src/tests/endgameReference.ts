@@ -12,8 +12,6 @@
  * (the safety-first objective of the phase-6 engine).
  */
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from '../engine/compactGame';
-import { GAME_RULES as NR_RULES } from '../config/gameRules';
-const NR = NR_RULES.deckComposition.length;
 
 function moveValueRef(s: CompactState, r: number, m: number, cr: CompactRules, chance: (s: CompactState) => number, bustPenalty = 0): number {
   const snap = createCompactState(s.cols.length);
@@ -37,7 +35,7 @@ function makeChance(cr: CompactRules, memo: Map<string, number> | null, bustPena
     const n = s.n;
     let sum = 0;
     const buf = new Int32Array(64);
-    for (let r = 0; r < NR; r++) {
+    for (let r = 0; r < cr.nr; r++) {
       const c = s.deck[r]!;
       if (c === 0) continue;
       s.deck[r] = c - 1;

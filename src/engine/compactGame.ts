@@ -8,7 +8,7 @@
  */
 
 import type { GameState, Rank, ScoreType } from '../types/game';
-import { GAME_RULES, streakRule, totalDeckSize, type GameRules, type StreakBonusRule } from '../config/gameRules';
+import { GAME_RULES, streakRule, totalDeckSize, type BlitzExtension, type GameRules, type StreakBonusRule } from '../config/gameRules';
 import { F_BUST, F_CLEARS, RANK_STRIDE, columnToCode, getColumnTable, type ColumnTable } from './columnTable';
 import { rankIndex } from './cards';
 
@@ -36,6 +36,8 @@ export interface CompactRules {
   readonly deckSize: number;
   readonly perfectBonus: number;
   readonly perfectRequiresNoHolds: boolean;
+  /** Blitz extension (undefined for Triumph): terminal awards and wild semantics are decided by it. */
+  readonly blitz: BlitzExtension | undefined;
   readonly streakActive: boolean;
   readonly streakFn: StreakBonusRule;
   /** Streak bonus for a scoring card that makes the streak `streakAfter`, landing on table entry `tableIndex`. */
@@ -56,7 +58,7 @@ export function getCompactRules(rules: GameRules = GAME_RULES): CompactRules {
   const shared = new Map<number, ScoreType[]>();
   const scoreTypes: (readonly ScoreType[])[] = new Array(table.flags.length);
   for (let i = 0; i < table.flags.length; i++) {
-    const f = table.flags[i]! & 0b1111000;
+    const f = table.flags[i]! & 0b11111000;
     let arr = shared.get(f);
     if (!arr) {
       arr = [];
@@ -64,6 +66,7 @@ export function getCompactRules(rules: GameRules = GAME_RULES): CompactRules {
       if (f & 16) arr.push('THREE_SEVENS');
       if (f & 32) arr.push('FIVE_CARD');
       if (f & 64) arr.push('FIVE_CARD_21');
+      if (f & 128) arr.push('WILD');
       Object.freeze(arr);
       shared.set(f, arr);
     }
@@ -90,6 +93,7 @@ export function getCompactRules(rules: GameRules = GAME_RULES): CompactRules {
     deckSize: totalDeckSize(rules),
     perfectBonus: rules.perfectDeckBonus,
     perfectRequiresNoHolds: rules.perfectBonusRequiresNoHolds,
+    blitz: rules.blitz,
     streakActive: rules.streakFormula !== 'NONE',
     streakFn,
     streakBonusAt,
@@ -179,6 +183,31 @@ export const STEP: StepOutcome = {
 };
 
 /**
+ * Points awarded when the LAST card of the deck has been placed (the board `cols` is the position after that card).
+ * The one definition shared by compactApply, the exact endgame solver and gameEngine.commit (which mirrors it on
+ * real cards). Time awards are NOT part of it: time lives outside the search tree (see docs/blitz/DESIGN.md §2.7).
+ *   Triumph: the perfect-deck bonus iff no bust (and no Hold when the rules say so).
+ *   Blitz:   the no-bust bonus iff no bust, plus the perfect bonus iff every column is empty (and, when
+ *            `perfectRequiresNoBusts`, no bust). Both are terminal-only; an early ending (third bust) pays neither.
+ */
+export function terminalAwards(cr: CompactRules, cols: ArrayLike<number>, busts: number, holdsUsed: number): number {
+  const bz = cr.blitz;
+  if (!bz) return busts === 0 && (!cr.perfectRequiresNoHolds || holdsUsed === 0) ? cr.perfectBonus : 0;
+  let award = busts === 0 ? bz.noBustBonus : 0;
+  let perfect = !(bz.perfectRequiresNoBusts && busts > 0) && (!cr.perfectRequiresNoHolds || holdsUsed === 0);
+  if (perfect && bz.perfectRequiresEmptyBoard) {
+    for (let t = 0; t < cols.length; t++) {
+      if (cols[t] !== 0) {
+        perfect = false;
+        break;
+      }
+    }
+  }
+  if (perfect) award += cr.perfectBonus;
+  return award;
+}
+
+/**
  * Apply card `r` with an optional hold (`hold` = column index or -1) into
  * column `target`. Mutates `s` (except deck/n: the caller removes the card
  * first, so `s.n` is the number of cards remaining AFTER this card).
@@ -226,10 +255,9 @@ export function compactApply(s: CompactState, r: number, hold: number, target: n
     STEP.gameOver = true;
   } else if (s.n === 0) {
     STEP.gameOver = true;
-    if (s.busts === 0 && (!cr.perfectRequiresNoHolds || s.holdsUsed === 0)) {
-      STEP.perfectBonus = cr.perfectBonus;
-      gained += cr.perfectBonus;
-    }
+    const award = terminalAwards(cr, s.cols, s.busts, s.holdsUsed);
+    STEP.perfectBonus = award;
+    gained += award;
   }
   s.score += gained;
   STEP.points = gained;

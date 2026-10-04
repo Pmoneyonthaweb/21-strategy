@@ -34,6 +34,9 @@ function eventLine(r: ActionRecord): { text: string; tone: 'gold' | 'danger' | '
     } else if (e.type === 'PERFECT_BONUS') {
       parts.push(`PERFECT DECK +${e.points.toLocaleString('en-US')}`);
       tone = 'gold';
+    } else if (e.type === 'NO_BUST_BONUS') {
+      parts.push(`NO BUSTS +${e.points.toLocaleString('en-US')}`);
+      tone = 'gold';
     }
   }
   return { text: parts.join(' · '), tone };

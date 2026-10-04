@@ -19,6 +19,7 @@ import { GAME_RULES, type GameRules } from '../config/gameRules';
 import { addCardToSummary, bestTotal, summarizeColumn, type ColumnSummary } from './handEvaluator';
 import { resolveColumnSummary } from './scoringEngine';
 import { rankIndex } from './cards';
+import { resolveWildPlacement } from './wildScoring';
 
 /**
  * Row width of every per-(code, rank) table: `code * RANK_STRIDE + r`. It is the size of the full RANKS alphabet
@@ -36,6 +37,8 @@ export const F_T21 = 8;
 export const F_T777 = 16;
 export const F_T5 = 32;
 export const F_T521 = 64;
+/** Blitz: the placed card was the wild black Jack (always a scoring clear, never a bust; see wildScoring.ts). */
+export const F_WILD = 128;
 
 export function packSummary(s: ColumnSummary): number {
   return (s.cardCount & 7) | ((s.hardTotal & 31) << 3) | ((s.hasAce ? 1 : 0) << 8) | ((s.allSevens ? 1 : 0) << 9);
@@ -67,6 +70,7 @@ export function scoreTypesFromFlags(flags: number): ScoreType[] {
   if (flags & F_T777) out.push('THREE_SEVENS');
   if (flags & F_T5) out.push('FIVE_CARD');
   if (flags & F_T521) out.push('FIVE_CARD_21');
+  if (flags & F_WILD) out.push('WILD');
   return out;
 }
 
@@ -142,9 +146,12 @@ function buildColumnTable(rules: GameRules): ColumnTable {
     hasAce[code] = s.hasAce ? 1 : 0;
     allSevens[code] = s.allSevens ? 1 : 0;
     for (let r = 0; r < nr; r++) {
-      const ns = addCardToSummary(s, r);
-      const ev = resolveColumnSummary(ns, rules);
       const i = code * RANK_STRIDE + r;
+      // The wild (Blitz black Jack) never joins the column: its row is a scoring clear on EVERY code, the empty
+      // column included, decided by resolveWildPlacement (the single home of the wild semantics).
+      const wild = rules.blitz !== undefined && r === rules.blitz.wildRank;
+      const ns = wild ? s : addCardToSummary(s, r);
+      const ev = wild ? resolveWildPlacement(s, rules)! : resolveColumnSummary(ns, rules);
       let f = 0;
       if (ev.busted) f |= F_BUST;
       if (ev.points > 0 || ev.scores.length > 0) f |= F_SCORED;
@@ -153,7 +160,8 @@ function buildColumnTable(rules: GameRules): ColumnTable {
         if (st === 'TWENTY_ONE') f |= F_T21;
         else if (st === 'THREE_SEVENS') f |= F_T777;
         else if (st === 'FIVE_CARD') f |= F_T5;
-        else f |= F_T521;
+        else if (st === 'FIVE_CARD_21') f |= F_T521;
+        else f |= F_WILD;
       }
       flags[i] = f;
       points[i] = ev.busted ? 0 : ev.points;

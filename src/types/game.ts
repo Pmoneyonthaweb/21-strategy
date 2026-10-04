@@ -74,6 +74,8 @@ export type GameEvent =
   | { readonly type: 'BUST'; readonly column: number; readonly cards: Column; readonly livesRemaining: number }
   | { readonly type: 'HOLD'; readonly column: number; readonly cleared: Column }
   | { readonly type: 'PERFECT_BONUS'; readonly points: number }
+  /** Blitz: the terminal no-bust award (the Triumph preset never emits it). */
+  | { readonly type: 'NO_BUST_BONUS'; readonly points: number }
   | { readonly type: 'GAME_OVER'; readonly reason: GameOverReason };
 
 /** Per-game counters of what happened (derived only in the single transition function). */
@@ -82,6 +84,8 @@ export interface ScoreTally {
   readonly threeSevens: number;
   readonly fiveCards: number;
   readonly fiveCard21s: number;
+  /** Blitz wild (black Jack) clears; always 0 under the Triumph preset. */
+  readonly wildClears: number;
   readonly busts: number;
   readonly holdsUsed: number;
   readonly streakBonusPoints: number;
