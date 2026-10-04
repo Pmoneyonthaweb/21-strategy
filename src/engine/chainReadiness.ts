@@ -20,7 +20,7 @@
  *
  * Allocation-free: results are written into the shared CHAIN object.
  */
-import { F_BUST, F_T5, F_T521, F_T777, NUM_RANKS } from './columnTable';
+import { F_BUST, F_T5, F_T521, F_T777, RANK_STRIDE } from './columnTable';
 import type { CompactRules } from './compactGame';
 
 export interface ChainStats {
@@ -89,8 +89,8 @@ const MAX_LANES = 8;
  * A cleared lane is empty and an empty lane can never score with one card, so the best scoring
  * lane after earlier clears is simply the first entry that has not been cleared yet – no rescans.
  */
-const laneOrder = new Int8Array(NUM_RANKS * MAX_LANES);
-const laneCount = new Int8Array(NUM_RANKS);
+const laneOrder = new Int8Array(RANK_STRIDE * MAX_LANES);
+const laneCount = new Int8Array(RANK_STRIDE);
 
 /**
  * Fill CHAIN for a chance-node state (before the next card is drawn).
@@ -118,10 +118,10 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
   for (let c = 0; c < nc; c++) {
     const code = cols[c]!;
     if (code === 0) continue;
-    const base = code * NUM_RANKS;
+    const base = code * RANK_STRIDE;
     let laneRanks = 0;
     let lanePremium = false;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < cr.nr; r++) {
       const k = deck[r]!;
       if (k === 0) continue;
       const f = T.flags[base + r]!;
@@ -134,7 +134,7 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
         // insert lane c into rank r's list, best-paying first (stable: earlier lanes win ties)
         const o = r * MAX_LANES;
         let j = laneCount[r]!;
-        while (j > 0 && T.points[cols[laneOrder[o + j - 1]!]! * NUM_RANKS + r]! < p) {
+        while (j > 0 && T.points[cols[laneOrder[o + j - 1]!]! * RANK_STRIDE + r]! < p) {
           laneOrder[o + j] = laneOrder[o + j - 1]!;
           j--;
         }
@@ -161,13 +161,13 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
   const invN = 1 / n;
   const inv2 = n > 1 ? 1 / (n - 1) : 0;
   const inv3 = n > 2 ? 1 / (n - 2) : 0;
-  for (let r1 = 0; r1 < NUM_RANKS; r1++) {
+  for (let r1 = 0; r1 < cr.nr; r1++) {
     if (laneCount[r1] === 0) continue;
     const k1 = deck[r1]!;
     const l1 = laneOrder[r1 * MAX_LANES]!;
     C.scoringOutCards += k1;
     C.scoringRanks++;
-    const i1 = cols[l1]! * NUM_RANKS + r1;
+    const i1 = cols[l1]! * RANK_STRIDE + r1;
     const w1 = k1 * invN;
     C.p1 += w1;
     C.ePts1 += w1 * T.points[i1]!;
@@ -175,7 +175,7 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
     if (levels < 2 || n < 2) continue;
 
     // Board after the first score: lane l1 is cleared, the rest stay as they are.
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+    for (let r2 = 0; r2 < cr.nr; r2++) {
       const c2 = laneCount[r2]!;
       if (c2 === 0) continue;
       const k2 = r2 === r1 ? deck[r2]! - 1 : deck[r2]!;
@@ -190,14 +190,14 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
         }
       }
       if (l2 < 0) continue;
-      const i2 = cols[l2]! * NUM_RANKS + r2;
+      const i2 = cols[l2]! * RANK_STRIDE + r2;
       const w2 = w1 * k2 * inv2;
       C.p2 += w2;
       C.ePts2 += w2 * T.points[i2]!;
       C.eBonus2 += w2 * cr.streakBonusAt(streak + 2, i2);
       if (levels < 3 || n < 3) continue;
 
-      for (let r3 = 0; r3 < NUM_RANKS; r3++) {
+      for (let r3 = 0; r3 < cr.nr; r3++) {
         const c3 = laneCount[r3]!;
         if (c3 === 0) continue;
         let k3 = deck[r3]!;
@@ -214,7 +214,7 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
           }
         }
         if (l3 < 0) continue;
-        const i3 = cols[l3]! * NUM_RANKS + r3;
+        const i3 = cols[l3]! * RANK_STRIDE + r3;
         const w3 = w2 * k3 * inv3;
         C.p3 += w3;
         C.ePts3 += w3 * T.points[i3]!;
@@ -228,7 +228,7 @@ export function computeChainStats(cols: Int32Array, deck: Int32Array, n: number,
 
 /** Points now plus the streak bonus for the `pos`-th consecutive score from here (pos = 1, 2, 3). */
 function paid(cols: Int32Array, lane: number, r: number, streak: number, pos: number, cr: CompactRules): number {
-  const i = cols[lane]! * NUM_RANKS + r;
+  const i = cols[lane]! * RANK_STRIDE + r;
   return cr.table.points[i]! + cr.streakBonusAt(streak + pos, i);
 }
 
@@ -242,7 +242,7 @@ function continuation(level: number, mask: number, dr1: number, dr2: number, col
   if (left <= 0 || level > levels) return 0;
   const inv = 1 / left;
   let total = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     const c = laneCount[r]!;
     if (c === 0) continue;
     let k = deck[r]!;
@@ -289,33 +289,33 @@ function choiceAwareChain(cols: Int32Array, deck: Int32Array, n: number, streak:
   const invN = 1 / n;
   const inv2 = n > 1 ? 1 / (n - 1) : 0;
   const inv3 = n > 2 ? 1 / (n - 2) : 0;
-  for (let r1 = 0; r1 < NUM_RANKS; r1++) {
+  for (let r1 = 0; r1 < cr.nr; r1++) {
     if (laneCount[r1] === 0) continue;
     const k1 = deck[r1]!;
     C.scoringOutCards += k1;
     C.scoringRanks++;
     const l1 = chooseLane(1, r1, 0, -1, cols, deck, n, streak, cr, levels);
-    const i1 = cols[l1]! * NUM_RANKS + r1;
+    const i1 = cols[l1]! * RANK_STRIDE + r1;
     const w1 = k1 * invN;
     C.p1 += w1;
     C.ePts1 += w1 * T.points[i1]!;
     C.eBonus1 += w1 * cr.streakBonusAt(streak + 1, i1);
     if (levels < 2 || n < 2) continue;
     const m1 = 1 << l1;
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+    for (let r2 = 0; r2 < cr.nr; r2++) {
       if (laneCount[r2] === 0) continue;
       const k2 = r2 === r1 ? deck[r2]! - 1 : deck[r2]!;
       if (k2 <= 0) continue;
       const l2 = chooseLane(2, r2, m1, r1, cols, deck, n, streak, cr, levels);
       if (l2 < 0) continue;
-      const i2 = cols[l2]! * NUM_RANKS + r2;
+      const i2 = cols[l2]! * RANK_STRIDE + r2;
       const w2 = w1 * k2 * inv2;
       C.p2 += w2;
       C.ePts2 += w2 * T.points[i2]!;
       C.eBonus2 += w2 * cr.streakBonusAt(streak + 2, i2);
       if (levels < 3 || n < 3) continue;
       const m2 = m1 | (1 << l2);
-      for (let r3 = 0; r3 < NUM_RANKS; r3++) {
+      for (let r3 = 0; r3 < cr.nr; r3++) {
         const c3 = laneCount[r3]!;
         if (c3 === 0) continue;
         let k3 = deck[r3]!;
@@ -336,7 +336,7 @@ function choiceAwareChain(cols: Int32Array, deck: Int32Array, n: number, streak:
           }
         }
         if (l3 < 0) continue;
-        const i3 = cols[l3]! * NUM_RANKS + r3;
+        const i3 = cols[l3]! * RANK_STRIDE + r3;
         const w3 = w2 * k3 * inv3;
         C.p3 += w3;
         C.ePts3 += w3 * T.points[i3]!;

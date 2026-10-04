@@ -9,7 +9,7 @@
 
 import type { GameState, Rank, ScoreType } from '../types/game';
 import { GAME_RULES, streakRule, totalDeckSize, type GameRules, type StreakBonusRule } from '../config/gameRules';
-import { F_BUST, F_CLEARS, NUM_RANKS, columnToCode, getColumnTable, type ColumnTable } from './columnTable';
+import { F_BUST, F_CLEARS, RANK_STRIDE, columnToCode, getColumnTable, type ColumnTable } from './columnTable';
 import { rankIndex } from './cards';
 
 export interface CompactState {
@@ -30,6 +30,8 @@ export interface CompactState {
 export interface CompactRules {
   readonly rules: GameRules;
   readonly table: ColumnTable;
+  /** Number of ranks in the rules' alphabet (rules.deckComposition.length; 10 for Triumph). Loop bound for every rank / deck loop. */
+  readonly nr: number;
   readonly maxLives: number;
   readonly deckSize: number;
   readonly perfectBonus: number;
@@ -83,6 +85,7 @@ export function getCompactRules(rules: GameRules = GAME_RULES): CompactRules {
   const c: CompactRules = {
     rules,
     table,
+    nr: table.nr,
     maxLives: rules.maxLives,
     deckSize: totalDeckSize(rules),
     perfectBonus: rules.perfectDeckBonus,
@@ -102,7 +105,8 @@ export function getCompactRules(rules: GameRules = GAME_RULES): CompactRules {
 export function createCompactState(columnCount: number = GAME_RULES.columnCount): CompactState {
   return {
     cols: new Int32Array(columnCount),
-    deck: new Int32Array(NUM_RANKS),
+    // sized to the full alphabet; only the first `cr.nr` entries are ever non-zero (the rest stay 0 for a 10-rank preset)
+    deck: new Int32Array(RANK_STRIDE),
     n: 0,
     holds: 0,
     holdsUsed: 0,
@@ -117,7 +121,8 @@ export function compactFromGame(game: GameState, incoming: Rank | null, rules: G
   const s = createCompactState(game.columns.length);
   game.columns.forEach((col, i) => (s.cols[i] = columnToCode(col)));
   let n = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  const nr = rules.deckComposition.length; // remainingDeck has the rules' rank count, which may be shorter than the stride
+  for (let r = 0; r < nr; r++) {
     s.deck[r] = game.remainingDeck[r] ?? 0;
     n += s.deck[r]!;
   }
@@ -154,7 +159,7 @@ export interface StepOutcome {
   perfectBonus: number;
   /** Table flags for the placement (F_*). */
   flags: number;
-  /** Table index (code*10 + rank) of the placement, for score types. */
+  /** Table index (code*RANK_STRIDE + rank) of the placement, for score types. */
   tableIndex: number;
   bust: boolean;
   scored: boolean;
@@ -187,7 +192,7 @@ export function compactApply(s: CompactState, r: number, hold: number, target: n
     s.holdsUsed++;
     if (cr.resetOnHold) s.streak = 0;
   }
-  const i = s.cols[target]! * NUM_RANKS + r;
+  const i = s.cols[target]! * RANK_STRIDE + r;
   const f = T.flags[i]!;
   STEP.flags = f;
   STEP.tableIndex = i;
@@ -268,7 +273,7 @@ export function enumerateMoves(s: CompactState, r: number, includeHolds: 0 | 1 |
     for (let p = 0; p < c; p++) if (cols[p] === code) { dup = true; break; }
     if (dup) continue;
     out[k++] = encodeMove(-1, c);
-    if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) allBust = false;
+    if (!(T.flags[code * RANK_STRIDE + r]! & F_BUST)) allBust = false;
   }
   if (s.holds <= 0 || includeHolds === 0 || (includeHolds === 2 && !allBust)) return k;
   const onlyUseful = includeHolds === 3 && !cr.resetOnHold;

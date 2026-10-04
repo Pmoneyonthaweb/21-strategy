@@ -11,7 +11,7 @@ import type { GameState, Rank } from '../types/game';
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 import { STRATEGY_WEIGHTS, type StrategyWeights } from '../config/strategyWeights';
 import { createRng, deriveSeed, rankAt, rankIndex, shuffledDeckIndices } from './cards';
-import { F_BUST, F_T21, F_T5, F_T521, F_T777, NUM_RANKS } from './columnTable';
+import { F_BUST, F_T21, F_T5, F_T521, F_T777, RANK_STRIDE } from './columnTable';
 import { makeEvalContext, type EvalContext } from './boardEvaluator';
 import { pickExpert, type DynamicRules } from './dynamicMode';
 import {
@@ -326,7 +326,7 @@ export function makeChooser(
         let best = -1;
         let bestTotal = -1;
         for (let c = 0; c < s.cols.length; c++) {
-          const i = s.cols[c]! * NUM_RANKS + r;
+          const i = s.cols[c]! * RANK_STRIDE + r;
           if (T.flags[i]! & F_BUST) continue;
           const nc = T.next[i]!;
           const total = nc === 0 ? 21 : T.total[nc]!;
@@ -346,8 +346,9 @@ export function makeChooser(
 
 export function resetCompactForNewGame(s: CompactState, rules: GameRules): void {
   s.cols.fill(0);
+  s.deck.fill(0);
   let n = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < rules.deckComposition.length; r++) {
     s.deck[r] = rules.deckComposition[r]!;
     n += s.deck[r]!;
   }
@@ -367,7 +368,7 @@ export function resetCompactForNewGame(s: CompactState, rules: GameRules): void 
  */
 export function nonBustingActionExists(s: CompactState, r: number, cr: CompactRules): boolean {
   const T = cr.table;
-  for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) return true;
+  for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) return true;
   if (s.holds <= 0) return false;
   for (let c = 0; c < s.cols.length; c++) if (s.cols[c] !== 0) return true;
   return false;
@@ -455,7 +456,7 @@ export function simulateGame(
     // safety accounting BEFORE the move is applied: did the chosen action bust, and did a non-busting one exist?
     const hold = moveHold(m);
     const tgt = moveTarget(m);
-    if (T.flags[(hold === tgt ? 0 : s.cols[tgt]!) * NUM_RANKS + r]! & F_BUST) {
+    if (T.flags[(hold === tgt ? 0 : s.cols[tgt]!) * RANK_STRIDE + r]! & F_BUST) {
       if (nonBustingActionExists(s, r, cr)) res.avoidableBusts++;
       else res.unavoidableBusts++;
       if (res.firstBustCard === 0) res.firstBustCard = i + 1;
@@ -1055,7 +1056,7 @@ export function rolloutEvaluate(
   const root = compactFromGame(state, card, rules);
   const r = rankIndex(card);
   const rest: number[] = [];
-  for (let k = 0; k < NUM_RANKS; k++) for (let i = 0; i < root.deck[k]!; i++) rest.push(k);
+  for (let k = 0; k < rules.deckComposition.length; k++) for (let i = 0; i < root.deck[k]!; i++) rest.push(k);
   const order = new Uint8Array(rest.length);
   const s = createCompactState(rules.columnCount);
   const out: RolloutResult[] = [];

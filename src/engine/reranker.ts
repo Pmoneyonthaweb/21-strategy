@@ -26,12 +26,12 @@
  * search's value gap (partial r ≈ 0.11), but no λ of 0.25 / 0.5 / 1 / 2 gains on production (best +1.0 ± 1.3 points per close
  * decision). The weights in reranker-v1.ts are marked "not recommended"; the knob stays opt-in research, never shipped.
  */
-import { F_BUST, F_CLEARS, F_T5, F_T521, NUM_RANKS } from './columnTable';
+import { F_BUST, F_CLEARS, F_T5, F_T521, RANK_STRIDE } from './columnTable';
+import { TEN } from './cards';
 import { compactApply, copyCompact, createCompactState, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 
 /** Cards that must still be to come AFTER the current card for the re-ranker to act (the exact window ends at 12). */
 export const RERANK_MIN_CARDS_TO_COME = 13;
-const TEN = NUM_RANKS - 1;
 
 export const RERANK_FEATURE_NAMES: readonly string[] = [
   // lane shape after the move (counts over the four lanes)
@@ -141,7 +141,7 @@ export function rerankFeatures(cr: CompactRules, s: CompactState, r: number, m: 
   out.fill(0, 0, RERANK_NF);
   let tens = 0;
   let low = 0;
-  for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+  for (let r2 = 0; r2 < cr.nr; r2++) {
     if (r2 === TEN) tens += deck[r2]!;
     else if (r2 <= 5) low += deck[r2]!;
   }
@@ -177,8 +177,8 @@ export function rerankFeatures(cr: CompactRules, s: CompactState, r: number, m: 
     if (cnt === 1 && T.hasAce[code]) out[14]++;
     let sc = 0;
     let bu = 0;
-    const base = code * NUM_RANKS;
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+    const base = code * RANK_STRIDE;
+    for (let r2 = 0; r2 < cr.nr; r2++) {
       const k = deck[r2]!;
       if (k === 0) continue;
       const f = T.flags[base + r2]!;
@@ -207,7 +207,7 @@ export function rerankFeatures(cr: CompactRules, s: CompactState, r: number, m: 
   let ranks = 0;
   let eBest = 0;
   const streakNext = w.streak + 1;
-  for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+  for (let r2 = 0; r2 < cr.nr; r2++) {
     const k = deck[r2]!;
     if (k === 0) continue;
     let safe = false;
@@ -219,7 +219,7 @@ export function rerankFeatures(cr: CompactRules, s: CompactState, r: number, m: 
         safe = true;
         continue;
       }
-      const i = code * NUM_RANKS + r2;
+      const i = code * RANK_STRIDE + r2;
       const f = T.flags[i]!;
       if (f & F_BUST) continue;
       safe = true;
@@ -291,7 +291,7 @@ export function rerankValues(cfg: RerankConfig, model: RerankModel, cr: CompactR
   const busts = (i: number): boolean => {
     const m = moves[i]!;
     const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-    return (T.flags[code * NUM_RANKS + r]! & F_BUST) !== 0;
+    return (T.flags[code * RANK_STRIDE + r]! & F_BUST) !== 0;
   };
   if (busts(ref)) return values;
   let candidates = 0;

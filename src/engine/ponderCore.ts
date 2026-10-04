@@ -17,7 +17,6 @@
  */
 import type { GameRules } from '../config/gameRules';
 import { rulesVersion } from '../config/gameRules';
-import { NUM_RANKS } from './columnTable';
 import { copyCompact, createCompactState, type CompactState } from './compactGame';
 import type { SearchConfig, SearchV2 } from './strategyEngineV2';
 import type { PrecomputedSearch } from './strategyEngineV2Live';
@@ -126,7 +125,7 @@ export interface PonderStep {
  */
 export function* ponderSteps(searcher: SearchV2, state: CompactState, nodeBudget: number = searcher.cfg.nodeBudget): Generator<PonderStep> {
   const order: number[] = [];
-  for (let r = 0; r < NUM_RANKS; r++) if (state.deck[r]! > 0) order.push(r);
+  for (let r = 0; r < searcher.cr.nr; r++) if (state.deck[r]! > 0) order.push(r);
   order.sort((a, b) => state.deck[b]! - state.deck[a]! || a - b);
   const work = createCompactState(state.cols.length);
   const buf = new Int32Array(64);

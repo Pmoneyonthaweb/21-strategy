@@ -30,9 +30,11 @@ import { fileURLToPath } from 'node:url';
 import type { CardMove, GameState } from '../src/types/game';
 import { GAME_RULES, type GameRules } from '../src/config/gameRules';
 import { RANK_VALUES, rankAt, rankLabel } from '../src/engine/cards';
-import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, NUM_RANKS, getColumnTable } from '../src/engine/columnTable';
+import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, getColumnTable, RANK_STRIDE } from '../src/engine/columnTable'
 import { STEP, compactApply, createCompactState, getCompactRules } from '../src/engine/compactGame';
 import { applyCard, createInitialState } from '../src/engine/gameEngine';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Enumeration
@@ -117,13 +119,13 @@ export function enumerateDreamGroups(rules: GameRules = GAME_RULES): DreamGroups
   const lanes = new Map<string, LaneContent>();
   const busts = new Map<string, BustGroup>();
   const seq: number[] = [];
-  const cnt = new Array<number>(NUM_RANKS).fill(0);
+  const cnt = new Array<number>(NR).fill(0);
   const hardOf = () => cnt.reduce((acc, c, r) => acc + c * RANK_VALUES[r]!, 0);
   const dfs = (code: number): void => {
     if (seq.length > 8) throw new Error('lane deeper than 8 cards – the column table should have cleared or busted');
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       if (cnt[r]! >= deck[r]!) continue;
-      const i = code * NUM_RANKS + r;
+      const i = code * RANK_STRIDE + r;
       const f = T.flags[i]!;
       seq.push(r);
       cnt[r]!++;
@@ -147,7 +149,7 @@ export function enumerateDreamGroups(rules: GameRules = GAME_RULES): DreamGroups
             size: seq.length,
             hard,
             aces: cnt[0]!,
-            tens: cnt[NUM_RANKS - 1]!,
+            tens: cnt[NR - 1]!,
             kind,
             soft: hard === 11 && cnt[0]! > 0 && kind !== '5',
             base: T.points[i]!,
@@ -331,7 +333,7 @@ const laneName = (lane: number) => `L${lane + 1}`;
 export function replayCompact(steps: readonly WitnessStep[], rules: GameRules = GAME_RULES): ReplayResult {
   const cr = getCompactRules(rules);
   const s = createCompactState(rules.columnCount);
-  for (let r = 0; r < NUM_RANKS; r++) s.deck[r] = rules.deckComposition[r]!;
+  for (let r = 0; r < NR; r++) s.deck[r] = rules.deckComposition[r]!;
   s.n = s.deck.reduce((a, b) => a + b, 0);
   s.holds = rules.maxHolds;
   const laneCards: string[][] = Array.from({ length: rules.columnCount }, () => []);

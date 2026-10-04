@@ -63,7 +63,7 @@
  * allocates what it always does). The cost is the policy: ≈ (cards to come − 8) searches of `nodes` nodes per playout.
  */
 import { createRng } from './cards';
-import { F_BUST, NUM_RANKS } from './columnTable';
+import { F_BUST, RANK_STRIDE } from './columnTable';
 import { compactApply, copyCompact, createCompactState, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 
 /** Cards that must still be to come AFTER the current card for the tie-break to run (the exact window ends at 12). */
@@ -140,15 +140,18 @@ export interface RolloutTieBreakResult {
 /** A continuation policy: a deterministic best move for a compact position and card (SearchV2.chooseForSimulation). */
 export type ContinuationPolicy = (s: CompactState, r: number) => number;
 
-/** 32-bit hash of the compact position (card already removed; every field) and the card – the seed of its continuations. */
-export function rolloutSeed(s: CompactState, r: number): number {
+/**
+ * 32-bit hash of the compact position (card already removed; every field) and the card – the seed of its continuations.
+ * `nr` = the rules' rank count (CompactRules.nr): only those deck entries are mixed in, never the padding of the stride.
+ */
+export function rolloutSeed(s: CompactState, r: number, nr: number): number {
   let h = (0x9e3779b9 ^ r) >>> 0;
   const mix = (x: number) => {
     h = Math.imul(h ^ x, 0x01000193) >>> 0;
     h ^= h >>> 13;
   };
   for (let c = 0; c < s.cols.length; c++) mix(s.cols[c]! + 1);
-  for (let i = 0; i < NUM_RANKS; i++) mix(s.deck[i]! + 17 * (i + 1));
+  for (let i = 0; i < nr; i++) mix(s.deck[i]! + 17 * (i + 1));
   mix(s.n);
   mix(s.holds * 4 + s.busts); // holds ≤ 3 and busts < 4 under every supported rule set (maxLives ≤ 4): injective
   mix(s.holdsUsed);
@@ -162,7 +165,7 @@ export function rolloutSeed(s: CompactState, r: number): number {
 /** Does move `m` of card `r` bust on board `s`? */
 function moveBusts(cr: CompactRules, s: CompactState, r: number, m: number): boolean {
   const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-  return (cr.table.flags[code * NUM_RANKS + r]! & F_BUST) !== 0;
+  return (cr.table.flags[code * RANK_STRIDE + r]! & F_BUST) !== 0;
 }
 
 /**
@@ -287,7 +290,7 @@ export class RolloutTieBreaker {
       wins[j] = 0;
       if (cand[j] === pick) pickJ = j;
     }
-    const seed = rolloutSeed(s, r);
+    const seed = rolloutSeed(s, r, this.cr.nr);
     const rng = createRng(seed); // the generator that shuffles the benchmark decks, seeded per position and card
     const N = this.cfg.rollouts;
     for (let t = 0; t < N; t++) {
@@ -321,7 +324,7 @@ export class RolloutTieBreaker {
   private sampleOrder(s: CompactState, rng: () => number): number {
     const pool = this.pool;
     let n = 0;
-    for (let r = 0; r < NUM_RANKS; r++) for (let k = s.deck[r]!; k > 0; k--) pool[n++] = r;
+    for (let r = 0; r < this.cr.nr; r++) for (let k = s.deck[r]!; k > 0; k--) pool[n++] = r;
     for (let i = n - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       const t = pool[i]!;

@@ -53,7 +53,7 @@ describe('evaluateHand – Blackjack Ace rule', () => {
 
   it('never reports a soft total above 21 and never counts two Aces as 11', () => {
     // Exhaustive over all multisets of up to 4 ranks.
-    const ranks = [...RANKS];
+    const ranks = RANKS.slice(0, 10); // the ten Triumph ranks (W is a Blitz wild with no hand value)
     const rec = (hand: Rank[], start: number) => {
       if (hand.length > 0) {
         const v = evaluateHand(hand);

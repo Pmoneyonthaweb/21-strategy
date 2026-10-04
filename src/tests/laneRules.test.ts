@@ -17,7 +17,7 @@ import type { CardMove, GameState, Rank } from '../types/game';
 import { GAME_RULES } from '../config/gameRules';
 import { optimalModel } from '../config/optimalEngine';
 import { createRng, deriveSeed, rankIndex, shuffledDeckIndices } from '../engine/cards';
-import { F_BUST, NUM_RANKS } from '../engine/columnTable';
+import { F_BUST, RANK_STRIDE } from '../engine/columnTable';
 import { compactFromGame, getCompactRules, moveHold, moveTarget } from '../engine/compactGame';
 import { applyCard, createInitialState } from '../engine/gameEngine';
 import { LANE_RULE_COUNTERS, LANE_RULE_IDS, LANE_RULES_MIN_CARDS_TO_COME, laneRuleCounterSnapshot, parseLaneRules } from '../engine/laneRules';
@@ -121,7 +121,7 @@ describe('lane rules – the catalogue positions (his 5 recorded decks)', () => 
     expect(label(m)).toBe(ruleMove);
     expect(LANE_RULE_COUNTERS.lastFired).toBe(rule);
     // never a busting move
-    expect(cr.table.flags[s.cols[moveTarget(m)]! * NUM_RANKS + r]! & F_BUST).toBe(0);
+    expect(cr.table.flags[s.cols[moveTarget(m)]! * RANK_STRIDE + r]! & F_BUST).toBe(0);
   });
 
   it.each(kept)('v%i #%i: production and the rules both play %s', (v, card, move) => {

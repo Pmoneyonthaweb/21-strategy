@@ -10,7 +10,7 @@
  * is the case in any regime is an empirical question – answered with paired benchmarks
  * (README, phase 4). Nothing here is enabled in the live app unless such a benchmark says so.
  */
-import { F_BUST, NUM_RANKS } from './columnTable';
+import { F_BUST, RANK_STRIDE } from './columnTable';
 import type { CompactRules, CompactState } from './compactGame';
 import { computeChainStats } from './chainReadiness';
 
@@ -47,11 +47,11 @@ export function stateVars(s: CompactState, cr: CompactRules): StateVars {
   for (let c = 0; c < s.cols.length; c++) if (s.cols[c] === 0) empties++;
   let stuck = 0;
   let fragile = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     const k = s.deck[r]!;
     if (k === 0) continue;
     let safe = empties;
-    for (let c = 0; c < s.cols.length; c++) if (s.cols[c] !== 0 && !(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe++;
+    for (let c = 0; c < s.cols.length; c++) if (s.cols[c] !== 0 && !(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safe++;
     if (safe === 0) stuck += k;
     if (safe <= 1) fragile += k;
   }

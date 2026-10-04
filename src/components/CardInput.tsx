@@ -4,7 +4,7 @@ import { rankLabel } from '../engine/cards';
 import { gameStore } from '../hooks/gameStore';
 import { press } from './press';
 
-const HINT: Record<Rank, string> = { A: 'A', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', T: '0' };
+const HINT: Record<Rank, string> = { A: 'A', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', T: '0', W: 'B' };
 
 const CardButton = memo(function CardButton({ rank, remaining, showCount }: { rank: Rank; remaining: number; showCount: boolean }) {
   return (

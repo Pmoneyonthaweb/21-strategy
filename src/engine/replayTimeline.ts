@@ -7,7 +7,7 @@
  */
 import type { ScoreType } from '../types/game';
 import { streakLabel } from '../config/gameRules';
-import { F_BUST, NUM_RANKS, scoreTypesFromFlags } from './columnTable';
+import { F_BUST, scoreTypesFromFlags, RANK_STRIDE } from './columnTable';
 import { compactApply, createCompactState, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 import { computeChainStats } from './chainReadiness';
 import { resetCompactForNewGame } from './simulator';
@@ -59,7 +59,7 @@ export function replayWithTimeline(order: Uint8Array, choose: (s: CompactState, 
     s.n--;
     let available = 0;
     for (let c = 0; c < s.cols.length; c++) {
-      const idx = s.cols[c]! * NUM_RANKS + r;
+      const idx = s.cols[c]! * RANK_STRIDE + r;
       if (!(T.flags[idx]! & F_BUST) && T.points[idx]! > available) available = T.points[idx]!;
     }
     const before = boardString(s, cr);

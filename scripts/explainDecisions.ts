@@ -20,7 +20,6 @@
  */
 import { readFileSync } from 'node:fs';
 import { rankAt, rankLabel } from '../src/engine/cards';
-import { NUM_RANKS } from '../src/engine/columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { EndgameSolver } from '../src/engine/endgameSolver';
 import { resetCompactForNewGame } from '../src/engine/simulator';
@@ -30,6 +29,8 @@ import { scoreTypeLabel } from '../src/engine/scoringEngine';
 import { deckSetByName } from '../src/training/seeds';
 import { arg } from './simulate';
 import { chooserFor, deckOf, engineSpec, REAL_RULES } from './engines';
+import { GAME_RULES as NR_RULES } from '../src/config/gameRules';
+const NR = NR_RULES.deckComposition.length;
 
 const engineName = arg('engine', 'p4')!;
 const spec = engineSpec(engineName);
@@ -90,7 +91,7 @@ function outcome(s: CompactState, r: number, m: number): { text: string; points:
   const text = STEP.bust ? 'BUST' : STEP.scored ? `${types.map(scoreTypeLabel).join('+')} +${STEP.basePoints}${STEP.streakBonus ? ` streak +${STEP.streakBonus}` : ''}` : `→ ${colText(w.cols[moveTarget(m)]!)}`;
   return { text, points: pts, scored: STEP.scored, premium, bust: STEP.bust };
 }
-const deckText = (s: CompactState) => Array.from({ length: NUM_RANKS }, (_, r) => (s.deck[r]! > 0 ? `${rankLabel(rankAt(r))}×${s.deck[r]}` : '')).filter(Boolean).join(' ');
+const deckText = (s: CompactState) => Array.from({ length: NR }, (_, r) => (s.deck[r]! > 0 ? `${rankLabel(rankAt(r))}×${s.deck[r]}` : '')).filter(Boolean).join(' ');
 
 function printDecision(title: string, deckIdx: number, cardNo: number, s: CompactState, r: number, ref: Eval, chosen: number) {
   const order = ref.moves.map((_, i) => i).sort((a, b) => ref.values[b]! - ref.values[a]!);

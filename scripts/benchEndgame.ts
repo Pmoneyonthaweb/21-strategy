@@ -10,12 +10,13 @@
  */
 import { readFileSync } from 'node:fs';
 import { createRng } from '../src/engine/cards';
-import { NUM_RANKS } from '../src/engine/columnTable';
 import { compactApply, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP } from '../src/engine/compactGame';
 import { EndgameSolver } from '../src/engine/endgameSolver';
 import { arg } from './simulate';
 import { REAL_RULES } from './engines';
 import type { SavedPosition } from './profileExact';
+import { GAME_RULES as NR_RULES } from '../src/config/gameRules';
+const NR = NR_RULES.deckComposition.length;
 
 const load = arg('load');
 if (!load) throw new Error('--load <positions.json>');
@@ -82,7 +83,7 @@ for (const p of positions) {
     // draw the next card uniformly from the remaining deck
     let pick = Math.floor(rng() * s.n);
     r = 0;
-    for (let q = 0; q < NUM_RANKS; q++) {
+    for (let q = 0; q < NR; q++) {
       if (pick < s.deck[q]!) {
         r = q;
         break;

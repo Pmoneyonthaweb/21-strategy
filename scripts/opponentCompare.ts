@@ -33,7 +33,7 @@ type FixtureMove = number | { hold: number; col: number };
 interface Fixture { deck: string; moves: FixtureMove[]; finalScore?: number; note?: string }
 
 const RANKS: Rank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T'];
-const VALUE: Record<Rank, number> = { A: 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, T: 10 };
+const VALUE: Record<Rank, number> = { A: 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, T: 10, W: 0 };
 const toMove = (m: FixtureMove): CardMove => (typeof m === 'number' ? { type: 'PLAY', column: m } : { type: 'HOLD_AND_PLAY', holdColumn: m.hold, column: m.col });
 const sameMove = (a: CardMove, b: CardMove) => JSON.stringify(a) === JSON.stringify(b);
 

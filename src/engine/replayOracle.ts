@@ -12,7 +12,7 @@
 import type { ActionRecord, CardMove, GameState, Rank } from '../types/game';
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 import { rankIndex } from './cards';
-import { F_BUST, F_CLEARS, NUM_RANKS } from './columnTable';
+import { F_BUST, F_CLEARS, RANK_STRIDE } from './columnTable';
 import { compactFromGame, encodeMove, enumerateMoves, getCompactRules, moveHold, moveTarget } from './compactGame';
 import { endgameSolverFor } from './endgameSolver';
 import { applyCard, applyStandaloneHold, createInitialState } from './gameEngine';
@@ -132,7 +132,7 @@ export function oracleCheck(history: readonly ActionRecord[], opts: { maxCards?:
 
     const outcome = (mv: CardMove) => {
       const code = mv.type === 'HOLD_AND_PLAY' && mv.holdColumn === mv.column ? 0 : s.cols[mv.column]!;
-      const i = code * NUM_RANKS + r;
+      const i = code * RANK_STRIDE + r;
       const f = T.flags[i]!;
       const scores = !(f & F_BUST) && (f & F_CLEARS) !== 0;
       const streakAfter = scores ? st.currentStreak + 1 : 0;

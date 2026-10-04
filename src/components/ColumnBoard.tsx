@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import type { CardMove, Column as ColumnCards } from '../types/game';
 import type { Flash } from '../hooks/gameStore';
-import { F_BUST, NUM_RANKS, columnToCode, getColumnTable } from '../engine/columnTable';
+import { F_BUST, RANK_STRIDE, columnToCode, getColumnTable } from '../engine/columnTable';
 import { Column } from './Column';
 
 /** P(next card busts this column) from the real remaining deck (display only). */
@@ -10,10 +10,10 @@ function bustRisk(cards: ColumnCards, deck: readonly number[]): number {
   const code = columnToCode(cards);
   let n = 0;
   let bust = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < T.nr; r++) {
     const c = deck[r] ?? 0;
     n += c;
-    if (T.flags[code * NUM_RANKS + r]! & F_BUST) bust += c;
+    if (T.flags[code * RANK_STRIDE + r]! & F_BUST) bust += c;
   }
   return n === 0 ? 0 : bust / n;
 }

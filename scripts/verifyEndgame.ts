@@ -12,7 +12,7 @@
  */
 import { GAME_RULES, withRules, type GameRules } from '../src/config/gameRules';
 import { createRng } from '../src/engine/cards';
-import { NUM_RANKS } from '../src/engine/columnTable';
+
 import { createCompactState, enumerateMoves, getCompactRules, type CompactRules, type CompactState } from '../src/engine/compactGame';
 import { EndgameSolver } from '../src/engine/endgameSolver';
 import { createSearchV2, EXACT_ORACLE_SEARCH } from '../src/engine/strategyEngineV2';
@@ -20,6 +20,8 @@ import { loadValueModel } from '../src/engine/valueModel';
 import { NF, NUM_PHASES } from '../src/engine/features';
 import { referenceValues } from '../src/tests/endgameReference';
 import { arg } from './simulate';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const positions = Number(arg('positions', '400'));
 const maxCards = Number(arg('max-cards', '8'));
@@ -46,7 +48,7 @@ function randomPosition(rng: () => number, k: number, cr: CompactRules): { s: Co
   const s = createCompactState(4);
   for (let c = 0; c < 4; c++) s.cols[c] = codes[Math.floor(rng() * codes.length)]!;
   const pool: number[] = [];
-  for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < cr.rules.deckComposition[r]!; i++) pool.push(r);
+  for (let r = 0; r < NR; r++) for (let i = 0; i < cr.rules.deckComposition[r]!; i++) pool.push(r);
   for (let i = 0; i < k; i++) {
     const j = Math.floor(rng() * pool.length);
     s.deck[pool[j]!]!++;
@@ -58,7 +60,7 @@ function randomPosition(rng: () => number, k: number, cr: CompactRules): { s: Co
   s.streak = Math.floor(rng() * 5);
   s.score = Math.floor(rng() * 20) * 400;
   let r = 0;
-  do r = Math.floor(rng() * NUM_RANKS);
+  do r = Math.floor(rng() * NR);
   while (s.deck[r] === 0);
   s.deck[r]!--;
   s.n = k - 1;

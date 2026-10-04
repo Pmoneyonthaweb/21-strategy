@@ -43,7 +43,7 @@ import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards'
 import { GAME_RULES } from '../src/config/gameRules';
 import { STRATEGY_WEIGHTS } from '../src/config/strategyWeights';
 import { makeEvalContext } from '../src/engine/boardEvaluator';
-import { F_BUST, F_T5, F_T521, NUM_RANKS } from '../src/engine/columnTable';
+import { F_BUST, F_T5, F_T521, RANK_STRIDE } from '../src/engine/columnTable';
 import { compactApply, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { simulateGame, makeChooser } from '../src/engine/simulator';
 import { loadValueModel } from '../src/engine/valueModel';
@@ -331,7 +331,7 @@ export function solveDeck(order: Uint8Array, opts: { holds: 1 | 3; busts: boolea
         const hold = moveHold(m);
         const target = moveTarget(m);
         const laneCode = hold === target ? 0 : st.cols[target]!;
-        if (!opts.busts && flagsT[laneCode * NUM_RANKS + r]! & F_BUST) continue; // no deliberate busts
+        if (!opts.busts && flagsT[laneCode * RANK_STRIDE + r]! & F_BUST) continue; // no deliberate busts
         const savedHold = hold >= 0 ? st.cols[hold]! : 0;
         const savedTarget = st.cols[target]!;
         const holds = st.holds;

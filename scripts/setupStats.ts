@@ -29,11 +29,13 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GAME_RULES } from '../src/config/gameRules';
 import { CHAIN_POLICY, computeChainStats } from '../src/engine/chainReadiness';
-import { F_BUST, F_CLEARS, F_T21, F_T5, F_T521, F_T777, NUM_RANKS, getColumnTable, type ColumnTable } from '../src/engine/columnTable';
+import { F_BUST, F_CLEARS, F_T21, F_T5, F_T521, F_T777, getColumnTable, type ColumnTable, RANK_STRIDE } from '../src/engine/columnTable';
 import { getCompactRules, moveHold, moveTarget, STEP, type CompactRules } from '../src/engine/compactGame';
 import { simulateGame, type Chooser } from '../src/engine/simulator';
 import type { EvalContext } from '../src/engine/boardEvaluator';
 import { chooserFor, deckOf, engineSpec } from './engines';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 // ---------------------------------------------------------------------------------------------------------------
 // setup
@@ -80,7 +82,7 @@ export interface LaneContent {
 
 /** Rank counts of a lane written as rank characters ("T5", "2234", "AA44"). */
 export function parseLane(str: string): number[] {
-  const counts = new Array<number>(NUM_RANKS).fill(0);
+  const counts = new Array<number>(NR).fill(0);
   for (const ch of str.trim()) {
     const r = RANK.indexOf(ch.toUpperCase());
     if (r < 0) throw new Error(`Bad rank "${ch}" in lane "${str}"`);
@@ -91,7 +93,7 @@ export function parseLane(str: string): number[] {
 
 export function laneString(counts: readonly number[]): string {
   let s = '';
-  for (let r = NUM_RANKS - 1; r >= 0; r--) for (let i = 0; i < counts[r]!; i++) s += RANK[r]!;
+  for (let r = NR - 1; r >= 0; r--) for (let i = 0; i < counts[r]!; i++) s += RANK[r]!;
   return s === '' ? '–' : s;
 }
 
@@ -99,7 +101,7 @@ export function laneString(counts: readonly number[]): string {
 export function codeOfOrder(order: readonly number[]): number {
   let code = 0;
   for (const r of order) {
-    const i = code * NUM_RANKS + r;
+    const i = code * RANK_STRIDE + r;
     if (T.flags[i]! & (F_BUST | F_CLEARS)) throw new Error(`Lane ${order.map((x) => RANK[x]).join('')} clears or busts before it is complete`);
     code = T.next[i]!;
   }
@@ -131,11 +133,11 @@ export function laneOf(str: string): LaneContent {
 export function enumerateLaneContents(): LaneContent[] {
   const out = new Map<string, LaneContent>();
   const seq: number[] = [];
-  const cnt = new Array<number>(NUM_RANKS).fill(0);
+  const cnt = new Array<number>(NR).fill(0);
   const dfs = (code: number) => {
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       if (cnt[r]! >= FULL[r]!) continue;
-      const i = code * NUM_RANKS + r;
+      const i = code * RANK_STRIDE + r;
       const f = T.flags[i]!;
       if (f & (F_BUST | F_CLEARS)) continue;
       const nc = T.next[i]!;
@@ -181,10 +183,10 @@ export interface LaneOuts {
 
 /** Fresh deck minus the given cards. */
 export function deckMinus(...contents: readonly (readonly number[])[]): Int32Array {
-  const d = new Int32Array(NUM_RANKS);
-  for (let r = 0; r < NUM_RANKS; r++) d[r] = FULL[r]!;
-  for (const c of contents) for (let r = 0; r < NUM_RANKS; r++) d[r]! -= c[r]!;
-  for (let r = 0; r < NUM_RANKS; r++) if (d[r]! < 0) throw new Error(`More ${RANK[r]}s on the board than the deck holds`);
+  const d = new Int32Array(NR);
+  for (let r = 0; r < NR; r++) d[r] = FULL[r]!;
+  for (const c of contents) for (let r = 0; r < NR; r++) d[r]! -= c[r]!;
+  for (let r = 0; r < NR; r++) if (d[r]! < 0) throw new Error(`More ${RANK[r]}s on the board than the deck holds`);
   return d;
 }
 const sum = (d: ArrayLike<number>) => {
@@ -199,10 +201,10 @@ export function laneOuts(lane: LaneContent, deck: Int32Array = deckMinus(lane.co
   const outs: LaneOut[] = [];
   let clear = 0;
   let bust = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < NR; r++) {
     const k = deck[r]!;
     if (k === 0) continue;
-    const i = lane.code * NUM_RANKS + r;
+    const i = lane.code * RANK_STRIDE + r;
     const f = T.flags[i]!;
     if (f & F_BUST) bust += k;
     else if (f & F_CLEARS) {
@@ -217,10 +219,10 @@ export function laneOuts(lane: LaneContent, deck: Int32Array = deckMinus(lane.co
 export function laneType(lane: LaneContent, deck: Int32Array = deckMinus(lane.counts)): string {
   const outRanks: number[] = [];
   let liveRanks = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < NR; r++) {
     if (deck[r]! === 0) continue;
     liveRanks++;
-    const f = T.flags[lane.code * NUM_RANKS + r]!;
+    const f = T.flags[lane.code * RANK_STRIDE + r]!;
     if (!(f & F_BUST) && f & F_CLEARS) outRanks.push(r);
   }
   const soft = T.soft[lane.code] === 1;
@@ -328,16 +330,16 @@ export interface FireStats {
 /** The exact next-card fire probability of a board: distinct clearing ranks weighted by their remaining copies. */
 export function fireProbability(codes: Int32Array, deck: Int32Array): FireStats {
   const n = sum(deck);
-  const covered = new Uint8Array(NUM_RANKS);
+  const covered = new Uint8Array(NR);
   let armed = 0;
   let laneRanks = 0;
   for (let c = 0; c < codes.length; c++) {
     const code = codes[c]!;
     if (code === 0) continue;
     let any = false;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       if (deck[r]! === 0) continue;
-      const f = T.flags[code * NUM_RANKS + r]!;
+      const f = T.flags[code * RANK_STRIDE + r]!;
       if (!(f & F_BUST) && f & F_CLEARS) {
         covered[r] = 1;
         any = true;
@@ -348,7 +350,7 @@ export function fireProbability(codes: Int32Array, deck: Int32Array): FireStats 
   }
   let ranks = 0;
   let cards = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < NR; r++) {
     if (covered[r]) {
       ranks++;
       cards += deck[r]!;
@@ -405,7 +407,7 @@ export function chainDistribution(codes: Int32Array, deck: Int32Array, streak: n
     let reach = 0;
     let eStreak = 0;
     let eBase = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       const k = d[r]!;
       if (k === 0) continue;
       const pr = k / left;
@@ -413,7 +415,7 @@ export function chainDistribution(codes: Int32Array, deck: Int32Array, streak: n
       let bestNow = -1;
       for (let c = 0; c < nl; c++) {
         if (!(mask & (1 << c))) continue;
-        const i = codes[c]! * NUM_RANKS + r;
+        const i = codes[c]! * RANK_STRIDE + r;
         const f = T.flags[i]!;
         if (f & F_BUST || !(f & F_CLEARS)) continue;
         const base = T.points[i]!;
@@ -610,9 +612,9 @@ export interface DeckLog {
 /** Is lane `code` a flexible finisher against `deck` (4 cards and every remaining rank clears it)? */
 export function isFlexibleFinisher(code: number, deck: Int32Array): boolean {
   if (code === 0 || T.count[code] !== 4) return false;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < NR; r++) {
     if (deck[r]! === 0) continue;
-    const f = T.flags[code * NUM_RANKS + r]!;
+    const f = T.flags[code * RANK_STRIDE + r]!;
     if (f & F_BUST || !(f & F_CLEARS)) return false;
   }
   return true;
@@ -666,7 +668,7 @@ export function playLogged(index: number, choose: Chooser, ctx: EvalContext, dec
     let best = 0;
     let can = 0;
     for (let c = 0; c < s.cols.length; c++) {
-      const i = s.cols[c]! * NUM_RANKS + r;
+      const i = s.cols[c]! * RANK_STRIDE + r;
       const f = T.flags[i]!;
       if (!(f & F_BUST) && f & F_CLEARS) {
         can = 1;
@@ -800,8 +802,8 @@ export function lastLaneKind(r: readonly number[]): number {
   if (nonEmpty > 1) return 6;
   if (r[COL.armed]! === 0) return 1;
   if (T.count[code] === 4) return r[COL.flex]! > 0 ? 5 : 4;
-  for (let q = 0; q < NUM_RANKS; q++) {
-    const f = T.flags[code * NUM_RANKS + q]!;
+  for (let q = 0; q < NR; q++) {
+    const f = T.flags[code * RANK_STRIDE + q]!;
     if (!(f & F_BUST) && f & F_CLEARS) return q === TEN ? 3 : 2;
   }
   return 1;

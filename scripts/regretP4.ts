@@ -14,7 +14,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, NUM_RANKS } from '../src/engine/columnTable';
+import { F_BUST, F_CLEARS, F_T5, F_T521, F_T777, RANK_STRIDE } from '../src/engine/columnTable';
 import { compactApply, createCompactState, enumerateMoves, moveHold, moveTarget, STEP } from '../src/engine/compactGame';
 import { EndgameSolver } from '../src/engine/endgameSolver';
 import { computeChainStats } from '../src/engine/chainReadiness';
@@ -105,7 +105,7 @@ for (let g = 0; g < games; g++) {
           let scoringAvailable = false;
           let premiumAvailable = false;
           for (let c = 0; c < 4; c++) {
-            const f = T.flags[s.cols[c]! * NUM_RANKS + r]!;
+            const f = T.flags[s.cols[c]! * RANK_STRIDE + r]!;
             if (!(f & F_BUST)) allBust = false;
             if (!(f & F_BUST) && f & F_CLEARS) scoringAvailable = true;
             if (f & (F_T5 | F_T521 | F_T777)) premiumAvailable = true;
