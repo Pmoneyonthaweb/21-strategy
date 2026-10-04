@@ -30,13 +30,16 @@
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, appendFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import type { Rank, RankIndex } from '../src/types/game';
-import { GAME_RULES } from '../src/config/gameRules';
+import { GAME_RULES, rulesVersion } from '../src/config/gameRules';
 import { createRng, deriveSeed, rankAt, shuffledDeckIndices } from '../src/engine/cards';
 import { F_CLEARS, F_T5, F_T521, NUM_RANKS } from '../src/engine/columnTable';
 import { compactApply, copyCompact, createCompactState, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { createSearchV2, SEARCH_COUNTERS, type SearchV2 } from '../src/engine/strategyEngineV2';
 import { loadValueModel } from '../src/engine/valueModel';
+import { RECORD_SIZE, runSimulation } from '../src/engine/simulator';
 import { DECK_SETS } from '../src/training/seeds';
 import { chooserFor, engineSpec } from './engines';
 import { arg, gitCommit } from './simulate';
@@ -160,7 +163,7 @@ function decide(s: CompactState, r: number): { m: number; moves: Int32Array | nu
   return { m: moves[pick]!, moves, values: res.values, pick, depth: res.telemetry.depth, nodes: res.telemetry.nodes };
 }
 
-interface GameSummary { t: 'game'; deck: number; score: number; decisions: number; pastGate: number; close: number; labelled: number; playouts: number; seconds: number }
+interface GameSummary { t: 'game'; deck: number; score: number; decisions: number; pastGate: number; close: number; labelled: number; playouts: number; seconds: number; moves?: number[] }
 
 /** One production game on `order`; close decisions are labelled when `label` is true. */
 function playGame(deckIndex: number, order: Uint8Array, label: boolean, emit: (row: PosRow) => void): GameSummary {
@@ -175,6 +178,7 @@ function playGame(deckIndex: number, order: Uint8Array, label: boolean, emit: (r
   let close = 0;
   let labelled = 0;
   let playouts = 0;
+  const playedMoves: number[] | undefined = selfCheck ? [] : undefined;
   const after = createCompactState(GAME_RULES.columnCount);
   for (let i = 0; i < order.length; i++) {
     const r = order[i]!;
@@ -182,6 +186,7 @@ function playGame(deckIndex: number, order: Uint8Array, label: boolean, emit: (r
     s.n--;
     decisions++;
     const d = decide(s, r);
+    playedMoves?.push(d.m);
     if (d.moves && d.values && s.n >= MIN_CARDS) {
       pastGate++;
       const k = d.moves.length;
@@ -257,36 +262,55 @@ function playGame(deckIndex: number, order: Uint8Array, label: boolean, emit: (r
     if (STEP.bust || STEP.flags & F_CLEARS) lanes[target] = [];
     if (STEP.gameOver) break;
   }
-  return { t: 'game', deck: deckIndex, score: s.score, decisions, pastGate, close, labelled, playouts, seconds: (performance.now() - t0) / 1000 };
+  return { t: 'game', deck: deckIndex, score: s.score, decisions, pastGate, close, labelled, playouts, seconds: (performance.now() - t0) / 1000, ...(playedMoves ? { moves: playedMoves } : {}) };
 }
 
 if (selfCheck) {
-  // the labeller's loop must give production's own scores on the opponent's five decks (scripts/opponentMatch.ts: 9300, 7350, 8600, 9550, 8000)
-  const expected = [9300, 7350, 8600, 9550, 8000];
+  // Compare against the CURRENT engine, including every move, on deterministic
+  // train decks. Historic opponent-game scores belong to an older engine.
+  const orders = Array.from({ length: 2 }, (_, i) => shuffledDeckIndices(createRng(deriveSeed(SET.seed, startIndex + i)), GAME_RULES));
+  const actual = orders.map((order, i) => playGame(startIndex + i, order, false, () => {}));
+  const reference = runSimulation({ ...engine, games: orders.length, seed: SET.seed, decks: orders, rules: GAME_RULES, keepRecords: true, keepReplays: true });
   let ok = true;
-  for (let v = 1; v <= 5; v++) {
-    const fx = JSON.parse(readFileSync(`sim-results/opponent/v${v}.json`, 'utf8')) as { deck: string };
-    const order = Uint8Array.from(fx.deck.split('').map((c) => RANKS.indexOf(c as Rank)));
-    const g = playGame(-v, order, false, () => {});
-    const pass = g.score === expected[v - 1];
+  for (let v = 0; v < orders.length; v++) {
+    const g = actual[v]!;
+    const expected = reference.records![v * RECORD_SIZE]!;
+    const expectedMoves = reference.replays![v]!.moves;
+    const pass = g.score === expected && g.moves!.length === expectedMoves.length && g.moves!.every((m, i) => m === expectedMoves[i]);
     ok &&= pass;
-    console.log(`v${v}: labeller loop ${g.score} · production ${expected[v - 1]} · ${pass ? 'OK' : 'MISMATCH'} · decisions ${g.decisions}, past gate ${g.pastGate}, close (gap ≤ ${GAP}) ${g.close}`);
+    console.log(`deck ${startIndex + v}: labeller ${g.score} · current engine ${expected} · moves ${g.moves!.length}/${expectedMoves.length} · ${pass ? 'OK' : 'MISMATCH'}`);
   }
   if (!ok) {
     console.error('SELF-CHECK FAILED: the labeller does not reproduce production');
     process.exit(1);
   }
-  console.log('self-check passed: the labeller plays production bit for bit');
+  console.log('self-check passed: the labeller matches the current engine move for move');
   process.exit(0);
 }
 
 if (!out) throw new Error('--out <file.jsonl> is required');
 mkdirSync(dirname(out), { recursive: true });
 
+const revision = gitCommit();
+const sourceHash = createHash('sha256');
+for (const url of [new URL(import.meta.url), new URL('./engines.ts', import.meta.url), new URL('../src/engine/strategyEngineV2.ts', import.meta.url), new URL('../src/engine/compactGame.ts', import.meta.url), new URL('../src/config/gameRules.ts', import.meta.url), new URL('../src/engine/valueModel.ts', import.meta.url)]) {
+  sourceHash.update(url.href).update('\0').update(readFileSync(fileURLToPath(url))).update('\0');
+}
+const resumeSettings = {
+  schema: 2, revision, sourceHash: sourceHash.digest('hex'), rulesVersion: rulesVersion(GAME_RULES),
+  set: SET.name, seed: SET.seed, startIndex, games, engine: engineName, policy: policyName,
+  engineSearch: engine.search, engineModel: [engine.model.name, engine.model.version],
+  gap: GAP, rollouts: N, top: TOP, minCards: MIN_CARDS,
+};
+const resumeSignature = createHash('sha256').update(JSON.stringify(resumeSettings)).digest('hex');
+
 // resume: keep the lines of finished games, drop the rest
 const done = new Set<number>();
 if (existsSync(out)) {
   const lines = readFileSync(out, 'utf8').split('\n').filter((l) => l.trim().length > 0);
+  const header = JSON.parse(lines[0] ?? '{}') as { t?: string; resumeSignature?: string };
+  if (header.t !== 'header' || header.resumeSignature !== resumeSignature)
+    throw new Error(`resume refused: ${out} has different source, engine settings, deck range or rules`);
   for (const l of lines) {
     const row = JSON.parse(l) as { t: string; deck?: number };
     if (row.t === 'game') done.add(row.deck!);
@@ -301,7 +325,7 @@ if (existsSync(out)) {
   console.log(`resuming ${out}: ${done.size} finished games kept`);
 } else {
   const header = {
-    t: 'header', generatedAt: new Date().toISOString(), commit: gitCommit(), commandLine: process.argv.slice(1).join(' '),
+    t: 'header', generatedAt: new Date().toISOString(), commit: revision, resumeSettings, resumeSignature, commandLine: process.argv.slice(1).join(' '),
     set: SET.name, seed: SET.seed, startIndex, games, deckRange: [startIndex, startIndex + games - 1],
     engine: engineName, policy: policyName, gap: GAP, rollouts: N, top: TOP, minCards: MIN_CARDS,
     rolloutSeed: 'createRng(deriveSeed(0x150000 + deckIndex, cardNumber))',
@@ -333,6 +357,23 @@ for (let g = 0; g < games; g++) {
   console.log(
     `deck ${deckIndex}: score ${game.score} · decisions ${game.decisions} · past gate ${game.pastGate} · close ${game.close} · labelled ${game.labelled} · playouts ${game.playouts} · ${game.seconds.toFixed(1)}s   (running: ${totals.labelled} labelled in ${((performance.now() - tAll) / 1000).toFixed(0)}s)`,
   );
+}
+// Summarise the whole file, including previously completed games on a resume.
+for (const key of Object.keys(totals) as (keyof typeof totals)[]) totals[key] = 0;
+for (const line of readFileSync(out, 'utf8').split('\n')) {
+  if (!line.trim()) continue;
+  const row = JSON.parse(line) as PosRow | GameSummary | { t: string };
+  if (row.t === 'pos') totals.rollAdvSum += (row as PosRow).rollAdv;
+  if (row.t !== 'game') continue;
+  const game = row as GameSummary;
+  totals.games++;
+  totals.decisions += game.decisions;
+  totals.pastGate += game.pastGate;
+  totals.close += game.close;
+  totals.labelled += game.labelled;
+  totals.playouts += game.playouts;
+  totals.seconds += game.seconds;
+  totals.scoreSum += game.score;
 }
 const summary = {
   t: 'summary', ...totals, meanScore: totals.games ? totals.scoreSum / totals.games : 0,
