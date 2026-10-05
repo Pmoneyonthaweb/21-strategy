@@ -8,7 +8,7 @@ import { GAME_RULES, rulesVersion } from '../config/gameRules';
 import { BLITZ_RULES } from '../config/blitzRules';
 import { PRESETS, PRESET_IDS, presetForRulesVersion } from '../config/presets';
 import { createOptimalRecommender } from '../engine/optimalRecommender';
-import { createSession, deserializeSession, enterCard, gameUndo, gameUndoTarget, serializeSession, setKnownNext, undo, type Recommender } from '../engine/session';
+import { acceptRecovery, createSession, deserializeSession, enterCard, gameUndo, gameUndoTarget, serializeSession, setKnownNext, undo, type Recommender } from '../engine/session';
 import { keyToRankFor } from '../engine/cards';
 import { normaliseReplay, REPLAY_SCHEMA_VERSION } from '../replay/schema';
 import { parsePresetId } from '../hooks/presetStore';
@@ -117,7 +117,7 @@ describe("the game's Undo (session)", () => {
   });
 });
 
-describe('undo recovery through enterCard', () => {
+describe('undo recovery through enterCard – offered, applied only on acceptRecovery', () => {
   /** A recommender whose answer for the ten is a forced bust (the real engine agrees on this board). */
   function forcedBustBoard(): GameState {
     // lanes 20 / 20 / 19 and a 12-lane; the previous card (a 2) went to the 12-lane → 14; a ten now busts everywhere
@@ -125,9 +125,9 @@ describe('undo recovery through enterCard', () => {
     g = must(g, '2', play(3), BLITZ_RULES);
     return g;
   }
-  it('undoes the previous card, re-places it where the recovery says, then enters the card', () => {
+  it('enters the card as a bust and OFFERS the recovery; acceptRecovery then undoes the previous card, re-places it and re-enters the card', () => {
     const g = forcedBustBoard();
-    const before = g.actionHistory.length > 0 ? stateWithColumns(['T,T', '9,9,2', 'T,9', '5,7'], BLITZ_RULES) : g;
+    const before = stateWithColumns(['T,T', '9,9,2', 'T,9', '5,7'], BLITZ_RULES);
     const session = { ...createSession(BLITZ_RULES), game: g, past: [before] };
     let recoveryCalls = 0;
     const recovery = (prevState: GameState, prevCard: Rank, prevMove: CardMove, rec: Recommendation): CardMove | null => {
@@ -142,24 +142,62 @@ describe('undo recovery through enterCard', () => {
     const next = enterCard(session, 'T', blitzRecommender, { verify: true, recovery }, BLITZ_RULES);
     expect(recoveryCalls).toBe(1);
     expect(next.lastError).toBeNull();
-    expect(next.lastRecovery).toEqual({ undoneCard: '2', undoneMove: { type: 'PLAY', column: 3 }, replaceMove: { type: 'PLAY', column: 2 }, card: 'T' });
-    expect(next.game.bustsUsed).toBe(0);
-    expect(next.game.columns[3]).toEqual(cards('5,7')); // the 2 is no longer there
-    expect(next.game.cardsSeen.slice(-2)).toEqual(['2', 'T']);
-    expect(next.past.length).toBe(2); // before the 2, and before the ten
-    expect(next.lastRecommendation?.reasons[0]).toMatch(/UNDO the 2/);
+    // the board follows the player: the ten busted, the 2 is still on the 12-lane, nothing was rewritten
+    expect(next.game.bustsUsed).toBe(1);
+    expect(next.game.columns[3]).toEqual(cards('5,7,2'));
+    expect(next.past.length).toBe(2);
+    expect(next.lastRecovery ?? null).toBeNull();
+    const offer = next.recoveryOffer!;
+    expect(offer).toMatchObject({ undoneCard: '2', undoneMove: { type: 'PLAY', column: 3 }, replaceMove: { type: 'PLAY', column: 2 }, card: 'T', thenMove: { type: 'PLAY', column: 2 }, stillBusts: false });
+    expect(offer.before).toBe(before);
+    // the player did the three actions in the game
+    const applied = acceptRecovery(next, blitzRecommender, { verify: true }, BLITZ_RULES);
+    expect(applied.lastError).toBeNull();
+    expect(applied.lastRecovery).toEqual({ undoneCard: '2', undoneMove: { type: 'PLAY', column: 3 }, replaceMove: { type: 'PLAY', column: 2 }, card: 'T' });
+    expect(applied.game.bustsUsed).toBe(0);
+    expect(applied.game.columns[3]).toEqual(cards('5,7')); // the 2 is no longer there
+    expect(applied.game.cardsSeen.slice(-2)).toEqual(['2', 'T']);
+    expect(applied.past.length).toBe(2); // before the 2, and before the ten
+    expect(applied.lastRecommendation?.reasons[0]).toMatch(/UNDO the 2/);
+    expect(applied.recoveryOffer ?? null).toBeNull();
+    // a second acceptance, or one after any other action, is refused
+    expect(acceptRecovery(applied, blitzRecommender, {}, BLITZ_RULES).lastError?.message).toMatch(/NO UNDO RECOVERY/);
+    expect(acceptRecovery(undo(next), blitzRecommender, {}, BLITZ_RULES).lastError?.message).toMatch(/NO UNDO RECOVERY/);
   });
-  it('accepts the bust when the recovery declines, and never asks when the previous action is not undoable', () => {
+  it('a recovery that still busts is offered as such (the recorded case: A on C1, then a ten) and the board keeps the A on C1 until accepted', () => {
+    const before = stateWithColumns(['T,7', '7,T', '5,T', '3,T'], BLITZ_RULES);
+    const g = must(before, 'A', play(0), BLITZ_RULES); // the engine's own choice for the A
+    const session = { ...createSession(BLITZ_RULES), game: g, past: [before] };
+    const next = enterCard(session, 'T', blitzRecommender, { verify: true, recovery: () => play(3) }, BLITZ_RULES);
+    expect(next.lastError).toBeNull();
+    expect(next.game.bustsUsed).toBe(1);
+    expect(next.game.cardsSeen.slice(-2)).toEqual(['A', 'T']);
+    expect(next.game.columns[3]).toEqual(cards('3,T')); // the A was NOT moved
+    const offer = next.recoveryOffer!;
+    expect(offer).toMatchObject({ undoneCard: 'A', undoneMove: play(0), replaceMove: play(3), card: 'T', stillBusts: true });
+    const applied = acceptRecovery(next, blitzRecommender, { verify: true }, BLITZ_RULES);
+    expect(applied.lastError).toBeNull();
+    expect(applied.game.columns[3]).toEqual(cards('3,T,A'));
+    expect(applied.game.bustsUsed).toBe(1);
+    expect(applied.game.cardsSeen.slice(-2)).toEqual(['A', 'T']);
+    expect(applied.lastRecovery?.replaceMove).toEqual(play(3));
+  });
+  it('no offer when the recovery declines, when the previous action is not undoable, or when the card has a safe column', () => {
     const g = forcedBustBoard();
     const before = stateWithColumns(['T,T', '9,9,2', 'T,9', '5,7'], BLITZ_RULES);
     const session = { ...createSession(BLITZ_RULES), game: g, past: [before] };
     const declined = enterCard(session, 'T', blitzRecommender, { verify: true, recovery: () => null }, BLITZ_RULES);
     expect(declined.game.bustsUsed).toBe(1);
+    expect(declined.recoveryOffer ?? null).toBeNull();
     expect(declined.lastRecovery ?? null).toBeNull();
     let asked = 0;
     const noPast = enterCard({ ...createSession(BLITZ_RULES), game: g, past: [] }, 'T', blitzRecommender, { recovery: () => (asked++, null) }, BLITZ_RULES);
     expect(asked).toBe(0);
     expect(noPast.game.bustsUsed).toBe(1);
+    const safe = enterCard(session, '2', blitzRecommender, { verify: true, recovery: () => (asked++, play(2)) }, BLITZ_RULES);
+    expect(asked).toBe(0);
+    expect(safe.recoveryOffer ?? null).toBeNull();
+    expect(acceptRecovery(safe, blitzRecommender, {}, BLITZ_RULES).lastError?.message).toMatch(/NO UNDO RECOVERY/);
   });
 });
 

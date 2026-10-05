@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import type { ActionRecord, GameState, Rank, Recommendation as Rec } from '../types/game';
-import type { UndoRecoveryApplied } from '../engine/session';
+import type { UndoRecoveryApplied, UndoRecoveryOffer } from '../engine/session';
 import { rankLabel } from '../engine/cards';
 import { scoreTypeLabel } from '../engine/scoringEngine';
 import { LONGEST_VERIFIED_STREAK, streakLabel } from '../config/gameRules';
@@ -22,6 +22,8 @@ export interface RecommendationProps {
   readonly knownNext?: Rank | null;
   /** 21 Blitz: the last card was entered through an undo recovery (previous card undone and re-placed). */
   readonly recovery?: UndoRecoveryApplied | null;
+  /** 21 Blitz: every column busted and the game's Undo could do better – the three steps, applied only on confirmation. */
+  readonly recoveryOffer?: UndoRecoveryOffer | null;
   readonly blitz?: boolean;
 }
 
@@ -139,30 +141,20 @@ export const Recommendation = memo(function Recommendation(p: RecommendationProp
           </button>
         </div>
       );
-    } else if (busted) {
-      panelTone = 'is-bust';
-      body = (
-        <div className="rec__main">
-          <div className="rec__line rec__line--bust">
-            <span className="rec__verb">BUST</span> <span className="rec__col">C{mv.column + 1}</span>
-          </div>
-          <div className="rec__small">{p.blitz ? 'no safe column · undoing the previous card would not help' : `no safe column${p.game.holdsRemaining === 0 ? ' · no Holds left' : ''}`}</div>
-        </div>
-      );
     } else if (p.recovery && p.recovery.card === last.incomingCard) {
-      // 21 Blitz undo recovery: three actions in the real game, in this order
+      // 21 Blitz: the player confirmed the undo recovery – the board now shows the three actions they performed
       const r = p.recovery;
-      panelTone = 'is-hold is-hold-alert';
+      panelTone = busted ? 'is-bust' : 'is-hold';
       body = (
         <div className="rec__main rec__main--hold">
-          <div className="rec__holdflag" role="alert">
+          <div className="rec__holdflag" role="status">
             <span className="rec__holdflag-icon" aria-hidden="true">
               ⟲
             </span>
             <span className="rec__holdflag-text">
-              <small>EVERY COLUMN BUSTS · USE THE GAME'S UNDO</small>
+              <small>UNDO RECOVERY APPLIED</small>
               <b>
-                <i>1</i> UNDO the {rankLabel(r.undoneCard)}
+                <i>1</i> UNDID the {rankLabel(r.undoneCard)}
               </b>
             </span>
           </div>
@@ -171,7 +163,52 @@ export const Recommendation = memo(function Recommendation(p: RecommendationProp
           </div>
           <div className="rec__line rec__line--then">
             <span className="rec__step">3</span> <span className="rec__then">{rankLabel(r.card)} →</span> <span className="rec__col">C{mv.column + 1}</span>
+            {busted && <span className="rec__small"> · busts anyway · the {rankLabel(r.undoneCard)} is kept</span>}
           </div>
+        </div>
+      );
+    } else if (p.recoveryOffer && p.recoveryOffer.card === last.incomingCard) {
+      // 21 Blitz: every column busts; the game's Undo could do better. The board shows the bust as played; the three
+      // actions are an OFFER, applied only when the player says they did them in the game.
+      const o = p.recoveryOffer;
+      panelTone = 'is-hold is-hold-alert';
+      body = (
+        <div className="rec__main rec__main--hold">
+          <div className="rec__line rec__line--bust">
+            <span className="rec__verb">BUST</span> <span className="rec__col">C{mv.column + 1}</span>
+          </div>
+          <div className="rec__holdflag" role="alert">
+            <span className="rec__holdflag-icon" aria-hidden="true">
+              ⟲
+            </span>
+            <span className="rec__holdflag-text">
+              <small>{o.stillBusts ? `EVERY COLUMN BUSTS · THE GAME'S UNDO SAVES THE ${rankLabel(o.undoneCard)}` : "EVERY COLUMN BUSTS · THE GAME'S UNDO AVOIDS IT"}</small>
+              <b>
+                <i>1</i> UNDO the {rankLabel(o.undoneCard)}
+              </b>
+            </span>
+          </div>
+          <div className="rec__line rec__line--then">
+            <span className="rec__step">2</span> <span className="rec__then">{rankLabel(o.undoneCard)} →</span> <span className="rec__col">C{o.replaceMove.column + 1}</span>
+          </div>
+          <div className="rec__line rec__line--then">
+            <span className="rec__step">3</span> <span className="rec__then">{rankLabel(o.card)} →</span> <span className="rec__col">C{o.thenMove.column + 1}</span>
+            {o.stillBusts && <span className="rec__small"> · busts anyway</span>}
+          </div>
+          <button type="button" className="rec__minor" {...press(() => gameStore.acceptRecovery())}>
+            I DID THE UNDO
+          </button>
+          <div className="rec__small">or leave it – the board stays as you played it</div>
+        </div>
+      );
+    } else if (busted) {
+      panelTone = 'is-bust';
+      body = (
+        <div className="rec__main">
+          <div className="rec__line rec__line--bust">
+            <span className="rec__verb">BUST</span> <span className="rec__col">C{mv.column + 1}</span>
+          </div>
+          <div className="rec__small">{p.blitz ? "no safe column · the game's Undo would not help" : `no safe column${p.game.holdsRemaining === 0 ? ' · no Holds left' : ''}`}</div>
         </div>
       );
     } else {

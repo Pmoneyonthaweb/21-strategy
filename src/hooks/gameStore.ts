@@ -23,6 +23,7 @@ import {
   deserializeSession,
   enterCard,
   gameUndo,
+  acceptRecovery,
   gameUndoTarget,
   holdColumn,
   lastCardAction,
@@ -385,11 +386,6 @@ class GameStore {
       return;
     }
     const rec = next.lastRecommendation!;
-    if (next.lastRecovery) {
-      // the recovery rewrote the previous action too: tell the recorder before the new card is noted
-      this.history.noteGameUndo(next.past[next.past.length - 2] ?? next.game);
-      this.history.noteCorrection(next.past[next.past.length - 1] ?? next.game, next.lastRecovery.replaceMove);
-    }
     const p = this.snap.perf;
     const count = p.count + 1;
     const totalMs = p.totalMs + rec.decisionMs;
@@ -551,6 +547,38 @@ class GameStore {
   }
 
   /** Whether the game's Undo could take the latest placement back right now (for the button state). */
+  /**
+   * 21 Blitz: the player performed the offered undo recovery in the game (UNDO the previous card, re-place it, place
+   * the card – the three steps the panel showed). The app's last two actions are rewritten to match; History records
+   * the two game undos, the re-placement and the card. Nothing happens unless an offer is pending for the last card.
+   */
+  acceptRecovery(): void {
+    const session = this.snap.session;
+    const offer = session.recoveryOffer;
+    if (!offer) return;
+    const afterPrev = session.past[session.past.length - 1] ?? session.game; // the position the busting card was entered on
+    let next: SessionState;
+    try {
+      next = acceptRecovery(session, this.recommend, { verify: true }, this.preset.rules);
+    } catch (error) {
+      console.error('[21] undo recovery could not be applied', error);
+      this.setError('ENGINE ERROR – RECOVERY NOT APPLIED');
+      return;
+    }
+    if (next.lastError) {
+      this.setError(next.lastError.message);
+      return;
+    }
+    const rec = next.lastRecommendation!;
+    const events = next.game.actionHistory[next.game.actionHistory.length - 1]!.events;
+    this.publish({ ...this.snap, session: next, holdMode: false, nextCardMode: false, error: null, flashes: eventsToFlashes(events, next.revision) });
+    // History: the card was taken back, then the previous card, which went elsewhere; then the card was entered again
+    this.history.noteGameUndo(afterPrev);
+    this.history.noteGameUndo(offer.before);
+    this.history.noteCorrection(next.past[next.past.length - 1] ?? next.game, offer.replaceMove);
+    this.history.noteCard(next.game, rec, offer.card);
+  }
+
   canGameUndo(): boolean {
     return this.preset.features.gameUndo && gameUndoTarget(this.snap.session, this.preset.rules) !== null;
   }
