@@ -223,6 +223,33 @@ function evaluate(weights: Float64Array, samples: Sample[]) {
     Object.entries(per).map(([k, e]) => [k, { samples: e.n, meanRegret: e.regret / e.n, significantWrongPct: (100 * e.wrongSig) / e.n, rmse: Math.sqrt(e.se2 / Math.max(1, e.rows)), bias: e.bias / Math.max(1, e.rows) }]),
   );
 }
+// teacher agreement: where a sample has both a rollout label and a deep-search estimate, how often does the deep search
+// pick the rollout-best action, and what does its choice cost by the rollout label (all val + train samples)
+function teacherAgreement(samples: Sample[]) {
+  let n = 0;
+  let agree = 0;
+  let regret = 0;
+  let sigWrong = 0;
+  for (const s of samples) {
+    const t = primaryTargets(s);
+    const se = s.labels.find((l) => l.kind === 'search');
+    if (!t || t.kind !== 'rollout' || !se?.values) continue;
+    let bL = 0;
+    let bS = 0;
+    for (let i = 1; i < t.q.length; i++) {
+      if (t.q[i]! > t.q[bL]!) bL = i;
+      if (se.values[i]! > se.values[bS]!) bS = i;
+    }
+    n++;
+    if (bL === bS) agree++;
+    const r = t.q[bL]! - t.q[bS]!;
+    regret += r;
+    if (bL !== bS && r > 2 * Math.sqrt(t.pairedVar![bL]![bS]!)) sigWrong++;
+  }
+  return { samples: n, agreePct: (100 * agree) / Math.max(1, n), meanRegretVsRollout: regret / Math.max(1, n), significantWrongPct: (100 * sigWrong) / Math.max(1, n) };
+}
+const agreement = teacherAgreement([...train, ...val]);
+console.log(`teacher agreement (deep search ${'vs'} rollout label, ${agreement.samples} samples): same best move ${agreement.agreePct.toFixed(1)} % · mean cost of the search's choice by the rollout label ${agreement.meanRegretVsRollout.toFixed(1)} · significantly worse ${agreement.significantWrongPct.toFixed(1)} %`);
 const evalBase = evaluate(W0, val);
 const evalNew = evaluate(W, val);
 const evalTrainNew = evaluate(W, train);
@@ -276,6 +303,7 @@ const report = {
   rowsPerPhase: Array.from(rowsUsed),
   valBase: evalBase,
   valNew: evalNew,
+  teacherAgreement: agreement,
 };
 writeFileSync(`${dir}/report.json`, JSON.stringify(report, null, 1) + '\n');
 console.log(`written ${dir}/model.json (sha256 ${report.modelSha256.slice(0, 16)}…) and report.json`);
