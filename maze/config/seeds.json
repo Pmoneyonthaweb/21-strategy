@@ -1,0 +1,8 @@
+{
+  "schema": "maze-seeds/1",
+  "note": "Seed bases used ONLY by the maze project. Deck i of a stream = shuffledDeckIndices(createRng(deriveSeed(seed, i)), GAME_RULES) (src/engine/cards.ts). Rank indices 0..9 = A,2..9,ten-value. The decision policy never receives these orders; only the simulator does.",
+  "train": { "seed": 6000001, "use": "dataset generation (source games, rollout futures are drawn from a SEPARATE stream, see rolloutSeed)" },
+  "rolloutSeed": { "seed": 6100001, "use": "sampled futures for rollout labels (remaining cards reshuffled from the visible counts only)" },
+  "dev": { "seed": 7000001, "count": 400, "use": "development ablations and model selection" },
+  "final": { "seed": 8000001, "count": 1000, "use": "FINAL old-vs-new comparison only. Reserved before any training. Never tuned on." }
+}
