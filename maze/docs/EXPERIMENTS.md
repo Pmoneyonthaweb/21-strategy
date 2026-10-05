@@ -100,3 +100,18 @@ exactly live. → No lookup table in the candidate engine; offline exact knowled
   one ply. The end-stage numbers barely matter in play: ≤ 12 cards the live engine solves exactly and does not use the
   leaf model. v1c (most conservative) is carried along as an ablation. Both are run on dev-400 and dev2-400 (1 thread
   each, paired with the E4 / E10 baseline files).
+
+## E11 – dev ablation: v1a vs v1c in play (cloud, 1 thread each, paired with the E4 / E10 baselines)
+| candidate | dev-400 | dev2-400 | pooled 800 | P10 old → new | < 6,000 old → new |
+|---|---|---|---|---|---|
+| maze-lin-v1a (λ 3, α 0.1) | +16.6 [−111, +142] | +82.6 [−25, +189] | +49.6 [−36, +131] | 7,000 → 7,150 | 21 → 22 |
+| maze-lin-v1c (λ 30, α 0) | +95.3 [−16, +206] | +53.0 [−46, +150] | **+74.1 [−0.7, +149]** | 7,000 → 7,100 | 21 → 22 |
+
+Both: 0 avoidable busts, 0 failed games, Perfect 77.5 – 80.8 % vs 75.3 / 76.0 %, per-decision time +7 – 10 ms (shared
+CPU, 4 runs at once). Head to head v1c − v1a +24.5 [−47, +97] – not separable. Dev selection rule (pooled 800-deck mean)
+→ **maze-lin-v1c frozen as the final candidate** (`src/strategies/generated/maze-lin-v1c.ts` sha256 9c3cfc93…a50a,
+model.json b2c29f43…31c1, 9.2 kB). Note: v1c was the one-ply LOSER among the four fits (E10) – the one-ply validation
+metric did not predict in-play differences of this size; the most conservative fit played at least as well.
+Selecting the better of two on dev inflates its dev estimate (winner's curse); the final decks give the unbiased one.
+Pre-final checks on the frozen code: app tests 636 passed + 1 expected fail (47 files), maze tests 10/10, Rust 6/6,
+Rust parity 150 positions / 993 actions |Δ| = 0, typecheck clean.

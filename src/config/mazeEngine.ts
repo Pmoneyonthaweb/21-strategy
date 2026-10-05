@@ -11,7 +11,7 @@
 import { GAME_RULES, rulesVersion } from './gameRules';
 import { optimalModel } from './optimalEngine';
 import { loadValueModel, type ValueModelData } from '../engine/valueModel';
-import { MODEL as MAZE_MODEL } from '../strategies/generated/maze-pilot-v0';
+import { MODEL as MAZE_MODEL } from '../strategies/generated/maze-lin-v1c';
 
 export interface MazeEvaluator {
   readonly model: ValueModelData;

@@ -29,5 +29,10 @@ resamples, fixed seed), per-deck CSV, replays and the difference study.
 If 2 fails, the result is reported as inconclusive (or worse), NEW stays an experimental, explicitly selected engine,
 and the final decks are spent: a revised candidate needs fresh held-out decks. No tuning on these results.
 
+**Frozen candidate (recorded before the final run):** `maze-lin-v1c` – prior-regularised refit of streak-full-v2
+(λ 30, β 1, α 0) on gen-v2 + gen-v3; `src/strategies/generated/maze-lin-v1c.ts` sha256
+`9c3cfc932472a8b2ce5b3c8032b13457d8adf7324ea603a27ee5f1397061a50a`, model.json
+`b2c29f43a044cfe832fe09a53e7f6d7b203fdff776ba1685a6282380c35031c1`. Chosen on the dev decks only (EXPERIMENTS E10 – E11).
+
 ## Part 2 – results
-(not yet run)
+(running)
