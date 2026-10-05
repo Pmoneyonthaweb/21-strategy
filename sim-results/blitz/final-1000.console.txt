@@ -4,3 +4,4 @@ time model (ASSUMED): 2s/card, undo 0.5s, re-place 0.8s, 180s at 10 pts/s · eng
 
   base · Optimal 8 under Blitz rules, no peek, no undo recovery  displayed mean 9,237 ±93 · median 9,310 · no-bust 50.1% · perfect 22.0% · peeks 0.00   (264s)
   none · no peek, undo recovery of forced busts                  displayed mean 9,229 ±95 · median 9,310 · no-bust 51.2% · perfect 21.9% · peeks 0.00   (267s)
+  always · peek whenever a reversible placement exists           displayed mean 9,305 ±90 · median 9,341 · no-bust 60.7% · perfect 24.9% · peeks 42.26   (480s)
