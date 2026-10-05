@@ -34,3 +34,10 @@ npx tsx maze/scripts/train.ts --data maze/data/gen-v2 --name maze-lin-v1
 npx tsx maze/scripts/exportModel.ts --name maze-lin-v1
 npx tsx maze/scripts/latency.ts --model maze-lin-v1
 ```
+
+## Result so far (details: `docs/REPORT.md`, `docs/EXPERIMENTS.md`)
+* Frozen candidate `maze-lin-v1c` (prior-regularised refit of the production model on 8,711 maze-labelled decisions).
+* Final 1,000 reserved decks, paired: **+49.8 points, 95 % [−23.9, +118.7] → inconclusive**; 0 avoidable busts, same
+  live latency (p95 +0.3 ms), Perfect 80.9 % vs 78.5 %. Optimal-8 stays the default; the maze engine is opt-in.
+* Exact lookup tables: 0 hits on unseen decks (E9) – not used.
+* Next: the predeclared 5,000-deck confirmation (`docs/REPORT.md` Part 3), resumable on any machine.

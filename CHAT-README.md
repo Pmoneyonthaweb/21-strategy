@@ -667,6 +667,16 @@ Fix: the undo recovery is now ADVISORY. `enterCard` always puts the bust on the 
 4. The phase-5 and phase-6 work is **not committed**: it is in the working tree, for you to review and commit.
 5. The word-for-word transcript stays local only (it is git-ignored on purpose).
 
+### Maze knowledge engine – offline numerical knowledge for Optimal-8 (2026-10-05, cloud session)
+You asked for a research project that computes the game's "maze" of futures offline and teaches it to the engine.
+Done in `maze/` (a separate repository could not be created from the cloud session): rules verified, Optimal-8 frozen as
+the baseline, an exact Rust solver that matches the app's to the point, 8,711 labelled decisions, four refitted value
+models, dev ablations on 800 decks, and the predeclared final on 1,000 reserved decks: **maze-lin-v1c +49.8 points,
+95 % [−23.9, +118.7] – inconclusive**, so Optimal-8 stays the default and the maze engine is an opt-in menu switch
+("Maze knowledge engine (experimental)"). Same speed, fewer busts (Perfect 80.9 % vs 78.5 %). A 5,000-deck confirmation
+of the same frozen model is predeclared and resumable (`maze/docs/REPORT.md` Part 3, `maze/docs/WINDOWS.md` §9).
+Everything ran on the cloud container, none on your desktop. Start at `maze/HANDOFF.md`.
+
 ## Where things are
 
 | You want… | Look at |
@@ -686,3 +696,4 @@ Fix: the undo recovery is now ADVISORY. `enterCard` always puts the bust on the 
 | Phase-5 lab notebook (every run, every verdict) | `sim-results/optimal/NOTES.md` |
 | Phase-6 report (safety first, 1,000 fresh decks, your 11,000 game) | `sim-results/safe1000/REPORT.md` |
 | The opponent study (five recorded head-to-heads, rollouts, 400-deck run) | `sim-results/opponent/REPORT.md` |
+| The maze knowledge project (datasets, models, final report) | `maze/README.md`, `maze/HANDOFF.md`, `maze/docs/REPORT.md` |
