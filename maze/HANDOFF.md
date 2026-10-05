@@ -4,18 +4,18 @@
 from the cloud session: GitHub integration 403). **Branch:** `claude/affectionate-lovelace-nph8by`.
 **Machine so far:** the Claude Code cloud container (Xeon 2.1 GHz × 4, 15.7 GiB) – nothing has run on the desktop yet.
 
-## Status (2026-10-05 15:40 UTC)
-* Baseline frozen and documented (`docs/BASELINE.md`), rules verified from source (`docs/RULES.md`).
-* Reserved deck sets: dev (400), dev2 (400), final (1,000) – hashed (`decks/`), seeds in `config/seeds.json`.
-  The final set has NOT been played by any candidate.
-* Rust exact maze core + brute-force tests + exact parity with the app's solver (E1).
-* Datasets (git-ignored, cloud only, resumable): `gen-v2` (56 units, full CRN rollouts, stopped on purpose – E6) and
-  `gen-v3` (400 units, truncated h = 6 labels on close decisions – E7).
-* Pilot model `maze-pilot-v0` exported and selectable in the app (Menu → "Maze knowledge engine (experimental)");
-  dev-400 result inconclusive (E8). Lookup tables ruled out (E9).
-* RUNNING (cloud): `gen.ts --config maze/config/gen-v3.json --workers 3` (log `maze/data/logs/gen-v3.out`) and the dev2
-  baseline `pairedBenchmark --engines optimal --decks maze/decks/dev2-400.json --threads 1`
-  (→ `maze/results/dev/optimal-dev2-400-t1.json`, log `maze/data/logs/dev2-optimal.out`).
+## Status (2026-10-05 18:30 UTC)
+* Baseline frozen (`docs/BASELINE.md`), rules verified (`docs/RULES.md`), Rust exact core with parity |Δ| = 0.
+* Datasets (git-ignored, cloud only, resumable): `gen-v2` (56 units) + `gen-v3` (400 units) = 8,711 samples, 1,365
+  source games, 0 leakage.
+* Candidates `maze-lin-v1a…d` (E10); dev ablation on 800 decks (E11) → **maze-lin-v1c frozen** and wired into the app as
+  the experimental "Maze knowledge engine" (`src/config/mazeEngine.ts`). Optimal-8 is still the DEFAULT.
+* **FINAL (1,000 reserved decks): +49.8, 95 % [−23.9, +118.7] → INCONCLUSIVE** (`docs/REPORT.md` Part 2). Latency,
+  tail and correctness criteria pass; the improvement criterion does not.
+* Confirmation predeclared (`docs/REPORT.md` Part 3): the same frozen v1c on 5,000 fresh decks (`decks/final2-5000.json`).
+* RUNNING (cloud, may be reclaimed – the run is resumable on any machine):
+  `confirmShards.ts … --threads 4 --out maze/results/final2` (log `maze/data/logs/final2.out`). Shard files land in
+  `maze/results/final2/shards/` and ARE committed as they finish, so a fresh checkout resumes where the cloud stopped.
 
 ## Commands
 ```
@@ -30,6 +30,10 @@ Stop a running generator safely: kill its process (pid in the START line of `pro
 a half-written unit is discarded (atomic rename), and re-running the same command resumes.
 
 ## Next task
-When gen-v3 is complete: train λ ∈ {3, 10, 30}, β = 1, α ∈ {0, 0.1} on `gen-v2,gen-v3`, pick by the validation PAIRED
-gain, export it, switch `src/config/mazeEngine.ts` to it, run dev-400 and dev2-400 single-threaded and compare with the
-baseline files; then freeze and run the final 1,000 (commands in `docs/REPORT.md` Part 1).
+Finish the confirmation run and write `docs/REPORT.md` Part 4 against Part 3's criteria:
+```
+npx tsx maze/scripts/confirmShards.ts --engines "optimal,optimal@m=maze-lin-v1c" --decks maze/decks/final2-5000.json --games 5000 --shard 250 --threads <cores-1> --out maze/results/final2
+npx tsx maze/scripts/compare.ts --result maze/results/final2/merged.json --decks maze/decks/final2-5000.json --old optimal --new optimal@m=maze-lin-v1c --out maze/results/final2/final2-compare
+```
+Only if every Part 3 criterion holds: make `triumph-maze` the default (src/config/presets.ts DEFAULT_PRESET / menu
+toggle default) in a separate, reviewed commit. Otherwise leave the default alone.

@@ -115,3 +115,9 @@ metric did not predict in-play differences of this size; the most conservative f
 Selecting the better of two on dev inflates its dev estimate (winner's curse); the final decks give the unbiased one.
 Pre-final checks on the frozen code: app tests 636 passed + 1 expected fail (47 files), maze tests 10/10, Rust 6/6,
 Rust parity 150 positions / 993 actions |Δ| = 0, typecheck clean.
+
+## E12 – FINAL (reserved 1,000 decks, once) · `docs/REPORT.md` Part 2
+`optimal` vs `optimal@m=maze-lin-v1c`, one invocation, 3 threads: **+49.8, 95 % [−23.9, +118.7]** → inconclusive by
+the predeclared rule (criteria 1, 3, 4 pass; 2 fails). Latency on the idle CPU (live path, 28 ms budget): p95 +0.3 –
+0.4 ms, max 50 ms, load unchanged. First divergence between the engines: median card 7; per-deck SD of the paired
+difference 1,170 → ≈ 4,300 decks for 80 % power at +50. Default engine unchanged.

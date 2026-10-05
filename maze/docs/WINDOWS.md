@@ -71,3 +71,19 @@ on how games are split across threads). To use the desktop's cores, run several 
 ## 8. Large datasets are not in Git
 `maze/data/` is git-ignored. To move a dataset between machines, copy the whole `maze/data/<name>/` folder (shards +
 `.done.json` + `config.json`); every shard's SHA-256 is in its `.done.json`.
+
+## 9. Overnight: finish the 5,000-deck confirmation (docs/REPORT.md Part 3)
+Pull the branch first (`git pull origin claude/affectionate-lovelace-nph8by`) – shards the cloud already finished are
+in `maze\results\final2\shards\` and are skipped. Each shard (250 decks × 2 engines) takes about 21 core-minutes of a
+2.1 GHz Xeon; use one thread per physical core minus one.
+```powershell
+New-Item -ItemType Directory -Force maze\data\logs | Out-Null
+Start-Process -WindowStyle Hidden -FilePath "node" `
+  -ArgumentList "--import tsx maze/scripts/confirmShards.ts --engines optimal,optimal@m=maze-lin-v1c --decks maze/decks/final2-5000.json --games 5000 --shard 250 --threads 7 --out maze/results/final2" `
+  -RedirectStandardOutput "maze\data\logs\final2.out" -RedirectStandardError "maze\data\logs\final2.err"
+Get-Content maze\data\logs\final2.out -Wait -Tail 5          # progress (START / END per shard)
+```
+Stop: `Get-Process node | Stop-Process` (only the unfinished shard is lost). Resume: the same Start-Process line.
+When it prints `merged 20 shards`, run
+`npx tsx maze/scripts/compare.ts --result maze/results/final2/merged.json --decks maze/decks/final2-5000.json --old optimal --new optimal@m=maze-lin-v1c --out maze/results/final2/final2-compare`
+and commit `maze/results/final2`.

@@ -11,7 +11,7 @@ import { GAME_RULES, rulesVersion } from '../../src/config/gameRules';
 const seeds = JSON.parse(readFileSync('maze/config/seeds.json', 'utf8'));
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const seen = new Map<string, string>();
-for (const name of ['dev', 'final', 'dev2'] as const) {
+for (const name of ['dev', 'final', 'dev2', 'final2'] as const) {
   const { seed, count } = seeds[name];
   const decks = [];
   for (let i = 0; i < count; i++) {

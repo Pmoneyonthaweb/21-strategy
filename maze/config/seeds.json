@@ -23,5 +23,10 @@
     "seed": 7100001,
     "count": 400,
     "use": "second development set (added 2026-10-05 after the 400-deck dev SE turned out to be ~72 points); development only"
+  },
+  "final2": {
+    "seed": 8100001,
+    "count": 5000,
+    "use": "CONFIRMATION set (added 2026-10-05 after the 1,000-deck final was inconclusive at +49.8 [-23.9,+118.7]): the FROZEN maze-lin-v1c vs optimal once, predeclared in docs/REPORT.md Part 3. Never trained, tuned or selected on."
   }
 }
