@@ -15,7 +15,16 @@ import { dirname } from 'node:path';
 import { createRng } from '../../src/engine/cards';
 
 const arg = (k: string, d?: string) => (process.argv.includes(`--${k}`) ? process.argv[process.argv.indexOf(`--${k}`) + 1] : d);
-const res = JSON.parse(readFileSync(arg('result')!, 'utf8'));
+// one result file holding both engines (--result), or one file per engine (--resultOld / --resultNew, same deck file,
+// same start and same thread count – the dev runs are single-threaded so every candidate pairs with one baseline run)
+const res = JSON.parse(readFileSync(arg('result') ?? arg('resultOld')!, 'utf8'));
+if (arg('resultNew')) {
+  const other = JSON.parse(readFileSync(arg('resultNew')!, 'utf8'));
+  if (other.deckFile?.setHash !== res.deckFile?.setHash || other.startIndex !== res.startIndex || other.games !== res.games) throw new Error('the two result files are not on the same decks');
+  if (other.threads !== res.threads) throw new Error(`thread counts differ (${res.threads} vs ${other.threads}) – results depend slightly on the partition`);
+  if (JSON.stringify(other.recordFields) !== JSON.stringify(res.recordFields)) throw new Error('record layouts differ');
+  res.engines = [...res.engines, ...other.engines];
+}
 const decks = JSON.parse(readFileSync(arg('decks')!, 'utf8'));
 const out = arg('out')!;
 const F: Record<string, number> = Object.fromEntries((res.recordFields as string[]).map((f, i) => [f, i]));
@@ -102,7 +111,7 @@ const line = (label: string, a: string, b: string) => `| ${label} | ${a} | ${b} 
 const md = [
   `# ${arg('old')} vs ${arg('new')} – ${G} decks (${decks.name}, set sha256 ${decks.setHash.slice(0, 16)}…, decks ${res.startIndex}–${res.startIndex + G - 1})`,
   '',
-  `Result file \`${arg('result')}\` · commit ${res.commit} · ${res.threads} threads · ${res.machine.cpu} · rules ${res.rulesVersion}. Untimed score benchmark (no game clock); latency below is simulator decision time.`,
+  `Result file(s) \`${arg('result') ?? `${arg('resultOld')} + ${arg('resultNew')}`}\` · commit ${res.commit} · ${res.threads} threads · ${res.machine.cpu} · rules ${res.rulesVersion}. Untimed score benchmark (no game clock); latency below is simulator decision time.`,
   '',
   '| metric | old | new |',
   '|---|---|---|',
