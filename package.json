@@ -15,7 +15,9 @@
     "sim": "tsx scripts/simulate.ts",
     "tune": "tsx scripts/tune.ts",
     "train": "tsx scripts/train.ts",
-    "latency": "tsx scripts/liveLatency.ts --engine optimal --games 30 --ponder"
+    "latency": "tsx scripts/liveLatency.ts --engine optimal --games 30 --ponder",
+    "maze:typecheck": "tsc --noEmit -p maze/tsconfig.json",
+    "maze:test": "vitest run --config maze/vitest.config.ts"
   },
   "dependencies": {
     "react": "^19.3.0",

@@ -13,7 +13,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cardLabel } from './diffStudyLabels';
-import { compactApply, createCompactState, copyCompact, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from '../../src/engine/compactGame';
+import { compactApply, createCompactState, copyCompact, getCompactRules, moveHold, moveTarget, type CompactState } from '../../src/engine/compactGame';
 import { resetCompactForNewGame } from '../../src/engine/simulator';
 import { createSearchV2, OPTIMAL_SIM_SEARCH } from '../../src/engine/strategyEngineV2';
 import { loadValueModel } from '../../src/engine/valueModel';

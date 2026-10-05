@@ -17,7 +17,7 @@ import { createRng } from '../../src/engine/cards';
 import { compactApply, copyCompact, createCompactState, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from '../../src/engine/compactGame';
 import { EndgameSolver } from '../../src/engine/endgameSolver';
 import { createSearchV2, OPTIMAL_SIM_SEARCH, SearchV2, type SearchConfig } from '../../src/engine/strategyEngineV2';
-import type { ValueModel } from '../../src/engine/valueModel';
+import { modelFuture, type ValueModel } from '../../src/engine/valueModel';
 
 /**
  * The continuation policy π_c used by rollout labels: Optimal-8's search (same value model, same safety rules) at a small
@@ -127,6 +127,44 @@ export function rolloutReturns(s: CompactState, r: number, moves: ArrayLike<numb
         }
       }
       row.push(w.score - start);
+    }
+    out.push(row);
+  }
+  return out;
+}
+
+/**
+ * TRUNCATED rollouts (label kind `trunc`): CRN futures as in `rolloutReturns`, but π_c plays only `H` cards; then the
+ * value of the reached position is added from `tail` (the production model's estimate of the future – a bootstrapped,
+ * n-step target). Measured on 40 decisions: paired standard error of the top-2 difference 157 vs 327 for full rollouts
+ * (maze/scripts/probeTruncated.ts) at about a quarter of the cost. Biased by the tail model where it is wrong – kept
+ * apart from full rollouts in storage and training.
+ */
+export function truncatedReturns(s: CompactState, r: number, moves: ArrayLike<number>, K: number, H: number, seed: number, policy: ContPolicy, tail: ValueModel, cr: CompactRules): number[][] {
+  const rng = createRng(seed);
+  const futures: Uint8Array[] = [];
+  for (let k = 0; k < K; k++) futures.push(sampleFuture(s.deck, rng));
+  const w = createCompactState(s.cols.length);
+  const out: number[][] = [];
+  for (let i = 0; i < moves.length; i++) {
+    const m = moves[i]!;
+    const row: number[] = [];
+    for (let k = 0; k < K; k++) {
+      policy.reset();
+      copyCompact(s, w);
+      const start = w.score;
+      compactApply(w, r, moveHold(m), moveTarget(m), cr);
+      let over = STEP.gameOver;
+      for (let j = 0; j < H && !over; j++) {
+        const c = futures[k]![j]!;
+        w.deck[c]!--;
+        w.n--;
+        const mv = policy.search.chooseForSimulation(w, c);
+        compactApply(w, c, moveHold(mv), moveTarget(mv), cr);
+        over = STEP.gameOver;
+      }
+      const future = over ? 0 : modelFuture(tail, w.cols, w.deck, w.n, w.holds, w.busts, w.streak, w.score, cr);
+      row.push(w.score - start + future);
     }
     out.push(row);
   }

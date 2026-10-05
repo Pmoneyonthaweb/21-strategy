@@ -50,3 +50,17 @@ Validation metrics (val = source games with game % 10 = 7, never seen by the fit
   λ100 β1 α0 −10 ± 23 · λ1 β3 α0.2 −8 ± 24; in-sample +6 … +16. **No evidence of improvement at this data size**
   (and over-fitting). The most conservative fit (λ10 β1 α0) is exported as the PILOT `maze-pilot-v0` to see how a refit
   behaves inside the search on the dev decks.
+
+## E6 – label noise: common random numbers barely help full rollouts (cloud)
+`gen-v2` (56 units = 1,300 samples, stopped there – resumable): median standard error of one action's value 279 points,
+median PAIRED standard error of the top-2 difference **302** (no reduction: after different first moves the continuation
+games diverge and their luck decorrelates); median top-2 gap 212; top-2 separated at 2 SE in only **13 %** of decisions.
+Resolving a 50-point difference would need ~1,700 rollouts per action. This is the per-decision noise level any
+Monte-Carlo-return learner in this game faces.
+
+## E7 – truncated rollouts (`maze/scripts/probeTruncated.ts`, 40 decisions with ≥ 14 cards left, K = 12)
+π_c plays 6 cards, then the production model's estimate of the reached position is added: paired SE of the top-2 difference
+median **157** vs **327** for full rollouts on the same decisions and futures (≈ 4× less variance) at about a quarter of
+the cost. Bias: wherever the production model is wrong 6 cards later (an n-step bootstrapped target, label kind `trunc`,
+kept apart from full rollouts). → iteration 2 dataset `gen-v3`: truncated labels (K = 24, h = 6) on CLOSE decisions only
+(deep-search values of the top two moves within 100 points), own source games (offset 100,000).

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_RULES } from '../../src/config/gameRules';
 import { createRng } from '../../src/engine/cards';
 import { columnToCode } from '../../src/engine/columnTable';
-import { compactApply, copyCompact, createCompactState, encodeMove, getCompactRules, moveHold, moveTarget } from '../../src/engine/compactGame';
+import { copyCompact, createCompactState, encodeMove, getCompactRules } from '../../src/engine/compactGame';
 import { resetCompactForNewGame } from '../../src/engine/simulator';
 import { loadValueModel } from '../../src/engine/valueModel';
 import { MODEL } from '../../src/strategies/generated/streak-full-v2';

@@ -31,7 +31,7 @@ export interface SampleAction {
   post: PostState;
 }
 export interface SampleLabel {
-  kind: 'exact' | 'rollout' | 'search';
+  kind: 'exact' | 'rollout' | 'search' | 'trunc';
   teacher: string;
   values?: number[];
   returns?: number[][];
@@ -78,7 +78,8 @@ export interface ActionTarget {
 export function primaryTargets(s: Sample): { kind: SampleLabel['kind']; q: number[]; varQ: number[]; pairedVar: number[][] | null } | null {
   const ex = s.labels.find((l) => l.kind === 'exact');
   if (ex && ex.values) return { kind: 'exact', q: ex.values, varQ: ex.values.map(() => 0), pairedVar: null };
-  const ro = s.labels.find((l) => l.kind === 'rollout');
+  // full rollouts first; truncated (bootstrapped) rollouts only when a sample has no full rollout
+  const ro = s.labels.find((l) => l.kind === 'rollout') ?? s.labels.find((l) => l.kind === 'trunc');
   if (ro && ro.returns) {
     const K = ro.returns[0]!.length;
     const q = ro.returns.map((row) => row.reduce((a, b) => a + b, 0) / K);
@@ -91,7 +92,7 @@ export function primaryTargets(s: Sample): { kind: SampleLabel['kind']; q: numbe
         return d.reduce((a, b) => a + (b - md) ** 2, 0) / (K - 1) / K;
       }),
     );
-    return { kind: 'rollout', q, varQ, pairedVar };
+    return { kind: ro.kind, q, varQ, pairedVar };
   }
   return null;
 }

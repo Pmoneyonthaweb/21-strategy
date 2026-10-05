@@ -44,17 +44,6 @@ const W0 = new Float64Array(NUM_PHASES * NFU);
 for (let p = 0; p < NUM_PHASES; p++) for (let f = 0; f < base.featureCount; f++) W0[p * NFU + f] = base.weights[p * base.featureCount + f]!;
 
 // ---- load ------------------------------------------------------------------------------------------------------
-interface Row {
-  x: Float64Array;
-  y: number;
-  w: number;
-}
-interface Group {
-  phase: number;
-  xs: Float64Array[];
-  ys: number[];
-  w: number;
-}
 const train: Sample[] = [];
 const val: Sample[] = [];
 for (const s of readSamples(dataDirs)) {

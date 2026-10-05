@@ -11,6 +11,7 @@
   "exactMaxCards": 9,
   "exactMaxExpanded": 3000000,
   "rolloutK": 24,
+  "truncH": 6,
   "searchShare": 0,
   "searchNodes": 40000,
   "contNodes": 800,

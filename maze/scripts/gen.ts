@@ -30,7 +30,7 @@ import { createSearchV2, DEEP_DEPTH_SCHEDULE, OPTIMAL_SIM_SEARCH } from '../../s
 import { loadValueModel } from '../../src/engine/valueModel';
 import { GAME_RULES, rulesVersion } from '../../src/config/gameRules';
 import { STRATEGY_MODELS } from '../../src/strategies/index';
-import { actionLabels, contSearch, exactValues, makeContPolicy, postOf, rolloutReturns, searchValues } from '../src/labels';
+import { actionLabels, contSearch, exactValues, makeContPolicy, postOf, rolloutReturns, searchValues, truncatedReturns } from '../src/labels';
 
 export interface GenConfig {
   schema: 'maze-gen/1';
@@ -62,6 +62,8 @@ export interface GenConfig {
   closeGap?: number;
   /** First source-game index of unit 0 (datasets with different offsets use different TRAIN-stream games). Default 0. */
   gameOffset?: number;
+  /** When set, rollout labels are TRUNCATED after this many cards and completed with the model's estimate (kind `trunc`). */
+  truncH?: number;
 }
 
 
@@ -199,10 +201,17 @@ function runUnit(cfg: GenConfig, unit: number, outDir: string): UnitResult {
         if (!haveExact) {
           const t1 = performance.now();
           const seed = deriveSeed(seeds.rolloutSeed.seed, game * 64 + i);
-          const ret = rolloutReturns(s, r, moves, cfg.rolloutK, seed, cont, cr);
-          msByLabel.rollout = (msByLabel.rollout ?? 0) + performance.now() - t1;
-          labels.push({ kind: 'rollout', teacher: `cont${cfg.contNodes}-reset/${cfg.model}`, K: cfg.rolloutK, crn: true, returns: ret });
-          labelCounts.rollout = (labelCounts.rollout ?? 0) + 1;
+          if (cfg.truncH !== undefined) {
+            const ret = truncatedReturns(s, r, moves, cfg.rolloutK, cfg.truncH, seed, cont, vm, cr);
+            msByLabel.trunc = (msByLabel.trunc ?? 0) + performance.now() - t1;
+            labels.push({ kind: 'trunc', teacher: `cont${cfg.contNodes}-reset/${cfg.model} h${cfg.truncH} + tail ${cfg.model}`, K: cfg.rolloutK, H: cfg.truncH, crn: true, returns: ret });
+            labelCounts.trunc = (labelCounts.trunc ?? 0) + 1;
+          } else {
+            const ret = rolloutReturns(s, r, moves, cfg.rolloutK, seed, cont, cr);
+            msByLabel.rollout = (msByLabel.rollout ?? 0) + performance.now() - t1;
+            labels.push({ kind: 'rollout', teacher: `cont${cfg.contNodes}-reset/${cfg.model}`, K: cfg.rolloutK, crn: true, returns: ret });
+            labelCounts.rollout = (labelCounts.rollout ?? 0) + 1;
+          }
           if (pre) {
             labels.push({ kind: 'search', teacher: `deep${cfg.searchNodes}/${cfg.model}`, values: pre.values, depth: pre.depth, exact: pre.exact, nodes: pre.nodes });
             labelCounts.search = (labelCounts.search ?? 0) + 1;
