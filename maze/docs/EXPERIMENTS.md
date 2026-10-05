@@ -79,3 +79,24 @@ samples (no key repeated even within the training games). Played 100 dev decks w
 ≤ 12 cards left: **0 hits of 1,188** at every depth. The positions near the end of a deck are too many (column contents ×
 remaining counts × Holds × busts × streak) for a sampled table to be hit, and Optimal-8 already solves ≤ 12 cards
 exactly live. → No lookup table in the candidate engine; offline exact knowledge enters only through the leaf model.
+
+## E10 – dev2 baseline and the v1 fits on the full data (cloud)
+* Optimal-8 on `decks/dev2-400.json` (1 thread): **mean 8,728**, median 8,900, Perfect 76.0 %, 1,664 s ·
+  `maze/results/dev/optimal-dev2-400-t1.json`.
+* Data: `gen-v2` (56 units) + `gen-v3` (400 units, 92 min at 3 workers): 8,711 samples from 1,365 source games;
+  leakage check 0 overlaps with the 1,800 reserved decks. Train 7,832 (rollout 1,130 · exact 678 · trunc 5,950),
+  val 879.
+* Validation PAIRED one-ply gain (teacher value of the new model's choice − of the production model's choice, 95 %):
+
+| fit | λ | β | α | val gain | choices differ | trunc | holdMove | end stage | val RMSE / bias |
+|---|---|---|---|---|---|---|---|---|---|
+| maze-lin-v1a | 3 | 1 | 0.1 | **+2.6 ± 5.0** | 178 / 879 | +3.4 ± 4.8 | +6.7 ± 10.0 | −2.3 ± 18.9 | 321 / −53 |
+| maze-lin-v1b | 10 | 1 | 0 | +0.7 ± 4.6 | 151 | +2.2 ± 4.7 | +3.9 ± 9.6 | −9.1 ± 15.0 | 417 / −255 |
+| maze-lin-v1c | 30 | 1 | 0 | +0.6 ± 4.5 | 120 | +2.3 ± 4.5 | +3.5 ± 9.4 | −7.0 ± 12.3 | 412 / −248 |
+| maze-lin-v1d | 10 | 1 | 0.1 | +0.9 ± 4.6 | 151 | +2.4 ± 4.7 | +4.6 ± 9.6 | −9.4 ± 15.0 | 325 / −56 |
+| production streak-full-v2 | – | – | – | 0 | – | – | – | – | 383 / −190 |
+
+  Selection rule (fixed before fitting): highest validation paired gain → **maze-lin-v1a**. None is significant at
+  one ply. The end-stage numbers barely matter in play: ≤ 12 cards the live engine solves exactly and does not use the
+  leaf model. v1c (most conservative) is carried along as an ablation. Both are run on dev-400 and dev2-400 (1 thread
+  each, paired with the E4 / E10 baseline files).

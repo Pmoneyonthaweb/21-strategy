@@ -22,6 +22,52 @@
    },
    "exportedAt": "2026-10-05T15:03:11.185Z",
    "appFile": "src/strategies/generated/maze-pilot-v0.ts"
+  },
+  "maze-lin-v1a": {
+   "modelJsonSha256": "73b590818cea990adbec4bdced25b9e4c5ff33b99466e359e66186214776fa08",
+   "weightsSha256": "bf68ad4c9512db13b5033f9678cdcc06069786365583fb71bc96571c05c2e40a",
+   "rulesVersion": "r130489e2",
+   "stateContract": "maze-state/1",
+   "featureSet": "src/engine/features.ts extractFeatures, first 103 features, phases 6 (PHASE_BOUNDS)",
+   "modelClass": "piecewise-linear value of a chance node (expected additional points), same inference as the production model",
+   "data": [
+    "gen-v2",
+    "gen-v3"
+   ],
+   "hyper": {
+    "lambda": 3,
+    "beta": 1,
+    "alpha": 0.1,
+    "tau": 150,
+    "tauDiff": 60,
+    "features": 103,
+    "base": "streak-full-v2"
+   },
+   "exportedAt": "2026-10-05T16:41:02.298Z",
+   "appFile": "src/strategies/generated/maze-lin-v1a.ts"
+  },
+  "maze-lin-v1c": {
+   "modelJsonSha256": "b2c29f43a044cfe832fe09a53e7f6d7b203fdff776ba1685a6282380c35031c1",
+   "weightsSha256": "e7154130c4523d9064dd45e1b57fd8cc8571b22d120c496f0b413f0b5083206d",
+   "rulesVersion": "r130489e2",
+   "stateContract": "maze-state/1",
+   "featureSet": "src/engine/features.ts extractFeatures, first 103 features, phases 6 (PHASE_BOUNDS)",
+   "modelClass": "piecewise-linear value of a chance node (expected additional points), same inference as the production model",
+   "data": [
+    "gen-v2",
+    "gen-v3"
+   ],
+   "hyper": {
+    "lambda": 30,
+    "beta": 1,
+    "alpha": 0,
+    "tau": 150,
+    "tauDiff": 60,
+    "features": 103,
+    "base": "streak-full-v2"
+   },
+   "exportedAt": "2026-10-05T16:41:03.023Z",
+   "appFile": "src/strategies/generated/maze-lin-v1c.ts"
   }
  }
 }
