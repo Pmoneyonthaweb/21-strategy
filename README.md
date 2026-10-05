@@ -176,10 +176,12 @@ Time is not part of the search tree: it is charged per action and converted at 1
 action's expected points with its time cost directly. Every Blitz number is conditional on this and on the PROVISIONAL
 rule fields.
 
-**Benchmark** (`npx tsx scripts/blitzBenchmark.ts`, identical seeded Blitz decks, paired): see `HANDOFF.md` and
-`sim-results/blitz/` for the dev (400 decks, 600,000–600,399) and final (1,000 held-out decks, 610,000–610,999) runs of
-the four arms – `base` (no peek, no recovery), `none` (recovery only), `always` (peek whenever a reversible placement
-exists), `selective` (peek when the value of information beats the expected undo + re-place cost).
+**Benchmark** (`npx tsx scripts/blitzBenchmark.ts`, identical seeded Blitz decks, paired). Final run, 1,000 held-out
+decks (610,000–610,999), displayed score = board + time: `base` (no peek, no recovery) **9,237 ± 93**; `none`
+(undo recovery only) 9,229 (−8, −38 … +22); `always` peek 9,305 (+67, −39 … +173: +298 board, −231 time);
+`selective` peek (value of information vs expected undo + re-place cost) **9,355 ± 94 (+117, 95 % +8 … +227)**, no-bust
+games 60 % vs 50 %, 0 avoidable busts everywhere. Dev run (400 decks) and the full tables: `HANDOFF.md`,
+`sim-results/blitz/`. Live path: 14.8 ms mean, 49 ms p99 per decision (`scripts/blitzLatency.ts`).
 
 Triumph is **bit-for-bit unchanged** by all of this: the paired benchmark of `optimal`, `optimal7` and `optimal6` on 40
 VALIDATION decks produced identical records before and after the engine generalisation (`sim-results/` compare log in

@@ -91,7 +91,26 @@ taken 0.01–0.04×/game – most forced busts are a ten with no other home for 
 **Evaluator comparison (base arm, same 400 decks):** `blitz-lin-v1` 9,083 ± 159 vs fallback 9,193 ± 153; paired
 −110 ± 152, 158 wins / 185 losses → fallback kept.
 
-**Final run – 1,000 held-out decks (610,000–610,999):** see the table appended below (`sim-results/blitz/final-1000.json`).
+**Final run – 1,000 held-out decks (610,000–610,999), touched once, `sim-results/blitz/final-1000.json`:**
+
+| arm | displayed mean ± 95 % | median | board | time | no-bust | perfect | busts/game | peeks/game (changed) | paired vs base (95 %) |
+|---|---|---|---|---|---|---|---|---|---|
+| base | 9,237 ± 93 | 9,310 | 8,479 | 758 | 50.1 % | 22.0 % | 0.67 | 0 | – |
+| none (recovery) | 9,229 ± 95 | 9,310 | 8,471 | 758 | 51.2 % | 21.9 % | 0.66 | 0 | −8 (−38 … +22); recovery taken 0.04×/game |
+| always | 9,305 ± 90 | 9,341 | 8,777 | 528 | 60.7 % | 24.9 % | 0.51 | 42.3 (17.8) | +67 (−39 … +173); board +298, time −231 |
+| selective (VOI) | **9,355 ± 94** | 9,419 | 8,665 | 689 | 60.4 % | 24.2 % | 0.52 | 14.9 (5.3) | **+117 (+8 … +227)**, 52.8 % wins / 46.9 % losses; board +186, time −69 |
+
+Reading: under the assumed time model, looking at the next card is worth about +300 board points per game but
+costs about 23 s of clock when done every time; peeking only when the value of information beats the expected
+undo + re-place cost keeps most of the board gain for a third of the time cost and is the only arm that beats the
+baseline at the 95 % level (+117, interval +8 … +227 – real but modest, and entirely conditional on 2.0 s per card /
+1.3 s per undo + re-place). Undo recovery of forced busts hardly ever fires (most forced busts are a ten with no other
+home for the previous card) and does not move the mean. 0 avoidable busts in every arm; 0 time-up endings.
+
+**Live-path latency** (`npx tsx scripts/blitzLatency.ts --games 30`, 1,534 decisions, budget 28 ms, Node 22, this
+container, no background pre-search): first recommendation of the process 26 ms; plain decisions mean 14.8 ms, p50
+6.6, p90 48.8, p99 49.3, max 50.0; with an observed next card mean 11.6 ms, p50 1.1, p99 49.3 (the ceiling is the
+budget × tactical factor). 15 % of decisions came from the exact endgame, 73 % from the search.
 
 **Triumph regression:** `pairedBenchmark optimal,optimal7,optimal6 × 40 decks` before / after the generalisation:
 IDENTICAL (3 engines, 3,360 / 3,600 record cells compared, timing excluded). Full suite green at every commit.
