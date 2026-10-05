@@ -69,7 +69,9 @@ function whenLabel(rec: ReplayRecord): string {
 }
 
 function engineLabel(rec: ReplayRecord): string | null {
-  return rec.environment.engineLabel ?? rec.environment.engineId;
+  const engine = rec.environment.engineLabel ?? rec.environment.engineId;
+  // v2 records say which game they belong to; v1 records are all Triumph
+  return rec.environment.preset === 'blitz' ? `21 Blitz · ${engine ?? 'engine unknown'}` : engine;
 }
 
 function message(error: unknown): string {

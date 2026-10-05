@@ -80,7 +80,8 @@ function whenLabel(rec: ReplayRecord): string {
   return `${d.toLocaleDateString()} ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
 }
 
-const isFinished = (rec: ReplayRecord) => rec.outcome === 'DECK_COMPLETE' || rec.outcome === 'OUT_OF_LIVES';
+/** Finished Triumph games only: a 21 Blitz record (environment.preset 'blitz') has wilds and other awards – not this coach's game. */
+const isFinished = (rec: ReplayRecord) => (rec.outcome === 'DECK_COMPLETE' || rec.outcome === 'OUT_OF_LIVES') && (rec.environment.preset ?? 'triumph') === 'triumph';
 
 /** Finished games, real ones first, newest first inside each group (the list arrives newest first). */
 export function orderForCoach(records: readonly ReplayRecord[]): ReplayRecord[] {
@@ -169,11 +170,6 @@ export function CoachView({ onBack }: { onBack: () => void }) {
     );
     return () => {
       alive = false;
-      {preset.id !== 'triumph' && (
-        <p className="lab__hint">
-          The Coach analyses Triumph 21 games with the Triumph engine. 21 Blitz games (wild Jacks, Blitz awards) are not analysed here yet – their replays are in History.
-        </p>
-      )}
       aliveRef.current = false;
       // Leaving the view ends any job: a worker must never keep the CPU busy while the player is back at the table.
       cancelledRef.current = true;
@@ -378,6 +374,11 @@ export function CoachView({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="lab coach">
+      {preset.id !== 'triumph' && (
+        <p className="lab__hint">
+          The Coach analyses Triumph 21 games with the Triumph engine. 21 Blitz games (wild Jacks, Blitz awards) are not analysed here yet – their replays are in History.
+        </p>
+      )}
       <div className="lab__head">
         <button type="button" className="btn btn--sm" onClick={onBack}>
           ← Play

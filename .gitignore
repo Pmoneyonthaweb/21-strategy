@@ -60,3 +60,6 @@ SESSION-TRANSCRIPT.txt
 # phase-5 training data (large binary shards, reproducible with scripts/genReturns.ts)
 training-data/
 node_modules
+
+# 21 Blitz final-run replay traces (16 MB, regenerable with scripts/blitzBenchmark.ts --replays)
+sim-results/blitz/replays-final/

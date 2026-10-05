@@ -163,7 +163,11 @@ export const GameOverSheet = memo(function GameOverSheet({
             <span>best streak</span>
           </div>
         </div>
-        <RecordResult score={game.currentScore} gameKey={`${game.cardsProcessed}:${game.currentScore}:${game.bustsUsed}:${game.holdsUsed}`} />
+        {blitz ? (
+          <p className="sheet__note">Board points only – the real client adds 10 points per remaining second. Blitz scores are not entered into the (Triumph) results tracker.</p>
+        ) : (
+          <RecordResult score={game.currentScore} gameKey={`${game.cardsProcessed}:${game.currentScore}:${game.bustsUsed}:${game.holdsUsed}`} />
+        )}
         <div className="sheet__save">
           {saveStatus.phase === 'saved' && <span className="is-saved">Saved to History</span>}
           {saveStatus.phase === 'pending' && <span>Saving…</span>}

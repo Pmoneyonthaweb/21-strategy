@@ -10,6 +10,7 @@
  */
 
 import { RANKS, type CardMove, type GameState, type Rank, type RecommendContext, type Recommendation } from '../types/game';
+import { rankIndex } from './cards';
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 import {
   applyCard,
@@ -97,7 +98,9 @@ export function enterCard(
 
   // the observed next card (if any) describes exactly this card: it is consumed here whatever happens next
   const knownNext = options.knownNext !== undefined ? options.knownNext : (session.knownNext ?? null);
-  const rec = recommend(game, card, { knownNext: knownNext && knownNext !== card ? knownNext : null });
+  // the observed card must still be in the deck once the card in hand is removed (the same rank needs a second copy)
+  const knownUsable = knownNext !== null && (game.remainingDeck[rankIndex(knownNext)] ?? 0) - (knownNext === card ? 1 : 0) > 0;
+  const rec = recommend(game, card, { knownNext: knownUsable ? knownNext : null });
 
   // 21 Blitz: a FORCED bust may still be avoided by undoing the previous (reversible) placement
   if (options.recovery && rec.outcome.busts && rec.bustClass === 'locally_forced_bust') {

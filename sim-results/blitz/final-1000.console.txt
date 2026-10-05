@@ -1,0 +1,6 @@
+
+21 Blitz paired benchmark · 1,000 VALIDATION-stream decks (610000…610999) · rules r56d027b6 · evaluator fallback: fallback: Triumph production model "streak-full-v2" (features rules-agnostic, weights fitted under Triumph awards); the Blitz-trained blitz-lin-v1 measured −110 ± 152 against it on 400 paired dev decks and was not promoted
+time model (ASSUMED): 2s/card, undo 0.5s, re-place 0.8s, 180s at 10 pts/s · engine blitz-optimal-8-v1 · threads 3
+
+  base · Optimal 8 under Blitz rules, no peek, no undo recovery  displayed mean 9,237 ±93 · median 9,310 · no-bust 50.1% · perfect 22.0% · peeks 0.00   (264s)
+  none · no peek, undo recovery of forced busts                  displayed mean 9,229 ±95 · median 9,310 · no-bust 51.2% · perfect 21.9% · peeks 0.00   (267s)

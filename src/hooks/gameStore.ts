@@ -33,7 +33,7 @@ import {
   type SessionState,
 } from '../engine/session';
 import type { CardMove } from '../types/game';
-import { cosmeticFace, createRng, shuffledDeck } from '../engine/cards';
+import { cosmeticFace, createRng, rankLabel, shuffledDeck } from '../engine/cards';
 import { settingsStore } from './settingsStore';
 import { presetStore } from './presetStore';
 import { feedback } from './feedback';
@@ -352,7 +352,7 @@ class GameStore {
     if (practice && !session.game.gameOver) {
       const expected = practice.order[session.game.cardsProcessed];
       if (expected && expected !== rank) {
-        this.setError(`PRACTICE: THE CARD IS ${expected === 'T' ? '10' : expected}`);
+        this.setError(`PRACTICE: THE CARD IS ${rankLabel(expected)}`);
         return;
       }
     }
