@@ -12,7 +12,7 @@ export const DeckCounter = memo(function DeckCounter({ remaining, rules = GAME_R
         const full = rules.deckComposition[i] ?? 0;
         return (
           <div key={r} className={`deckstrip__cell${left === 0 ? ' is-out' : ''}`}>
-            <span className="deckstrip__rank">{rankLabel(r)}</span>
+            <span className="deckstrip__rank">{r === 'W' ? 'W' : rankLabel(r)}</span>
             <span className="deckstrip__n">{left}</span>
             <span className="deckstrip__bar" style={{ transform: `scaleX(${full ? left / full : 0})` }} />
           </div>

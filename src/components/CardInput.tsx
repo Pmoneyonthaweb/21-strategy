@@ -15,7 +15,7 @@ const CardButton = memo(function CardButton({ rank, remaining, showCount, tenLab
       aria-label={`${label} – ${remaining} left`}
       {...press((src) => gameStore.enterCard(rank, src))}
     >
-      <span className="card-btn__label">{rank === 'T' && wild ? '10' : rankLabel(rank)}</span>
+      <span className="card-btn__label">{rank === 'T' && wild ? '10' : rank === 'W' ? 'WILD' : rankLabel(rank)}</span>
       {rank === 'T' && wild && <span className="card-btn__sub">Q K J♥♦</span>}
       {rank === 'W' && <span className="card-btn__sub">J♠♣</span>}
       {showCount && <span className="card-btn__count">{remaining}</span>}
