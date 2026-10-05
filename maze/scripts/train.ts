@@ -250,6 +250,52 @@ function teacherAgreement(samples: Sample[]) {
 }
 const agreement = teacherAgreement([...train, ...val]);
 console.log(`teacher agreement (deep search ${'vs'} rollout label, ${agreement.samples} samples): same best move ${agreement.agreePct.toFixed(1)} % · mean cost of the search's choice by the rollout label ${agreement.meanRegretVsRollout.toFixed(1)} · significantly worse ${agreement.significantWrongPct.toFixed(1)} %`);
+/**
+ * UNBIASED paired decision metric: the label value of the action each model picks at one ply (validation samples, whose
+ * labels the models never saw). A choice does not depend on the label noise, so mean(q[new choice] − q[base choice]) is an
+ * unbiased estimate of the per-decision gain BY THE TEACHER (exact = optimal; rollout = continuation policy π_c).
+ * "Regret against the label argmax" is biased upward by noise and only kept for reference.
+ */
+function choiceOf(weights: Float64Array, s: Sample): number {
+  let best = 0;
+  let bestV = -Infinity;
+  s.actions.forEach((a, i) => {
+    let v = a.reward;
+    if (!a.gameOver) {
+      const x = postFeatures(a.post, m);
+      const ph = phaseOf(a.post.n);
+      for (let j = 0; j < m; j++) v += weights[ph * m + j]! * x[j]!;
+    }
+    if (v > bestV) (bestV = v), (best = i);
+  });
+  return best;
+}
+function pairedGain(wNew: Float64Array, wBase: Float64Array, samples: Sample[]) {
+  const out: Record<string, { n: number; mean: number; se: number; differ: number }> = {};
+  const acc: Record<string, number[]> = {};
+  const differ: Record<string, number> = {};
+  for (const s of samples) {
+    const t = primaryTargets(s);
+    if (!t) continue;
+    const a = choiceOf(wNew, s);
+    const b = choiceOf(wBase, s);
+    const d = t.q[a]! - t.q[b]!;
+    for (const k of ['all', `stage:${s.tags.stage}`, `kind:${t.kind}`, ...(s.tags.holdMove ? ['holdMove'] : [])]) {
+      (acc[k] ??= []).push(d);
+      differ[k] = (differ[k] ?? 0) + (a !== b ? 1 : 0);
+    }
+  }
+  for (const [k, xs] of Object.entries(acc)) {
+    const mean = xs.reduce((p, q) => p + q, 0) / xs.length;
+    const se = Math.sqrt(xs.reduce((p, q) => p + (q - mean) ** 2, 0) / Math.max(1, xs.length - 1) / xs.length);
+    out[k] = { n: xs.length, mean, se, differ: differ[k]! };
+  }
+  return out;
+}
+const gainVal = pairedGain(W, W0, val);
+const gainTrain = pairedGain(W, W0, train);
+for (const [k, g] of Object.entries(gainVal).sort()) console.log(`PAIRED val ${k.padEnd(14)} n ${String(g.n).padStart(5)} · choices differ ${String(g.differ).padStart(4)} · teacher-value gain per decision ${g.mean >= 0 ? '+' : ''}${g.mean.toFixed(1)} ± ${(1.96 * g.se).toFixed(1)}`);
+console.log(`PAIRED train all · gain ${gainTrain.all!.mean.toFixed(1)} ± ${(1.96 * gainTrain.all!.se).toFixed(1)} (in-sample, optimistic)`);
 const evalBase = evaluate(W0, val);
 const evalNew = evaluate(W, val);
 const evalTrainNew = evaluate(W, train);
@@ -304,6 +350,8 @@ const report = {
   valBase: evalBase,
   valNew: evalNew,
   teacherAgreement: agreement,
+  pairedGainVal: gainVal,
+  pairedGainTrain: gainTrain.all,
 };
 writeFileSync(`${dir}/report.json`, JSON.stringify(report, null, 1) + '\n');
 console.log(`written ${dir}/model.json (sha256 ${report.modelSha256.slice(0, 16)}…) and report.json`);

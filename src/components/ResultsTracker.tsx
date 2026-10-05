@@ -88,7 +88,7 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="lab">
-      {preset.id !== 'triumph' && (
+      {preset.game !== 'triumph' && (
         <p className="lab__hint">
           The results tracker and its simulated distribution describe the Triumph 21 engine. You are playing {preset.label}: record Blitz scores here only for your own notes – the comparison below is Triumph-only.
         </p>

@@ -1,0 +1,27 @@
+{
+ "schema": "maze-artifacts/1",
+ "models": {
+  "maze-pilot-v0": {
+   "modelJsonSha256": "ff7fbb9f3563937f46aa1d6d16cdca4a146a51d86f42a02e99816ba19c3d2548",
+   "weightsSha256": "dd5da1c937e4fbf7e08c52f6c4f2e29d7f5cd82a6746e418d85e30fa707d6703",
+   "rulesVersion": "r130489e2",
+   "stateContract": "maze-state/1",
+   "featureSet": "src/engine/features.ts extractFeatures, first 103 features, phases 6 (PHASE_BOUNDS)",
+   "modelClass": "piecewise-linear value of a chance node (expected additional points), same inference as the production model",
+   "data": [
+    "gen-v2"
+   ],
+   "hyper": {
+    "lambda": 10,
+    "beta": 1,
+    "alpha": 0,
+    "tau": 150,
+    "tauDiff": 60,
+    "features": 103,
+    "base": "streak-full-v2"
+   },
+   "exportedAt": "2026-10-05T15:03:11.185Z",
+   "appFile": "src/strategies/generated/maze-pilot-v0.ts"
+  }
+ }
+}

@@ -81,7 +81,7 @@ function whenLabel(rec: ReplayRecord): string {
 }
 
 /** Finished Triumph games only: a 21 Blitz record (environment.preset 'blitz') has wilds and other awards – not this coach's game. */
-const isFinished = (rec: ReplayRecord) => (rec.outcome === 'DECK_COMPLETE' || rec.outcome === 'OUT_OF_LIVES') && (rec.environment.preset ?? 'triumph') === 'triumph';
+const isFinished = (rec: ReplayRecord) => (rec.outcome === 'DECK_COMPLETE' || rec.outcome === 'OUT_OF_LIVES') && (rec.environment.preset ?? 'triumph') !== 'blitz';
 
 /** Finished games, real ones first, newest first inside each group (the list arrives newest first). */
 export function orderForCoach(records: readonly ReplayRecord[]): ReplayRecord[] {
@@ -374,7 +374,7 @@ export function CoachView({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="lab coach">
-      {preset.id !== 'triumph' && (
+      {preset.game !== 'triumph' && (
         <p className="lab__hint">
           The Coach analyses Triumph 21 games with the Triumph engine. 21 Blitz games (wild Jacks, Blitz awards) are not analysed here yet – their replays are in History.
         </p>

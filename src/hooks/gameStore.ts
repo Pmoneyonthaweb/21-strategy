@@ -206,7 +206,8 @@ class GameStore {
   private historyFor(preset: GamePreset): HistoryRecorder {
     let h = this.recorders.get(preset.id);
     if (!h) {
-      h = new HistoryRecorder({ rules: preset.rules, activeKey: preset.id === 'triumph' ? undefined : `twentyone.history.active.${preset.id}` });
+      // presets of one game share its "game being recorded" marker (switching the engine version continues the record)
+      h = new HistoryRecorder({ rules: preset.rules, activeKey: preset.game === 'triumph' ? undefined : `twentyone.history.active.${preset.game}`, presetId: preset.id });
       this.recorders.set(preset.id, h);
     }
     return h;

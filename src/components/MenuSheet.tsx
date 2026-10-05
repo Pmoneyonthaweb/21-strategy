@@ -65,7 +65,7 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
         <Section title="Game">
           <div className="menu__row" role="radiogroup" aria-label="Game preset">
             {PRESET_IDS.map((id) => (
-              <button key={id} type="button" role="radio" aria-checked={preset.id === id} className={`btn${preset.id === id ? ' is-on' : ''}`} onClick={() => presetStore.set(id)}>
+              <button key={id} type="button" role="radio" aria-checked={preset.game === PRESETS[id].game} className={`btn${preset.game === PRESETS[id].game ? ' is-on' : ''}`} onClick={() => preset.game !== PRESETS[id].game && presetStore.set(id)}>
                 {PRESETS[id].label}
                 <small>{PRESETS[id].publisher}</small>
               </button>
@@ -117,6 +117,14 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
             </span>
           </div>
           {preset.evaluatorNote && <p className="menu__note">Leaf evaluator: {preset.evaluatorNote}.</p>}
+          {preset.game === 'triumph' && (
+            <Toggle
+              label="Maze knowledge engine (experimental)"
+              hint="Same search and safety rules, leaf values trained offline on maze labels. Off = Optimal-8 (default). Switching keeps the current game."
+              value={preset.id === 'triumph-maze'}
+              onChange={(v) => presetStore.set(v ? 'triumph-maze' : 'triumph')}
+            />
+          )}
           <p className="menu__note">All expected-score numbers are estimates; results on any single deck depend on the cards.</p>
         </Section>
 

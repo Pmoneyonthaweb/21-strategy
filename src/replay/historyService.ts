@@ -16,6 +16,7 @@
  */
 import type { CardMove, GameState, Rank, Recommendation } from '../types/game';
 import { GAME_RULES, type GameRules } from '../config/gameRules';
+import type { PresetId } from '../config/presets';
 import { buildRecord, decisionFrom, holdDecision, journalEntry, withCorrection } from './recorder';
 import { isEmptyGame, isFinal, outcomeOf, type JournalEntry, type ReplayDecision, type ReplayOutcome, type ReplayRecord, type ReplaySource } from './schema';
 import { createMemoryReplayDb, openIndexedDbReplays, type ReplayDb } from './replayDb';
@@ -48,6 +49,8 @@ export interface HistoryDeps {
   readonly rules?: GameRules;
   /** localStorage key of the "game being recorded" marker (default ACTIVE_KEY – Triumph's historical key). Each preset needs its own. */
   readonly activeKey?: string;
+  /** The engine preset recording (its engine id goes into every record's environment). */
+  readonly presetId?: PresetId;
 }
 
 interface ActiveMeta {
@@ -88,6 +91,7 @@ export class HistoryRecorder {
   private readonly storage: Storage2 | null;
   readonly rules: GameRules;
   private readonly activeKey: string;
+  private readonly presetId: PresetId | undefined;
   private readonly dbPromise: Promise<ReplayDb>;
   private db: ReplayDb | null = null;
   private dbError: string | null = null;
@@ -125,6 +129,7 @@ export class HistoryRecorder {
     this.storage = deps.storage === undefined ? defaultStorage() : deps.storage;
     this.rules = deps.rules ?? GAME_RULES;
     this.activeKey = deps.activeKey ?? ACTIVE_KEY;
+    this.presetId = deps.presetId;
     this.dbPromise = (deps.openDb ??
       (() =>
         openIndexedDbReplays({
@@ -374,6 +379,7 @@ export class HistoryRecorder {
       corrections: this.corrections,
       engineErrors: this.engineErrors,
       rules: this.rules,
+      presetId: this.presetId,
     });
     this.lastBuilt = record;
     return record;

@@ -3,49 +3,51 @@ import type { ValueModelData } from '../../engine/valueModel';
 import { MODEL as m0 } from './blitz-lin-v1';
 import { MODEL as m1 } from './highroll-b-v1';
 import { MODEL as m2 } from './highroll-d-v1';
-import { MODEL as m3 } from './optimal-lin-v1';
-import { MODEL as m4 } from './optimal-net-v1';
-import { MODEL as m5 } from './safe-b-v1';
-import { MODEL as m6 } from './safe-c-v1';
-import { MODEL as m7 } from './score-streak-esc200-v1';
-import { MODEL as m8 } from './score-v2';
-import { MODEL as m9 } from './score-v3';
-import { MODEL as m10 } from './score-v3-d1';
-import { MODEL as m11 } from './score-v4';
-import { MODEL as m12 } from './streak-base-v1';
-import { MODEL as m13 } from './streak-cap-v1';
-import { MODEL as m14 } from './streak-chain-v1';
-import { MODEL as m15 } from './streak-exact-v1';
-import { MODEL as m16 } from './streak-full-v1';
-import { MODEL as m17 } from './streak-full-v2';
-import { MODEL as m18 } from './streak-full-v3';
-import { MODEL as m19 } from './streak-lc-v1';
-import { MODEL as m20 } from './streak-long-v1';
-import { MODEL as m21 } from './streak-longexact-v1';
-import { MODEL as m22 } from './streak-pi2-v1';
+import { MODEL as m3 } from './maze-pilot-v0';
+import { MODEL as m4 } from './optimal-lin-v1';
+import { MODEL as m5 } from './optimal-net-v1';
+import { MODEL as m6 } from './safe-b-v1';
+import { MODEL as m7 } from './safe-c-v1';
+import { MODEL as m8 } from './score-streak-esc200-v1';
+import { MODEL as m9 } from './score-v2';
+import { MODEL as m10 } from './score-v3';
+import { MODEL as m11 } from './score-v3-d1';
+import { MODEL as m12 } from './score-v4';
+import { MODEL as m13 } from './streak-base-v1';
+import { MODEL as m14 } from './streak-cap-v1';
+import { MODEL as m15 } from './streak-chain-v1';
+import { MODEL as m16 } from './streak-exact-v1';
+import { MODEL as m17 } from './streak-full-v1';
+import { MODEL as m18 } from './streak-full-v2';
+import { MODEL as m19 } from './streak-full-v3';
+import { MODEL as m20 } from './streak-lc-v1';
+import { MODEL as m21 } from './streak-long-v1';
+import { MODEL as m22 } from './streak-longexact-v1';
+import { MODEL as m23 } from './streak-pi2-v1';
 
 export const GENERATED_MODELS: Readonly<Record<string, ValueModelData>> = {
   'blitz-lin-v1': m0,
   'highroll-b-v1': m1,
   'highroll-d-v1': m2,
-  'optimal-lin-v1': m3,
-  'optimal-net-v1': m4,
-  'safe-b-v1': m5,
-  'safe-c-v1': m6,
-  'score-streak-esc200-v1': m7,
-  'score-v2': m8,
-  'score-v3': m9,
-  'score-v3-d1': m10,
-  'score-v4': m11,
-  'streak-base-v1': m12,
-  'streak-cap-v1': m13,
-  'streak-chain-v1': m14,
-  'streak-exact-v1': m15,
-  'streak-full-v1': m16,
-  'streak-full-v2': m17,
-  'streak-full-v3': m18,
-  'streak-lc-v1': m19,
-  'streak-long-v1': m20,
-  'streak-longexact-v1': m21,
-  'streak-pi2-v1': m22,
+  'maze-pilot-v0': m3,
+  'optimal-lin-v1': m4,
+  'optimal-net-v1': m5,
+  'safe-b-v1': m6,
+  'safe-c-v1': m7,
+  'score-streak-esc200-v1': m8,
+  'score-v2': m9,
+  'score-v3': m10,
+  'score-v3-d1': m11,
+  'score-v4': m12,
+  'streak-base-v1': m13,
+  'streak-cap-v1': m14,
+  'streak-chain-v1': m15,
+  'streak-exact-v1': m16,
+  'streak-full-v1': m17,
+  'streak-full-v2': m18,
+  'streak-full-v3': m19,
+  'streak-lc-v1': m20,
+  'streak-long-v1': m21,
+  'streak-longexact-v1': m22,
+  'streak-pi2-v1': m23,
 };

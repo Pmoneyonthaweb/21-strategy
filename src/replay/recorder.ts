@@ -16,7 +16,7 @@
  */
 import type { ActionRecord, CardMove, GameState, Rank, Recommendation } from '../types/game';
 import { GAME_RULES, rulesVersion, totalDeckSize, type GameRules } from '../config/gameRules';
-import { PRESETS, presetForRulesVersion } from '../config/presets';
+import { PRESETS, presetForRulesVersion, type PresetId } from '../config/presets';
 import { compactFromGame, getCompactRules } from '../engine/compactGame';
 import { perfectProbability } from '../engine/perfectModel';
 import { PERFECT_MODEL } from '../strategies/generated/perfectModel';
@@ -40,9 +40,9 @@ export const APP_VERSION = '1.0.0';
 
 const PERFECT_METHOD = `perfectModel (calibrated, trained on engine ${PERFECT_MODEL.engine}, ${PERFECT_MODEL.trainGames} games, calibration error ${PERFECT_MODEL.calibrationErrorPp} pp)`;
 
-export function environmentSnapshot(rules: GameRules = GAME_RULES): ReplayEnvironment {
-  // the preset is derived from the rules (Triumph by default): its engine id / model name / search names are recorded
-  const preset = presetForRulesVersion(rulesVersion(rules)) ?? PRESETS.triumph;
+export function environmentSnapshot(rules: GameRules = GAME_RULES, presetId?: PresetId): ReplayEnvironment {
+  // the preset that played the game (engine id / model / search names are recorded); derived from the rules when not given
+  const preset = (presetId ? PRESETS[presetId] : null) ?? presetForRulesVersion(rulesVersion(rules)) ?? PRESETS.triumph;
   return {
     appVersion: APP_VERSION,
     engineId: preset.engineId,
@@ -50,7 +50,7 @@ export function environmentSnapshot(rules: GameRules = GAME_RULES): ReplayEnviro
     modelName: preset.model.name,
     // The configs themselves hold Infinity (nodeBudget, endgame.maxExpanded) and do not survive JSON.
     searchConfig:
-      preset.id === 'blitz' ? 'BLITZ_LIVE_SEARCH on the input path, BLITZ_WORKER_SEARCH in the background worker' : 'OPTIMAL_LIVE_SEARCH on the input path, OPTIMAL_WORKER_SEARCH in the background worker',
+      preset.game === 'blitz' ? 'BLITZ_LIVE_SEARCH on the input path, BLITZ_WORKER_SEARCH in the background worker' : 'OPTIMAL_LIVE_SEARCH on the input path, OPTIMAL_WORKER_SEARCH in the background worker',
     liveTimeBudgetMs: preset.timeBudgetMs,
     rulesVersion: rulesVersion(rules),
     rules: JSON.parse(JSON.stringify(rules)) as unknown,
@@ -221,6 +221,8 @@ export function journalEntry(id: number, input: JournalInput): JournalEntry {
 }
 
 export interface RecordInput {
+  /** The engine preset that played the game (default: derived from the rules). */
+  readonly presetId?: PresetId;
   readonly gameId: string;
   readonly revision: number;
   readonly game: GameState;
@@ -252,7 +254,7 @@ export function buildRecord(input: RecordInput): ReplayRecord {
     outcome: input.outcome,
     source: input.source,
     provenance: input.provenance,
-    environment: environmentSnapshot(rules),
+    environment: environmentSnapshot(rules, input.presetId),
     initialState: initialStateOf(input.game, rules),
     journal: input.journal,
     moves,

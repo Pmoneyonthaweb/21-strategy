@@ -14,11 +14,14 @@ import type { GameRules } from './gameRules';
 import { GAME_RULES, rulesVersion } from './gameRules';
 import { BLITZ_RULES } from './blitzRules';
 import { OPTIMAL_ENGINE, optimalModel } from './optimalEngine';
+import { MAZE_ENGINE, mazeEvaluator } from './mazeEngine';
 import { BLITZ_ENGINE, BLITZ_LIVE_SEARCH, BLITZ_WORKER_SEARCH, blitzEvaluator } from './blitzEngine';
 import { OPTIMAL_LIVE_SEARCH, OPTIMAL_WORKER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
 import type { ValueModelData } from '../engine/valueModel';
 
-export type PresetId = 'triumph' | 'blitz';
+export type PresetId = 'triumph' | 'triumph-maze' | 'blitz';
+/** The game a preset plays (presets of one game share its saved session and history). */
+export type GameId = 'triumph' | 'blitz';
 
 export interface PresetFeatures {
   /** The Hold ("STAY") action exists (Triumph). */
@@ -35,6 +38,7 @@ export interface PresetFeatures {
 
 export interface GamePreset {
   readonly id: PresetId;
+  readonly game: GameId;
   readonly label: string;
   readonly publisher: string;
   readonly rules: GameRules;
@@ -56,10 +60,12 @@ export interface GamePreset {
 }
 
 const blitzEval = blitzEvaluator();
+const mazeEval = mazeEvaluator();
 
 export const PRESETS: Readonly<Record<PresetId, GamePreset>> = {
   triumph: {
     id: 'triumph',
+    game: 'triumph',
     label: 'Triumph 21',
     publisher: 'Triumph',
     rules: GAME_RULES,
@@ -76,8 +82,29 @@ export const PRESETS: Readonly<Record<PresetId, GamePreset>> = {
     features: { holds: true, wild: false, nextCard: false, gameUndo: false, timeAward: false },
     tenLabel: '10 / J / Q / K',
   },
+  // the SAME game as `triumph` (same rules, saved session and history), another engine: the maze-trained leaf model
+  'triumph-maze': {
+    id: 'triumph-maze',
+    game: 'triumph',
+    label: 'Triumph 21',
+    publisher: 'Triumph',
+    rules: GAME_RULES,
+    rulesVersion: rulesVersion(GAME_RULES),
+    engineId: `optimal-8-maze:${mazeEval.model.name}`,
+    engineLabel: MAZE_ENGINE.label,
+    engineDescription: MAZE_ENGINE.description,
+    timeBudgetMs: OPTIMAL_ENGINE.timeBudgetMs,
+    model: mazeEval.model,
+    evaluatorNote: mazeEval.status === 'maze' ? null : mazeEval.note,
+    liveSearch: OPTIMAL_LIVE_SEARCH,
+    workerSearch: OPTIMAL_WORKER_SEARCH,
+    sessionKey: 'twentyone.session.v1',
+    features: { holds: true, wild: false, nextCard: false, gameUndo: false, timeAward: false },
+    tenLabel: '10 / J / Q / K',
+  },
   blitz: {
     id: 'blitz',
+    game: 'blitz',
     label: '21 Blitz',
     publisher: 'Tether Studios / Skillz',
     rules: BLITZ_RULES,
@@ -96,13 +123,14 @@ export const PRESETS: Readonly<Record<PresetId, GamePreset>> = {
   },
 };
 
+/** The GAMES offered in the menu (the engine version of Triumph is a separate switch). */
 export const PRESET_IDS: readonly PresetId[] = ['triumph', 'blitz'];
 export const DEFAULT_PRESET: PresetId = 'triumph';
 /** Persisted active preset. Separate from the settings store (which holds booleans only). */
 export const PRESET_KEY = 'twentyone.preset.v1';
 
 export function isPresetId(x: unknown): x is PresetId {
-  return x === 'triumph' || x === 'blitz';
+  return x === 'triumph' || x === 'triumph-maze' || x === 'blitz';
 }
 
 export function presetById(id: PresetId): GamePreset {
