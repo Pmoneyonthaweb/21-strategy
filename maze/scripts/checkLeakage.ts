@@ -13,7 +13,7 @@ import { readSamples } from '../src/dataset';
 const arg = (k: string, d?: string) => (process.argv.includes(`--${k}`) ? process.argv[process.argv.indexOf(`--${k}`) + 1] : d);
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const reserved = new Map<string, string>();
-for (const f of ['maze/decks/dev-400.json', 'maze/decks/final-1000.json']) {
+for (const f of ['maze/decks/dev-400.json', 'maze/decks/final-1000.json', 'maze/decks/dev2-400.json']) {
   const d = JSON.parse(readFileSync(f, 'utf8'));
   for (const x of d.decks) reserved.set(x.sha256, `${d.name}#${x.index}`);
 }
@@ -32,7 +32,7 @@ for (const g of games) {
     console.error(`OVERLAP: training game ${g} = reserved ${reserved.get(h)}`);
   }
 }
-const streams = [seeds.train.seed, seeds.rolloutSeed.seed, seeds.dev.seed, seeds.final.seed];
+const streams = [seeds.train.seed, seeds.rolloutSeed.seed, seeds.dev.seed, seeds.final.seed, seeds.dev2.seed];
 if (new Set(streams).size !== streams.length) throw new Error('seed streams are not distinct');
 console.log(`${samples} samples from ${games.size} source games checked against ${reserved.size} reserved decks: ${overlap} overlaps`);
 if (overlap) process.exit(1);

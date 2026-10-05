@@ -64,3 +64,11 @@ median **157** vs **327** for full rollouts on the same decisions and futures (�
 the cost. Bias: wherever the production model is wrong 6 cards later (an n-step bootstrapped target, label kind `trunc`,
 kept apart from full rollouts). → iteration 2 dataset `gen-v3`: truncated labels (K = 24, h = 6) on CLOSE decisions only
 (deep-search values of the top two moves within 100 points), own source games (offset 100,000).
+
+## E8 – PILOT in play: `optimal@m=maze-pilot-v0` on dev-400 (1 thread, paired with E4) · `maze/results/dev/maze-pilot-v0.md`
+Mean 8,680 vs 8,745: **−65, 95 % bootstrap [−205, +80]** – inconclusive, leaning worse; median −25; higher on 175, tied 25,
+lower on 200 decks. Perfect 78.3 % vs 75.3 %, games below 6,000: 5 vs 14, games ≥ 9,000: 47.5 % vs 51.0 % – the refit plays
+more conservatively (the phase-5 failure ran the other way: lives looked cheap). Not adopted.
+Measurement limit learned here: the per-deck paired difference has SD ≈ 1,450, so 400 dev decks give a standard error of
+≈ 72 points – only effects beyond ≈ ±140 are visible. A second development set `decks/dev2-400.json` (seed 7,100,001) was
+reserved so finalists can be judged on 800 decks; the existing dev and final files are byte-identical (checked).
