@@ -4,14 +4,18 @@
 from the cloud session: GitHub integration 403). **Branch:** `claude/affectionate-lovelace-nph8by`.
 **Machine so far:** the Claude Code cloud container (Xeon 2.1 GHz × 4, 15.7 GiB) – nothing has run on the desktop yet.
 
-## Status (2026-10-05, milestone M1 committed)
+## Status (2026-10-05 15:40 UTC)
 * Baseline frozen and documented (`docs/BASELINE.md`), rules verified from source (`docs/RULES.md`).
-* Dev (400) and final (1,000) deck sets reserved and hashed (`decks/`), seeds in `config/seeds.json`.
-* Rust exact maze core + independent brute-force tests + exact parity with the app's solver (E1).
-* Resumable dataset generator with exact / CRN-rollout / search labels; profiling done (E2); a reproducibility bug in
-  rollout labels found and fixed (E3).
-* RUNNING: dataset `gen-v2` (300 units ≈ 900 source games, ≈ 3.5 h at 3 workers) – log `maze/data/logs/gen-v2.out`,
-  progress `maze/data/gen-v2/progress.log`, shards `maze/data/gen-v2/unit-*.jsonl.gz` (git-ignored, cloud only).
+* Reserved deck sets: dev (400), dev2 (400), final (1,000) – hashed (`decks/`), seeds in `config/seeds.json`.
+  The final set has NOT been played by any candidate.
+* Rust exact maze core + brute-force tests + exact parity with the app's solver (E1).
+* Datasets (git-ignored, cloud only, resumable): `gen-v2` (56 units, full CRN rollouts, stopped on purpose – E6) and
+  `gen-v3` (400 units, truncated h = 6 labels on close decisions – E7).
+* Pilot model `maze-pilot-v0` exported and selectable in the app (Menu → "Maze knowledge engine (experimental)");
+  dev-400 result inconclusive (E8). Lookup tables ruled out (E9).
+* RUNNING (cloud): `gen.ts --config maze/config/gen-v3.json --workers 3` (log `maze/data/logs/gen-v3.out`) and the dev2
+  baseline `pairedBenchmark --engines optimal --decks maze/decks/dev2-400.json --threads 1`
+  (→ `maze/results/dev/optimal-dev2-400-t1.json`, log `maze/data/logs/dev2-optimal.out`).
 
 ## Commands
 ```
@@ -26,5 +30,6 @@ Stop a running generator safely: kill its process (pid in the START line of `pro
 a half-written unit is discarded (atomic rename), and re-running the same command resumes.
 
 ## Next task
-Train the first candidate on `gen-v2` once ≥ 100 units are done, select λ/β on the validation split, export it and run
-the dev ablation (`optimal` vs `optimal@m=<model>` on `decks/dev-400.json`).
+When gen-v3 is complete: train λ ∈ {3, 10, 30}, β = 1, α ∈ {0, 0.1} on `gen-v2,gen-v3`, pick by the validation PAIRED
+gain, export it, switch `src/config/mazeEngine.ts` to it, run dev-400 and dev2-400 single-threaded and compare with the
+baseline files; then freeze and run the final 1,000 (commands in `docs/REPORT.md` Part 1).

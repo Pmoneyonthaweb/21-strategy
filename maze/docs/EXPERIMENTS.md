@@ -72,3 +72,10 @@ more conservatively (the phase-5 failure ran the other way: lives looked cheap).
 Measurement limit learned here: the per-deck paired difference has SD ≈ 1,450, so 400 dev decks give a standard error of
 ≈ 72 points – only effects beyond ≈ ±140 are visible. A second development set `decks/dev2-400.json` (seed 7,100,001) was
 reserved so finalists can be judged on 800 decks; the existing dev and final files are byte-identical (checked).
+
+## E9 – ablation "solved-position lookups" (cloud) · `maze/scripts/lookupHitRate.ts --data gen-v2,gen-v3 --games 100`
+Database = every decision in the datasets that carries an EXACT label (≤ 9 cards left): 268 distinct keys from 268
+samples (no key repeated even within the training games). Played 100 dev decks with π_c and looked up every decision with
+≤ 12 cards left: **0 hits of 1,188** at every depth. The positions near the end of a deck are too many (column contents ×
+remaining counts × Holds × busts × streak) for a sampled table to be hit, and Optimal-8 already solves ≤ 12 cards
+exactly live. → No lookup table in the candidate engine; offline exact knowledge enters only through the leaf model.
