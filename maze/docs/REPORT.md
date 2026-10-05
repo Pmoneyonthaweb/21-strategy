@@ -108,5 +108,35 @@ final is reported, not pooled):
 
 If 2 fails: Optimal-8 stays the default and the maze engine stays experimental; final2 is then spent too.
 
-## Part 4 – confirmation results
-(not yet run)
+## Part 4 – confirmation results (2026-10-05 18:24 – 22:30 UTC, cloud container, 20 shards of 250, 4 threads)
+
+The container was restarted once (≈ 21:30 UTC) during shard 3,250; the 13 finished shards were kept and the interrupted
+shard re-ran from its start (shard files are written only when complete). Files: `maze/results/final2/` – `shards/`,
+`replays/`, `merged.json`, `final2-compare.{md,csv,summary.json}`.
+
+| metric | OLD optimal | NEW optimal@m=maze-lin-v1c |
+|---|---|---|
+| Mean score | 8,782 | 8,841 |
+| Median | 9,000 | 9,000 |
+| 10th percentile | 7,050 | 7,150 |
+| Games ≥ 9,000 | 50.2 % | 51.6 % |
+| Games < 6,000 | 126 | 113 |
+| Perfect (no-bust) games | 77.4 % | 79.1 % |
+| Busts / game (forced · avoidable) | 0.29 (0.29 · 0) | 0.27 (0.27 · 0) |
+| Failed games / depth-0 fallbacks | 0 / 0 | 0 / 0 |
+
+**Paired difference NEW − OLD: +58.8 points, 95 % bootstrap interval [+28.1, +91.0]** (10,000 resamples); NEW higher on
+1,845, tied 1,387, lower 1,768 of 5,000 decks.
+
+| # | criterion (Part 3) | measured | verdict |
+|---|---|---|---|
+| 1 | 0 avoidable busts, 0 failed; tests / parity on committed code | 0 and 0; app code (`src/`, `scripts/`) byte-identical to the frozen commit c7e2195, on which app 636 + 1 expected fail, maze 10/10, Rust 6/6, parity |Δ| = 0 passed | **pass** |
+| 2 | lower 95 % bound > 0 | +28.1 | **pass** |
+| 3 | latency / resources (same model file) | Part 2: p95 +0.3 – 0.4 ms, max 50 ms, 9.2 kB, load unchanged | **pass** |
+| 4 | P10 ≥ old − 100; games < 6,000 ≤ old × 1.2 + 2 | 7,150 vs 7,050; 113 ≤ 153.2 | **pass** |
+
+**Verdict: maze-lin-v1c is STRONGER than Optimal-8 by every predeclared criterion** – by about +59 points a game
+(≈ 0.7 %), with fewer busts and a better low tail. Consistent with the earlier runs: dev +74 (800 decks,
+selection-biased), final +50 (1,000 decks, inconclusive). Per Part 3 it qualifies as the app's default engine; that
+switch is a product change left to the owner (`src/config/presets.ts` `DEFAULT_PRESET`, see HANDOFF).
+Limits unchanged: untimed simulator, uniform shuffles, cloud machine only.

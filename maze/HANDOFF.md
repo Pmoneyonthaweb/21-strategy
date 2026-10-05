@@ -12,10 +12,8 @@ from the cloud session: GitHub integration 403). **Branch:** `claude/affectionat
   the experimental "Maze knowledge engine" (`src/config/mazeEngine.ts`). Optimal-8 is still the DEFAULT.
 * **FINAL (1,000 reserved decks): +49.8, 95 % [−23.9, +118.7] → INCONCLUSIVE** (`docs/REPORT.md` Part 2). Latency,
   tail and correctness criteria pass; the improvement criterion does not.
-* Confirmation predeclared (`docs/REPORT.md` Part 3): the same frozen v1c on 5,000 fresh decks (`decks/final2-5000.json`).
-* RUNNING (cloud, may be reclaimed – the run is resumable on any machine):
-  `confirmShards.ts … --threads 4 --out maze/results/final2` (log `maze/data/logs/final2.out`). Shard files land in
-  `maze/results/final2/shards/` and ARE committed as they finish, so a fresh checkout resumes where the cloud stopped.
+* **CONFIRMATION (5,000 fresh decks): +58.8, 95 % [+28.1, +91.0] → all criteria pass** (`docs/REPORT.md` Part 4).
+* No jobs running.
 
 ## Commands
 ```
@@ -30,10 +28,7 @@ Stop a running generator safely: kill its process (pid in the START line of `pro
 a half-written unit is discarded (atomic rename), and re-running the same command resumes.
 
 ## Next task
-Finish the confirmation run and write `docs/REPORT.md` Part 4 against Part 3's criteria:
-```
-npx tsx maze/scripts/confirmShards.ts --engines "optimal,optimal@m=maze-lin-v1c" --decks maze/decks/final2-5000.json --games 5000 --shard 250 --threads <cores-1> --out maze/results/final2
-npx tsx maze/scripts/compare.ts --result maze/results/final2/merged.json --decks maze/decks/final2-5000.json --old optimal --new optimal@m=maze-lin-v1c --out maze/results/final2/final2-compare
-```
-Only if every Part 3 criterion holds: make `triumph-maze` the default (src/config/presets.ts DEFAULT_PRESET / menu
-toggle default) in a separate, reviewed commit. Otherwise leave the default alone.
+Owner decision: make the maze engine the app default. The change (not yet made): `src/config/presets.ts`
+`DEFAULT_PRESET = 'triumph-maze'`; in `src/components/MenuSheet.tsx` let the Triumph game button select the default
+Triumph preset and reword the toggle (no longer "experimental"); update `src/tests/blitzApp.test.ts` (parsePresetId
+fallback). Users with a saved "triumph" preset keep it until they flip the toggle. Then `npm test`.

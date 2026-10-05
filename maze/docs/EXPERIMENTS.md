@@ -121,3 +121,8 @@ Rust parity 150 positions / 993 actions |Δ| = 0, typecheck clean.
 the predeclared rule (criteria 1, 3, 4 pass; 2 fails). Latency on the idle CPU (live path, 28 ms budget): p95 +0.3 –
 0.4 ms, max 50 ms, load unchanged. First divergence between the engines: median card 7; per-deck SD of the paired
 difference 1,170 → ≈ 4,300 decks for 80 % power at +50. Default engine unchanged.
+
+## E13 – CONFIRMATION (5,000 fresh decks, predeclared in REPORT Part 3) · `maze/results/final2/`
+Frozen v1c vs optimal: **+58.8, 95 % [+28.1, +91.0]**; P10 7,150 vs 7,050; games < 6,000 113 vs 126; Perfect 79.1 vs
+77.4 %; 0 avoidable busts, 0 failed. All four criteria pass → v1c qualifies as the default (owner's decision to switch).
+One container restart mid-run; resumed from committed shards.
