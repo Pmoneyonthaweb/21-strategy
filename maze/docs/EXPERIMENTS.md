@@ -35,3 +35,18 @@ the order in which actions were evaluated (a small bias in CRN action comparison
 holds values of visible states only). Fix: π_c gets a PRIVATE solver and its memo is cleared before every trajectory
 (`makeContPolicy`, `clearMemo`). The first full dataset `gen-v1` (9 units, started before the fix) was stopped and is not
 used; `gen-v2` is the same configuration with the fix.
+
+## E4 – baseline on the dev decks (cloud, 1 thread) · `maze/results/dev/optimal-dev400-t1.json`
+Optimal-8 on `decks/dev-400.json`: **mean 8,745 ± 130**, median 9,000, Perfect 75.3 %, 0.33 busts/game (all forced),
+1,499 s. Every dev candidate is run single-threaded and paired with this file (`compare.ts --resultOld/--resultNew`).
+
+## E5 – first fits on 45 units of gen-v2 (≈ 1,000 train / 109 val decisions)
+Validation metrics (val = source games with game % 10 = 7, never seen by the fit):
+* The production model is biased LOW against π_c values by ≈ 605 points; every fit removes the bias (RMSE 747 → ≈ 420).
+* "Regret against the noisy label argmax" turned out to be dominated by label noise (deep search agrees with the
+  rollout-best move only 58 %, though it is significantly worse by the rollout label in 1.3 % of decisions). Replaced by
+  an UNBIASED paired metric: the label value of the move each model chooses at one ply, new − base.
+* Paired one-ply gain on validation (95 %): λ1 β1 α0.2 −18 ± 28 · λ1 β1 α0 −9 ± 25 · λ10 β1 α0 −9 ± 23 ·
+  λ100 β1 α0 −10 ± 23 · λ1 β3 α0.2 −8 ± 24; in-sample +6 … +16. **No evidence of improvement at this data size**
+  (and over-fitting). The most conservative fit (λ10 β1 α0) is exported as the PILOT `maze-pilot-v0` to see how a refit
+  behaves inside the search on the dev decks.

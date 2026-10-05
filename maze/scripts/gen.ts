@@ -54,6 +54,14 @@ export interface GenConfig {
   contNodes: number;
   sourceNodes: number;
   model: string;
+  /**
+   * Iteration 2 (targeted compute): when set, a decision is only sampled if the deep search's values of its two best
+   * moves are within `closeGap` points – the decisions a better evaluator can flip. The search values are stored as the
+   * sample's `search` label. Absent in gen-v1/v2 (whose config hash therefore did not change).
+   */
+  closeGap?: number;
+  /** First source-game index of unit 0 (datasets with different offsets use different TRAIN-stream games). Default 0. */
+  gameOffset?: number;
 }
 
 
@@ -128,7 +136,7 @@ function runUnit(cfg: GenConfig, unit: number, outDir: string): UnitResult {
   const s = createCompactState(4);
   let sampleNo = 0;
   for (let gi = 0; gi < cfg.gamesPerUnit; gi++) {
-    const game = unit * cfg.gamesPerUnit + gi;
+    const game = (cfg.gameOffset ?? 0) + unit * cfg.gamesPerUnit + gi;
     const order = shuffledDeckIndices(createRng(deriveSeed(seeds.train.seed, game)), GAME_RULES);
     const u = rng();
     const src = u < cfg.sources.baseline ? 'baseline' : u < cfg.sources.baseline + cfg.sources.cont ? 'cont' : 'explore';
@@ -149,7 +157,14 @@ function runUnit(cfg: GenConfig, unit: number, outDir: string): UnitResult {
       const tg = tags(s, r, moves, k, cr);
       const flagged = tg.forcedBust || tg.safeMoves <= 2 || tg.holdMove || tg.fiveCardOpp || tg.crowded || tg.aceHeavy || tg.tenHeavy || tg.stage === 'end';
       const p = Math.min(1, cfg.sampleRate * (flagged ? cfg.boost : 1));
-      if (k >= 2 && perGame < cfg.maxPerGame && rng() < p) {
+      let pre: ReturnType<typeof searchValues> | null = null;
+      let close = true;
+      if (cfg.closeGap !== undefined && k >= 2 && perGame < cfg.maxPerGame && rng() < p) {
+        pre = searchValues(s, r, moves, deep);
+        const sorted = [...pre.values].sort((a, b) => b - a);
+        close = sorted[0]! - sorted[1]! < cfg.closeGap;
+      }
+      if (cfg.closeGap !== undefined ? pre !== null && close : k >= 2 && perGame < cfg.maxPerGame && rng() < p) {
         perGame++;
         const id = `${cfg.dataset}/u${unit}/g${game}/c${i}`;
         const acts = actionLabels(s, r, moves, cr);
@@ -164,7 +179,7 @@ function runUnit(cfg: GenConfig, unit: number, outDir: string): UnitResult {
           key: decisionKey(s, r),
           rulesVersion: rulesVersion(GAME_RULES),
           state: { ...postOf(s), card: r },
-          tags: tg,
+          tags: { ...tg, close: cfg.closeGap !== undefined },
           actions: acts.map((a) => ({ move: a.move, hold: a.hold, target: a.target, reward: a.reward, bust: a.bust, gameOver: a.gameOver, post: a.post })),
           labels: [] as unknown[],
         };
@@ -188,7 +203,10 @@ function runUnit(cfg: GenConfig, unit: number, outDir: string): UnitResult {
           msByLabel.rollout = (msByLabel.rollout ?? 0) + performance.now() - t1;
           labels.push({ kind: 'rollout', teacher: `cont${cfg.contNodes}-reset/${cfg.model}`, K: cfg.rolloutK, crn: true, returns: ret });
           labelCounts.rollout = (labelCounts.rollout ?? 0) + 1;
-          if (rng() < cfg.searchShare) {
+          if (pre) {
+            labels.push({ kind: 'search', teacher: `deep${cfg.searchNodes}/${cfg.model}`, values: pre.values, depth: pre.depth, exact: pre.exact, nodes: pre.nodes });
+            labelCounts.search = (labelCounts.search ?? 0) + 1;
+          } else if (rng() < cfg.searchShare) {
             const t2 = performance.now();
             const sv = searchValues(s, r, moves, deep);
             msByLabel.search = (msByLabel.search ?? 0) + performance.now() - t2;
