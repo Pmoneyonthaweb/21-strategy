@@ -640,6 +640,20 @@ committed and pushed on `claude/affectionate-lovelace-nph8by`:
   intervals, board / terminal / time points split out, latency, replay traces. Numbers and caveats (ASSUMED time model,
   PROVISIONAL rule fields): `HANDOFF.md`, `sim-results/blitz/`.
 
+## Turn 29 — 21 Blitz: "the A that's supposed to bust magically goes into slot 4" (2026-10-04, Windows PC, Blitz branch)
+
+Reproduced: C1 10,7 · C2 7,10 · C3 5,10 · C4 3,10; an A went to C1 as recommended; the next card, a ten, busts every
+column. Blitz's one-step Undo lets the engine ask "undo the A, put it on C4, then bust C1 with just 10+7?" – by its own
+numbers worth about +72 (keeping the A), so the app silently REWROTE the previous placement, and the panel, which checks
+"did it bust?" before "was it a recovery?", still said "undoing the previous card would not help". The real game and the
+app's board diverged.
+
+Fix: the undo recovery is now ADVISORY. `enterCard` always puts the bust on the board as played and attaches a
+`recoveryOffer` (the three real-game actions, and whether the card busts anyway); the panel shows them with an
+**I DID THE UNDO** button; only `acceptRecovery` (session + gameStore) rewrites the last two actions and tells History
+(two game undos, the re-placement, the card). Every other action drops the offer. Tests: `src/tests/blitzApp.test.ts`
+(offer + accept, the still-busts case above, declined / not undoable / safe card). Verified in the browser both ways.
+
 ## What is still open
 
 1. **4th consecutive score** – settled in phase 6: +1,000 (CRAZY RUN), seen in your 11,000 game. The value model

@@ -39,6 +39,11 @@ export interface SessionState {
   readonly knownNext?: Rank | null;
   /** 21 Blitz: the undo recovery the last card was entered through (see enterCard's `recovery`), for the UI. */
   readonly lastRecovery?: UndoRecoveryApplied | null;
+  /**
+   * 21 Blitz: every placement of the last card busted and the game's one-step Undo could have done better. OFFERED,
+   * never applied by itself: the board shows what the player did (the bust) until `acceptRecovery` is called.
+   */
+  readonly recoveryOffer?: UndoRecoveryOffer | null;
 }
 
 /** What an undo recovery did: the previous card was undone and re-placed, then the current card was placed. */
@@ -47,6 +52,22 @@ export interface UndoRecoveryApplied {
   readonly undoneMove: CardMove;
   readonly replaceMove: CardMove;
   readonly card: Rank;
+}
+
+/**
+ * An undo recovery the player could perform in the game (three actions: UNDO the previous card, place it on
+ * `replaceMove`, then place `card` on `thenMove`). `stillBusts`: the card busts even so – the recovery only keeps the
+ * previous card on the board (the engine found that worth more than the time it costs).
+ */
+export interface UndoRecoveryOffer {
+  /** The position the previous card was decided on (= session.past[length − 2] once the bust is on the board). */
+  readonly before: GameState;
+  readonly undoneCard: Rank;
+  readonly undoneMove: CardMove;
+  readonly replaceMove: CardMove;
+  readonly card: Rank;
+  readonly thenMove: CardMove;
+  readonly stillBusts: boolean;
 }
 
 export type Recommender = (state: GameState, card: Rank, context?: RecommendContext) => Recommendation;
@@ -102,41 +123,18 @@ export function enterCard(
   const knownUsable = knownNext !== null && (game.remainingDeck[rankIndex(knownNext)] ?? 0) - (knownNext === card ? 1 : 0) > 0;
   const rec = recommend(game, card, { knownNext: knownUsable ? knownNext : null });
 
-  // 21 Blitz: a FORCED bust may still be avoided by undoing the previous (reversible) placement
+  // 21 Blitz: when every placement of the card busts, the game's one-step Undo may do better – undo the previous
+  // placement, put that card elsewhere, then place this one. That is OFFERED, never applied by itself: the board
+  // follows what the player actually did (the bust), and acceptRecovery rewrites it only when the player says they
+  // performed the three actions in the game. (Until 2026-10-04 the rewrite was automatic: the app's board and the
+  // real game silently diverged whenever the player had not been shown the steps.)
+  let offer: UndoRecoveryOffer | null = null;
   if (options.recovery && rec.outcome.busts && rec.bustClass === 'locally_forced_bust') {
     const undoable = gameUndoTarget(session, rules);
-    if (undoable) {
-      const replace = options.recovery(undoable.before, undoable.card, undoable.move, rec);
-      if (replace) {
-        const replaced = applyCard(
-          undoable.before,
-          undoable.card,
-          replace,
-          { recommendedMove: replace, reason: `Undo recovery: ${describeMove(replace)} so the ${card} has a safe column`, decisionTimeMs: rec.decisionMs, timestamp: options.now ?? Date.now() },
-          rules,
-        );
-        if (replaced.ok && !replaced.state.gameOver) {
-          const rec2 = recommend(replaced.state, card, { knownNext: null });
-          const result2 = applyCard(
-            replaced.state,
-            card,
-            rec2.move,
-            { recommendedMove: rec2.move, reason: rec2.reasons[0] ?? describeMove(rec2.move), decisionTimeMs: rec.decisionMs + rec2.decisionMs, timestamp: options.now ?? Date.now() },
-            rules,
-          );
-          if (result2.ok && !(options.verify && invariantError(result2.state, rules))) {
-            return {
-              game: result2.state,
-              past: [...session.past.slice(0, -1), undoable.before, replaced.state],
-              lastRecommendation: { ...rec2, reasons: [`UNDO the ${undoable.card} (was ${describeMove(undoable.move)}) → ${describeMove(replace)} · then ${describeMove(rec2.move)}`, ...rec2.reasons] },
-              lastError: null,
-              revision: session.revision + 1,
-              knownNext: null,
-              lastRecovery: { undoneCard: undoable.card, undoneMove: undoable.move, replaceMove: replace, card },
-            };
-          }
-        }
-      }
+    const replace = undoable ? options.recovery(undoable.before, undoable.card, undoable.move, rec) : null;
+    if (undoable && replace) {
+      const line = recoveryLine(undoable.before, undoable.card, replace, card, rec.decisionMs, recommend, options, rules);
+      if (line) offer = { before: undoable.before, undoneCard: undoable.card, undoneMove: undoable.move, replaceMove: replace, card, thenMove: line.rec2.move, stillBusts: line.rec2.outcome.busts };
     }
   }
 
@@ -165,6 +163,67 @@ export function enterCard(
     revision: session.revision + 1,
     knownNext: null,
     lastRecovery: null,
+    recoveryOffer: offer,
+  };
+}
+
+/**
+ * The undo-recovery line played out from `before` (the position the previous card was decided on): the previous card
+ * re-placed as `replace`, then `card` where the engine then puts it. Null when the line cannot be played (a clear, the
+ * end of the game, an invariant failure).
+ */
+function recoveryLine(
+  before: GameState,
+  undoneCard: Rank,
+  replace: CardMove,
+  card: Rank,
+  decisionMs: number,
+  recommend: Recommender,
+  options: EnterCardOptions,
+  rules: GameRules,
+): { replaced: GameState; rec2: Recommendation; final: GameState } | null {
+  const replaced = applyCard(
+    before,
+    undoneCard,
+    replace,
+    { recommendedMove: replace, reason: `Undo recovery: ${describeMove(replace)} before the ${card}`, decisionTimeMs: decisionMs, timestamp: options.now ?? Date.now() },
+    rules,
+  );
+  if (!replaced.ok || replaced.state.gameOver) return null;
+  const rec2 = recommend(replaced.state, card, { knownNext: null });
+  const result2 = applyCard(
+    replaced.state,
+    card,
+    rec2.move,
+    { recommendedMove: rec2.move, reason: rec2.reasons[0] ?? describeMove(rec2.move), decisionTimeMs: decisionMs + rec2.decisionMs, timestamp: options.now ?? Date.now() },
+    rules,
+  );
+  if (!result2.ok || (options.verify && invariantError(result2.state, rules))) return null;
+  return { replaced: replaced.state, rec2, final: result2.state };
+}
+
+/**
+ * 21 Blitz: the player performed the offered undo recovery in the game (UNDO the previous card, re-place it, place the
+ * card). The last two actions are rewritten to match. Refused when the offer is stale (any other action since).
+ */
+export function acceptRecovery(session: SessionState, recommend: Recommender, options: EnterCardOptions = {}, rules: GameRules = GAME_RULES): SessionState {
+  const offer = session.recoveryOffer;
+  const last = lastCardAction(session);
+  const before = session.past[session.past.length - 2];
+  if (!offer || !last || last.record.incomingCard !== offer.card || before !== offer.before) {
+    return withError(session, { code: 'INVALID_STATE', message: 'NO UNDO RECOVERY TO APPLY' });
+  }
+  const line = recoveryLine(offer.before, offer.undoneCard, offer.replaceMove, offer.card, last.record.decisionTimeMs ?? 0, recommend, options, rules);
+  if (!line) return withError(session, { code: 'INVALID_STATE', message: 'THE UNDO RECOVERY CAN NO LONGER BE PLAYED' });
+  return {
+    game: line.final,
+    past: [...session.past.slice(0, -2), offer.before, line.replaced],
+    lastRecommendation: { ...line.rec2, reasons: [`UNDO the ${offer.undoneCard} (was ${describeMove(offer.undoneMove)}) → ${describeMove(offer.replaceMove)} · then ${describeMove(line.rec2.move)}`, ...line.rec2.reasons] },
+    lastError: null,
+    revision: session.revision + 1,
+    knownNext: null,
+    lastRecovery: { undoneCard: offer.undoneCard, undoneMove: offer.undoneMove, replaceMove: offer.replaceMove, card: offer.card },
+    recoveryOffer: null,
   };
 }
 
@@ -213,6 +272,7 @@ export function gameUndo(session: SessionState, rules: GameRules = GAME_RULES): 
     revision: session.revision + 1,
     knownNext: session.knownNext ?? null,
     lastRecovery: null,
+    recoveryOffer: null,
   };
 }
 
@@ -283,6 +343,7 @@ export function correctLastCard(
     game: result.state,
     lastError: null,
     revision: session.revision + 1,
+    recoveryOffer: null,
   };
 }
 
@@ -311,6 +372,7 @@ export function undo(session: SessionState): SessionState {
     revision: session.revision + 1,
     knownNext: null,
     lastRecovery: null,
+    recoveryOffer: null,
   };
 }
 
@@ -364,5 +426,5 @@ export function deserializeSession(data: unknown, rules: GameRules = GAME_RULES)
     past.push(full);
   }
   const knownNext = typeof d.knownNext === 'string' && (RANKS as readonly string[]).includes(d.knownNext) && isRankAvailable(game, d.knownNext) ? d.knownNext : null;
-  return { game, past, lastRecommendation: null, lastError: null, revision: 0, knownNext, lastRecovery: null };
+  return { game, past, lastRecommendation: null, lastError: null, revision: 0, knownNext, lastRecovery: null, recoveryOffer: null };
 }

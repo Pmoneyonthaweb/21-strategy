@@ -152,6 +152,7 @@ export function App() {
           nextCardMode={snap.nextCardMode}
           knownNext={session.knownNext ?? null}
           recovery={session.lastRecovery ?? null}
+          recoveryOffer={session.recoveryOffer ?? null}
           blitz={preset.features.wild}
         />
         <CardInput remaining={game.remainingDeck} showCount={settings.showDeck} rankCount={preset.rules.deckComposition.length} tenLabel={preset.tenLabel} nextCardMode={snap.nextCardMode} />
