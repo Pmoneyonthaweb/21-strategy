@@ -12,6 +12,7 @@ import type { GameEvent, GameState, Rank, Recommendation } from '../types/game';
 import { PRESETS, type GamePreset, type PresetId } from '../config/presets';
 import { undoReplaceCostPoints } from '../config/blitzEngine';
 import { createOptimalRecommender, setPrecomputedLookup } from '../engine/optimalRecommender';
+import { createInitialState } from '../engine/gameEngine';
 import { PonderClient } from './ponderClient';
 import { planUndoRecoveryLive, ponderEndgame } from '../engine/strategyEngineV2Live';
 import {
@@ -236,6 +237,7 @@ class GameStore {
     if (restored) this.history.adopt(restored.game, 'unknown');
     // the preset is switched through presetStore (menu); the store follows
     presetStore.subscribe(() => this.switchPreset(presetStore.get()));
+    this.warmEngine();
     // Phones: an app switch can kill the tab before the idle save runs – flush first.
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -531,6 +533,23 @@ class GameStore {
     this.history.noteGameUndo(next.game);
   }
 
+  /**
+   * Build the main-thread searcher (column table, compact rules, model) off the input path, so the FIRST decision of a
+   * session or of a preset switch does not spend its 28 ms budget on construction and fall back to the one-ply answer.
+   */
+  private warmEngine(): void {
+    if (typeof window === 'undefined') return;
+    const preset = this.preset;
+    window.setTimeout(() => {
+      if (this.preset !== preset) return;
+      try {
+        ponderEndgame(createInitialState(preset.rules), { model: preset.model, rules: preset.rules, search: preset.liveSearch }, 1);
+      } catch {
+        /* warming is an optimisation only */
+      }
+    }, 0);
+  }
+
   /** Whether the game's Undo could take the latest placement back right now (for the button state). */
   canGameUndo(): boolean {
     return this.preset.features.gameUndo && gameUndoTarget(this.snap.session, this.preset.rules) !== null;
@@ -570,6 +589,7 @@ class GameStore {
     const restored = browserStorage() ? restoreSession(preset) : null;
     const session = restored ?? createSession(preset.rules);
     if (restored) this.history.adopt(restored.game, 'unknown');
+    this.warmEngine();
     this.publish({
       ...this.snap,
       session,
