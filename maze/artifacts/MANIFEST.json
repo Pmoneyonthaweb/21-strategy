@@ -91,6 +91,76 @@
    },
    "exportedAt": "2026-10-06T03:06:30.640Z",
    "appFile": "src/strategies/generated/maze-rep113-v2.ts"
+  },
+  "maze-lin-v2a": {
+   "modelJsonSha256": "06fc84e9be1a3791e261f6ebdae1128852e739b5db5863d832ca771cc58ce1e9",
+   "weightsSha256": "85b9822c703c3263a8e63268d19bfbe9bc27ec0c4c8f01db94c07b24ff95f541",
+   "rulesVersion": "r130489e2",
+   "stateContract": "maze-state/1",
+   "featureSet": "src/engine/features.ts extractFeatures, first 103 features, phases 6 (PHASE_BOUNDS)",
+   "modelClass": "piecewise-linear value of a chance node (expected additional points), same inference as the production model",
+   "data": [
+    "gen-v4"
+   ],
+   "hyper": {
+    "lambda": 10,
+    "beta": 1,
+    "alpha": 0.1,
+    "tau": 150,
+    "tauDiff": 60,
+    "features": 103,
+    "base": "maze-lin-v1c"
+   },
+   "exportedAt": "2026-10-06T04:50:50.051Z",
+   "appFile": "src/strategies/generated/maze-lin-v2a.ts"
+  },
+  "maze-lin-v2b": {
+   "modelJsonSha256": "24e63a8144ca7c84c80ee6b813a3ce54a1d6e6ecd8da21f3fb16f59b145a47f7",
+   "weightsSha256": "317287ae594517b11cc4843c72fbede5c17080ab8051025ba8deeb6ad10b9d1c",
+   "rulesVersion": "r130489e2",
+   "stateContract": "maze-state/1",
+   "featureSet": "src/engine/features.ts extractFeatures, first 103 features, phases 6 (PHASE_BOUNDS)",
+   "modelClass": "piecewise-linear value of a chance node (expected additional points), same inference as the production model",
+   "data": [
+    "gen-v2",
+    "gen-v3",
+    "gen-v4"
+   ],
+   "hyper": {
+    "lambda": 10,
+    "beta": 1,
+    "alpha": 0.1,
+    "tau": 150,
+    "tauDiff": 60,
+    "features": 103,
+    "base": "maze-lin-v1c"
+   },
+   "exportedAt": "2026-10-06T04:50:50.740Z",
+   "appFile": "src/strategies/generated/maze-lin-v2b.ts"
+  },
+  "maze-rep-v2c": {
+   "modelJsonSha256": "6ad0d2b6e11bc9661c12dcd331c24cb50d5bb5d58f1bfda159a493b600400bc4",
+   "weightsSha256": "93b9ecde248b70b80fb8fa8fd5658dcd638ef337035ecd79031d22adacc3f2da",
+   "rulesVersion": "r130489e2",
+   "stateContract": "maze-state/1",
+   "featureSet": "src/engine/features.ts extractFeatures, first 113 features, phases 6 (PHASE_BOUNDS)",
+   "modelClass": "piecewise-linear value of a chance node (expected additional points), same inference as the production model",
+   "data": [
+    "gen-v2",
+    "gen-v3",
+    "gen-v4"
+   ],
+   "hyper": {
+    "lambda": 10,
+    "beta": 1,
+    "alpha": 0.1,
+    "tau": 150,
+    "tauDiff": 60,
+    "features": 113,
+    "base": "maze-lin-v1c"
+   },
+   "exportedAt": "2026-10-06T04:50:51.417Z",
+   "appFile": "src/strategies/generated/maze-rep-v2c.ts"
   }
  }
 }

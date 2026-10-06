@@ -213,3 +213,24 @@ Population-weighted: **+30 ± 29 per first divergence → +28 ± 26 points per g
 55 / 107 positions, A's in 36 / 107 (4.1 actions per position). Reading: B's edge comes from the early and middle game;
 late-game choices are a wash. As an instrument it is valid in sign but costs ≈ 1 core-hour per 35 positions for ±26 per
 game – not cheaper than in-play paired decks for small effects; used for diagnosis, not selection.
+
+## V2-E7 – representation alone in play: `maze-rep113-v2` vs B (dev, 1 thread, paired with B's E11 runs)
+Same data, recipe and prior as v1c (gen-v2 + gen-v3, λ 30, β 1, α 0, prior streak-full-v2) but the app's 113-feature
+set (10 extra interaction features: chain capacity / diversity, flex lanes, streak × scoring chance, …). Offline val
+paired gain +1.0 ± 4.5 (v1c +0.6). In play vs B: dev-400 **−9.8 [−38.8, +18.1]**, dev2-400 **−4.3 [−29.5, +21.6]**;
+360 of 400 decks tied in both. Conclusion: the extra features add nothing measurable with the v1 labels.
+
+## V2-E8 – gen-v4 complete and the three predeclared C fits
+gen-v4: 600 units, 141 min at 2 workers, **11,170 decisions** (3,164 source games across gen-v2..v4, 0 overlaps with
+the 12,800 reserved decks), trunc-cv labels (median SE 45) + exact endings. Three fits fixed BEFORE looking at
+results (prior = B, λ 10, β 1, α 0.1):
+
+| fit | data | features | val paired gain (all / trunc-cv / early / mid / late) | choices differ from B |
+|---|---|---|---|---|
+| maze-lin-v2a (labels alone) | gen-v4 | 103 | −0.1 ± 2.2 / +1.3 ± 1.6 / +1.4 / +2.5 / −1.7 | 100 / 1,142 |
+| maze-lin-v2b | gen-v2 + v3 + v4 | 103 | +0.3 ± 1.6 / +0.7 ± 1.4 / +1.2 / +2.3 / −1.0 | 160 / 2,021 |
+| maze-rep-v2c (combination) | gen-v2 + v3 + v4 | 113 | +0.3 ± 1.7 / +1.1 ± 1.6 / +1.5 / +1.4 / −1.7 | 180 / 2,021 |
+
+(The end-stage values are negative for all three, −3 … −7 ± 8 – positions the live engine solves exactly.) Offline the
+fits barely differ from B, as E5 predicted; selection goes to in-play dev results: all three on dev-400 and dev2-400,
+1 thread each, paired with B's runs.
