@@ -22,8 +22,13 @@ Nothing has run on the Windows desktop; no timing here is a desktop timing.
   Representation alone (113 features): nothing. C on dev-800 +71 [+7, +137] → on 5,000 consumed decks **+10.8 [−16.7, +37.7]**.
 * PREDECLARED v2 evaluation: `docs/REPORT.md` Part 5 (committed before any fresh game). Expected verdict C vs B:
   inconclusive (≈ 10 % power at +11).
-* **RUNNING (cloud): `sh maze/scripts/runV2Final.sh`** – final3-1000 (A, B, C) then final4-5000 (A, B, C), 250-deck
-  shards, 4 threads; log `maze/data/logs/v2final.out`; shards in `maze/results/final3/shards`, `maze/results/final4/shards`.
+* final3-1000 DONE (REPORT Part 6, preliminary): C − B +9.8 [−48, +69], C − A +22.9, B − A +13.2 – all inconclusive.
+* **RUNNING (cloud): `sh maze/scripts/runV2Final.sh`** – now final4-5000 (A, B, C), 250-deck shards, 4 threads; log `maze/data/logs/v2final.out`; shards in `maze/results/final3/shards`, `maze/results/final4/shards`.
+
+## Cloud lesson (2026-10-06)
+The container was reclaimed three times while long jobs ran and no harness-tracked task was active (only scheduled
+check-ins). Jobs survived whenever a background Bash task of the session was running. Keep a background wait/commit loop
+(≤ 2 h, re-armed) alive for the whole of any long cloud job, and commit finished shards as they appear.
 
 ## Resume after an interruption (any machine)
 ```
