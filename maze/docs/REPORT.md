@@ -188,3 +188,27 @@ Expected outcome, stated in advance: on the consumed final2 decks C − B was +1
 this test has ≈ 10 % power, so the most likely verdict for C vs B is INCONCLUSIVE. If C fails, B stays the current
 best model and the app is unchanged. Whatever the result, this task does not change the app's default engine (A); a
 default change would only be proposed in the report.
+
+## Part 6 – PRELIMINARY results on final3-1000 (run 2026-10-06 07:31 – 10:33 UTC, cloud, 4 shards × 250, 4 threads)
+Two container restarts interrupted shard 250 (twice); finished shards were kept and the shard re-ran from its start.
+Nothing about C was changed after these results. Files: `maze/results/final3/` (shards, replays, merged.json,
+`C-vs-B.*`, `C-vs-A.*`, `B-vs-A.*`, `verify-resim.csv`).
+
+| metric | A optimal | B maze-lin-v1c | C maze-lin-v2a |
+|---|---|---|---|
+| Mean | 8,845 | 8,858 | 8,868 |
+| Median | 9,000 | 9,000 | 9,000 |
+| P10 | 7,150 | 7,200 | 7,245 |
+| Perfect (no bust) | 77.7 % | 79.2 % | 80.4 % |
+| Busts / game (forced · avoidable) | 0.28 (0.28 · 0) | 0.27 (0.27 · 0) | 0.26 (0.26 · 0) |
+| Games < 6,000 | 16 | 22 | 16 |
+
+| paired (1,000 decks) | mean | 95 % bootstrap | higher / tied / lower |
+|---|---|---|---|
+| **C − B** | **+9.8** | [−48.0, +68.6] | 281 / 429 / 290 |
+| C − A | +22.9 | [−55.0, +101.8] | 400 / 177 / 423 |
+| B − A | +13.2 | [−58.3, +85.0] | 341 / 283 / 376 |
+
+Independent check (UI-engine re-simulation, Python statistics): 0 problems, 0 avoidable busts for all three engines,
+C − B +9.80, own bootstrap [−47.0, +68.3]. Preliminary verdict: all three comparisons inconclusive at 1,000 decks.
+C − B is in line with the development estimate (+10.8 on consumed final2). final4-5000 is running unchanged (Part 5).
