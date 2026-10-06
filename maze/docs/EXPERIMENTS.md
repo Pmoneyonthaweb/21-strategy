@@ -194,3 +194,22 @@ control-variate model; trunc-cv labels h 6, K 16, close decisions (deep-search t
   can identify**: the true error left is of the order of 5 – 10 points per close decision – consistent with phase 15's
   +8 headroom. Any leaf improvement has a modest ceiling; a large gain is not expected from this direction, and the
   evaluation will be judged against B, not A.
+
+## V2-E6 – decision study A vs B at the first divergence (`decisionStudy.ts --cv 1`, `analyzeDecisions.py`)
+Consumed sets final-1000 + final2-5000: 5,464 first divergences (early > 36 cards left 73.4 %, mid 18.2 %, late 8.1 %,
+end 0.4 %). 30 per stratum sampled at random (seed 61,001; the end stratum has only 20), every permitted action valued
+on the SAME luck-corrected futures (π_c = 800-node search with streak-full-v2, memo reset per trajectory; K 64, raised
+to 128 / 256 for the two engines' moves while within 2 paired SE; ≤ 10 cards exact).
+
+| stratum | E[B move − A move] (95 %) | B sig. worse | A sig. worse |
+|---|---|---|---|
+| early | +26.2 ± 36.6 | 1 / 30 | 3 / 30 |
+| mid | +57.3 ± 55.2 | 2 / 30 | 7 / 30 |
+| late | +8.6 ± 51.0 | 9 / 30 | 8 / 30 |
+| end | −7.1 ± 90.0 | 4 / 17 | 6 / 17 |
+
+Population-weighted: **+30 ± 29 per first divergence → +28 ± 26 points per game from the first divergence alone**
+(later disagreements not included) – the same direction as the in-play +59. B's move is the best permitted action in
+55 / 107 positions, A's in 36 / 107 (4.1 actions per position). Reading: B's edge comes from the early and middle game;
+late-game choices are a wash. As an instrument it is valid in sign but costs ≈ 1 core-hour per 35 positions for ±26 per
+game – not cheaper than in-play paired decks for small effects; used for diagnosis, not selection.
