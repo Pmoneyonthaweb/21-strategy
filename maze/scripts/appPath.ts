@@ -1,0 +1,126 @@
+/**
+ * APP-PATH CHECK for a leaf model, through the code the app itself runs (not the simulator):
+ *   - artifact: rules version, compatibility with the maze engine switch point (mazeEvaluator → 'maze', not fallback),
+ *     size, load + first-recommendation time; a corrupted copy falls back to the production model
+ *   - play: createOptimalRecommender (the app's recommender: live search, time budget, engine-error fallback) driving
+ *     the app's session (enterCard = the manual card input path, invariant checks on) for G games of a deck file
+ *   - undo / reset: undo() then re-entering the same card reproduces the same position and move; newGame() resets
+ *   - stale results: a pre-searched result keyed for ANOTHER model's signature is never used (ponderCore keys)
+ *   - history / replay: the game's record is built and serialised to the downloadable document (replayDocument)
+ *   - latency: per-decision wall-clock p50 / p95 / max, deadline overruns (> budget + 50 ms), fallbacks, errors
+ *   npx tsx maze/scripts/appPath.ts --model maze-lin-v1c --decks maze/decks/dev-400.json --games 20 [--out file.json]
+ * Measurements on the machine that runs it (cloud container here – NOT the Windows desktop).
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+import { GAME_RULES, rulesVersion } from '../../src/config/gameRules';
+import { PRESETS } from '../../src/config/presets';
+import { mazeEvaluator } from '../../src/config/mazeEngine';
+import { optimalModel } from '../../src/config/optimalEngine';
+import { rankAt } from '../../src/engine/cards';
+import { createOptimalRecommender } from '../../src/engine/optimalRecommender';
+import { createSession, enterCard, newGame, undo, type SessionState } from '../../src/engine/session';
+import { ponderKey, ponderSignature, ponderStateKey } from '../../src/engine/ponderCore';
+import { compactFromGame, getCompactRules } from '../../src/engine/compactGame';
+import { STRATEGY_MODELS } from '../../src/strategies/index';
+import { buildRecord, environmentSnapshot } from '../../src/replay/recorder';
+import { replayDocument } from '../../src/replay/exportBundle';
+import type { CardMove, Rank } from '../../src/types/game';
+import { applyCard } from '../../src/engine/gameEngine';
+const ALL_MOVES: CardMove[] = [];
+for (let t = 0; t < 4; t++) ALL_MOVES.push({ type: 'PLAY', column: t });
+for (let h = 0; h < 4; h++) for (let t = 0; t < 4; t++) ALL_MOVES.push({ type: 'HOLD_AND_PLAY', holdColumn: h, column: t });
+
+const arg = (k: string, d?: string) => (process.argv.includes(`--${k}`) ? process.argv[process.argv.indexOf(`--${k}`) + 1] : d);
+const name = arg('model', 'maze-lin-v1c')!;
+const games = Number(arg('games', '20'));
+const decks = JSON.parse(readFileSync(arg('decks', 'maze/decks/dev-400.json')!, 'utf8')).decks;
+const preset = PRESETS['triumph-maze'];
+const checks: Record<string, unknown> = {};
+const fail: string[] = [];
+const check = (ok: boolean, what: string) => { if (!ok) fail.push(what); };
+
+// ---- artifact ------------------------------------------------------------------------------------------------------
+const model = STRATEGY_MODELS[name];
+if (!model) throw new Error(`unknown model ${name}`);
+const tLoad = performance.now();
+const ev = mazeEvaluator(model);
+const loadMs = performance.now() - tLoad;
+check(ev.status === 'maze', 'model accepted by the maze engine switch point (no fallback)');
+check(model.rulesVersion === rulesVersion(GAME_RULES), 'model carries the app rules version');
+const corrupt = mazeEvaluator({ ...model, name: `${name}-corrupt`, weights: [1, 2, 3] });
+check(corrupt.status === 'fallback' && corrupt.model === optimalModel(), 'corrupted artifact falls back to the production model');
+checks.artifact = { name, rulesVersion: model.rulesVersion, featureCount: model.featureCount, jsonBytes: JSON.stringify(model).length, evaluatorMs: +loadMs.toFixed(1), fallbackOnCorrupt: corrupt.status };
+
+// ---- recommender exactly as the app builds it ----------------------------------------------------------------------
+let engineErrors = 0;
+const tFirst = performance.now();
+const recommend = createOptimalRecommender({ model: ev.model, rules: preset.rules, search: preset.liveSearch, timeBudgetMs: preset.timeBudgetMs, engineLabel: `app-path · ${name}`, onEngineError: () => engineErrors++ });
+const times: number[] = [];
+let firstRecMs = -1;
+let fallbacks = 0;
+let overruns = 0;
+const timed: typeof recommend = (state, card, ctx) => {
+  const t0 = performance.now();
+  const r = recommend(state, card, ctx);
+  const dt = performance.now() - t0;
+  if (firstRecMs < 0) firstRecMs = performance.now() - tFirst;
+  times.push(dt);
+  if (dt > preset.timeBudgetMs + 50) overruns++;
+  if (/fast|fallback/i.test(r.engine ?? '')) fallbacks++;
+  return r;
+};
+
+// ---- play games through the session (the manual card-input path) --------------------------------------------------
+const scores: number[] = [];
+let avoidable = 0;
+let undoChecks = 0;
+let records = 0;
+for (let g = 0; g < games; g++) {
+  let s: SessionState = createSession(GAME_RULES);
+  const order: Rank[] = (decks[g].ranks as number[]).map((r) => rankAt(r as never));
+  for (let i = 0; i < order.length && !s.game.gameOver; i++) {
+    const before = s;
+    s = enterCard(s, order[i]!, timed, { verify: true }, GAME_RULES);
+    check(s.lastError === null, `game ${g} card ${i}: session error ${s.lastError?.message}`);
+    // AVOIDABLE bust = the UI engine accepts another move for this card that does not bust
+    if (s.game.bustsUsed > before.game.bustsUsed) {
+      for (const alt of ALL_MOVES) { const q = applyCard(before.game, order[i]!, alt, {}, GAME_RULES); if (q.ok && q.state.bustsUsed === before.game.bustsUsed) { avoidable++; break; } }
+    }
+    // UNDO: on two cards per game, undo and re-enter – same position and same move expected
+    if (i === 5 || i === 30) {
+      const u = undo(s);
+      check(JSON.stringify(u.game.columns) === JSON.stringify(before.game.columns) && u.game.currentScore === before.game.currentScore, `game ${g} card ${i}: undo restores the position`);
+      const again = enterCard(u, order[i]!, timed, { verify: true }, GAME_RULES);
+      check(JSON.stringify(again.game.columns) === JSON.stringify(s.game.columns), `game ${g} card ${i}: re-entered card gives the same move after undo`);
+      s = again;
+      undoChecks++;
+    }
+  }
+  scores.push(s.game.currentScore);
+  // history / replay document
+  const rec = buildRecord({ presetId: 'triumph-maze', gameId: `app-path-${g}`, revision: 1, game: s.game, decisions: [], journal: [], source: 'practice', outcome: s.game.gameOverReason ?? 'IN_PROGRESS', startedAt: null, endedAt: null, savedAt: null, provenance: 'maze/scripts/appPath.ts', corrections: 0, engineErrors });
+  check(rec.environment.engineId === environmentSnapshot(GAME_RULES, 'triumph-maze').engineId, `game ${g}: record names the maze engine`);
+  const doc = replayDocument(rec);
+  check(typeof doc === 'string' && doc.length > 100 && doc.includes(String(s.game.currentScore)), `game ${g}: replay document built`);
+  records++;
+  const reset = newGame(s, GAME_RULES);
+  check(reset.game.cardsProcessed === 0 && reset.game.currentScore === 0 && !reset.game.gameOver, `game ${g}: new game resets`);
+}
+
+// ---- stale pre-search results: keys are model-specific -------------------------------------------------------------
+const cr = getCompactRules(GAME_RULES);
+const st = compactFromGame(createSession(GAME_RULES).game, null, GAME_RULES);
+void cr;
+const keyThis = ponderKey(ponderStateKey(ponderSignature(ev.model, GAME_RULES, preset.workerSearch), st), 9);
+const keyProd = ponderKey(ponderStateKey(ponderSignature(optimalModel(), GAME_RULES, preset.workerSearch), st), 9);
+check(name === 'streak-full-v2' || keyThis !== keyProd, 'pre-search keys differ between models (a stale result of another engine cannot be applied)');
+
+const q = (p: number) => { const x = [...times].sort((a, b) => a - b); return x[Math.min(x.length - 1, Math.floor(p * (x.length - 1)))]!; };
+checks.play = { games, decisions: times.length, meanScore: scores.reduce((a, b) => a + b, 0) / games, avoidableBusts: avoidable, undoChecks, replayDocuments: records, engineErrors, fallbacks };
+checks.latencyMs = { firstRecommendation: +firstRecMs.toFixed(1), p50: +q(0.5).toFixed(2), p95: +q(0.95).toFixed(2), max: +q(1).toFixed(2), budget: preset.timeBudgetMs, overrunsOver50ms: overruns };
+checks.failures = fail;
+checks.machine = 'cloud container (Linux, Xeon 2.1 GHz) – not the Windows desktop';
+console.log(JSON.stringify(checks, null, 1));
+if (arg('out')) writeFileSync(arg('out')!, JSON.stringify(checks, null, 1) + '\n');
+if (fail.length) process.exit(1);
