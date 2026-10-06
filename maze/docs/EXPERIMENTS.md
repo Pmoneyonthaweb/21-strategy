@@ -178,3 +178,19 @@ still bootstraps on the tail model after 6 cards (kind `trunc-cv`, stored with t
 → **gen-v4** (`config/gen-v4.json`): round-2 policy iteration – B is the source policy (states B reaches), π_c, tail and
 control-variate model; trunc-cv labels h 6, K 16, close decisions (deep-search top-2 within 100), source games from
 200,000; 600 units planned. Throughput pilot (3 units, plain trunc labels, 1 worker): 36 s per unit, ≈ 6 samples / unit.
+
+## V2-E5 – gen-v4 quality check at 150 / 600 units, and how wrong is B really? (cloud)
+* 2,770 decisions (18.5 per unit, ≈ 32 s per unit per worker): exact 1,023 action rows, trunc-cv 9,885. Median
+  per-action label SE **45 points** (gen-v3 trunc 95, gen-v3 full rollouts 306) with K 16 instead of 24.
+  Quality verified → generation continues to 600 units.
+* Interim refits with B as the prior (val = 297 decisions of gen-v4's own validation games): one-ply paired gain
+  +2.2 ± 3.3 (λ 10), +1.5 (λ 1), +1.0 (λ 0.1), +2.2 (λ 1, 113 features); IN-SAMPLE gain only +2.1 … +3.6 per decision.
+  B's one-ply choice is significantly (2 SE) worse than the label-best move in 12.8 % of these close decisions
+  (end stage 37 % – exact labels; the live engine solves those exactly), and a linear refit removes little of it.
+* `searchVsLabel.py`: B's DEEP search (40,000 nodes, the stored `search` label) against the precise labels –
+  differs from the label-best move in 36.6 % of close decisions but is significantly worse in only **3.1 %** (early 3.2,
+  mid 2.9, late 3.1, end 2.3; ≈ 0.8 % expected from noise alone), mean label regret 15 points including selection
+  noise (labels value an 800-node continuation, weaker than the search). **B's search is close to the best these labels
+  can identify**: the true error left is of the order of 5 – 10 points per close decision – consistent with phase 15's
+  +8 headroom. Any leaf improvement has a modest ceiling; a large gain is not expected from this direction, and the
+  evaluation will be judged against B, not A.
