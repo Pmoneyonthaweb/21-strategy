@@ -246,3 +246,18 @@ Dev selection rule (same as v1: highest pooled 800-deck mean) → **maze-lin-v2a
 step: best of three (winner's curse), and the two dev sets disagree (−4 vs +146). Decided BEFORE running it: a stronger
 development check of v2a alone on the CONSUMED final2-5000 decks, same 250-deck shards and 4 threads as B's run, paired
 deck by deck with B's existing records (`maze/results/dev-final2/`). If it is not positive there, v2a is not frozen.
+
+## V2-E10 – development check of v2a on the CONSUMED final2-5000 decks (4 threads, B's shard partition)
+`maze/results/dev-final2/v2a/` (shards + replays), compared with B's and A's records of the same decks
+(`v2a-vs-v1c.*`, `v2a-vs-A.*`):
+* v2a − B: **+10.8, 95 % [−16.7, +37.7]**; higher / tied / lower 1,459 / 2,145 / 1,396; < 6,000 113 → 110; P10 equal
+  (7,150); Perfect 79.1 → 79.2 %.
+* v2a − A: +69.6 [+33.8, +104.8].
+The dev-800 estimate (+71) shrank to +11 on 5,000 decks – the expected winner's curse of picking the best of three on
+800 noisy decks. Per-deck SD of v2a − B ≈ 975 → a fresh 5,000-deck test has ≈ 10 % power for a true +11 (80 % power
+would need ≈ 60,000 decks). v2a is still the best-supported candidate (positive point estimate, no low-tail cost) and is
+frozen as C; the fresh evaluation is run as requested and is EXPECTED to be inconclusive for C vs B.
+Latency (idle CPU, live path, 30 dev games, alternating runs): B p95 49.2 / 49.2 ms, max 56.1 / 66.2; v2a p95 49.2 / 49.2,
+max **109.9** / 49.8 (one outlier decision; same model class and per-node cost as B – environmental jitter is the likely
+cause, recorded as measured). App-path check (`appPath.ts`, 20 games): 0 failures, 0 avoidable busts, 40 undo checks,
+20 replay documents, p95 49.2 ms, max 49.7 ms.

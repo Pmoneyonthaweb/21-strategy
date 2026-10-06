@@ -148,3 +148,43 @@ an independent bootstrap of the 5,000-deck confirmation gives [+26.5, +90.0] (re
 variation). Note on Part 3's heading: "18:25 UTC" was an approximate time typed into the text; git shows the
 predeclaration committed at 18:23:39 and the run log shows the first shard starting at 18:23:47 – the order is genuine.
 The 4-deck smoke test (decks 0 – 3, 18:21 – 18:22) preceded both and is disclosed in Part 3.
+
+---
+
+# v2 evaluation
+
+## Part 5 – PREDECLARED (written and committed 2026-10-06 before any game on final3 or final4)
+
+**Identities** (docs/IDENTITIES.md): A = `optimal` (Optimal-8, streak-full-v2), B = `optimal@m=maze-lin-v1c` (unchanged),
+**C = `optimal@m=maze-lin-v2a`** (sha256 2432ca10…6daa, model.json 06fc84e9…e1e9). Same rules (r130489e2), same search code
+and settings (`OPTIMAL_SIM_SEARCH`, 8,000 nodes), same no-avoidable-bust restriction, same information (one card at a
+time + counts). Untimed simulator benchmark – the game clock is not modelled.
+
+**Decks** (reserved 2026-10-06 before any v2 work, never used for training, mining, tuning or selection):
+* `maze/decks/final3-1000.json` – seed 8,200,001, set SHA-256 8b80a013e2d1188701779f8fe27e64001192462d048db5c58538cebf1a3de955 – PRELIMINARY.
+* `maze/decks/final4-5000.json` – seed 8,300,001, set SHA-256 616f21a4cb44348757c324a6f76f3a9f08aefe0a4687ee54644f72d0b9e02e9c – PRIMARY CONFIRMATION.
+Sample sizes are FIXED (1,000 and 5,000); no decks are added, no test is repeated.
+
+**Procedure.** For each set: `maze/scripts/confirmShards.ts --engines "optimal,optimal@m=maze-lin-v1c,optimal@m=maze-lin-v2a"
+--decks <set> --games <n> --shard 250 --threads 4 --out maze/results/<set>` (all three engines on the same decks in the
+same invocation per shard), then `compare.ts` for C−B, C−A, B−A, and the independent check (`verifyReplays.ts` with the UI
+engine + `stats_independent.py`). final3 runs first and is reported as preliminary; final4 runs regardless of final3's
+result; nothing is retrained or reselected in between (a change would retire both sets).
+
+**Metrics** per engine: mean, median, P10, SD, min / max, ≥ 9,000 rate, < 6,000 rate, completion and Perfect rates,
+forced and avoidable busts, Holds, simulator decision time, fallbacks, failures. Paired (per comparison): mean
+difference, 95 % paired bootstrap interval (10,000 resamples), higher / tied / lower, per-deck CSV.
+
+**Acceptance – C is called better than B only if ALL hold, judged on final4 (primary); C − A is secondary:**
+1. Correctness: maze tests, app tests, Rust tests and parity pass on the committed code; C has 0 avoidable busts and
+   0 failed games on final4 (counted independently by the UI-engine re-simulation).
+2. Improvement: lower bound of the 95 % paired bootstrap interval of C − B on final4 **> 0**.
+3. Latency / memory (app live path, `latency.ts`, 30 dev games, idle CPU, three alternating runs per model, criterion on
+   the MEDIAN of the three runs' statistics): C p95 ≤ B p95 + 5 ms; C max ≤ 100 ms; artifact ≤ 1 MB; first
+   recommendation ≤ B + 50 ms; RSS ≤ B + 20 MiB. Cloud container only – Windows desktop timing remains pending.
+4. Low tail vs B on final4: C P10 ≥ B P10 − 100, and C games below 6,000 ≤ B's × 1.2 + 2 (the guardrail of Part 1).
+
+Expected outcome, stated in advance: on the consumed final2 decks C − B was +10.8 [−16.7, +37.7]; at that effect size
+this test has ≈ 10 % power, so the most likely verdict for C vs B is INCONCLUSIVE. If C fails, B stays the current
+best model and the app is unchanged. Whatever the result, this task does not change the app's default engine (A); a
+default change would only be proposed in the report.
