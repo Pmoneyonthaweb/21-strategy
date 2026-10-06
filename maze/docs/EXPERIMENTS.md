@@ -271,3 +271,7 @@ busts. B stays the current best; C is better than A and not shown different from
 decisions); label precision, not model capacity, was the binding constraint, and the luck control variate removes most
 of the label noise cheaply; a refit on 11,170 precisely labelled decisions moved play by roughly +10 … +25 points per
 game over B – real-looking but below what a 5,000-deck paired test resolves (per-deck SD of C − B ≈ 936 → SE 13).
+Difference study C vs B on final4 (`maze/results/final4/diff-study-C-vs-B.md`, 13 decks by rule; combined replays rebuilt
+with `cat maze/results/final4/replays/shard-*/<engine>.jsonl`): the largest per-deck swings (±6,000 – 7,600) start at first
+differing moves whose expected values are within noise of each other (e.g. +105 ± 303, −76 ± 305, +188 ± 349) – luck
+after divergence, as in v1.

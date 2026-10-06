@@ -41,3 +41,10 @@ npx tsx maze/scripts/latency.ts --model maze-lin-v1
   live latency (p95 +0.3 ms), Perfect 80.9 % vs 78.5 %. Optimal-8 stays the default; the maze engine is opt-in.
 * Exact lookup tables: 0 hits on unseen decks (E9) – not used.
 * Next: the predeclared 5,000-deck confirmation (`docs/REPORT.md` Part 3), resumable on any machine.
+
+## v2 (2026-10-06)
+* v1 independently verified: B − A +58.8 on final2 (UI-engine re-simulation, Python statistics) and +53.2 [+22, +85] on
+  the fresh final4 decks.
+* New candidate C (`maze-lin-v2a`, round-2 refit on luck-corrected labels): C − B +24.0 [−1.8, +50.2] on 5,000 fresh
+  decks – not confirmed; C − A +77.2 [+43, +113]. B stays the best reported model. Details: `docs/REPORT.md` Parts 5 – 7,
+  `docs/EXPERIMENTS.md` V2-E1 … E11, `docs/VERIFICATION.md`, `docs/IDENTITIES.md`.

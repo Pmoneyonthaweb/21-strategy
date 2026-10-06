@@ -15,3 +15,7 @@ stated, the same settings (`OPTIMAL_SIM_SEARCH` in the simulator: 8,000-node bud
 Primary question: does C beat B? Secondary: C vs A. A C that beats A but loses to B is not an improvement.
 The app default is A ("triumph" preset); B is the selectable "Maze knowledge engine" (`src/config/mazeEngine.ts`). This
 work does not change the default.
+
+## Outcome of the v2 evaluation (REPORT Part 7, 2026-10-06)
+C − B on the fresh 5,000-deck confirmation +24.0 [−1.8, +50.2]: the predeclared improvement criterion failed narrowly.
+**B remains the current best reported model.** C − A +77.2 [+43.0, +113.2]; B − A +53.2 [+22.0, +85.0]. App unchanged.

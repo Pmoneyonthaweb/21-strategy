@@ -13,17 +13,23 @@ Nothing has run on the Windows desktop; no timing here is a desktop timing.
 * **C** maze-lin-v2a – `optimal@m=maze-lin-v2a` – frozen 2026-10-06 (commit 1f38ea7) for the v2 evaluation; benchmark
   engine only (not in the app menu).
 
-## Status (2026-10-06 07:35 UTC)
-* v1 results verified independently (UI-engine re-simulation + Python statistics); all earlier deck sets are consumed
-  development evidence.
-* v2 findings (docs/EXPERIMENTS.md V2-E1 … E10): more search is not the bottleneck; label PRECISION was; a luck control
-  variate cut label variance 2.2× (full) / 7.6× (truncated) without bias; round-2 dataset gen-v4 (11,170 decisions, label
-  SE 45); B's deep search is significantly wrong in only ≈ 3 % of close decisions (small remaining headroom).
-  Representation alone (113 features): nothing. C on dev-800 +71 [+7, +137] → on 5,000 consumed decks **+10.8 [−16.7, +37.7]**.
-* PREDECLARED v2 evaluation: `docs/REPORT.md` Part 5 (committed before any fresh game). Expected verdict C vs B:
-  inconclusive (≈ 10 % power at +11).
-* final3-1000 DONE (REPORT Part 6, preliminary): C − B +9.8 [−48, +69], C − A +22.9, B − A +13.2 – all inconclusive.
-* **RUNNING (cloud): `sh maze/scripts/runV2Final.sh`** – now final4-5000 (A, B, C), 250-deck shards, 4 threads; log `maze/data/logs/v2final.out`; shards in `maze/results/final3/shards`, `maze/results/final4/shards`.
+## Status (2026-10-06 17:00 UTC) – v2 testing milestone COMPLETE, no jobs running
+* v1 results independently verified (docs/VERIFICATION.md). All deck sets dev / dev2 / final / final2 / final3 / final4
+  are now consumed – a new candidate needs freshly reserved decks (next seeds: 8,400,001 and up).
+* v2 bottleneck work (EXPERIMENTS V2-E1 … E10): search depth is not the limit; label precision was; luck control variate
+  (unbiased, ÷2.2 full / ÷7.6 truncated); round-2 dataset gen-v4 (11,170 decisions); representation-only and capacity
+  tests found nothing; B's deep search is significantly wrong in only ≈ 3 % of close decisions.
+* v2 evaluation (REPORT Parts 5 – 7): final3-1000 preliminary C − B +9.8 [−48, +69]; **final4-5000 primary C − B +24.0
+  [−1.8, +50.2] → criterion 2 FAILS (narrowly)**; C − A +77.2 [+43, +113]; B − A +53.2 [+22, +85] (B confirmed again).
+  **B stays the best model; app unchanged** (default A, selectable maze engine B).
+* Desktop (Windows) timing and the browser app path on the desktop are still PENDING – commands in docs/WINDOWS.md §10.
+
+## The one concrete next task (if research continues)
+A decision-quality test of C vs B needs ≈ 4× the 5,000-deck sample for the effect size seen (+10 … +25, per-deck SD ≈ 936),
+i.e. a predeclared ≈ 20,000-deck paired test of B vs C on freshly reserved decks (seeds 8,400,001+), run on the desktop
+overnight in 250-deck shards (`confirmShards.ts --engines "optimal@m=maze-lin-v1c,optimal@m=maze-lin-v2a"`, ≈ 7 h at 8
+threads). Write its criteria into REPORT Part 8 and commit BEFORE the first game. Alternatively stop here: B is verified,
+C is at least as good as B and clearly better than A.
 
 ## Cloud lesson (2026-10-06)
 The container was reclaimed three times while long jobs ran and no harness-tracked task was active (only scheduled
@@ -39,7 +45,7 @@ sh maze/scripts/runV2Final.sh            # skips finished shards (committed ones
 Windows: see docs/WINDOWS.md §10. Shards may come from different machines / thread counts: both engines of a deck
 always run in the same invocation, so every deck stays paired.
 
-## After the runs finish (the next concrete task)
+## How the v2 evaluation was analysed (reproduce)
 ```
 for S in final3:final3-1000 final4:final4-5000; do D=${S%%:*}; F=${S##*:}
   for P in "optimal@m=maze-lin-v1c C-vs-B" "optimal C-vs-A"; do set -- $P
