@@ -13,7 +13,7 @@ import { readSamples } from '../src/dataset';
 const arg = (k: string, d?: string) => (process.argv.includes(`--${k}`) ? process.argv[process.argv.indexOf(`--${k}`) + 1] : d);
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const reserved = new Map<string, string>();
-for (const f of ['maze/decks/dev-400.json', 'maze/decks/final-1000.json', 'maze/decks/dev2-400.json', 'maze/decks/final2-5000.json']) {
+for (const f of ['maze/decks/dev-400.json', 'maze/decks/final-1000.json', 'maze/decks/dev2-400.json', 'maze/decks/final2-5000.json', 'maze/decks/final3-1000.json', 'maze/decks/final4-5000.json']) {
   const d = JSON.parse(readFileSync(f, 'utf8'));
   for (const x of d.decks) reserved.set(x.sha256, `${d.name}#${x.index}`);
 }
