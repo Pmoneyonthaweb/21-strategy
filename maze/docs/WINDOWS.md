@@ -87,3 +87,33 @@ Stop: `Get-Process node | Stop-Process` (only the unfinished shard is lost). Res
 When it prints `merged 20 shards`, run
 `npx tsx maze/scripts/compare.ts --result maze/results/final2/merged.json --decks maze/decks/final2-5000.json --old optimal --new optimal@m=maze-lin-v1c --out maze/results/final2/final2-compare`
 and commit `maze/results/final2`.
+
+## 10. v2 (2026-10-06): resume the fresh evaluation, and the desktop-only measurements
+**Resume / finish the A-B-C evaluation** (REPORT Part 5). Finished shards are committed, so a fresh pull skips them:
+```powershell
+git pull origin claude/affectionate-lovelace-nph8by
+npm ci
+New-Item -ItemType Directory -Force maze\data\logs | Out-Null
+$E = "optimal,optimal@m=maze-lin-v1c,optimal@m=maze-lin-v2a"
+Start-Process -WindowStyle Hidden -FilePath "node" `
+  -ArgumentList "--import tsx maze/scripts/confirmShards.ts --engines $E --decks maze/decks/final3-1000.json --games 1000 --shard 250 --threads 7 --out maze/results/final3" `
+  -RedirectStandardOutput "maze\data\logs\final3.out" -RedirectStandardError "maze\data\logs\final3.err"
+# when final3.out says "merged 4 shards", the same line with final4-5000.json / --games 5000 / maze/results/final4
+```
+Stop: `Get-Process node | Stop-Process` (only the unfinished shard is lost); resume: the same line. Commit
+`maze/results/final3` / `final4` afterwards.
+
+**Desktop timing – PENDING (only the desktop can measure it; cloud numbers do not transfer).** On an idle desktop:
+```powershell
+foreach ($m in "maze-lin-v1c","maze-lin-v2a","maze-lin-v1c","maze-lin-v2a","maze-lin-v1c","maze-lin-v2a") {
+  npx tsx maze/scripts/latency.ts --model $m --decks maze/decks/dev-400.json --games 30 }
+npx tsx maze/scripts/appPath.ts --model maze-lin-v2a --games 20 --out maze/results/app-path-desktop-v2a.json
+npx tsx maze/scripts/appPath.ts --model maze-lin-v1c --games 20 --out maze/results/app-path-desktop-v1c.json
+npm test
+```
+Report p50 / p95 / max per run and the median of the three runs per model (REPORT Part 5, criterion 3). In the browser
+(`npm run dev`), Menu → Engine → "Maze knowledge engine" plays model B; C is a benchmark engine only until a decision.
+
+**Timed vs untimed.** Every score in REPORT is an UNTIMED simulator benchmark: no game clock, computation and card
+input take no game time. A timed benchmark would have to define the clock (e.g. 3-minute game, clock charged with the
+engine's measured decision time + a fixed input time per card, game ends when the clock reaches zero); none has been run.
