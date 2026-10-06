@@ -30,7 +30,7 @@ import { createSearchV2, DEEP_DEPTH_SCHEDULE, OPTIMAL_SIM_SEARCH } from '../../s
 import { loadValueModel } from '../../src/engine/valueModel';
 import { GAME_RULES, rulesVersion } from '../../src/config/gameRules';
 import { STRATEGY_MODELS } from '../../src/strategies/index';
-import { actionLabels, contSearch, exactValues, makeContPolicy, postOf, rolloutReturns, searchValues, truncatedReturns } from '../src/labels';
+import { actionLabels, contSearch, exactValues, makeContPolicy, postOf, rolloutReturns, rolloutReturnsCV, searchValues, truncatedReturns } from '../src/labels';
 
 export interface GenConfig {
   schema: 'maze-gen/1';
@@ -64,6 +64,11 @@ export interface GenConfig {
   gameOffset?: number;
   /** When set, rollout labels are TRUNCATED after this many cards and completed with the model's estimate (kind `trunc`). */
   truncH?: number;
+  /**
+   * v2: luck-corrected labels (control variate, labels.ts rolloutReturnsCV) – kind `trunc-cv` (with truncH) or
+   * `rollout-cv`; the uncorrected returns of the same trajectories are stored as `rawReturns` for audit.
+   */
+  cv?: boolean;
 }
 
 
@@ -201,7 +206,14 @@ function runUnit(cfg: GenConfig, unit: number, outDir: string): UnitResult {
         if (!haveExact) {
           const t1 = performance.now();
           const seed = deriveSeed(seeds.rolloutSeed.seed, game * 64 + i);
-          if (cfg.truncH !== undefined) {
+          if (cfg.cv) {
+            const H = cfg.truncH ?? Infinity;
+            const { raw, cv } = rolloutReturnsCV(s, r, moves, cfg.rolloutK, seed, cont, vm, cr, H, cfg.truncH !== undefined ? vm : undefined);
+            const kind = cfg.truncH !== undefined ? 'trunc-cv' : 'rollout-cv';
+            msByLabel[kind] = (msByLabel[kind] ?? 0) + performance.now() - t1;
+            labels.push({ kind, teacher: `cont${cfg.contNodes}-reset/${cfg.model}${cfg.truncH !== undefined ? ` h${cfg.truncH} + tail ${cfg.model}` : ''}, luck control variate f = one-ply ${cfg.model}`, K: cfg.rolloutK, H: cfg.truncH, crn: true, returns: cv, rawReturns: raw });
+            labelCounts[kind] = (labelCounts[kind] ?? 0) + 1;
+          } else if (cfg.truncH !== undefined) {
             const ret = truncatedReturns(s, r, moves, cfg.rolloutK, cfg.truncH, seed, cont, vm, cr);
             msByLabel.trunc = (msByLabel.trunc ?? 0) + performance.now() - t1;
             labels.push({ kind: 'trunc', teacher: `cont${cfg.contNodes}-reset/${cfg.model} h${cfg.truncH} + tail ${cfg.model}`, K: cfg.rolloutK, H: cfg.truncH, crn: true, returns: ret });

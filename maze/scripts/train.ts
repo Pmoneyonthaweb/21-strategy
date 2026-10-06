@@ -37,6 +37,9 @@ const tau = Number(arg('tau', '150'));
 const tauDiff = Number(arg('tauDiff', '60'));
 const NFU = Number(arg('nf', '103'));
 const baseName = arg('base', 'streak-full-v2')!;
+// learning-curve diagnostics: keep only this fraction of TRAINING source games (deterministic by game; val unchanged)
+const trainFrac = Number(arg('trainFrac', '1'));
+const keepGame = (g: number) => trainFrac >= 1 || ((g * 2654435761) >>> 0) % 1000 < trainFrac * 1000;
 const base = STRATEGY_MODELS[baseName]!;
 if (!base) throw new Error(`unknown base model ${baseName}`);
 if (base.featureCount > NFU) throw new Error('base model has more features than the trained model');
@@ -48,7 +51,8 @@ const train: Sample[] = [];
 const val: Sample[] = [];
 for (const s of readSamples(dataDirs)) {
   if (s.rulesVersion !== rulesVersion(GAME_RULES)) throw new Error(`sample ${s.id} has rules ${s.rulesVersion}`);
-  (splitOf(s.game) === 'val' ? val : train).push(s);
+  if (splitOf(s.game) === 'val') val.push(s);
+  else if (keepGame(s.game)) train.push(s);
 }
 // duplicate decisions (same canonical key) are counted, and each extra copy gets weight 1/copies so a position that
 // recurs often cannot dominate the fit
@@ -323,7 +327,7 @@ const model: ValueModelData = {
     notes: `maze/scripts/train.ts · prior toward ${baseName} λ ${lambda} · β ${beta} · α ${alpha} · τ ${tau}/${tauDiff}`,
   },
 } as ValueModelData;
-const dir = `maze/artifacts/models/${name}`;
+const dir = `${arg('outRoot', 'maze/artifacts/models')}/${name}`;
 mkdirSync(dir, { recursive: true });
 const modelJson = JSON.stringify(model, null, 1) + '\n';
 writeFileSync(`${dir}/model.json`, modelJson);

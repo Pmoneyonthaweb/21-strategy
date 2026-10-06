@@ -70,3 +70,4 @@ maze/data/gen-v1/
 maze/data/profile-v1/
 maze/rust/maze-core/target/
 maze/artifacts/local/
+maze/data/local-*/

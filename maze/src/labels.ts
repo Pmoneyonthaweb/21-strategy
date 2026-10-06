@@ -14,10 +14,10 @@
  * deterministic (no internal RNG shared with deck generation).
  */
 import { createRng } from '../../src/engine/cards';
-import { compactApply, copyCompact, createCompactState, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from '../../src/engine/compactGame';
+import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from '../../src/engine/compactGame';
 import { EndgameSolver } from '../../src/engine/endgameSolver';
 import { createSearchV2, OPTIMAL_SIM_SEARCH, SearchV2, type SearchConfig } from '../../src/engine/strategyEngineV2';
-import { modelFuture, type ValueModel } from '../../src/engine/valueModel';
+import { modelFuture, valueAfterMove, type ValueModel } from '../../src/engine/valueModel';
 
 /**
  * The continuation policy π_c used by rollout labels: Optimal-8's search (same value model, same safety rules) at a small
@@ -184,4 +184,91 @@ export function searchValues(s: CompactState, r: number, moves: ArrayLike<number
   copyCompact(s, w);
   const res = search.search(w, r, moves, Infinity);
   return { values: Array.from(res.values, (v) => v - s.score), depth: res.telemetry.depth, exact: res.telemetry.exact, nodes: res.telemetry.nodes };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// LUCK-CORRECTED ROLLOUTS (control variate; label kind `rollout-cv`).
+//
+// At every dealt card c_t of a trajectory, with w_t the position BEFORE the card (its counts include c_t),
+//   luck_t = f(w_t, c_t) − Σ_c P(c | w_t) · f(w_t, c),     P(c | w_t) = count_c / n,
+// where f(w, c) = max over moves of the value model's estimate after placing c (one-ply, any fixed function works).
+// E[luck_t | w_t] = 0 exactly – it is a weighted mean minus itself – whatever f is and whatever the policy does, so
+//   G_cv = G − Σ_t luck_t
+// has the SAME expectation as the raw return G (the label stays an unbiased value of π_c) and a smaller variance to
+// the extent that f tracks how good each dealt card was. The standard variance reduction of backgammon rollouts.
+// f only uses the visible counts and the card actually dealt in the SAMPLED future – never the real deck order.
+// ---------------------------------------------------------------------------------------------------------------------
+const CV_MOVES = new Int32Array(64);
+
+/** f(w, c): best one-ply model value of placing card c on w (c is removed from the counts inside, then restored). */
+function cardValue(w: CompactState, c: number, vm: ValueModel, cr: CompactRules): number {
+  w.deck[c]!--;
+  w.n--;
+  const k = enumerateMoves(w, c, 2, cr, CV_MOVES);
+  let best = -Infinity;
+  for (let j = 0; j < k; j++) {
+    const v = valueAfterMove(w, c, CV_MOVES[j]!, vm, cr);
+    if (v > best) best = v;
+  }
+  w.deck[c]!++;
+  w.n++;
+  return best;
+}
+
+/** luck of dealing card c to w (w's counts still include c). */
+export function luckOf(w: CompactState, c: number, vm: ValueModel, cr: CompactRules): number {
+  let mean = 0;
+  let fc = 0;
+  for (let r2 = 0; r2 < cr.nr; r2++) {
+    const cnt = w.deck[r2]!;
+    if (cnt === 0) continue;
+    const f = cardValue(w, r2, vm, cr);
+    mean += cnt * f;
+    if (r2 === c) fc = f;
+  }
+  return fc - mean / w.n;
+}
+
+/**
+ * CRN rollouts with the luck correction. Same futures and trajectories as `rolloutReturns` (identical `raw`), plus
+ * `cv[a][k]` = raw − Σ luck. With `H` set, trajectories stop after H cards and add the tail model's future (as
+ * `truncatedReturns`); the luck terms then cover those H cards only.
+ */
+export function rolloutReturnsCV(s: CompactState, r: number, moves: ArrayLike<number>, K: number, seed: number, policy: ContPolicy, cvModel: ValueModel, cr: CompactRules, H = Infinity, tail?: ValueModel): { raw: number[][]; cv: number[][] } {
+  const futures: Uint8Array[] = [];
+  const rng = createRng(seed);
+  for (let k = 0; k < K; k++) futures.push(sampleFuture(s.deck, rng));
+  const w = createCompactState(s.cols.length);
+  const raw: number[][] = [];
+  const cv: number[][] = [];
+  for (let i = 0; i < moves.length; i++) {
+    const m = moves[i]!;
+    const rr: number[] = [];
+    const cc: number[] = [];
+    for (let k = 0; k < K; k++) {
+      policy.reset();
+      copyCompact(s, w);
+      const start = w.score;
+      compactApply(w, r, moveHold(m), moveTarget(m), cr);
+      let over = STEP.gameOver;
+      let luck = 0;
+      const fut = futures[k]!;
+      for (let j = 0; j < fut.length && j < H && !over; j++) {
+        const c = fut[j]!;
+        luck += luckOf(w, c, cvModel, cr);
+        w.deck[c]!--;
+        w.n--;
+        const mv = policy.search.chooseForSimulation(w, c);
+        compactApply(w, c, moveHold(mv), moveTarget(mv), cr);
+        over = STEP.gameOver;
+      }
+      const future = !over && tail && Number.isFinite(H) ? modelFuture(tail, w.cols, w.deck, w.n, w.holds, w.busts, w.streak, w.score, cr) : 0;
+      const g = w.score - start + future;
+      rr.push(g);
+      cc.push(g - luck);
+    }
+    raw.push(rr);
+    cv.push(cc);
+  }
+  return { raw, cv };
 }

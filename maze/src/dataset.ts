@@ -31,7 +31,8 @@ export interface SampleAction {
   post: PostState;
 }
 export interface SampleLabel {
-  kind: 'exact' | 'rollout' | 'search' | 'trunc';
+  kind: 'exact' | 'rollout' | 'search' | 'trunc' | 'trunc-cv' | 'rollout-cv';
+  rawReturns?: number[][];
   teacher: string;
   values?: number[];
   returns?: number[][];
@@ -79,7 +80,8 @@ export function primaryTargets(s: Sample): { kind: SampleLabel['kind']; q: numbe
   const ex = s.labels.find((l) => l.kind === 'exact');
   if (ex && ex.values) return { kind: 'exact', q: ex.values, varQ: ex.values.map(() => 0), pairedVar: null };
   // full rollouts first; truncated (bootstrapped) rollouts only when a sample has no full rollout
-  const ro = s.labels.find((l) => l.kind === 'rollout') ?? s.labels.find((l) => l.kind === 'trunc');
+  // luck-corrected labels first (same expectation, far lower variance), then plain full rollouts, then truncated
+  const ro = s.labels.find((l) => l.kind === 'rollout-cv') ?? s.labels.find((l) => l.kind === 'trunc-cv') ?? s.labels.find((l) => l.kind === 'rollout') ?? s.labels.find((l) => l.kind === 'trunc');
   if (ro && ro.returns) {
     const K = ro.returns[0]!.length;
     const q = ro.returns.map((row) => row.reduce((a, b) => a + b, 0) / K);

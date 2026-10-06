@@ -142,3 +142,27 @@ describe.runIf(existsSync('maze/rust/maze-core/target/release/maze-solve'))('rus
     expect(onEmpty.value).toBe(1000);
   });
 });
+
+describe('LUCK CONTROL VARIATE (v2 labels)', () => {
+  it('the luck of a dealt card has exactly zero mean over the remaining counts, for any position', async () => {
+    const { luckOf } = await import('../src/labels');
+    const { createCompactState, getCompactRules, compactApply } = await import('../../src/engine/compactGame');
+    const { resetCompactForNewGame } = await import('../../src/engine/simulator');
+    const { loadValueModel } = await import('../../src/engine/valueModel');
+    const { GAME_RULES } = await import('../../src/config/gameRules');
+    const { STRATEGY_MODELS } = await import('../../src/strategies/index');
+    const cr = getCompactRules(GAME_RULES);
+    const vm = loadValueModel(STRATEGY_MODELS['maze-lin-v1c']!);
+    const s = createCompactState(4);
+    resetCompactForNewGame(s, GAME_RULES);
+    for (const [c, t] of [[9, 0], [6, 1], [0, 2], [4, 0], [9, 3]] as const) {
+      s.deck[c]!--;
+      s.n--;
+      compactApply(s, c, -1, t, cr);
+    }
+    let total = 0;
+    for (let c = 0; c < cr.nr; c++) if (s.deck[c]! > 0) total += s.deck[c]! * luckOf(s, c, vm, cr);
+    expect(Math.abs(total / s.n)).toBeLessThan(1e-6);
+    expect(s.n).toBe(47); // counts restored by luckOf
+  });
+});

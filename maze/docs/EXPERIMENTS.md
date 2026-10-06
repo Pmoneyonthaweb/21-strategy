@@ -126,3 +126,55 @@ difference 1,170 → ≈ 4,300 decks for 80 % power at +50. Default engine uncha
 Frozen v1c vs optimal: **+58.8, 95 % [+28.1, +91.0]**; P10 7,150 vs 7,050; games < 6,000 113 vs 126; Perfect 79.1 vs
 77.4 %; 0 avoidable busts, 0 failed. All four criteria pass → v1c qualifies as the default (owner's decision to switch).
 One container restart mid-run; resumed from committed shards.
+
+---
+# v2 – verification, bottleneck, better offline knowledge (from 2026-10-06; identities A/B/C in docs/IDENTITIES.md)
+
+## V2-E1 – independent verification of the v1c results · `docs/VERIFICATION.md`
+UI-engine re-simulation of every replay (0 problems, 0 missing / duplicated games, 0 avoidable busts) and Python
+statistics reproduce REPORT Parts 2 and 4 exactly; independent bootstrap of the 5,000-deck confirmation [+26.5, +90.0].
+Timestamp question resolved from git: predeclaration committed 18:23:39, run started 18:23:47. All four earlier deck
+sets are now consumed development evidence; fresh `final3-1000` (seed 8,200,001) and `final4-5000` (8,300,001) were
+reserved before any v2 work.
+
+## V2-E2 – what limits the leaf? Prior evidence + learning curve (cloud)
+* Prior (sim-results/opponent): 4× the search nodes with the production model +20 ± 24 on 1,000 decks (not
+  significant); phase 15: the search's close-decision values are well calibrated, headroom ≈ 8 points per close
+  decision visible only to 256-rollout votes; per-rollout paired noise ≈ 1,100 points. B's +59 came from the LEAF.
+  → Search truncation is not the main limit; leaf quality is.
+* Learning curve (`train.ts --trainFrac`, λ 3 / 30): validation one-ply paired gain +1.9 / +2.2 / +2.2 (λ 3) and
+  +1.8 / +0.8 / +0.6 (λ 30) at 25 / 50 / 100 % of the training games, all ± 5. The one-ply metric cannot see a data
+  effect at this size – the instrument, not only the model, is noise-limited.
+
+## V2-E3 – capacity vs label noise (`exportRows.ts` + `diagCapacity.py`, gen-v2 + gen-v3, 35,415 action rows)
+Within-decision (centred) error on VALIDATION games, label noise subtracted (noise = sampling variance of the labels):
+
+| stage (cards left) | production centred rmse / noise-corrected | v1c (B) centred rmse / noise-corrected |
+|---|---|---|
+| all | 169 / 83 | 159 / 59 |
+| early (≥ 36) | 158 / 0 | 152 / 0 |
+| mid (24 – 35) | 182 / 65 | 167 / 0 |
+| late (12 – 23) | 152 / 110 | 137 / 88 |
+| end (< 12, exact labels; the live engine solves these exactly) | 207 / 202 | 198 / 194 |
+
+Label noise of a centred value: SD 147. In the early and middle game – 91 % of the decisions where A and B differ –
+B's remaining error between actions is not distinguishable from the label noise. Residual fits of B's centred error on
+TRAIN games, judged on VAL games: linear (103 features + 48 canonical lane inputs, per phase) removes ≈ 21 % of the
+excess over the noise floor (25,188 → 24,442 vs floor 21,650); a 1-hidden-layer MLP (numpy, 32 / 64 units) removes
+≈ 0 (not tuned far; not conclusive on its own). **Conclusion: the binding constraint is label PRECISION, not model
+capacity** – a larger model fitted to these labels cannot see what it should learn. No architecture change is justified
+by this evidence.
+
+## V2-E4 – luck control variate for rollout labels (`labels.ts rolloutReturnsCV`, `probeCV.ts`)
+Hypothesis: most rollout noise is the luck of the dealt cards; subtracting each card's luck under the model
+(f(w,c) − Σ_c P(c) f(w,c), zero-mean by construction, so the label stays an unbiased value of π_c) removes much of it.
+Measured on 24 VALIDATION decisions (≥ 13 cards left), K = 32 shared futures, π_c = 800-node search with B, f = B:
+* full rollouts: variance of the paired difference ÷ **2.2** (median 2.15); correction z-score mean 0.02 (sd 0.85) –
+  no bias; 6.2 s per decision (2 actions × 32 trajectories).
+* truncated h = 6 + tail B: variance ÷ **7.6** on top of truncation; z 0.11 (sd 1.06); 1.3 s per decision.
+Together ≈ 30 × less variance than the full rollouts behind v1's labels, at about a fifth of the cost. Unit test:
+the luck has exactly zero mean over the remaining counts (maze.test.ts). Cost of the bias that remains: truncation
+still bootstraps on the tail model after 6 cards (kind `trunc-cv`, stored with the raw returns for audit).
+→ **gen-v4** (`config/gen-v4.json`): round-2 policy iteration – B is the source policy (states B reaches), π_c, tail and
+control-variate model; trunc-cv labels h 6, K 16, close decisions (deep-search top-2 within 100), source games from
+200,000; 600 units planned. Throughput pilot (3 units, plain trunc labels, 1 worker): 36 s per unit, ≈ 6 samples / unit.
