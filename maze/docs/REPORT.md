@@ -140,3 +140,11 @@ shard re-ran from its start (shard files are written only when complete). Files:
 selection-biased), final +50 (1,000 decks, inconclusive). Per Part 3 it qualifies as the app's default engine; that
 switch is a product change left to the owner (`src/config/presets.ts` `DEFAULT_PRESET`, see HANDOFF).
 Limits unchanged: untimed simulator, uniform shuffles, cloud machine only.
+
+## Part 4b – independent verification (added 2026-10-06; Parts 1 – 4 above are left exactly as written)
+Every number of Parts 2 and 4 was recomputed without the benchmark's records or `compare.ts`: the replays were
+re-simulated with the app's UI game engine and the statistics computed in Python (`docs/VERIFICATION.md`). All match;
+an independent bootstrap of the 5,000-deck confirmation gives [+26.5, +90.0] (reported [+28.1, +91.0], Monte-Carlo
+variation). Note on Part 3's heading: "18:25 UTC" was an approximate time typed into the text; git shows the
+predeclaration committed at 18:23:39 and the run log shows the first shard starting at 18:23:47 – the order is genuine.
+The 4-deck smoke test (decks 0 – 3, 18:21 – 18:22) preceded both and is disclosed in Part 3.
