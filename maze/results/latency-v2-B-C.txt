@@ -1,0 +1,6 @@
+maze-lin-v1c: first recommendation (load + build) 30.2 ms · 1551 decisions: mean 13.5 · p50 8.2 · p95 47.2 · p99 49.3 · max 49.7 ms · RSS +55 MiB · v22.22.2
+maze-lin-v2a: first recommendation (load + build) 29.0 ms · 1559 decisions: mean 13.4 · p50 7.8 · p95 45.4 · p99 49.3 · max 53.3 ms · RSS +51 MiB · v22.22.2
+maze-lin-v1c: first recommendation (load + build) 33.0 ms · 1551 decisions: mean 13.7 · p50 8.2 · p95 49.1 · p99 49.3 · max 50.5 ms · RSS +51 MiB · v22.22.2
+maze-lin-v2a: first recommendation (load + build) 36.6 ms · 1559 decisions: mean 13.3 · p50 7.4 · p95 49.1 · p99 49.3 · max 50.2 ms · RSS +52 MiB · v22.22.2
+maze-lin-v1c: first recommendation (load + build) 27.7 ms · 1551 decisions: mean 14.1 · p50 8.3 · p95 49.2 · p99 49.3 · max 49.9 ms · RSS +56 MiB · v22.22.2
+maze-lin-v2a: first recommendation (load + build) 27.2 ms · 1559 decisions: mean 13.2 · p50 7.2 · p95 49.0 · p99 49.3 · max 50.1 ms · RSS +52 MiB · v22.22.2

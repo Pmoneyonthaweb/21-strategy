@@ -261,3 +261,13 @@ Latency (idle CPU, live path, 30 dev games, alternating runs): B p95 49.2 / 49.2
 max **109.9** / 49.8 (one outlier decision; same model class and per-node cost as B – environmental jitter is the likely
 cause, recorded as measured). App-path check (`appPath.ts`, 20 games): 0 failures, 0 avoidable busts, 40 undo checks,
 20 replay documents, p95 49.2 ms, max 49.7 ms.
+
+## V2-E11 – fresh evaluation (REPORT Parts 5 – 7)
+final3-1000 (preliminary): C − B +9.8 [−48.0, +68.6], C − A +22.9, B − A +13.2. final4-5000 (primary): **C − B +24.0
+[−1.8, +50.2]** (criterion 2 fails narrowly), C − A +77.2 [+43.0, +113.2], B − A +53.2 [+22.0, +85.0]. Correctness,
+latency (median p95 49.0 vs 49.1 ms) and low-tail criteria pass. Independent re-simulation: 0 problems, 0 avoidable
+busts. B stays the current best; C is better than A and not shown different from B.
+**What v2 taught:** the leaf model's remaining error is small (B's deep search significantly wrong in ≈ 3 % of close
+decisions); label precision, not model capacity, was the binding constraint, and the luck control variate removes most
+of the label noise cheaply; a refit on 11,170 precisely labelled decisions moved play by roughly +10 … +25 points per
+game over B – real-looking but below what a 5,000-deck paired test resolves (per-deck SD of C − B ≈ 936 → SE 13).
