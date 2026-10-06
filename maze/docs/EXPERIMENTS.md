@@ -234,3 +234,15 @@ results (prior = B, λ 10, β 1, α 0.1):
 (The end-stage values are negative for all three, −3 … −7 ± 8 – positions the live engine solves exactly.) Offline the
 fits barely differ from B, as E5 predicted; selection goes to in-play dev results: all three on dev-400 and dev2-400,
 1 thread each, paired with B's runs.
+
+## V2-E9 – the three C fits in play vs B (dev-400 + dev2-400, 1 thread, paired with B's runs)
+| fit | dev-400 | dev2-400 | pooled 800 (95 %) | ties | < 6,000 (B 22) |
+|---|---|---|---|---|---|
+| maze-lin-v2a (labels alone) | −3.9 [−85, +78] | +146.3 [+51, +245] | **+71.2 [+7.3, +136.8]** | 355 | 14 |
+| maze-lin-v2b (all data) | −30.5 [−111, +53] | +81.0 [−17, +184] | +25.2 [−38.6, +90.3] | 386 | 15 |
+| maze-rep-v2c (all data, 113 f.) | −47.1 [−128, +35] | +49.5 [−51, +156] | +1.2 [−63.7, +68.3] | 368 | 17 |
+
+Dev selection rule (same as v1: highest pooled 800-deck mean) → **maze-lin-v2a**. Caveats recorded before the next
+step: best of three (winner's curse), and the two dev sets disagree (−4 vs +146). Decided BEFORE running it: a stronger
+development check of v2a alone on the CONSUMED final2-5000 decks, same 250-deck shards and 4 threads as B's run, paired
+deck by deck with B's existing records (`maze/results/dev-final2/`). If it is not positive there, v2a is not frozen.
