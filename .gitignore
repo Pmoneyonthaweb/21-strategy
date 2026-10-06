@@ -63,6 +63,10 @@ node_modules
 
 # 21 Blitz final-run replay traces (16 MB, regenerable with scripts/blitzBenchmark.ts --replays)
 sim-results/blitz/replays-final/
-maze/data/
+# maze datasets ARE committed (persistent storage; a few MB of gzipped shards); logs and in-progress temp files are not
+maze/data/logs/
+maze/data/**/*.tmp
+maze/data/gen-v1/
+maze/data/profile-v1/
 maze/rust/maze-core/target/
 maze/artifacts/local/
