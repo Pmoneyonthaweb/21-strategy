@@ -1,0 +1,12 @@
+{
+ "machine": "Linux 6.18.44-fc-v77 · Intel(R) Xeon(R) Processor @ 2.80GHz × 4 · 15.7 GiB · Node v22.22.2 (NOT Windows)",
+ "url": "http://localhost:5199/",
+ "cards": 35,
+ "uiResponseMs": {
+  "p50": 46,
+  "p95": 91,
+  "max": 120
+ },
+ "failures": [],
+ "at": "2026-10-07T16:12:46.221Z"
+}

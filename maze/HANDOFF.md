@@ -24,6 +24,23 @@ Nothing has run on the Windows desktop; no timing here is a desktop timing.
   **B stays the best model; app unchanged** (default A, selectable maze engine B).
 * Desktop (Windows) timing and the browser app path on the desktop are still PENDING – commands in docs/WINDOWS.md §10.
 
+## Desktop verification (2026-10-07) – tooling ready, DESKTOP MEASUREMENTS PENDING
+The session asked to verify on the Windows desktop ran in the cloud container again (Ubuntu 24.04, Xeon 2.8 GHz × 4) –
+there is no connection from this session to the desktop. Built and tested instead (docs/WINDOWS.md §11):
+* `maze/scripts/desktop-verify.ps1` – one command on the desktop: safe fast-forward pull, `npm ci`, tests, alternating
+  A / B / C app-path benchmark, browser UI check; results to `maze/results/desktop/`.
+* `maze/scripts/desktopVerify.ts`, `maze/scripts/browserCheck.ts`, `maze/scripts/slowDecisions.ts`; `appPath.ts` now
+  routes A through its real default preset, records RSS and the real machine, and injects an engine crash to test the
+  fallback.
+* Cloud reference run: no failures; A / B / C identical on the live path (p50 8–9 ms, p95 ≈ 49 ms = the tactical cap,
+  0 fallbacks / errors / avoidable busts, cold first recommendation ≈ 30–35 ms, ≈ 73 MiB); one C decision at 129 ms in
+  one run did not recur in 6,200 further decisions (machine jitter). Browser UI: all steps pass.
+* Bugs found: only in the verification harness (A was pushed through the maze switch point; a test locator), fixed. No
+  app or engine change, no model change – earlier results are unaffected. Defaults unchanged: A default, B selectable,
+  C experimental.
+* **Next:** run `powershell -ExecutionPolicy Bypass -File maze\scripts\desktop-verify.ps1` on the desktop and commit
+  `maze/results/desktop/` – that is the only way to obtain desktop numbers.
+
 ## The one concrete next task (if research continues)
 A decision-quality test of C vs B needs ≈ 4× the 5,000-deck sample for the effect size seen (+10 … +25, per-deck SD ≈ 936),
 i.e. a predeclared ≈ 20,000-deck paired test of B vs C on freshly reserved decks (seeds 8,400,001+), run on the desktop

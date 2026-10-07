@@ -117,3 +117,49 @@ Report p50 / p95 / max per run and the median of the three runs per model (REPOR
 **Timed vs untimed.** Every score in REPORT is an UNTIMED simulator benchmark: no game clock, computation and card
 input take no game time. A timed benchmark would have to define the clock (e.g. 3-minute game, clock charged with the
 engine's measured decision time + a fixed input time per card, game ends when the clock reaches zero); none has been run.
+
+## 11. Desktop verification of A / B / C (2026-10-07) – one command
+No training, no datasets, no held-out decks: tests + the app's own recommendation path for A (Optimal-8, default),
+B (maze-lin-v1c, selectable) and C (maze-lin-v2a, experimental – exercised through the same recommender, it is not in
+the menu). Close heavy programs first; takes ~10–20 min.
+```powershell
+cd <your clone of 21-strategy>
+powershell -ExecutionPolicy Bypass -File maze\scripts\desktop-verify.ps1            # pull (fast-forward only), npm ci, tests, benchmark, browser check
+powershell -ExecutionPolicy Bypass -File maze\scripts\desktop-verify.ps1 -Full      # + the whole app test suite (~15 min more)
+#   -Rounds 5  more alternating rounds · -NoPull  use the current checkout · -NoBrowser  skip the UI check
+git add maze/results/desktop; git commit -m "maze: desktop verification"; git push origin claude/affectionate-lovelace-nph8by
+```
+The script refuses to pull over local changes (commit / stash first) and needs Node ≥ 20 (Node 22 LTS recommended).
+What it runs (also usable directly on any OS):
+* `node --import tsx maze/scripts/desktopVerify.ts --rounds 3 --games 20` – records OS / CPU / RAM / Node / npm / commit;
+  maze tests + the app tests for engine selection & fallback (mazeEngine, optimalEngine), session (manual entry, Undo,
+  reset), ponder (stale-result rejection), replay history / export / zip; then 3 rounds × A, B, C of `appPath.ts` in FRESH
+  processes with the model order rotated each round: the app's recommender (live search, 28 ms budget, 49 ms tactical,
+  engine-error fallback) driving the app session through 20 dev-400 games (manual card entry, 2 Undo + re-entry per game,
+  reset, replay document per game, stale-key check, injected engine crash → fallback). Writes
+  `maze/results/desktop/verify-<host>-<time>.json/.md`; exit 1 on any failure.
+* `node --import tsx maze/scripts/browserCheck.ts [--chrome <chrome.exe or msedge.exe>]` – the real UI in Chromium:
+  default engine A, 30 cards by keyboard, Undo, switch to B mid-game (game kept), reload (game and engine choice kept),
+  switch back, History → "Download replay" (file checked), NEW GAME (two taps) → 52 cards, no page errors; per-card UI
+  response (keypress → board updated, incl. rendering). Writes `maze/results/desktop/browser-<host>.json`.
+* `npx tsx maze/scripts/slowDecisions.ts --model maze-lin-v2a --games 20 --repeat 3` – lists any decision > 60 ms with its
+  position (to tell a slow position from machine jitter).
+
+**Reference measurements – CLOUD container, NOT the desktop** (Ubuntu 24.04, Xeon 2.8 GHz × 4, 15.7 GiB, Node 22.22.2,
+npm 10.9.7; `maze/results/desktop/verify-vm-*.md`, `browser-cloud-reference.json`):
+
+| | model | first rec. (cold) | p50 | p95 | max (worst of 3 runs) | overruns > 78 ms | fallbacks | errors | avoidable busts | RSS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A | streak-full-v2 | 32 ms | 8.4 ms | 49.3 ms | 52 (65) ms | 0 | 0 | 0 | 0 | 73 MiB |
+| B | maze-lin-v1c | 35 ms | 8.8 ms | 49.2 ms | 50 (52) ms | 0 | 0 | 0 | 0 | 73 MiB |
+| C | maze-lin-v2a | 29 ms | 8.3 ms | 48.6 ms | 56 (129) ms | 1 | 0 | 0 | 0 | 73 MiB |
+
+Tests: maze 11/11, app path 101/101. 120 Undo checks, 60 replay documents and 3 injected-crash fallbacks per identity, all
+passed. C's single 129 ms decision did not recur: `slowDecisions.ts` found 0 decisions above 55 ms in 4,160 decisions of
+C and 2,064 of B – a one-off pause of the shared machine, not a slow position. Browser check: all 15 steps pass;
+per-card UI response p50 46 ms, p95 91 ms, max 120 ms (dev server, includes rendering and Playwright polling).
+Budget semantics: the live search stops at 28 ms (49 ms in tactical positions); p95 ≈ 49 ms is the tactical cap, not
+an overrun. All scores in REPORT remain an UNTIMED benchmark (no game clock).
+
+**PENDING – desktop only:** every number above must be re-measured on the Windows desktop with the command above;
+cloud timings do not transfer.

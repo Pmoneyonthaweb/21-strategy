@@ -9,12 +9,13 @@
  *   - history / replay: the game's record is built and serialised to the downloadable document (replayDocument)
  *   - latency: per-decision wall-clock p50 / p95 / max, deadline overruns (> budget + 50 ms), fallbacks, errors
  *   npx tsx maze/scripts/appPath.ts --model maze-lin-v1c --decks maze/decks/dev-400.json --games 20 [--out file.json]
- * Measurements on the machine that runs it (cloud container here – NOT the Windows desktop).
+ * Measurements on the machine that runs it (recorded in `machine`).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { cpus, release, totalmem, type } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { GAME_RULES, rulesVersion } from '../../src/config/gameRules';
-import { PRESETS } from '../../src/config/presets';
+import { DEFAULT_PRESET, PRESETS } from '../../src/config/presets';
 import { mazeEvaluator } from '../../src/config/mazeEngine';
 import { optimalModel } from '../../src/config/optimalEngine';
 import { rankAt } from '../../src/engine/cards';
@@ -35,7 +36,6 @@ const arg = (k: string, d?: string) => (process.argv.includes(`--${k}`) ? proces
 const name = arg('model', 'maze-lin-v1c')!;
 const games = Number(arg('games', '20'));
 const decks = JSON.parse(readFileSync(arg('decks', 'maze/decks/dev-400.json')!, 'utf8')).decks;
-const preset = PRESETS['triumph-maze'];
 const checks: Record<string, unknown> = {};
 const fail: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) fail.push(what); };
@@ -43,17 +43,26 @@ const check = (ok: boolean, what: string) => { if (!ok) fail.push(what); };
 // ---- artifact ------------------------------------------------------------------------------------------------------
 const model = STRATEGY_MODELS[name];
 if (!model) throw new Error(`unknown model ${name}`);
+// A (the production model) is loaded by the app's DEFAULT "triumph" preset; maze models by the "triumph-maze" switch point
+const isA = model === optimalModel();
+const presetId = isA ? 'triumph' : 'triumph-maze';
+const preset = PRESETS[presetId];
+check(DEFAULT_PRESET === 'triumph' && PRESETS.triumph.model === optimalModel(), 'app default is still Optimal-8 (A)');
 const tLoad = performance.now();
-const ev = mazeEvaluator(model);
+const ev = isA ? { model: preset.model, status: 'default' as const } : mazeEvaluator(model);
 const loadMs = performance.now() - tLoad;
-check(ev.status === 'maze', 'model accepted by the maze engine switch point (no fallback)');
-check(model.rulesVersion === rulesVersion(GAME_RULES), 'model carries the app rules version');
+if (isA) check(preset.model === model, 'the default preset loads the production model');
+else {
+  check(ev.status === 'maze', 'model accepted by the maze engine switch point (no fallback)');
+  check(model.rulesVersion === rulesVersion(GAME_RULES), 'model carries the app rules version');
+}
 const corrupt = mazeEvaluator({ ...model, name: `${name}-corrupt`, weights: [1, 2, 3] });
 check(corrupt.status === 'fallback' && corrupt.model === optimalModel(), 'corrupted artifact falls back to the production model');
-checks.artifact = { name, rulesVersion: model.rulesVersion, featureCount: model.featureCount, jsonBytes: JSON.stringify(model).length, evaluatorMs: +loadMs.toFixed(1), fallbackOnCorrupt: corrupt.status };
+checks.artifact = { name, preset: presetId, rulesVersion: model.rulesVersion, featureCount: model.featureCount, jsonBytes: JSON.stringify(model).length, evaluatorMs: +loadMs.toFixed(1), fallbackOnCorrupt: corrupt.status };
 
 // ---- recommender exactly as the app builds it ----------------------------------------------------------------------
 let engineErrors = 0;
+const rss0 = process.memoryUsage().rss;
 const tFirst = performance.now();
 const recommend = createOptimalRecommender({ model: ev.model, rules: preset.rules, search: preset.liveSearch, timeBudgetMs: preset.timeBudgetMs, engineLabel: `app-path · ${name}`, onEngineError: () => engineErrors++ });
 const times: number[] = [];
@@ -99,13 +108,23 @@ for (let g = 0; g < games; g++) {
   }
   scores.push(s.game.currentScore);
   // history / replay document
-  const rec = buildRecord({ presetId: 'triumph-maze', gameId: `app-path-${g}`, revision: 1, game: s.game, decisions: [], journal: [], source: 'practice', outcome: s.game.gameOverReason ?? 'IN_PROGRESS', startedAt: null, endedAt: null, savedAt: null, provenance: 'maze/scripts/appPath.ts', corrections: 0, engineErrors });
-  check(rec.environment.engineId === environmentSnapshot(GAME_RULES, 'triumph-maze').engineId, `game ${g}: record names the maze engine`);
+  const rec = buildRecord({ presetId, gameId: `app-path-${g}`, revision: 1, game: s.game, decisions: [], journal: [], source: 'practice', outcome: s.game.gameOverReason ?? 'IN_PROGRESS', startedAt: null, endedAt: null, savedAt: null, provenance: 'maze/scripts/appPath.ts', corrections: 0, engineErrors });
+  check(rec.environment.engineId === environmentSnapshot(GAME_RULES, presetId).engineId, `game ${g}: record names the engine that played`);
   const doc = replayDocument(rec);
   check(typeof doc === 'string' && doc.length > 100 && doc.includes(String(s.game.currentScore)), `game ${g}: replay document built`);
   records++;
   const reset = newGame(s, GAME_RULES);
   check(reset.game.cardsProcessed === 0 && reset.game.currentScore === 0 && !reset.game.gameOver, `game ${g}: new game resets`);
+}
+
+// ---- engine-error fallback: a throwing primary engine must still answer the card (built-in fast fallback) -------------
+{
+  let caught = 0;
+  const broken = createOptimalRecommender({ model: ev.model, rules: preset.rules, search: preset.liveSearch, timeBudgetMs: preset.timeBudgetMs, primary: () => { throw new Error('injected engine failure'); }, onEngineError: () => caught++ });
+  const s0 = createSession(GAME_RULES);
+  const after = enterCard(s0, rankAt(9 as never), broken, { verify: true }, GAME_RULES);
+  check(caught === 1 && after.lastError === null && after.game.cardsProcessed === 1, 'a crashing engine is answered by the fallback (card applied, error counted)');
+  checks.fallbackOnEngineError = { caught, cardApplied: after.game.cardsProcessed === 1 };
 }
 
 // ---- stale pre-search results: keys are model-specific -------------------------------------------------------------
@@ -118,9 +137,9 @@ check(name === 'streak-full-v2' || keyThis !== keyProd, 'pre-search keys differ 
 
 const q = (p: number) => { const x = [...times].sort((a, b) => a - b); return x[Math.min(x.length - 1, Math.floor(p * (x.length - 1)))]!; };
 checks.play = { games, decisions: times.length, meanScore: scores.reduce((a, b) => a + b, 0) / games, avoidableBusts: avoidable, undoChecks, replayDocuments: records, engineErrors, fallbacks };
-checks.latencyMs = { firstRecommendation: +firstRecMs.toFixed(1), p50: +q(0.5).toFixed(2), p95: +q(0.95).toFixed(2), max: +q(1).toFixed(2), budget: preset.timeBudgetMs, overrunsOver50ms: overruns };
+checks.latencyMs = { firstRecommendation: +firstRecMs.toFixed(1), p50: +q(0.5).toFixed(2), p95: +q(0.95).toFixed(2), max: +q(1).toFixed(2), budget: preset.timeBudgetMs, overrunsOver50ms: overruns, rssMiB: +((process.memoryUsage().rss - rss0) / 2 ** 20).toFixed(0) };
 checks.failures = fail;
-checks.machine = 'cloud container (Linux, Xeon 2.1 GHz) – not the Windows desktop';
+checks.machine = `${type()} ${release()} · ${cpus()[0]?.model.trim()} × ${cpus().length} · ${(totalmem() / 2 ** 30).toFixed(1)} GiB · Node ${process.version}`;
 console.log(JSON.stringify(checks, null, 1));
 if (arg('out')) writeFileSync(arg('out')!, JSON.stringify(checks, null, 1) + '\n');
 if (fail.length) process.exit(1);
