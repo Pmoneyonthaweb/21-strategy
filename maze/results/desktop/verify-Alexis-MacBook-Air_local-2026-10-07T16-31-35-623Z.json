@@ -1,0 +1,458 @@
+{
+ "machine": {
+  "host": "Alexis-MacBook-Air.local",
+  "os": "Darwin 27.0.0 (darwin arm64)",
+  "cpu": "Apple M1",
+  "logicalCores": 8,
+  "ramGiB": 8,
+  "freeRamGiB": 0.1,
+  "node": "v26.9.0",
+  "npm": "11.19.1",
+  "commit": "85c682a",
+  "uncommittedFiles": 15,
+  "loadAvg1m": 13.23,
+  "startedAt": "2026-10-07T16:28:46.470Z",
+  "isWindows": false
+ },
+ "rounds": 3,
+ "games": 20,
+ "decks": "maze/decks/dev-400.json",
+ "tests": {
+  "maze": "Tests  10 passed | 1 skipped (11)",
+  "app": "Tests  101 passed (101)"
+ },
+ "perIdentity": {
+  "A": {
+   "model": "streak-full-v2",
+   "runs": 3,
+   "decisionsPerRun": 1080,
+   "budgetMs": 28,
+   "firstRecommendationMs": 22.5,
+   "p50": 8.84,
+   "p95": 49.21,
+   "max": 65.87,
+   "maxOfRuns": 66.55,
+   "overrunsOver50ms": 0,
+   "fallbacks": 0,
+   "engineErrors": 0,
+   "avoidableBusts": 0,
+   "undoChecks": 120,
+   "undoDepthVariations": 2,
+   "replayDocuments": 60,
+   "rssMiB": 88,
+   "artifact": {
+    "name": "streak-full-v2",
+    "preset": "triumph",
+    "featureCount": 103,
+    "jsonBytes": 7034,
+    "evaluatorMs": 0,
+    "fallbackOnCorrupt": "fallback"
+   }
+  },
+  "B": {
+   "model": "maze-lin-v1c",
+   "runs": 3,
+   "decisionsPerRun": 1072,
+   "budgetMs": 28,
+   "firstRecommendationMs": 19,
+   "p50": 8.66,
+   "p95": 49.15,
+   "max": 49.91,
+   "maxOfRuns": 55.33,
+   "overrunsOver50ms": 0,
+   "fallbacks": 0,
+   "engineErrors": 0,
+   "avoidableBusts": 0,
+   "undoChecks": 120,
+   "undoDepthVariations": 0,
+   "replayDocuments": 60,
+   "rssMiB": 88,
+   "artifact": {
+    "name": "maze-lin-v1c",
+    "preset": "triumph-maze",
+    "rulesVersion": "r130489e2",
+    "featureCount": 103,
+    "jsonBytes": 7049,
+    "evaluatorMs": 0,
+    "fallbackOnCorrupt": "fallback"
+   }
+  },
+  "C": {
+   "model": "maze-lin-v2a",
+   "runs": 3,
+   "decisionsPerRun": 1080,
+   "budgetMs": 28,
+   "firstRecommendationMs": 20.1,
+   "p50": 8.48,
+   "p95": 49.15,
+   "max": 51.39,
+   "maxOfRuns": 54.04,
+   "overrunsOver50ms": 0,
+   "fallbacks": 0,
+   "engineErrors": 0,
+   "avoidableBusts": 0,
+   "undoChecks": 120,
+   "undoDepthVariations": 0,
+   "replayDocuments": 60,
+   "rssMiB": 87,
+   "artifact": {
+    "name": "maze-lin-v2a",
+    "preset": "triumph-maze",
+    "rulesVersion": "r130489e2",
+    "featureCount": 103,
+    "jsonBytes": 7028,
+    "evaluatorMs": 0.1,
+    "fallbackOnCorrupt": "fallback"
+   }
+  }
+ },
+ "runs": {
+  "A": [
+   {
+    "artifact": {
+     "name": "streak-full-v2",
+     "preset": "triumph",
+     "featureCount": 103,
+     "jsonBytes": 7034,
+     "evaluatorMs": 0,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1080,
+     "meanScore": 8377.5,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 0,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 20.1,
+     "p50": 8.73,
+     "p95": 49.19,
+     "max": 52.39,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 89
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 0
+   },
+   {
+    "artifact": {
+     "name": "streak-full-v2",
+     "preset": "triumph",
+     "featureCount": 103,
+     "jsonBytes": 7034,
+     "evaluatorMs": 0,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1080,
+     "meanScore": 8430,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 1,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 22.5,
+     "p50": 9.33,
+     "p95": 49.21,
+     "max": 65.87,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 63
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 1
+   },
+   {
+    "artifact": {
+     "name": "streak-full-v2",
+     "preset": "triumph",
+     "featureCount": 103,
+     "jsonBytes": 7034,
+     "evaluatorMs": 0,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1080,
+     "meanScore": 8555,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 1,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 23.7,
+     "p50": 8.84,
+     "p95": 49.21,
+     "max": 66.55,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 88
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 2
+   }
+  ],
+  "B": [
+   {
+    "artifact": {
+     "name": "maze-lin-v1c",
+     "preset": "triumph-maze",
+     "rulesVersion": "r130489e2",
+     "featureCount": 103,
+     "jsonBytes": 7049,
+     "evaluatorMs": 0,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1072,
+     "meanScore": 8227.5,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 0,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 19,
+     "p50": 8.66,
+     "p95": 49.15,
+     "max": 49.91,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 89
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 0
+   },
+   {
+    "artifact": {
+     "name": "maze-lin-v1c",
+     "preset": "triumph-maze",
+     "rulesVersion": "r130489e2",
+     "featureCount": 103,
+     "jsonBytes": 7049,
+     "evaluatorMs": 0,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1072,
+     "meanScore": 8017.5,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 0,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 20,
+     "p50": 8.94,
+     "p95": 49.15,
+     "max": 49.9,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 88
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 1
+   },
+   {
+    "artifact": {
+     "name": "maze-lin-v1c",
+     "preset": "triumph-maze",
+     "rulesVersion": "r130489e2",
+     "featureCount": 103,
+     "jsonBytes": 7049,
+     "evaluatorMs": 0,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1080,
+     "meanScore": 8412.5,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 0,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 15.6,
+     "p50": 8.46,
+     "p95": 49.25,
+     "max": 55.33,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 77
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 2
+   }
+  ],
+  "C": [
+   {
+    "artifact": {
+     "name": "maze-lin-v2a",
+     "preset": "triumph-maze",
+     "rulesVersion": "r130489e2",
+     "featureCount": 103,
+     "jsonBytes": 7028,
+     "evaluatorMs": 0.1,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1080,
+     "meanScore": 8485,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 0,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 20.1,
+     "p50": 8.65,
+     "p95": 49.15,
+     "max": 51.39,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 87
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 0
+   },
+   {
+    "artifact": {
+     "name": "maze-lin-v2a",
+     "preset": "triumph-maze",
+     "rulesVersion": "r130489e2",
+     "featureCount": 103,
+     "jsonBytes": 7028,
+     "evaluatorMs": 0.1,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1080,
+     "meanScore": 8567.5,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 0,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 14.1,
+     "p50": 7.94,
+     "p95": 49.14,
+     "max": 49.78,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 89
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 1
+   },
+   {
+    "artifact": {
+     "name": "maze-lin-v2a",
+     "preset": "triumph-maze",
+     "rulesVersion": "r130489e2",
+     "featureCount": 103,
+     "jsonBytes": 7028,
+     "evaluatorMs": 0.1,
+     "fallbackOnCorrupt": "fallback"
+    },
+    "fallbackOnEngineError": {
+     "caught": 1,
+     "cardApplied": true
+    },
+    "play": {
+     "games": 20,
+     "decisions": 1080,
+     "meanScore": 8515,
+     "avoidableBusts": 0,
+     "undoChecks": 40,
+     "undoDepthVariations": 0,
+     "replayDocuments": 20,
+     "engineErrors": 0,
+     "fallbacks": 0
+    },
+    "latencyMs": {
+     "firstRecommendation": 29.1,
+     "p50": 8.48,
+     "p95": 49.23,
+     "max": 54.04,
+     "budget": 28,
+     "overrunsOver50ms": 0,
+     "rssMiB": 74
+    },
+    "failures": [],
+    "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0",
+    "round": 2
+   }
+  ]
+ },
+ "failures": [],
+ "finishedAt": "2026-10-07T16:31:35.623Z"
+}

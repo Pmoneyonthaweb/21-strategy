@@ -1,0 +1,12 @@
+{
+ "machine": "Darwin 27.0.0 · Apple M1 × 8 · 8.0 GiB · Node v26.9.0 (NOT Windows)",
+ "url": "http://localhost:5199/",
+ "cards": 35,
+ "uiResponseMs": {
+  "p50": 32,
+  "p95": 92,
+  "max": 160
+ },
+ "failures": [],
+ "at": "2026-10-07T16:31:59.315Z"
+}

@@ -138,7 +138,7 @@ What it runs (also usable directly on any OS):
   engine-error fallback) driving the app session through 20 dev-400 games (manual card entry, 2 Undo + re-entry per game,
   reset, replay document per game, stale-key check, injected engine crash → fallback). Writes
   `maze/results/desktop/verify-<host>-<time>.json/.md`; exit 1 on any failure.
-* `node --import tsx maze/scripts/browserCheck.ts [--chrome <chrome.exe or msedge.exe>]` – the real UI in Chromium:
+* `node --import tsx maze/scripts/browserCheck.ts [--chrome <chrome.exe or msedge.exe>]` (needs `npm install --no-save playwright` first – not an app dependency, see §12) – the real UI in Chromium:
   default engine A, 30 cards by keyboard, Undo, switch to B mid-game (game kept), reload (game and engine choice kept),
   switch back, History → "Download replay" (file checked), NEW GAME (two taps) → 52 cards, no page errors; per-card UI
   response (keypress → board updated, incl. rendering). Writes `maze/results/desktop/browser-<host>.json`.
@@ -163,3 +163,95 @@ an overrun. All scores in REPORT remain an UNTIMED benchmark (no game clock).
 
 **PENDING – desktop only:** every number above must be re-measured on the Windows desktop with the command above;
 cloud timings do not transfer.
+
+## 12. macOS verification (Apple Mac, 2026-10-07) – MAC measurements, NOT the Windows desktop
+First run of the §11 tooling on real local hardware (the user's Mac, run from a local Claude Code session – not a cloud
+container). **These are Mac numbers. Windows desktop measurements remain PENDING (§11).**
+
+**Machine:** MacBook Air, Apple M1 (8 cores: 4 performance + 4 efficiency), 8 GB RAM, macOS 27.0.1 (build 26A434, Darwin
+27.0.0 arm64), Node v26.9.0 (Homebrew – meets ≥ 20, not the recommended 22 LTS; no Node 22 installed), npm 11.19.1, no Rust
+toolchain. On battery (45 %, discharging). Checkout: fast-forwarded a15df05 → 85c682a (`git fetch` + `git merge --ff-only`);
+the user's uncommitted app work (`src/…`, `product-audit/`, `scripts/winrateStudy.ts`, …) was left untouched and is not
+part of any commit here.
+
+**Machine state – NOT idle.** Nothing of the user's was closed. Run 1 had Chrome (one renderer ≈ 70 % CPU) and the
+Claude app open, load average ≈ 2–4. From 16:23 UTC another Claude session on this Mac ran 7-thread `pairedBenchmark.ts`
+jobs (`product-audit/`, 1,000 decks, 1 then 3 engines) for over an hour; run 2, the browser check and the slow-decision
+probe ran entirely UNDER that load (load average 12 – 87, ≈ 1.3 GB swap in use on 8 GB). No idle-machine run was possible
+in this session.
+
+**Commands (as run):**
+```
+git fetch origin claude/affectionate-lovelace-nph8by && git merge --ff-only FETCH_HEAD
+npm ci
+node --import tsx maze/scripts/desktopVerify.ts --rounds 3 --games 20                       # run 1, then run 2 after the fix
+npm install --no-save --no-audit --no-fund playwright                                        # see fix 2
+node --import tsx maze/scripts/browserCheck.ts --chrome "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+npx tsx maze/scripts/slowDecisions.ts --model maze-lin-v2a --games 20 --repeat 3             # (+ maze-lin-v1c as control)
+node --import tsx maze/scripts/undoRepeatProbe.ts --model <m> --games 20 --repeat 8          # new, see fix 1
+```
+Results: `maze/results/desktop/verify-Alexis-MacBook-Air_local-*.json/.md`, `browser-Alexis-MacBook-Air_local.json`,
+`slow-decisions-Alexis-MacBook-Air_local.txt`, `undo-probe-Alexis-MacBook-Air_local.txt`.
+
+**Tests:** maze 10 passed + 1 skipped (the Rust-core parity test runs only when `maze-solve` is built – no Rust here);
+app recommendation-path tests 101/101 (both runs). `--full` was not run.
+
+**App recommendation path** (live search, 28 ms budget / 49 ms tactical, engine-error fallback on; 3 alternating
+fresh-process rounds × 20 dev-400 games per identity; medians across rounds, worst single run in brackets):
+
+| run | | model | first rec. (cold) | p50 | p95 | max (worst run) | overruns > 78 ms | fallbacks | errors | avoidable busts | RSS growth |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 (light load) | A | streak-full-v2 | 12.9 ms | 7.5 ms | 42.9 ms | 53.6 (66.5) ms | 0 | 0 | 0 | 0 | 84 MiB |
+| | B | maze-lin-v1c | 13.5 ms | 7.8 ms | 40.1 ms | 54.3 (58.8) ms | 0 | 0 | 0 | 0 | 87 MiB |
+| | C | maze-lin-v2a | 11.5 ms | 7.5 ms | 44.9 ms | 70.1 (80.3) ms | 1 | 0 | 0 | 0 | 72 MiB |
+| 2 (7-thread job running) | A | streak-full-v2 | 22.5 ms | 8.8 ms | 49.2 ms | 65.9 (66.6) ms | 0 | 0 | 0 | 0 | 88 MiB |
+| | B | maze-lin-v1c | 19.0 ms | 8.7 ms | 49.2 ms | 49.9 (55.3) ms | 0 | 0 | 0 | 0 | 88 MiB |
+| | C | maze-lin-v2a | 20.1 ms | 8.5 ms | 49.2 ms | 51.4 (54.0) ms | 0 | 0 | 0 | 0 | 87 MiB |
+
+120 Undo checks, 60 replay documents and 3 injected-crash fallbacks per identity per run. Run 1 reported ONE failure
+(C, game 18, card 30: different move after Undo + re-entry) – a harness false positive, see fix 1; run 2 (fixed harness):
+**no failures**; 2 of A's 120 re-entries completed a different search depth (counted, not a failure), B 0, C 0.
+"RSS growth" = `appPath.ts`'s `rssMiB`: process RSS growth from just before the recommender is built to the end of play
+(the §11 cloud column is the same quantity).
+
+**Slow decisions (step 5 – run 1 had one C decision at 80.3 ms).** `slowDecisions.ts`, 3 repeats × 20 games, run under
+the 7-thread job (load 73 – 87): C 20 decisions > 60 ms of 3,120 (max 126 ms), B 5 of 3,096 (max 115 ms). No position is
+slow in more than one repeat (each repeat's slow decisions are at different games / cards), B is affected as well, and
+run 2 (same machine, slightly lower load) had none above 66.6 ms → **machine contention, not a slow position**, consistent
+with the cloud finding in §11. A latency comparison of B vs C needs an idle machine; none of these numbers is one.
+
+**Browser UI** (Chrome 154 via Playwright 1.63, Vite dev server, under the 7-thread job): **all 15 steps PASS** – default
+engine A, 30 cards by keyboard with the recommendation applied, Undo (U) + re-entry, switch to B mid-game (game kept),
+5 more cards with B, reload (game and engine choice kept), switch back to A, History → "Download replay" (135,908-byte
+JSON containing the game), session intact after History, NEW GAME (two taps) → 52 cards, 0 page errors. Per-card UI
+response p50 32 ms, p95 92 ms, max 160 ms (includes rendering and Playwright polling).
+
+**Compared with the cloud reference (§11; Xeon 2.8 GHz × 4, idle container):** same verdicts everywhere – tests pass,
+0 fallbacks / errors / avoidable busts, every injected crash answered by the fallback, Undo / replay / reset / stale-key
+checks pass, browser 15/15. Timing: p50 7.5 – 8.8 ms on the M1 vs 8.3 – 8.8 ms cloud; p95 40 – 45 ms (light load) or
+49 ms = the tactical cap (under load) vs 49 ms cloud; cold first recommendation 11.5 – 22.5 ms vs 29 – 35 ms cloud; RSS
+growth 72 – 88 MiB vs 73 MiB; browser UI p50 32 / p95 92 / max 160 ms vs 46 / 91 / 120 ms. A, B and C are
+indistinguishable in speed on this Mac, as in the cloud; the one overrun (C, 80 ms, run 1) is jitter like the cloud's
+129 ms.
+
+**Bugs found and fixed (verification tooling only – no app, engine, model, default or earlier result changed):**
+1. *Undo check assumed a deterministic live search.* `appPath.ts` failed when re-entering a card after Undo gave another
+   move. The live search is iterative deepening under a wall-clock deadline, so a re-search that completes a different
+   depth may legitimately choose differently. New `maze/scripts/undoRepeatProbe.ts` re-asked every Undo-check position
+   (cards 5 and 30 of 20 games) 8 more times: the failing position reproduced exactly (C game 18 card 30: 8 × depth 3 →
+   column 0, 1 × depth 2 → column 1); A had the same at one position (depth 1 after a 49 ms stall); B none; with the
+   deterministic node budget (`OPTIMAL_SIM_SEARCH`) 0 mismatches for A, B and C. Fix: `appPath.ts` now fails only if the
+   move differs at the SAME completed depth, and counts other cases as `undoDepthVariations` (shown by `desktopVerify.ts`).
+   Engine behaviour unchanged; earlier results unaffected (the cloud runs never hit the case).
+2. *`browserCheck.ts` could not start on a fresh checkout* – `playwright` is not in `package.json`, so `import 'playwright'`
+   failed (on Windows too: `desktop-verify.ps1` ran `npx playwright install chromium`, which downloads browsers but does not
+   make the package importable). Fix: `browserCheck.ts` loads it dynamically with a clear install hint;
+   `desktop-verify.ps1` runs `npm install --no-save --no-audit --no-fund playwright` (package.json / lockfile unchanged).
+
+**Notes / remaining issues:**
+* npm 11 skips the install scripts of esbuild and fsevents ("not yet covered by allowScripts") – harmless here: esbuild
+  0.28.2 loads from `@esbuild/darwin-arm64` and tsx works.
+* No idle-machine timing exists for this Mac; for clean numbers rerun the `desktopVerify.ts` line with nothing else running
+  (ideally on mains power). The verdicts above do not depend on it.
+* Node 26 (current) rather than 22 LTS; all checks pass on it.
+* Windows desktop: still PENDING – `powershell -ExecutionPolicy Bypass -File maze\scripts\desktop-verify.ps1` (§11).

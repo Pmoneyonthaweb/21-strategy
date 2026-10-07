@@ -5,13 +5,17 @@
  *   mid-game keeps the game · switch back · reload keeps the saved session · NEW GAME (two taps) resets ·
  *   History view lists the game · "Download replay" produces a JSON file with the cards played.
  *   npx tsx maze/scripts/browserCheck.ts [--cards 30] [--port 5199] [--out maze/results/desktop/browser-<host>.json]
- * Windows: run `npx playwright install chromium` once first (or pass --chrome "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"). C is not in the app menu (experimental) – it is covered by
+ * Needs the playwright package: `npm install --no-save playwright` (not an app dependency). Windows: run `npx playwright install chromium` once first (or pass --chrome "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"). C is not in the app menu (experimental) – it is covered by
  * maze/scripts/appPath.ts through the same recommender.
  */
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { cpus, hostname, platform, release, totalmem, type } from 'node:os';
-import { chromium } from 'playwright';
+// Playwright is not an app dependency: `npm install --no-save playwright` once per checkout (npm ci removes it again)
+const { chromium } = await import('playwright').catch(() => {
+  console.error('playwright is not installed – run: npm install --no-save --no-audit --no-fund playwright');
+  process.exit(2);
+});
 
 const arg = (k: string, d: string) => (process.argv.includes(`--${k}`) ? process.argv[process.argv.indexOf(`--${k}`) + 1]! : d);
 const port = Number(arg('port', '5199'));

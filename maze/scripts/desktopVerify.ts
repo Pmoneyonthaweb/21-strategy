@@ -95,7 +95,7 @@ const agg = Object.fromEntries(ids.map(([id, model]) => {
     model, runs: rs.length, decisionsPerRun: rs[0]?.play.decisions ?? 0, budgetMs: rs[0]?.latencyMs.budget,
     firstRecommendationMs: L('firstRecommendation'), p50: L('p50'), p95: L('p95'), max: L('max'), maxOfRuns: Math.max(...rs.map((x) => x.latencyMs.max!)),
     overrunsOver50ms: rs.reduce((a, x) => a + x.latencyMs.overrunsOver50ms!, 0), fallbacks: sum('fallbacks'), engineErrors: sum('engineErrors'),
-    avoidableBusts: sum('avoidableBusts'), undoChecks: sum('undoChecks'), replayDocuments: sum('replayDocuments'), rssMiB: med(rs.map((x) => (x.latencyMs.rssMiB as number) ?? NaN)),
+    avoidableBusts: sum('avoidableBusts'), undoChecks: sum('undoChecks'), undoDepthVariations: sum('undoDepthVariations'), replayDocuments: sum('replayDocuments'), rssMiB: med(rs.map((x) => (x.latencyMs.rssMiB as number) ?? NaN)),
     artifact: rs[0]?.artifact,
   }];
 }));
@@ -112,7 +112,7 @@ const md = [
   `App recommendation path (live search, ${agg.A?.budgetMs} ms budget, engine-error fallback on), ${rounds} alternating fresh-process rounds × ${games} games of ${decks}; medians across rounds:`, '',
   '| | model | first rec. (cold) ms | p50 ms | p95 ms | max ms (worst run) | overruns > budget+50 | fallbacks | errors | avoidable busts | RSS MiB |', '|---|---|---|---|---|---|---|---|---|---|---|',
   ...ids.map(([id]) => { const a = agg[id] as unknown as Record<string, number | string>; return `| ${id} | ${a.model} | ${a.firstRecommendationMs} | ${a.p50} | ${a.p95} | ${a.max} (${a.maxOfRuns}) | ${a.overrunsOver50ms} | ${a.fallbacks} | ${a.engineErrors} | ${a.avoidableBusts} | ${a.rssMiB} |`; }),
-  '', `Undo checks ${ids.map(([id]) => `${id} ${(agg[id] as unknown as Record<string, number>).undoChecks}`).join(' · ')} · replay documents ${ids.map(([id]) => `${id} ${(agg[id] as unknown as Record<string, number>).replayDocuments}`).join(' · ')}`,
+  '', `Undo checks ${ids.map(([id]) => `${id} ${(agg[id] as unknown as Record<string, number>).undoChecks}`).join(' · ')} (different search depth on re-entry under the wall-clock budget, not a failure: ${ids.map(([id]) => `${id} ${(agg[id] as unknown as Record<string, number>).undoDepthVariations}`).join(' · ')}) · replay documents ${ids.map(([id]) => `${id} ${(agg[id] as unknown as Record<string, number>).replayDocuments}`).join(' · ')}`,
   '', failures.length ? `**FAILURES (${failures.length}):**\n${failures.map((f) => `* ${f}`).join('\n')}` : '**No failures.**', '',
 ];
 writeFileSync(`${base}.md`, md.join('\n'));

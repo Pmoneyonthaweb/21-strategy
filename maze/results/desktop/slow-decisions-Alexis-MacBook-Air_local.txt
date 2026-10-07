@@ -1,0 +1,35 @@
+# slowDecisions.ts – Alexis-MacBook-Air.local (Apple M1, macOS 27.0.1, Node v26.9.0), started 2026-10-07T17:10:26Z, load avg { 87.40 34.12 20.12 } – UNDER a concurrent 7-thread benchmark from another session
+## npx tsx maze/scripts/slowDecisions.ts --model maze-lin-v2a --games 20 --repeat 3
+maze-lin-v2a repeat 0: 1040 decisions, 3 above 60 ms
+  g6 card 23 (29 left) 126 ms ""
+  g9 card 6 (46 left) 62 ms ""
+  g13 card 9 (43 left) 89 ms ""
+maze-lin-v2a repeat 1: 1040 decisions, 6 above 60 ms
+  g5 card 21 (31 left) 61 ms ""
+  g17 card 36 (16 left) 65 ms ""
+  g17 card 41 (11 left) 79 ms ""
+  g17 card 42 (10 left) 106 ms ""
+  g18 card 9 (43 left) 74 ms ""
+  g19 card 40 (12 left) 93 ms ""
+maze-lin-v2a repeat 2: 1040 decisions, 11 above 60 ms
+  g0 card 2 (50 left) 80 ms ""
+  g0 card 9 (43 left) 80 ms ""
+  g0 card 17 (35 left) 105 ms ""
+  g0 card 18 (34 left) 77 ms ""
+  g0 card 23 (29 left) 125 ms ""
+  g0 card 26 (26 left) 81 ms ""
+  g1 card 5 (47 left) 97 ms ""
+  g1 card 6 (46 left) 64 ms ""
+  g2 card 25 (27 left) 85 ms ""
+  g3 card 11 (41 left) 83 ms ""
+  g4 card 10 (42 left) 61 ms ""
+## npx tsx maze/scripts/slowDecisions.ts --model maze-lin-v1c --games 20 --repeat 3
+maze-lin-v1c repeat 0: 1032 decisions, 0 above 60 ms
+maze-lin-v1c repeat 1: 1032 decisions, 1 above 60 ms
+  g5 card 38 (14 left) 71 ms ""
+maze-lin-v1c repeat 2: 1032 decisions, 4 above 60 ms
+  g6 card 26 (26 left) 75 ms ""
+  g8 card 21 (31 left) 115 ms ""
+  g8 card 27 (25 left) 73 ms ""
+  g10 card 2 (50 left) 63 ms ""
+# finished 2026-10-07T17:11:59Z, load avg { 73.38 44.14 25.44 }

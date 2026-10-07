@@ -4,7 +4,8 @@
  *     size, load + first-recommendation time; a corrupted copy falls back to the production model
  *   - play: createOptimalRecommender (the app's recommender: live search, time budget, engine-error fallback) driving
  *     the app's session (enterCard = the manual card input path, invariant checks on) for G games of a deck file
- *   - undo / reset: undo() then re-entering the same card reproduces the same position and move; newGame() resets
+ *   - undo / reset: undo() then re-entering the same card reproduces the same position and – at the same completed search
+ *     depth – the same move (a different depth under the wall-clock budget is counted as undoDepthVariations); newGame() resets
  *   - stale results: a pre-searched result keyed for ANOTHER model's signature is never used (ponderCore keys)
  *   - history / replay: the game's record is built and serialised to the downloadable document (replayDocument)
  *   - latency: per-decision wall-clock p50 / p95 / max, deadline overruns (> budget + 50 ms), fallbacks, errors
@@ -84,6 +85,7 @@ const timed: typeof recommend = (state, card, ctx) => {
 const scores: number[] = [];
 let avoidable = 0;
 let undoChecks = 0;
+let undoDepthVariations = 0;
 let records = 0;
 for (let g = 0; g < games; g++) {
   let s: SessionState = createSession(GAME_RULES);
@@ -101,7 +103,12 @@ for (let g = 0; g < games; g++) {
       const u = undo(s);
       check(JSON.stringify(u.game.columns) === JSON.stringify(before.game.columns) && u.game.currentScore === before.game.currentScore, `game ${g} card ${i}: undo restores the position`);
       const again = enterCard(u, order[i]!, timed, { verify: true }, GAME_RULES);
-      check(JSON.stringify(again.game.columns) === JSON.stringify(s.game.columns), `game ${g} card ${i}: re-entered card gives the same move after undo`);
+      // The live search is iterative deepening under a WALL-CLOCK deadline: a re-search that completes a different depth
+      // may legitimately pick another move (maze/scripts/undoRepeatProbe.ts). Only the same depth must give the same move.
+      if (JSON.stringify(again.game.columns) !== JSON.stringify(s.game.columns)) {
+        if (again.lastRecommendation?.depth !== s.lastRecommendation?.depth) undoDepthVariations++;
+        else check(false, `game ${g} card ${i}: re-entered card gives the same move after undo (same search depth ${s.lastRecommendation?.depth})`);
+      }
       s = again;
       undoChecks++;
     }
@@ -136,7 +143,7 @@ const keyProd = ponderKey(ponderStateKey(ponderSignature(optimalModel(), GAME_RU
 check(name === 'streak-full-v2' || keyThis !== keyProd, 'pre-search keys differ between models (a stale result of another engine cannot be applied)');
 
 const q = (p: number) => { const x = [...times].sort((a, b) => a - b); return x[Math.min(x.length - 1, Math.floor(p * (x.length - 1)))]!; };
-checks.play = { games, decisions: times.length, meanScore: scores.reduce((a, b) => a + b, 0) / games, avoidableBusts: avoidable, undoChecks, replayDocuments: records, engineErrors, fallbacks };
+checks.play = { games, decisions: times.length, meanScore: scores.reduce((a, b) => a + b, 0) / games, avoidableBusts: avoidable, undoChecks, undoDepthVariations, replayDocuments: records, engineErrors, fallbacks };
 checks.latencyMs = { firstRecommendation: +firstRecMs.toFixed(1), p50: +q(0.5).toFixed(2), p95: +q(0.95).toFixed(2), max: +q(1).toFixed(2), budget: preset.timeBudgetMs, overrunsOver50ms: overruns, rssMiB: +((process.memoryUsage().rss - rss0) / 2 ** 20).toFixed(0) };
 checks.failures = fail;
 checks.machine = `${type()} ${release()} · ${cpus()[0]?.model.trim()} × ${cpus().length} · ${(totalmem() / 2 ** 30).toFixed(1)} GiB · Node ${process.version}`;

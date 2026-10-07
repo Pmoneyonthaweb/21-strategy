@@ -38,6 +38,7 @@ if (-not $NoBrowser) {
   $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
               "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") |
             Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+  npm install --no-save --no-audit --no-fund playwright   # not an app dependency; npm ci removes it
   $bArgs = @('--import', 'tsx', 'maze/scripts/browserCheck.ts', '--out', "maze/results/desktop/browser-$env:COMPUTERNAME.json")
   if ($chrome) { $bArgs += @('--chrome', $chrome); Write-Host "using $chrome" } else { npx playwright install chromium }
   node @bArgs

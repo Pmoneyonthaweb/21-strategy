@@ -41,6 +41,25 @@ there is no connection from this session to the desktop. Built and tested instea
 * **Next:** run `powershell -ExecutionPolicy Bypass -File maze\scripts\desktop-verify.ps1` on the desktop and commit
   `maze/results/desktop/` – that is the only way to obtain desktop numbers.
 
+## macOS verification (2026-10-07, Apple M1 MacBook Air) – MAC numbers; Windows desktop still PENDING
+First run of the verification tooling on real local hardware (docs/WINDOWS.md §12): macOS 27.0.1, Apple M1 × 8, 8 GB,
+Node v26.9.0, npm 11.19.1, commit 85c682a. The machine was NOT idle (Chrome open; from 16:23 UTC another session's 7-thread
+benchmark ran throughout run 2, the browser check and the slow-decision probe).
+* Tests: maze 10/11 (+1 skipped: Rust parity, no Rust toolchain), app recommendation path 101/101.
+* App path, A / B / C (3 alternating rounds × 20 games): p50 7.5 – 8.8 ms, p95 40 – 49 ms (49 = tactical cap), max ≤ 66.6 ms
+  except one C decision at 80.3 ms in run 1; cold first recommendation 11.5 – 22.5 ms; RSS growth 72 – 88 MiB; 0 fallbacks,
+  0 engine errors, 0 avoidable busts; 120 Undo / 60 replay / 3 injected-crash checks per identity per run.
+* Slow decisions: none recurs at the same position (C 20 / 3,120 and B 5 / 3,096 above 60 ms under the 7-thread load) →
+  machine contention, not a slow position.
+* Browser (Chrome 154, Playwright 1.63): all 15 steps pass, 0 page errors; UI response p50 32 / p95 92 / max 160 ms.
+* Harness fixes (no app / engine / model change, earlier results unaffected): (1) the Undo re-entry check now allows a
+  different move only when the wall-clock search completed a different depth (`undoDepthVariations`; evidence:
+  `maze/scripts/undoRepeatProbe.ts`, node budget 0 mismatches); (2) `browserCheck.ts` / `desktop-verify.ps1` install
+  Playwright with `npm install --no-save playwright` (it was never a dependency, so the browser check could not start on a
+  fresh checkout – Windows included).
+* Verdict: A, B, C behave identically and well within budget on the Mac; defaults unchanged (A default, B selectable,
+  C experimental). Open: an idle-machine Mac timing run, and the Windows desktop run (§11 command).
+
 ## The one concrete next task (if research continues)
 A decision-quality test of C vs B needs ≈ 4× the 5,000-deck sample for the effect size seen (+10 … +25, per-deck SD ≈ 936),
 i.e. a predeclared ≈ 20,000-deck paired test of B vs C on freshly reserved decks (seeds 8,400,001+), run on the desktop
