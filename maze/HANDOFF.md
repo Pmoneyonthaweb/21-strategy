@@ -58,7 +58,11 @@ benchmark ran throughout run 2, the browser check and the slow-decision probe).
   Playwright with `npm install --no-save playwright` (it was never a dependency, so the browser check could not start on a
   fresh checkout – Windows included).
 * Verdict: A, B, C behave identically and well within budget on the Mac; defaults unchanged (A default, B selectable,
-  C experimental). Open: an idle-machine Mac timing run, and the Windows desktop run (§11 command).
+  C experimental).
+* Idle rerun 2026-10-08 (mains power, no other jobs; WINDOWS.md §12): FULL app suite 666 passed / 1 expected fail / 1
+  skipped; A / B / C p50 8.3 – 9.0 ms, p95 45 – 46 ms, max ≤ 51.3 ms, 0 overruns / fallbacks / errors / failures; 0 of
+  9,336 decisions above 60 ms (slow-decision probe A, B, C); browser 15/15, UI p50 27 / max 73 ms.
+* Still open: Rust parity test (no Rust toolchain on the Mac) and the Windows desktop run (§11 command).
 
 ## The one concrete next task (if research continues)
 A decision-quality test of C vs B needs ≈ 4× the 5,000-deck sample for the effect size seen (+10 … +25, per-deck SD ≈ 936),

@@ -248,10 +248,38 @@ indistinguishable in speed on this Mac, as in the cloud; the one overrun (C, 80 
    make the package importable). Fix: `browserCheck.ts` loads it dynamically with a clear install hint;
    `desktop-verify.ps1` runs `npm install --no-save --no-audit --no-fund playwright` (package.json / lockfile unchanged).
 
+**Idle rerun (2026-10-08, same Mac – hostname now reported as `Alexis-Air` – on mains power, no other benchmark jobs,
+load average 2 – 4, commit 5376bd5).** Everything that had not run on 2026-10-07, except Rust and Windows:
+```
+node --import tsx maze/scripts/desktopVerify.ts --rounds 3 --games 20 --full
+node --import tsx maze/scripts/browserCheck.ts --chrome "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --out maze/results/desktop/browser-Alexis-Air-idle.json
+npx tsx maze/scripts/slowDecisions.ts --model <maze-lin-v2a | maze-lin-v1c | streak-full-v2> --games 20 --repeat 3
+```
+* Tests: maze 10 passed + 1 skipped (Rust); FULL app suite 666 passed, 1 expected fail (`it.fails` – the documented
+  "KNOWN WEAKNESS" five-card-21 test), 1 skipped (`skipIf` – optional data / tool absent). The full suite ran on the
+  working tree, which includes the user's uncommitted app changes (`src/components/…`, `src/hooks/realResults.ts`,
+  `src/tests/resultsEdit.test.ts`).
+* App path (`verify-Alexis-Air-2026-10-08T17-21-14-551Z.md`) – **no failures**:
+
+| run 3 (idle) | model | first rec. (cold) | p50 | p95 | max (worst run) | overruns > 78 ms | fallbacks | errors | avoidable busts | RSS growth |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A | streak-full-v2 | 13.3 ms | 8.8 ms | 46.1 ms | 49.3 (49.4) ms | 0 | 0 | 0 | 0 | 89 MiB |
+| B | maze-lin-v1c | 15.1 ms | 9.0 ms | 44.9 ms | 49.3 (51.3) ms | 0 | 0 | 0 | 0 | 88 MiB |
+| C | maze-lin-v2a | 13.4 ms | 8.3 ms | 45.6 ms | 49.3 (49.3) ms | 0 | 0 | 0 | 0 | 87 MiB |
+
+  120 Undo checks (0 depth variations), 60 replay documents, 3 injected-crash fallbacks per identity – all pass.
+* Slow decisions (`slow-decisions-Alexis-Air-idle.txt`): **0 decisions above 60 ms** in 3,120 (C), 3,096 (B) and
+  3,120 (A) – confirms the 2026-10-07 slow decisions (and C's 80 ms) were contention from the concurrent job.
+* Browser UI (`browser-Alexis-Air-idle.json`): all 15 steps PASS, 0 page errors, replay download 149,412 bytes; per-card UI
+  response p50 27 ms, p95 67 ms, max 73 ms.
+* Against the cloud reference (§11): same verdicts; on the idle M1 the worst decision (51 ms) is below the cloud's (65 /
+  129 ms), p50 8.3 – 9.0 ms ≈ cloud 8.3 – 8.8 ms, cold first recommendation 13 – 15 ms vs 29 – 35 ms, UI response faster.
+  A, B and C remain indistinguishable in speed.
+
 **Notes / remaining issues:**
 * npm 11 skips the install scripts of esbuild and fsevents ("not yet covered by allowScripts") – harmless here: esbuild
   0.28.2 loads from `@esbuild/darwin-arm64` and tsx works.
-* No idle-machine timing exists for this Mac; for clean numbers rerun the `desktopVerify.ts` line with nothing else running
-  (ideally on mains power). The verdicts above do not depend on it.
+* Idle-machine timing: done 2026-10-08 (above).
+* Rust core parity test not run: no Rust toolchain on this Mac (`rustup` needed; `cd maze/rust/maze-core && cargo test --release`).
 * Node 26 (current) rather than 22 LTS; all checks pass on it.
 * Windows desktop: still PENDING – `powershell -ExecutionPolicy Bypass -File maze\scripts\desktop-verify.ps1` (§11).
