@@ -1,0 +1,147 @@
+{
+ "machine": "Darwin 27.0.0 · Apple M1 × 8 · Node v26.9.0",
+ "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+ "at": "2026-10-08T18:48:27.080Z",
+ "workDir": "/var/folders/4n/99db9fss6v72fqn83gb1lhxm0000gn/T/21-history-e2e-aC6ETU",
+ "passed": 30,
+ "failed": 0,
+ "results": [
+  {
+   "check": "game 1 played to the end (52 cards by keyboard)",
+   "ok": true
+  },
+  {
+   "check": "save indicator shows the game saved in the browser AND on disk",
+   "ok": true,
+   "detail": "Saved · on disk"
+  },
+  {
+   "check": "two completed games appear in History",
+   "ok": true,
+   "detail": "2 games saved · every game is kept here automatically"
+  },
+  {
+   "check": "both games are in the disk history folder",
+   "ok": true,
+   "detail": "2 files"
+  },
+  {
+   "check": "refresh: the same records remain",
+   "ok": true
+  },
+  {
+   "check": "browser closed and reopened (same profile): the same records remain",
+   "ok": true
+  },
+  {
+   "check": "app stopped and restarted with \"npm run app\": the same records remain",
+   "ok": true
+  },
+  {
+   "check": "engine A → B and a new game: earlier history kept, new unfinished game recorded",
+   "ok": true,
+   "detail": "DECK_COMPLETE IN_PROGRESS DECK_COMPLETE"
+  },
+  {
+   "check": "records name the engine that actually played (A and B)",
+   "ok": true,
+   "detail": "optimal-8 | optimal-8-maze:maze-lin-v1c"
+  },
+  {
+   "check": "after a restart the unfinished game is restored on screen (42 cards left)",
+   "ok": true
+  },
+  {
+   "check": "engine B is still selected after the restart",
+   "ok": true
+  },
+  {
+   "check": "no duplicate records after restoring the unfinished game",
+   "ok": true,
+   "detail": "3 records"
+  },
+  {
+   "check": "Back up all history produced a ZIP with all 3 games",
+   "ok": true,
+   "detail": "21-replays-2026-10-08T18-48-02Z-3-games.zip"
+  },
+  {
+   "check": "fresh empty profile: the unfinished game is restored from the disk copy",
+   "ok": true
+  },
+  {
+   "check": "fresh empty profile: all 3 games are back (from disk)",
+   "ok": true,
+   "detail": "3 games saved · every game is kept here automatically"
+  },
+  {
+   "check": "separate test profile starts empty",
+   "ok": true
+  },
+  {
+   "check": "import 1: 3 games restored",
+   "ok": true,
+   "detail": "Restored 3 new games; 0 games were already here; 3 games copied to the disk folder. Nothing was removed."
+  },
+  {
+   "check": "import 2 (same file again): nothing duplicated",
+   "ok": true,
+   "detail": "Restored 0 new games; 3 games were already here; 0 games copied to the disk folder. Nothing was removed."
+  },
+  {
+   "check": "imported profile holds exactly the 3 original game ids",
+   "ok": true
+  },
+  {
+   "check": "imported games were also written to that profile’s disk folder",
+   "ok": true
+  },
+  {
+   "check": "load failure is shown as an error, not as \"0 games\"",
+   "ok": true,
+   "detail": "History could not be read – nothing was deleted · Not saved – history storage is unavailable: Opening the replay database \"twentyone-replays\" failed: UnknownError: simulated disk I/O failure"
+  },
+  {
+   "check": "the disk copy can be shown while the browser database is unreadable",
+   "ok": true,
+   "detail": "1 game saved · every game is kept here automatically"
+  },
+  {
+   "check": "after the load failure the stored game is intact (nothing was overwritten)",
+   "ok": true
+  },
+  {
+   "check": "save failure is visible (never \"Saved\")",
+   "ok": true,
+   "detail": "Not saved – open History"
+  },
+  {
+   "check": "the unsaved game can still be downloaded (export offered on failure)",
+   "ok": true,
+   "detail": "21-replay-2026-10-08T18-48-21Z-0-795ff731.json"
+  },
+  {
+   "check": "after the save failure the earlier game is still stored",
+   "ok": true
+  },
+  {
+   "check": "disk copy failure is visible while the browser copy is saved",
+   "ok": true,
+   "detail": "Saved in browser · disk copy failed"
+  },
+  {
+   "check": "the page reloaded by the dev server restores the same game",
+   "ok": true,
+   "detail": "44 cards left (before: 44)"
+  },
+  {
+   "check": "after the server returns, the next card brings the disk copy up to date",
+   "ok": true,
+   "detail": "Saved · on disk"
+  },
+  {
+   "check": "no page errors (0)",
+   "ok": true
+  }
+ ]
+}

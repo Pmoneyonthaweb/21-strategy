@@ -15,6 +15,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // The disk history store is live data: never cached (a stale listing would hide saved games).
+  if (new URL(req.url).pathname.startsWith('/__history')) return;
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)

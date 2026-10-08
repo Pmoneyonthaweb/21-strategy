@@ -18,6 +18,7 @@ import { SimulationLab } from './components/SimulationLab';
 import { ResultsTracker } from './components/ResultsTracker';
 import { HistoryView } from './components/HistoryView';
 import { CoachView } from './components/CoachView';
+import { SaveStatusChip } from './components/HistoryStorage';
 import { replayDocument, replayFileName } from './replay/exportBundle';
 import { downloadFile } from './lib/download';
 
@@ -197,6 +198,7 @@ export function App() {
         />
       )}
       {snap.timerSummary && <TimerSummarySheet summary={snap.timerSummary} />}
+      {!sheetOpen && !menu && <SaveStatusChip status={saveStatus} onOpenHistory={() => setView('history')} />}
       {menuSheet}
     </div>
   );

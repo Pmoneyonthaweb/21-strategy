@@ -137,7 +137,12 @@ export function openIndexedDbReplays(options: OpenOptions = {}): Promise<ReplayD
 }
 
 function globalFactory(): IDBFactory | null {
-  return typeof indexedDB !== 'undefined' && indexedDB !== null ? indexedDB : null;
+  try {
+    return typeof indexedDB !== 'undefined' && indexedDB !== null ? indexedDB : null;
+  } catch {
+    // Some browsers throw on merely reading `indexedDB` (blocked site data, private modes): unavailable, not a crash.
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------

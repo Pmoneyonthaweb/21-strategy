@@ -45,12 +45,17 @@ no loading spinner.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run app          # http://localhost:5173 – always this address; game history is kept on disk
 ```
+
+Game history is kept in the browser **and** in `~/Library/Application Support/21-strategy/history/` (Windows
+`%APPDATA%\21-strategy\history`), so it survives relaunches, browser restarts and new browser profiles. See
+[docs/history-persistence/README.md](docs/history-persistence/README.md).
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Start the app |
+| `npm run app` | Start the app (fixed address, opens the browser, history on disk) – the supported launch |
+| `npm run dev` | Start the dev server only (same address and disk history; fails instead of switching ports) |
 | `npm test` | All unit / property / consistency tests (Vitest) |
 | `npm run typecheck` | TypeScript strict check |
 | `npm run build` | Production build (typecheck + Vite) |

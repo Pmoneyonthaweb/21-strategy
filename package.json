@@ -5,6 +5,7 @@
   "description": "Local-first, zero-latency strategy companion for a timed 4-column 21 card game.",
   "type": "module",
   "scripts": {
+    "app": "node scripts/launchApp.mjs",
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",

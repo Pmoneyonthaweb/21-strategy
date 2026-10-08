@@ -40,6 +40,7 @@ import { settingsStore } from './settingsStore';
 import { presetStore } from './presetStore';
 import { feedback } from './feedback';
 import { HistoryRecorder, type HistoryStatus } from '../replay/historyService';
+import { flushLocalSnapshot } from '../replay/historySync';
 
 export interface PerfStats {
   readonly lastMs: number;
@@ -322,6 +323,8 @@ class GameStore {
     this.persistPending = false;
     try {
       storage.setItem(this.preset.sessionKey, JSON.stringify(serializeSession(this.snap.session)));
+      // …and the disk copy of the session, so a relaunch in a fresh browser profile resumes this game
+      void flushLocalSnapshot(storage);
     } catch {
       if (!this.persistWarned) {
         this.persistWarned = true;

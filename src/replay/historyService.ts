@@ -20,6 +20,8 @@ import type { PresetId } from '../config/presets';
 import { buildRecord, decisionFrom, holdDecision, journalEntry, withCorrection } from './recorder';
 import { isEmptyGame, isFinal, outcomeOf, type JournalEntry, type ReplayDecision, type ReplayOutcome, type ReplayRecord, type ReplaySource } from './schema';
 import { createMemoryReplayDb, openIndexedDbReplays, type ReplayDb } from './replayDb';
+import { deleteFromDisk, diskMirror, mirrorToDisk } from './historySync';
+import { importRecords, type ImportReport } from './importBackup';
 
 /** Where the id of the game in progress lives, so a refresh keeps writing the same record. */
 export const ACTIVE_KEY = 'twentyone.recording.v1';
@@ -92,7 +94,8 @@ export class HistoryRecorder {
   readonly rules: GameRules;
   private readonly activeKey: string;
   private readonly presetId: PresetId | undefined;
-  private readonly dbPromise: Promise<ReplayDb>;
+  private dbPromise: Promise<ReplayDb>;
+  private readonly openDb: () => Promise<ReplayDb>;
   private db: ReplayDb | null = null;
   private dbError: string | null = null;
 
@@ -130,12 +133,24 @@ export class HistoryRecorder {
     this.rules = deps.rules ?? GAME_RULES;
     this.activeKey = deps.activeKey ?? ACTIVE_KEY;
     this.presetId = deps.presetId;
-    this.dbPromise = (deps.openDb ??
+    this.openDb =
+      deps.openDb ??
       (() =>
         openIndexedDbReplays({
           onCorrupt: (gameId, reason) => console.warn('[21] a saved game could not be read and was left untouched', gameId, reason),
-        })))();
-    this.dbPromise.then(
+        }));
+    this.dbPromise = this.connect();
+  }
+
+  /** Open the database; a failure is shown (phase 'unavailable') and can be retried with reconnect(). */
+  private connect(): Promise<ReplayDb> {
+    let promise: Promise<ReplayDb>;
+    try {
+      promise = this.openDb();
+    } catch (error) {
+      promise = Promise.reject(error instanceof Error ? error : new Error(String(error))); // never crash the app's start
+    }
+    promise.then(
       (db) => {
         this.db = db;
       },
@@ -144,6 +159,17 @@ export class HistoryRecorder {
         this.publish({ phase: 'unavailable', message: `History storage is unavailable: ${this.dbError}` });
       },
     );
+    return promise;
+  }
+
+  /** Try to open the database again after it failed (History's Retry). Nothing stored is touched. */
+  reconnect(): void {
+    if (!this.dbError) return;
+    this.dbError = null;
+    this.db = null;
+    this.publish({ phase: 'idle', message: null });
+    this.dbPromise = this.connect();
+    this.dbPromise.then(() => this.retry(), () => undefined);
   }
 
   // ---- subscription ---------------------------------------------------------
@@ -460,6 +486,8 @@ export class HistoryRecorder {
           // Re-checked after every await: the delete may have landed while this write was in flight.
           if (this.removed.has(record.gameId)) continue;
           await db.put(record);
+          // Committed in the browser: now the durable disk copy (off this path, latest revision wins).
+          mirrorToDisk(record);
           if (this.removed.has(record.gameId)) {
             await db.delete(record.gameId).catch(() => undefined);
             continue;
@@ -485,6 +513,10 @@ export class HistoryRecorder {
 
   /** Try the failed write again (the UI offers this next to Download replay). */
   retry(): void {
+    if (this.dbError) {
+      this.reconnect();
+      return;
+    }
     if (this.state.phase !== 'failed' && this.state.phase !== 'unavailable') return;
     if (this.failed) this.pending.set(this.failed.gameId, this.failed);
     this.saveNow();
@@ -493,10 +525,31 @@ export class HistoryRecorder {
 
   // ---- reading --------------------------------------------------------------
 
+  /**
+   * Every saved game. REJECTS when the database cannot be read – an unreadable history must never be shown (or
+   * treated) as an empty one.
+   */
   async list(): Promise<readonly ReplayRecord[]> {
+    return (await this.requireDb()).list();
+  }
+
+  private async requireDb(): Promise<ReplayDb> {
     const db = this.db ?? (await this.dbPromise.catch(() => null));
-    if (!db) return [];
-    return db.list();
+    if (!db) throw new Error(`History storage is unavailable${this.dbError ? `: ${this.dbError}` : ''}. Nothing was deleted.`);
+    return db;
+  }
+
+  /** Restore games from a backup (validated, deduplicated by gameId, never older over newer, never the game on screen). */
+  async importBackup(candidates: readonly unknown[]): Promise<ImportReport & { diskCopies: number }> {
+    const report = await importRecords(await this.requireDb(), candidates, this.id);
+    let diskCopies = 0;
+    const disk = diskMirror();
+    for (const rec of report.written) {
+      if (!disk) break;
+      // an explicit import also brings back a game that was deleted earlier
+      if ((await disk.put(rec, { restore: true }).catch(() => null)) === 'written') diskCopies++;
+    }
+    return { ...report, diskCopies };
   }
 
   async remove(gameId: string): Promise<void> {
@@ -508,8 +561,9 @@ export class HistoryRecorder {
     this.pending.delete(gameId);
     if (this.failed?.gameId === gameId) this.failed = null;
     const db = this.db ?? (await this.dbPromise.catch(() => null));
-    if (!db) return;
+    if (!db) throw new Error('History storage is unavailable – nothing was deleted.');
     await db.delete(gameId);
+    await deleteFromDisk(gameId);
   }
 
   /** Remove a record we ourselves decided is not a game (an undo back to an empty board). Never throws. */
@@ -518,6 +572,7 @@ export class HistoryRecorder {
     const db = this.db ?? (await this.dbPromise.catch(() => null));
     if (!db) return;
     await db.delete(gameId).catch(() => undefined);
+    await deleteFromDisk(gameId).catch(() => undefined);
   }
 
   /** The id of the game being recorded right now (so the History list can label it "in progress"). */

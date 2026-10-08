@@ -1,3 +1,24 @@
+# HANDOFF – game history survives every launch (2026-10-08)
+
+**Bug fixed:** "every time I launch the app, my previous game history disappears". **Cause (evidenced):** history
+lived only in the browser storage of one origin. The Claude desktop app's built-in browser pane, where the app was
+usually opened at `localhost:5173`, keeps localhost storage in memory only, so it was gone whenever the Claude app
+restarted. Other launches on another port (Vite silently moved to 5174+ when 5173 was busy), host or browser also
+started empty. **Fix:** a durable disk copy kept by the app's own local server in
+`~/Library/Application Support/21-strategy/history/` (Windows `%APPDATA%\21-strategy\history`), restored into the browser
+before the app starts; fixed-address launcher `npm run app`; import / restore; visible save status; load failures never
+read as an empty history. **13 games recovered** (exports from 25 Sep and 5 Oct + today's 7). Engines and scoring
+unchanged (A default, B selectable, C experimental). Full write-up, evidence and verification:
+`docs/history-persistence/README.md` (30/30 real-browser restart checks, `docs/history-persistence/e2e-*.json`).
+
+```
+npm run app                                                   # THE way to launch: http://localhost:5173, history on disk
+npx vitest run src/tests/historyPersistence.test.ts           # history regression tests (10)
+npm install --no-save playwright && npx tsx scripts/historyE2E.ts   # real-browser restart / recovery checks (30)
+```
+
+---
+
 # HANDOFF – 21 Blitz preset of Optimal 8 (phase 16, 2026-10-04)
 
 Branch `claude/affectionate-lovelace-nph8by` (from `main` = 991da58, which ships Triumph `optimal-8`). Every phase
@@ -61,7 +82,7 @@ npx tsx scripts/blitzBenchmark.ts --arms base --model blitz-lin-v1 --start 60000
 npx tsx scripts/train.ts --name blitz-lin-v1 --rules blitz --games 3000 --rollouts 32 --validate 4000   # retrain
 npx tsx scripts/pairedBenchmark.ts --engines optimal,optimal7,optimal6 --set validation --start 490000 --games 40 \
     --out <file>                                                                            # Triumph bit-for-bit check
-npm run dev                                                                                 # the app (menu → Game → 21 Blitz)
+npm run app                                                                                 # the app (menu → Game → 21 Blitz)
 ```
 
 Seeds: Blitz decks are the VALIDATION seed stream (`training/seeds.ts`, deck i = `deriveSeed(2,000,001, i)`) shuffled

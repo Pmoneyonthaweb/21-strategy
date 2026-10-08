@@ -20,7 +20,7 @@ was found, and where everything lives. One session, 19–21 September 2026.
 | Before that | ONE engine, **Optimal** (`optimal-4` since 21 Sep, evening) = the phase-4 engine with the corrected rules and **no bust filter** – it may bust on purpose when that scores more. It is the only candidate that wins the majority of differing games against every other one; on 10,000 fresh decks: **8,803** average, median 8,900, 48.1 % of games ≥ 9,000, 15.7 % ≥ 10,000, Perfect 75.0 % (history: 8,193 before the streak rule → 8,582 phase 3 → 8,708 phase 4 on the reused test decks; phase 5 added nothing; phase 6's no-bust build `p4safe` scored 53 less on fresh decks) |
 | Modes | None any more. SCORE (now Optimal) was best; HIGH-ROLL tied it, SAFE was −169, Classic −265 |
 | Still unconfirmed | Whether bonuses stack (assumed highest award only). The 4th consecutive clear was settled in phase 6: **+1,000 (CRAZY RUN)**, from your 11,000 game |
-| Run it | `npm run dev` → http://localhost:5173 |
+| Run it | `npm run app` → http://localhost:5173 (history kept on disk, see docs/history-persistence) |
 
 ---
 
@@ -681,7 +681,7 @@ Everything ran on the cloud container, none on your desktop. Start at `maze/HAND
 
 | You want… | Look at |
 |---|---|
-| To play | `npm run dev` → http://localhost:5173 (Menu ☰ → Replay with scoring timeline, Results; the Simulation Lab appears with the developer toggle) |
+| To play | `npm run app` → http://localhost:5173 (Menu ☰ → Replay with scoring timeline, Results; the Simulation Lab appears with the developer toggle) |
 | The rules and every scoring constant | `src/config/gameRules.ts` (Triumph) · `src/config/blitzRules.ts` (21 Blitz, with evidence and open questions) |
 | The 21 Blitz preset: engine config, time model, planner, benchmark | `src/config/presets.ts`, `src/config/blitzEngine.ts`, `src/engine/blitzPlanning.ts`, `scripts/blitzBenchmark.ts`, `docs/blitz/DESIGN.md`, `HANDOFF.md` |
 | What powers "Optimal" (one switch point) | `src/config/optimalEngine.ts` |
