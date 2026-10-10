@@ -1,6 +1,6 @@
-// Minimal offline cache for the installed app (registered in production builds only).
-// Network-first for navigations, stale-while-revalidate for same-origin assets.
-const CACHE = 'twentyone-v1';
+// 52 Private service worker: caches the static shell and hashed assets ONLY. Authentication, engine, history and
+// every other /api/ request are online-only and never cached; private responses never enter the cache.
+const CACHE = 'sp-static-v1';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
@@ -14,30 +14,24 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; // online only, always
+  if (url.pathname.startsWith('/assets/')) {
+    // hashed, immutable build assets: cache first
+    event.respondWith(caches.open(CACHE).then((cache) => cache.match(req).then((hit) => hit || fetch(req).then((res) => (res.ok ? (cache.put(req, res.clone()), res) : res)))));
+    return;
+  }
   if (req.mode === 'navigate') {
+    // the shell: network first, the cached shell only when offline (it then shows the connection-error state)
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/', copy));
+          if (res.ok) caches.open(CACHE).then((c) => c.put('/', res.clone()));
           return res;
         })
         .catch(() => caches.match('/')),
     );
-    return;
   }
-  event.respondWith(
-    caches.open(CACHE).then((cache) =>
-      cache.match(req).then((hit) => {
-        const net = fetch(req)
-          .then((res) => {
-            if (res.ok) cache.put(req, res.clone());
-            return res;
-          })
-          .catch(() => hit);
-        return hit || net;
-      }),
-    ),
-  );
 });

@@ -70,3 +70,9 @@ maze/data/gen-v1/
 maze/data/profile-v1/
 maze/rust/maze-core/target/
 maze/artifacts/local/
+
+# ---- hosted product (52 Private) -------------------------------------------------------------
+server/dist/
+e2e/test-results/
+playwright-report/
+test-results/

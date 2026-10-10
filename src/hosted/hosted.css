@@ -1,0 +1,436 @@
+/* 52 Private – additions on top of styles.css (same tokens, same dark theme). */
+
+.sp-center {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--text);
+}
+.sp-card {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sp-logo {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.sp-muted {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+.sp-notice {
+  margin: 0;
+  color: var(--warn);
+  font-size: 13px;
+}
+.sp-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+.sp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sp-field input,
+.sp-form input,
+.sp-form select,
+.sp-filters input,
+.sp-filters select {
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.sp-field input:focus-visible,
+.sp-form input:focus-visible,
+.sp-form select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.sp-wide {
+  width: 100%;
+  min-height: 46px;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sp-link {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px;
+}
+.sp-login__foot {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sp-expired h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.sp-expired p {
+  margin: 0;
+}
+.sp-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* countdown ------------------------------------------------------------------------------------------- */
+.sp-timer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--danger);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--danger-glow);
+  border-radius: 8px;
+  background: rgba(255, 79, 99, 0.06);
+}
+.sp-timer__part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sp-timer__part b {
+  font-weight: 600;
+}
+.sp-timer__part small {
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--danger);
+  opacity: 0.75;
+  margin-top: 2px;
+}
+.sp-timer__sep {
+  opacity: 0.7;
+}
+.sp-timer.is-low {
+  animation: sp-pulse 1.2s ease-in-out infinite;
+}
+@keyframes sp-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* the countdown takes its own row under the stats (the game column is at most ~430px wide, so the stats keep their room) */
+.sp-game .topbar {
+  flex-wrap: wrap;
+}
+.sp-game .topbar .stats {
+  min-width: 0;
+}
+.sp-game .topbar .sp-timer {
+  order: 10;
+  flex: 1 1 100%;
+  justify-content: center;
+  padding: 3px 8px;
+}
+
+/* engine tabs ----------------------------------------------------------------------------------------- */
+.sp-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 6px;
+  overflow-x: auto;
+}
+.sp-tab {
+  flex: 1 1 0;
+  min-height: 40px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.sp-tab small {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+.sp-tab.is-on {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.sp-tabs--admin {
+  flex: 0 0 auto;
+}
+.sp-tabs--admin .sp-tab {
+  flex: 0 0 auto;
+  padding: 0 14px;
+  min-height: 34px;
+}
+
+/* game extras ----------------------------------------------------------------------------------------- */
+.sp-banner {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+.sp-banner.is-warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.rec.is-thinking .rec__line--wait {
+  color: var(--info);
+  animation: sp-pulse 0.9s ease-in-out infinite;
+}
+.card-btn.is-waiting {
+  opacity: 0.55;
+}
+.sp-statusline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 0 2px;
+  min-height: 16px;
+}
+.sp-save--saved {
+  color: var(--accent-2);
+}
+.sp-save--failed,
+.sp-save--unavailable {
+  color: var(--danger);
+}
+.sp-save--pending {
+  color: var(--muted);
+}
+.sp-result-pill {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+}
+.ctl--history {
+  flex: 0 0 auto;
+}
+
+/* documents (history, privacy, admin) ------------------------------------------------------------------ */
+.sp-doc {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.sp-doc h4 {
+  margin: 18px 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sp-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sp-import {
+  margin-top: 12px;
+  align-items: center;
+}
+.sp-form {
+  display: grid;
+  gap: 10px;
+}
+.sp-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sp-form label small {
+  color: var(--faint);
+}
+.sp-form--inline {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: end;
+  margin: 8px 0;
+}
+.sp-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sp-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+.sp-overview div {
+  display: grid;
+  gap: 2px;
+}
+.sp-overview b {
+  font-size: 22px;
+  color: var(--accent);
+}
+.sp-overview span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.sp-grid2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+@media (min-width: 900px) {
+  .sp-grid2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.sp-table td,
+.sp-table th {
+  white-space: nowrap;
+}
+.sp-table tr.is-off td {
+  opacity: 0.55;
+}
+.sp-presence--connected_visible {
+  color: var(--accent-2);
+}
+.sp-presence--connected_background {
+  color: var(--gold);
+}
+.sp-presence--connection_lost {
+  color: var(--warn);
+}
+.sp-presence--logged_out {
+  color: var(--faint);
+}
+.sp-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 6px 0;
+}
+.sp-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text);
+}
+.sp-checks label.is-off {
+  color: var(--faint);
+}
+.sp-checks small {
+  color: var(--faint);
+}
+.sp-secret {
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 8px;
+  background: rgba(56, 242, 166, 0.06);
+}
+.sp-secret code,
+.sp-secret-code {
+  font-family: var(--mono);
+  font-size: 16px;
+  word-break: break-all;
+  user-select: all;
+  background: var(--bg-2);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.sp-secret small {
+  color: var(--muted);
+}
+.sp-audit {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.sp-audit code {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-all;
+}
+.sp-preset {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.sp-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.sp-detail {
+  border-color: var(--accent);
+}
+.sp-admin .lab__head {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .lab__tablewrap {
+    overflow-x: auto;
+  }
+}

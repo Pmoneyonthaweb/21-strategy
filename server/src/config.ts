@@ -1,0 +1,115 @@
+/**
+ * Server configuration – every value comes from the environment; nothing secret has a default. The schema is
+ * the documentation (see .env.example and docs/hosted/DEPLOY.md).
+ */
+import { z } from 'zod';
+
+const bool = z
+  .string()
+  .optional()
+  .transform((v) => (v === undefined ? undefined : /^(1|true|yes|on)$/i.test(v)));
+
+const int = (def: number, min = 0, max = Number.MAX_SAFE_INTEGER) =>
+  z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined || v === '' ? def : Number(v)))
+    .pipe(z.number().int().min(min).max(max));
+
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: int(3000, 1, 65535),
+  /** The public origin of the site (scheme + host), used for CSRF origin checks and cookie flags. */
+  APP_ORIGIN: z.string().url().optional(),
+  DATABASE_URL: z.string().min(1).optional(),
+  SUPABASE_URL: z.string().url().optional(),
+  SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  /** ≥ 32 random characters: HMAC key of the session tokens (rotating it signs everyone out). */
+  SESSION_SECRET: z.string().min(32).optional(),
+  /**
+   * Domain of the opaque internal auth identities `<random id>@<domain>`. Supabase Auth rejects the reserved TLDs
+   * (.invalid, .example, .test, .localhost – verified against the live API on 2026-10-10), so this must be a real
+   * domain under your control: by default `id.<host of APP_ORIGIN>` (e.g. id.52private.onrender.com). No mail is
+   * ever sent to these addresses and they are never shown to anyone.
+   */
+  INTERNAL_IDENTITY_DOMAIN: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z
+      .string()
+      .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/i)
+      .optional(),
+  ),
+  /** Number of proxy hops whose X-Forwarded-For is trusted (Render: 1). 0 = never trust forwarded headers. */
+  TRUST_PROXY: int(0, 0, 8),
+  COOKIE_SECURE: bool,
+  COOKIE_NAME: z.string().min(1).default('sp_session'),
+  SESSION_IDLE_HOURS: int(24 * 7, 1, 24 * 365),
+  SESSION_ABSOLUTE_DAYS: int(30, 1, 365),
+  ADMIN_MFA_REQUIRED: bool,
+  ENGINE_WORKERS: int(0, 0, 32),
+  ENGINE_TIMEOUT_MS: int(8000, 500, 60_000),
+  /** Search budget per decision outside the exact-endgame window (the browser app uses 28 ms + background pre-search). */
+  ENGINE_TIME_BUDGET_MS: int(80, 10, 30_000),
+  /** Budget inside the 12-card exact-endgame window, where the exact solver needs the time. */
+  ENGINE_ENDGAME_BUDGET_MS: int(400, 10, 30_000),
+  ENGINE_QUEUE_MAX: int(64, 1, 10_000),
+  /** Per-account cap of recommendations in flight (a slow client cannot hold every worker). */
+  ENGINE_PER_ACCOUNT_MAX: int(2, 1, 16),
+  LOGIN_IP_RETENTION_DAYS: int(30, 1, 3650),
+  PRESENCE_STALE_SECONDS: int(90, 10, 3600),
+  HEARTBEAT_SECONDS: int(25, 5, 600),
+  MAX_GAME_RECORD_BYTES: int(600_000, 10_000, 5_000_000),
+  SITE_NAME: z.string().min(1).default('52 Private'),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  /** Test / development only: run everything in memory without Supabase or Postgres. Refused in production. */
+  DEV_INMEMORY: bool,
+});
+
+export type Env = z.infer<typeof EnvSchema>;
+
+export interface ServerConfig extends Env {
+  readonly isProduction: boolean;
+  readonly cookieSecure: boolean;
+  readonly adminMfaRequired: boolean;
+  readonly inMemory: boolean;
+  /** The resolved identity domain (INTERNAL_IDENTITY_DOMAIN, else derived from APP_ORIGIN). */
+  readonly identityDomain: string;
+}
+
+export function defaultIdentityDomain(appOrigin: string | undefined): string {
+  try {
+    const host = appOrigin ? new URL(appOrigin).hostname : 'localhost';
+    if (host === 'localhost' || host === '127.0.0.1' || /^[\d.]+$/.test(host)) return 'id.52private.local.dev';
+    return `id.${host}`;
+  } catch {
+    return 'id.52private.local.dev';
+  }
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
+  const parsed = EnvSchema.safeParse(env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+    throw new Error(`Invalid server configuration: ${issues}`);
+  }
+  const e = parsed.data;
+  const isProduction = e.NODE_ENV === 'production';
+  const inMemory = e.DEV_INMEMORY === true;
+  if (isProduction && inMemory) throw new Error('DEV_INMEMORY is refused in production');
+  if (!inMemory) {
+    const missing = (['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SESSION_SECRET'] as const).filter((k) => !e[k]);
+    if (missing.length > 0) throw new Error(`Missing required environment variables: ${missing.join(', ')} (set DEV_INMEMORY=1 for a local in-memory run)`);
+  } else if (!e.SESSION_SECRET) {
+    e.SESSION_SECRET = 'dev-only-in-memory-session-secret-not-for-production';
+  }
+  if (isProduction && !e.APP_ORIGIN) throw new Error('APP_ORIGIN is required in production (e.g. https://your-site.onrender.com)');
+  return {
+    ...e,
+    isProduction,
+    cookieSecure: e.COOKIE_SECURE ?? isProduction,
+    adminMfaRequired: e.ADMIN_MFA_REQUIRED ?? isProduction,
+    inMemory,
+    identityDomain: e.INTERNAL_IDENTITY_DOMAIN ?? defaultIdentityDomain(e.APP_ORIGIN),
+  };
+}

@@ -1,3 +1,8 @@
+> **2026-10-10 – hosted product.** The private subscription website around this app ("52 Private": Node/Express server,
+> Supabase Auth + Postgres, Render deployment, owner dashboard, server-side engines) lives on branch `hosted/52-private`
+> and is documented in `docs/hosted/HANDOFF.md` (status), `DEPLOY.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`. The research
+> app below is unchanged and still runs locally via `npm run dev:local`.
+
 # HANDOFF – 21 Blitz preset of Optimal 8 (phase 16, 2026-10-04)
 
 Branch `claude/affectionate-lovelace-nph8by` (from `main` = 991da58, which ships Triumph `optimal-8`). Every phase

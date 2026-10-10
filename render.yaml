@@ -1,0 +1,48 @@
+# Render Blueprint – one web service serving the frontend and the API from the same origin.
+# Secrets are entered in the Render dashboard (sync: false); nothing secret lives in this file.
+services:
+  - type: web
+    name: 52-private
+    runtime: node
+    region: ohio            # us-east-2 – same region as the Supabase project to keep DB latency low
+    plan: starter           # see docs/hosted/DEPLOY.md → "Choosing resources" (measure engine demand first)
+    branch: hosted/52-private
+    buildCommand: npm ci && npm run build:hosted
+    startCommand: npm run start:hosted
+    healthCheckPath: /readyz
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NODE_ENV
+        value: production
+      - key: APP_ORIGIN
+        sync: false        # https://<your-service>.onrender.com or your custom domain
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: INTERNAL_IDENTITY_DOMAIN
+        value: ""           # empty = id.<host of APP_ORIGIN>; Supabase rejects reserved TLDs such as .invalid
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_MFA_REQUIRED
+        value: "true"
+      - key: ENGINE_WORKERS
+        value: ""           # automatic; set "1" on 0.5-CPU instances, "0" to run inline
+      - key: ENGINE_TIMEOUT_MS
+        value: "8000"
+      - key: LOGIN_IP_RETENTION_DAYS
+        value: "30"
+      - key: PRESENCE_STALE_SECONDS
+        value: "90"
+      - key: HEARTBEAT_SECONDS
+        value: "25"
+      - key: SITE_NAME
+        value: 52 Private
