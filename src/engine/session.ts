@@ -44,6 +44,15 @@ export interface SessionState {
    * never applied by itself: the board shows what the player did (the bust) until `acceptRecovery` is called.
    */
   readonly recoveryOffer?: UndoRecoveryOffer | null;
+  /**
+   * 21 Blitz ONE-STEP UNDO GUARD: the history depth (`past.length`) at which the game's Undo was last used, or null.
+   * While `past.length` equals it, the player is standing on the position an Undo produced and no new placement has
+   * been made since – a second consecutive Undo is refused (`undoSpent`). A new placement changes the depth and makes
+   * Undo available again; the app's input correction (`undo`) moves along the history without touching the marker, so
+   * correcting a typo made after a game Undo lands back on a spent position. Consecutive-Undo behaviour of the real
+   * client is PROVISIONAL (BLITZ_CALIBRATION_CHECKLIST 'undo-consecutive'); the marker encodes the written model.
+   */
+  readonly undoSpentAt?: number | null;
 }
 
 /** What an undo recovery did: the previous card was undone and re-placed, then the current card was placed. */
@@ -164,6 +173,8 @@ export function enterCard(
     knownNext: null,
     lastRecovery: null,
     recoveryOffer: offer,
+    // a new placement: the history is one deeper than any spent-Undo position, so the game's Undo is available again
+    undoSpentAt: session.undoSpentAt ?? null,
   };
 }
 
@@ -224,6 +235,9 @@ export function acceptRecovery(session: SessionState, recommend: Recommender, op
     knownNext: null,
     lastRecovery: { undoneCard: offer.undoneCard, undoneMove: offer.undoneMove, replaceMove: offer.replaceMove, card: offer.card },
     recoveryOffer: null,
+    // the recovery's own Undo landed on `offer.before` (depth past.length − 2); the re-placement and the card are new
+    // placements on top of it, so the latest placement can be undone again – but a correction back to `before` cannot
+    undoSpentAt: session.past.length - 2,
   };
 }
 
@@ -244,6 +258,7 @@ export function setKnownNext(session: SessionState, card: Rank | null, rules: Ga
 export function gameUndoTarget(session: SessionState, rules: GameRules = GAME_RULES): { before: GameState; card: Rank; move: CardMove } | null {
   const bz = rules.blitz;
   if (!bz || bz.undo.depth < 1) return null;
+  if (undoSpent(session)) return null; // one step: the position on screen was produced by an Undo and nothing was placed since
   const last = lastCardAction(session);
   if (!last) return null;
   const { record, before } = last;
@@ -262,18 +277,32 @@ export function gameUndoTarget(session: SessionState, rules: GameRules = GAME_RU
  * still knows it. The undone card is remembered as the next card to enter (it is still the card in hand).
  */
 export function gameUndo(session: SessionState, rules: GameRules = GAME_RULES): SessionState {
+  if (rules.blitz && undoSpent(session)) {
+    return withError(session, { code: 'INVALID_STATE', message: 'UNDO ALREADY USED – place a card before undoing again (one step)' });
+  }
   const target = gameUndoTarget(session, rules);
   if (!target) return withError(session, { code: 'INVALID_STATE', message: rules.blitz ? 'THE GAME CANNOT UNDO THAT (only the latest plain placement)' : 'THIS GAME HAS NO UNDO' });
+  // The observed next card describes the card after the one in hand. The undone card is back in hand, so the
+  // observation still holds – provided the restored deck can still deliver it after the card in hand (a second copy
+  // when both have the same rank). Anything else would be stale information: drop it rather than advise on it.
+  const known = session.knownNext ?? null;
+  const knownStillValid = known !== null && (target.before.remainingDeck[rankIndex(known)] ?? 0) - (known === target.card ? 1 : 0) > 0;
   return {
     game: target.before,
     past: session.past.slice(0, -1),
     lastRecommendation: null,
     lastError: null,
     revision: session.revision + 1,
-    knownNext: session.knownNext ?? null,
+    knownNext: knownStillValid ? known : null,
     lastRecovery: null,
     recoveryOffer: null,
+    undoSpentAt: session.past.length - 1,
   };
+}
+
+/** 21 Blitz: true while the position on screen was produced by the game's Undo and nothing has been placed since. */
+export function undoSpent(session: SessionState): boolean {
+  return session.undoSpentAt !== undefined && session.undoSpentAt !== null && session.undoSpentAt === session.past.length;
 }
 
 /** The most recent action, if it was a card entry that can still be corrected. */
@@ -357,10 +386,15 @@ export function holdColumn(session: SessionState, column: number, options: Enter
     lastRecommendation: null,
     lastError: null,
     revision: session.revision + 1,
+    undoSpentAt: session.undoSpentAt ?? null,
   };
 }
 
-/** Restore the COMPLETE previous game state. */
+/**
+ * Restore the COMPLETE previous game state (the app's INPUT CORRECTION: the entry was a typo, the real game never had
+ * it). Not a game action: the one-step Undo marker is left where it is, so correcting back onto a position that the
+ * game's Undo produced finds it still spent.
+ */
 export function undo(session: SessionState): SessionState {
   const prev = session.past[session.past.length - 1];
   if (!prev) return withError(session, { code: 'INVALID_STATE', message: 'NOTHING TO UNDO' });
@@ -373,6 +407,7 @@ export function undo(session: SessionState): SessionState {
     knownNext: null,
     lastRecovery: null,
     recoveryOffer: null,
+    undoSpentAt: session.undoSpentAt ?? null,
   };
 }
 
@@ -397,6 +432,8 @@ export interface SerializedSession {
   readonly past: readonly Omit<GameState, 'actionHistory'>[];
   /** 21 Blitz: the observed next card (absent / null when unknown). */
   readonly knownNext?: Rank | null;
+  /** 21 Blitz: the one-step Undo marker (absent in sessions saved before 2026-10-12 = Undo available). */
+  readonly undoSpentAt?: number | null;
 }
 
 function stripHistory(g: GameState): Omit<GameState, 'actionHistory'> {
@@ -406,7 +443,7 @@ function stripHistory(g: GameState): Omit<GameState, 'actionHistory'> {
 }
 
 export function serializeSession(session: SessionState): SerializedSession {
-  return { v: 1, game: session.game, past: session.past.map(stripHistory), knownNext: session.knownNext ?? null };
+  return { v: 1, game: session.game, past: session.past.map(stripHistory), knownNext: session.knownNext ?? null, undoSpentAt: session.undoSpentAt ?? null };
 }
 
 /** Rebuild a session from `serializeSession` output. Returns null for anything inconsistent. */
@@ -426,5 +463,7 @@ export function deserializeSession(data: unknown, rules: GameRules = GAME_RULES)
     past.push(full);
   }
   const knownNext = typeof d.knownNext === 'string' && (RANKS as readonly string[]).includes(d.knownNext) && isRankAvailable(game, d.knownNext) ? d.knownNext : null;
-  return { game, past, lastRecommendation: null, lastError: null, revision: 0, knownNext, lastRecovery: null, recoveryOffer: null };
+  // the one-step Undo marker: a history depth within this session (older saves have none → Undo available)
+  const undoSpentAt = typeof d.undoSpentAt === 'number' && Number.isInteger(d.undoSpentAt) && d.undoSpentAt >= 0 && d.undoSpentAt <= past.length ? d.undoSpentAt : null;
+  return { game, past, lastRecommendation: null, lastError: null, revision: 0, knownNext, lastRecovery: null, recoveryOffer: null, undoSpentAt };
 }

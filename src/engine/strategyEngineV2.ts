@@ -550,6 +550,26 @@ export const RESEARCH_DEEP_PONDER_SEARCH: SearchConfig = {
   endgame: undefined,
 };
 
+/**
+ * One budget shared by every search and exact solve of a bounded side computation (see `SearchV2.rootValuesBounded`):
+ * an absolute `performance.now()` deadline, the search nodes still allowed and the solver states still allowed. Debited
+ * in place; `exhausted` names the first limit that stopped a computation (null while everything finished).
+ */
+export interface SharedSearchBudget {
+  readonly deadlineMs: number;
+  nodesLeft: number;
+  statesLeft: number;
+  nodesUsed: number;
+  statesUsed: number;
+  exhausted: 'deadline' | 'nodes' | 'states' | null;
+  /** True once a call produced values (an exact solve or at least one completed search depth). */
+  completed: boolean;
+}
+
+export function createSharedBudget(deadlineMs: number, nodes: number, states: number): SharedSearchBudget {
+  return { deadlineMs, nodesLeft: nodes, statesLeft: states, nodesUsed: 0, statesUsed: 0, exhausted: null, completed: false };
+}
+
 export interface SearchTelemetry {
   depth: number;
   exact: boolean;
@@ -684,6 +704,8 @@ export class SearchV2 {
   readonly endgameStats = { decisions: 0, solved: 0, expanded: 0, ms: 0 };
   private deadline = Infinity;
   private nodeLimit = Infinity;
+  /** Bounded mode (rootValuesBounded): the node budget is a hard cap – no tactical, late-game or close-decision boost. */
+  private strictNodes = false;
   private nodes = 0;
   private chanceNodes = 0;
   private decisionNodes = 0;
@@ -939,20 +961,22 @@ export class SearchV2 {
    * Search the root moves for card `r` (already removed from `root.deck`).
    * `deadlineMs` = absolute performance.now() deadline (Infinity = node budget only).
    */
-  search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs, known = -1): SearchResultV2 {
+  search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs, known = -1, strictNodes = false): SearchResultV2 {
     if (known >= 0 && !(root.deck[known]! > 0)) throw new Error(`search: the known next card (rank ${known}) is not in the remaining deck`);
     this.known = known;
+    this.strictNodes = strictNodes;
     try {
       return this.searchInner(root, r, moves, deadlineMs, nodeBudget, deadlineCeilingMs);
     } finally {
       this.known = -1;
+      this.strictNodes = false;
     }
   }
 
   private searchInner(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget: number, deadlineCeilingMs: number): SearchResultV2 {
     // late-game deepening (simulation: a node budget; the live path scales its time budget instead)
     const lb = this.cfg.lateBoost;
-    if (lb && root.n + 1 <= lb.cards && Number.isFinite(nodeBudget)) nodeBudget *= lb.factor;
+    if (lb && root.n + 1 <= lb.cards && Number.isFinite(nodeBudget) && !this.strictNodes) nodeBudget *= lb.factor;
     // the chain policy is process-wide state: every search sets it to its OWN configuration before evaluating
     CHAIN_POLICY.choice = this.chainChoice;
     const t0 = now();
@@ -966,7 +990,7 @@ export class SearchV2 {
     this.extensions = 0;
     this.deadline = deadlineMs;
     const tactical = this.cfg.tacticalBudgetFactor !== 1 && this.isTactical(root);
-    this.nodeLimit = tactical ? nodeBudget * this.cfg.tacticalBudgetFactor : nodeBudget;
+    this.nodeLimit = tactical && !this.strictNodes ? nodeBudget * this.cfg.tacticalBudgetFactor : nodeBudget;
     const maxDepthCfg = this.maxDepthFor(root.n);
     const fullDepth = root.n; // chance layers to the end of the deck
     const maxDepth = Math.min(maxDepthCfg >= 60 ? fullDepth : maxDepthCfg, fullDepth);
@@ -1035,8 +1059,8 @@ export class SearchV2 {
           }
         }
         if (nodesSoFar + lastIterNodes * growth > this.nodeLimit) {
-          // A genuinely close decision gets one larger budget (the wall-clock deadline still rules).
-          if (conf && !boosted && gap <= conf.closeGap && conf.closeBoost > 1) {
+          // A genuinely close decision gets one larger budget (the wall-clock deadline still rules) – never in bounded mode.
+          if (conf && !boosted && !this.strictNodes && gap <= conf.closeGap && conf.closeBoost > 1) {
             boosted = true;
             this.closeBoosts++;
             this.nodeLimit *= conf.closeBoost;
@@ -1266,6 +1290,64 @@ export class SearchV2 {
     if (exact) return exact;
     const res = this.search(s, r, moves, Infinity, nodeBudget, Infinity, known);
     return res.telemetry.depth >= 1 ? res.values : null;
+  }
+
+  /**
+   * BOUNDED root values for an input-path side computation (the 21 Blitz undo-recovery planner): the same procedure as
+   * `rootValuesForSimulation` (the exact solver inside its window, else the budgeted search) under ONE shared budget –
+   * a wall-clock deadline that both the solver and the search check, a hard cap on search nodes (no tactical, late-game
+   * or close-decision boost) and a cap on newly expanded solver states. The budget object is debited in place, so
+   * several calls (alternatives, nested searches) share it. Returns null when the computation could not finish inside
+   * what is left, and never leaves the searcher or the solver in a different state than an ordinary call would.
+   *
+   * Overshoot is bounded by the engines' own check granularity: the search tests its limits every 32 decision nodes,
+   * the solver after every expanded state with ≥ 4 cards left (subtrees below that always complete, ≈ 1–2 ms).
+   */
+  rootValuesBounded(s: CompactState, r: number, moves: ArrayLike<number>, known: number, budget: SharedSearchBudget): Float64Array | null {
+    const hit = (limit: 'deadline' | 'nodes' | 'states') => {
+      if (budget.exhausted === null) budget.exhausted = limit; // the FIRST limit that stopped a computation
+    };
+    if (now() > budget.deadlineMs) {
+      hit('deadline');
+      return null;
+    }
+    const eg = this.cfg.endgame;
+    if (eg && this.endgameSolver && s.n + 1 <= eg.maxCards) {
+      if (budget.statesLeft > 0) {
+        this.endgameStats.decisions++;
+        const res = this.endgameSolver.solve(s, r, moves, budget.deadlineMs, budget.statesLeft, known);
+        this.endgameStats.expanded += res.telemetry.expanded;
+        this.endgameStats.ms += res.telemetry.timeMs;
+        budget.statesLeft -= res.telemetry.expanded;
+        budget.statesUsed += res.telemetry.expanded;
+        if (res.telemetry.complete) {
+          this.endgameStats.solved++;
+          budget.completed = true;
+          const out = res.values;
+          for (let i = 0; i < out.length; i++) out[i]! += s.score;
+          return out;
+        }
+        hit(now() > budget.deadlineMs ? 'deadline' : 'states');
+      } else hit('states');
+      // the solve did not finish: the ordinary search takes what is left of the budget (as the live path does)
+    }
+    if (now() > budget.deadlineMs) {
+      hit('deadline');
+      return null;
+    }
+    if (budget.nodesLeft <= 0) {
+      hit('nodes');
+      return null;
+    }
+    const res = this.search(s, r, moves, budget.deadlineMs, budget.nodesLeft, budget.deadlineMs, known, true);
+    budget.nodesLeft -= res.telemetry.nodes;
+    budget.nodesUsed += res.telemetry.nodes;
+    if (res.telemetry.depth >= 1) {
+      budget.completed = true;
+      return res.values;
+    }
+    hit(now() > budget.deadlineMs ? 'deadline' : 'nodes');
+    return null;
   }
 
   /**

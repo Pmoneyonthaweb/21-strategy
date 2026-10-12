@@ -16,7 +16,7 @@ import { blitzTimeAward } from '../config/blitzRules';
 import { BLITZ_TIME_MODEL, undoReplaceCostPoints, type BlitzTimeModel } from '../config/blitzEngine';
 import { F_BUST, F_CLEARS, F_WILD, RANK_STRIDE } from './columnTable';
 import { STEP, compactApply, copyCompact, createCompactState, moveHold, moveTarget, type CompactRules, type CompactState } from './compactGame';
-import type { SearchV2 } from './strategyEngineV2';
+import type { SearchV2, SharedSearchBudget } from './strategyEngineV2';
 
 const now: () => number =
   typeof performance !== 'undefined' && typeof performance.now === 'function' ? () => performance.now() : () => Date.now();
@@ -57,13 +57,18 @@ export interface UndoRecoveryPlan {
  * already removed from its deck, `x` still in it); `prevMove` the move taken. Values are the engine's own (exact solver
  * inside its range, else the budgeted search), conditioned on `x` at the root. Returns null when no alternative beats
  * accepting the bust by more than the time cost.
+ *
+ * `budget` (the live input path): ONE shared deadline / node / state budget for the whole evaluation – every
+ * alternative is valued in the same bounded call, and a solve that cannot finish falls through to the bounded search.
+ * When the budget runs out before the values exist the answer is null: no offer, the base recommendation stands.
+ * Without a budget (simulations, benchmarks) the deterministic simulation budgets apply, unchanged.
  */
-export function planUndoRecovery(search: SearchV2, prev: CompactState, p: number, prevMove: number, x: number, acceptValue: number, costPoints: number): UndoRecoveryPlan | null {
+export function planUndoRecovery(search: SearchV2, prev: CompactState, p: number, prevMove: number, x: number, acceptValue: number, costPoints: number, budget?: SharedSearchBudget): UndoRecoveryPlan | null {
   const buf = new Int32Array(64);
   const k = search.rootMoveList(prev, p, buf);
   const moves = Array.from(buf.subarray(0, k)).filter((m) => m !== prevMove);
   if (moves.length === 0) return null;
-  const values = search.rootValuesForSimulation(prev, p, moves, x);
+  const values = budget ? search.rootValuesBounded(prev, p, moves, x, budget) : search.rootValuesForSimulation(prev, p, moves, x);
   if (!values) return null;
   let best = 0;
   for (let i = 1; i < moves.length; i++) if (values[i]! > values[best]!) best = i;
@@ -210,6 +215,12 @@ export interface BlitzTraceStep {
   readonly move: number;
   readonly undo: boolean;
   readonly recovered: boolean;
+  /**
+   * `recovered` steps only (traces written from 2026-10-12 on): the move code the previous card was re-placed with
+   * after the undo. Older traces do not carry it – a reader must treat its absence as "unknown" (the audit's verifier
+   * reconstructs it from the legal alternatives), never as a re-placement on column 0.
+   */
+  readonly replaceMove?: number;
   /** When a forced bust made the planner evaluate undoing the previous card: what it compared (audit). */
   readonly recovery?: { readonly acceptValue: number; readonly bestAlternative: number | null; readonly gain: number | null };
 }
@@ -259,6 +270,7 @@ export function simulateBlitzGame(order: Uint8Array | readonly number[], search:
     let k = search.rootMoveList(s, r, buf);
     let moves: Int32Array | number[] = buf.subarray(0, k);
     let recovered = false;
+    let replaceMove = -1;
     let undo = false;
     let recovery: BlitzTraceStep['recovery'];
     // ---- forced bust: can undoing the previous placement avoid it? ------------------------------------------------
@@ -273,13 +285,25 @@ export function simulateBlitzGame(order: Uint8Array | readonly number[], search:
         recovery = { acceptValue, bestAlternative: alt ? alt.replaceValue : null, gain: alt ? alt.replaceValue - costPts - acceptValue : null };
       }
       if (plan) {
-        // undo: back to the previous position (its deck still holds r), re-place the previous card, then deal r again
+        // undo: back to the previous position (its deck still holds r), re-place the previous card, then deal r again.
+        // The undone placement was plain (no points, no clear, by `placementReversible`), so nothing is taken off the
+        // counters; the RE-PLACEMENT is a real move of the game and is tallied exactly once, here (before 2026-10-12 it
+        // was applied without being counted: audit decks undo-final-0287 / -0985, FIXES.md F5).
         copyCompact(prev, s);
         compactApply(s, prevRank, moveHold(plan.replaceMove), moveTarget(plan.replaceMove), cr);
+        res.ptsHands += STEP.basePoints;
+        res.ptsStreak += STEP.streakBonus;
+        res.ptsTerminal += STEP.perfectBonus;
+        if (STEP.scored) {
+          res.clears++;
+          if (STEP.flags & F_WILD) res.wildClears++;
+        }
+        if (s.streak > res.longestStreak) res.longestStreak = s.streak;
         res.timeSec += t.secondsPerUndo + t.secondsPerReplace;
         res.undos++;
         res.recoveries++;
         recovered = true;
+        replaceMove = plan.replaceMove;
         s.deck[r]!--;
         s.n--;
         k = search.rootMoveList(s, r, buf);
@@ -333,7 +357,10 @@ export function simulateBlitzGame(order: Uint8Array | readonly number[], search:
     }
     prevReversible = reversible;
     compactApply(s, r, hold, tgt, cr);
-    if (trace) trace.push(recovery ? { card: r, known, provisional, move: m, undo, recovered, recovery } : { card: r, known, provisional, move: m, undo, recovered });
+    if (trace) {
+      const step: BlitzTraceStep = { card: r, known, provisional, move: m, undo, recovered, ...(recovered ? { replaceMove } : {}), ...(recovery ? { recovery } : {}) };
+      trace.push(step);
+    }
     res.cardsPlayed = i + 1;
     res.ptsHands += STEP.basePoints;
     res.ptsStreak += STEP.streakBonus;

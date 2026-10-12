@@ -11,9 +11,10 @@ import { rankAt, rankIndex, rankLabel } from './cards';
 import { F_BUST, F_CLEARS, RANK_STRIDE } from './columnTable';
 import { compactApply, compactFromGame, encodeMove, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
 import { planUndoRecovery, type UndoRecoveryPlan } from './blitzPlanning';
+import { BLITZ_RECOVERY_BUDGET, type BlitzRecoveryBudget } from '../config/blitzEngine';
 import { perfectProbability } from './perfectModel';
 import { scoreTypeLabel } from './scoringEngine';
-import { createSearchV2, DEFAULT_LIVE_SEARCH, type SearchConfig, type SearchV2 } from './strategyEngineV2';
+import { createSearchV2, createSharedBudget, DEFAULT_LIVE_SEARCH, type SearchConfig, type SearchV2 } from './strategyEngineV2';
 import { loadValueModel, valueAfterMove, type ValueModel, type ValueModelData } from './valueModel';
 
 const now: () => number =
@@ -126,12 +127,34 @@ function immediateOutcome(s: CompactState, r: number, m: number, cr: ReturnType<
   return imm;
 }
 
+/** What one live recovery evaluation cost and whether a limit stopped it (filled into `options.telemetry`). */
+export interface RecoveryTelemetry {
+  ms: number;
+  nodesUsed: number;
+  statesUsed: number;
+  /** The first limit that stopped a computation (an exact solve may still be followed by a bounded search), or null. */
+  exhausted: 'deadline' | 'nodes' | 'states' | null;
+  /** True when the alternatives were valued (a null plan then means: no alternative beats accepting the bust). */
+  completed: boolean;
+  /** Number of alternatives the previous card could be re-placed with (0 = nothing to evaluate). */
+  alternatives: number;
+}
+
+export function emptyRecoveryTelemetry(): RecoveryTelemetry {
+  return { ms: 0, nodesUsed: 0, statesUsed: 0, exhausted: null, completed: false, alternatives: 0 };
+}
+
 /**
  * 21 Blitz UNDO RECOVERY on real game states: when every placement of `card` busts, is undoing the previous card
  * (`prevCard`, placed with `prevMove` on `prevState`) and putting it elsewhere – knowing `card` follows – worth more
  * than accepting the bust (`acceptValue` = the expected final score of the best busting move now)? `costPoints` is the
  * time price of undo + re-place. The caller checks that the previous placement is still undoable in the client
  * (latest action, no clear / bust / game end since). Returns null when nothing beats accepting the bust.
+ *
+ * BOUNDED (2026-10-12): the whole evaluation – every alternative, the exact solve inside the endgame window and the
+ * search it falls back to – shares one budget (`options.budget`, default BLITZ_RECOVERY_BUDGET: 50 ms, 8,000 nodes,
+ * 40,000 solver states). When the budget runs out first, the answer is null: no offer, and the caller keeps the legal
+ * base recommendation it already has. The searcher is the live one (same memo and table as the recommendation).
  */
 export function planUndoRecoveryLive(
   prevState: GameState,
@@ -140,14 +163,33 @@ export function planUndoRecoveryLive(
   card: Rank,
   acceptValue: number,
   costPoints: number,
-  options: Pick<RecommendV2Options, 'model' | 'rules' | 'search'>,
+  options: Pick<RecommendV2Options, 'model' | 'rules' | 'search'> & { readonly budget?: BlitzRecoveryBudget; readonly telemetry?: RecoveryTelemetry },
 ): (UndoRecoveryPlan & { readonly replace: CardMove }) | null {
+  const t0 = now();
   const rules = options.rules ?? GAME_RULES;
   const cfg = options.search ?? DEFAULT_LIVE_SEARCH;
+  const b = options.budget ?? BLITZ_RECOVERY_BUDGET;
+  const budget = createSharedBudget(t0 + b.deadlineMs, b.nodes, b.states);
   const { search } = searcherFor(options.model, rules, cfg);
   const prev = compactFromGame(prevState, prevCard, rules);
   const prevCode = prevMove.type === 'HOLD_AND_PLAY' ? encodeMove(prevMove.holdColumn, prevMove.column) : encodeMove(-1, prevMove.column);
-  const plan = planUndoRecovery(search, prev, rankIndex(prevCard), prevCode, rankIndex(card), acceptValue, costPoints);
+  let plan: UndoRecoveryPlan | null = null;
+  let alternatives = 0;
+  try {
+    const buf = new Int32Array(64);
+    alternatives = search.rootMoveList(prev, rankIndex(prevCard), buf) - 1; // minus the move actually played
+    plan = planUndoRecovery(search, prev, rankIndex(prevCard), prevCode, rankIndex(card), acceptValue, costPoints, budget);
+  } finally {
+    const t = options.telemetry;
+    if (t) {
+      t.ms = now() - t0;
+      t.nodesUsed = budget.nodesUsed;
+      t.statesUsed = budget.statesUsed;
+      t.exhausted = budget.exhausted;
+      t.completed = budget.completed;
+      t.alternatives = Math.max(0, alternatives);
+    }
+  }
   return plan ? { ...plan, replace: toCardMove(plan.replaceMove) } : null;
 }
 

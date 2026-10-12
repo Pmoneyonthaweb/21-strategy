@@ -81,6 +81,24 @@ export function undoReplaceCostPoints(t: BlitzTimeModel = BLITZ_TIME_MODEL): num
   return (t.secondsPerUndo + t.secondsPerReplace) * t.pointsPerSecond;
 }
 
+/**
+ * LIVE UNDO-RECOVERY BUDGET (input path, 2026-10-12). When every placement of a card busts, the app evaluates undoing the
+ * previous card under ONE budget shared by every alternative and every nested search / exact solve: a total wall-clock
+ * deadline, a hard cap on search nodes and a cap on newly expanded exact-solver states. When the evaluation cannot
+ * finish inside it, no recovery is offered and the base recommendation (the legal forced bust) stands. Before this the
+ * planner ran with infinite budgets on the input path (product-audit/report/02-undo-results.md §6).
+ */
+export interface BlitzRecoveryBudget {
+  /** Total computation deadline for one recovery evaluation, in ms. */
+  readonly deadlineMs: number;
+  /** Total search nodes across all alternatives and nested searches. */
+  readonly nodes: number;
+  /** Total newly expanded exact-solver states across all alternatives and nested solves. */
+  readonly states: number;
+}
+
+export const BLITZ_RECOVERY_BUDGET: BlitzRecoveryBudget = { deadlineMs: 50, nodes: 8_000, states: 40_000 };
+
 export interface BlitzEngine {
   readonly id: string;
   readonly label: string;

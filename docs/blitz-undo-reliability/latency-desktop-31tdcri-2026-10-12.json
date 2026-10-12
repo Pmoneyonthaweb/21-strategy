@@ -1,0 +1,2090 @@
+{
+  "purpose": "Latency of the bounded 21 Blitz live undo-recovery planner over the fixed stress corpus (cold and warm caches)",
+  "generated": "2026-10-12T21:53:37.554Z",
+  "commit": "b3f75f6+dirty",
+  "corpus": {
+    "file": "docs/blitz-undo-reliability/stress-corpus.json",
+    "commit": "b3f75f6",
+    "positions": 100
+  },
+  "budget": {
+    "deadlineMs": 50,
+    "nodes": 8000,
+    "states": 40000
+  },
+  "acceptance": {
+    "note": "Predeclared for an idle Apple M1: p95 ≤ 80 ms and max ≤ 150 ms. Other hardware is reported as such, never as M1 verification.",
+    "p95Ms": 80,
+    "maxMs": 150
+  },
+  "hardware": {
+    "hostname": "DESKTOP-31TDCRI",
+    "cpu": "AMD Ryzen 5 5600X 6-Core Processor",
+    "cores": 12,
+    "memoryGiB": 48,
+    "platform": "win32 10.0.26200 x64",
+    "node": "v24.15.0"
+  },
+  "cold": {
+    "calls": 100,
+    "p50Ms": 0.01,
+    "p95Ms": 12.53,
+    "maxMs": 50.36,
+    "meanMs": 2.39,
+    "evaluated": {
+      "calls": 30,
+      "p50Ms": 1.83,
+      "p95Ms": 50.12,
+      "maxMs": 50.36,
+      "meanMs": 7.95
+    },
+    "noAlternative": 70,
+    "exhausted": {
+      "deadline": 2,
+      "nodes": 0,
+      "states": 0,
+      "any": 2,
+      "noValues": 2
+    },
+    "offers": 8,
+    "inEndgameWindow": 18,
+    "maxNodesUsed": 8032,
+    "maxStatesUsed": 28006,
+    "over80Ms": 0,
+    "over150Ms": 0
+  },
+  "warm": {
+    "calls": 100,
+    "p50Ms": 0.01,
+    "p95Ms": 3.88,
+    "maxMs": 14.19,
+    "meanMs": 0.68,
+    "evaluated": {
+      "calls": 30,
+      "p50Ms": 0.06,
+      "p95Ms": 11.15,
+      "maxMs": 14.19,
+      "meanMs": 2.24
+    },
+    "noAlternative": 70,
+    "exhausted": {
+      "deadline": 0,
+      "nodes": 0,
+      "states": 0,
+      "any": 0,
+      "noValues": 0
+    },
+    "offers": 10,
+    "inEndgameWindow": 18,
+    "maxNodesUsed": 8032,
+    "maxStatesUsed": 12771,
+    "over80Ms": 0,
+    "over150Ms": 0
+  },
+  "samples": {
+    "cold": [
+      {
+        "ms": 1.83,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.53,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.26,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.05,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 16.28,
+        "nodesUsed": 1519,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.18,
+        "nodesUsed": 2,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.28,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.15,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.1,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 9.38,
+        "nodesUsed": 1342,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 50.12,
+        "nodesUsed": 0,
+        "statesUsed": 28006,
+        "exhausted": "deadline",
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 11.89,
+        "nodesUsed": 5204,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 2.09,
+        "nodesUsed": 775,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.09,
+        "nodesUsed": 2,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 50.36,
+        "nodesUsed": 0,
+        "statesUsed": 19971,
+        "exhausted": "deadline",
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.05,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 14.06,
+        "nodesUsed": 8032,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.55,
+        "nodesUsed": 89,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 39.65,
+        "nodesUsed": 0,
+        "statesUsed": 20956,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": true,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.51,
+        "nodesUsed": 101,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 6.62,
+        "nodesUsed": 2227,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.05,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 1.11,
+        "nodesUsed": 0,
+        "statesUsed": 1,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.05,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 5.4,
+        "nodesUsed": 2952,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 3.1,
+        "nodesUsed": 949,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 3
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 4.23,
+        "nodesUsed": 1791,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 3
+      },
+      {
+        "ms": 3.67,
+        "nodesUsed": 1281,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 12.53,
+        "nodesUsed": 7019,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 3.38,
+        "nodesUsed": 1519,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.05,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      }
+    ],
+    "warm": [
+      {
+        "ms": 0.02,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 2.61,
+        "nodesUsed": 1519,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 2,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 2.77,
+        "nodesUsed": 1342,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.05,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": true,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 5.74,
+        "nodesUsed": 5204,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 1.22,
+        "nodesUsed": 775,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.06,
+        "nodesUsed": 2,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 14.19,
+        "nodesUsed": 0,
+        "statesUsed": 12771,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": true,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 11.15,
+        "nodesUsed": 8032,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.22,
+        "nodesUsed": 89,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.04,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": true,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.17,
+        "nodesUsed": 101,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 4.32,
+        "nodesUsed": 2227,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 0,
+        "statesUsed": 1,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 3.88,
+        "nodesUsed": 2952,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 1.98,
+        "nodesUsed": 949,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 3
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 3.07,
+        "nodesUsed": 1791,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 3
+      },
+      {
+        "ms": 2.21,
+        "nodesUsed": 1281,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 10.71,
+        "nodesUsed": 7019,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 2.57,
+        "nodesUsed": 1519,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": true,
+        "inEndgameWindow": false,
+        "alternatives": 2
+      },
+      {
+        "ms": 0.03,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.02,
+        "nodesUsed": 1,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": true,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 1
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": true,
+        "alternatives": 0
+      },
+      {
+        "ms": 0.01,
+        "nodesUsed": 0,
+        "statesUsed": 0,
+        "exhausted": null,
+        "completed": false,
+        "offered": false,
+        "inEndgameWindow": false,
+        "alternatives": 0
+      }
+    ]
+  }
+}

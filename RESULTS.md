@@ -67,10 +67,16 @@ Audit conclusions:
 - Default stays Latest.
 - Tiers cannot be sold yet: every engine ships to the browser, and there is no backend or login.
 - Hosting estimate: one small VPS, $8–22/month.
-- Bugs it found:
-  - Blitz game-Undo accepts a second press, then tells the engine the wrong next card.
-  - The Undo simulator under-counts the points breakdown after a recovery.
-  - The live Undo-recovery planner has no time or node limit.
+- Bugs it found – **all three repaired on 2026-10-12** (`docs/blitz-undo-reliability/README.md`; regression checks only,
+  no engine-strength claim):
+  - Blitz game-Undo accepts a second press, then tells the engine the wrong next card → a second consecutive Undo is
+    now refused until another card is placed (the written one-step model, PROVISIONAL until the real client is
+    observed); the guard survives save/reload; the next-card observation can no longer go stale.
+  - The Undo simulator under-counts the points breakdown after a recovery → the re-placement is counted once;
+    `undo-final-0287` now 6,800 hand points / 15 clears and `undo-final-0985` 6,400 / 16 (scores unchanged at 8,400 and
+    7,750); new traces record the re-placement column.
+  - The live Undo-recovery planner has no time or node limit → one shared budget of 50 ms, 8,000 search nodes and
+    40,000 exact-solver states; when it runs out there is no recovery offer and the legal base recommendation stands.
 - **Legal flag:** the repository's notes say the Triumph platform's terms (§8.1(b)) ban AI-assistance software. The
   live terms were not checked.
 
@@ -106,7 +112,11 @@ level (~8,800).
 - Browser UI: 15/15 steps, about 27 ms per card.
 - Full app test suite: 666 passed (676 after the history fix).
 
-**Cloud reference:** same verdicts. **Windows desktop: not yet measured.**
+**Cloud reference:** same verdicts. **Windows desktop: the A/B/C decision-speed check is still not measured.** The only
+Windows measurement so far is the bounded Blitz undo-recovery planner (2026-10-12, Ryzen 5 5600X, 48 GB, Node 24;
+`docs/blitz-undo-reliability/latency-desktop-31tdcri-2026-10-12.json`): 100 fixed positions, cold caches p95 12.5 ms /
+max 50.4 ms (2 of 100 stopped by the 50 ms deadline → no offer), warm p95 3.9 ms / max 14.2 ms, 0 stopped. Reported as
+Windows numbers only; the p95 ≤ 80 ms / max ≤ 150 ms acceptance is defined for the M1 and is not claimed.
 
 ## 5. Game history fix (`docs/history-persistence/README.md`, 2026-10-08)
 
@@ -126,7 +136,8 @@ level (~8,800).
 3. **Reconcile the audit's −7.65 for B − A with the +53 to +59 of the maze confirmations.** These used different deck
    sets and different streak rules (the audit used ON_A_ROLL). Find out which rule the real game uses before relying
    on either number.
-4. **Fix the three bugs from the audit** (Blitz Undo double press, Undo simulator breakdown, unbounded recovery planner).
+4. ~~Fix the three bugs from the audit~~ **Done 2026-10-12** (`docs/blitz-undo-reliability/README.md`). Still open from
+   it: confirm with the real client whether a second consecutive Undo is allowed (calibration item `undo-consecutive`).
 5. **Check the platform's terms** about assistance software (audit legal flag).
 6. **Uncommitted local work (not uploaded):** results-editing UI (`src/components/ResultsTracker.tsx`, `Overlays.tsx`,
    `src/hooks/realResults.ts`, `src/styles.css`, `src/tests/resultsEdit.test.ts`). It is still in progress on the Mac.

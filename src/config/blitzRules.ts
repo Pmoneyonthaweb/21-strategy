@@ -156,6 +156,7 @@ export const BLITZ_CALIBRATION_CHECKLIST: readonly { readonly id: string; readon
   { id: 'undo-restores', question: 'Does Undo restore score, streak, bust count and bonus eligibility exactly? Does the clock keep running?', field: '(assumed exact restore; clock keeps running – time model)' },
   { id: 'time-formula', question: 'Exact early-finish / bust-out time award, fractional seconds, rounding, timeout behaviour.', field: 'blitz.time.earlyEndScaling' },
   { id: 'undo-boundary', question: 'One Undo reverses exactly the latest placement and never a multi-move rewind.', field: 'blitz.undo.depth' },
+  { id: 'undo-consecutive', question: 'Can Undo be pressed twice in a row (rewinding two placements), or only once until another card is placed? The app refuses a second consecutive Undo (the written one-step model, enforced 2026-10-12) – PROVISIONAL until the real client is observed.', field: 'blitz.undo.depth (session.undoSpentAt)' },
   { id: 'streak-definition', question: 'Does a bust reset the streak? A non-clearing placement?', field: 'streak.resetOnBust / resetOnNonScoringCard' },
   { id: 'timing-model', question: 'Real seconds per card, per Undo and per re-placement with this app (replaces the ASSUMED simulation time model).', field: 'SimConfig.blitz timing (ASSUMED 2.0 / 0.5 / 0.8 s)' },
 ];
