@@ -1,0 +1,21 @@
+14:03:48 optimal [610000+2000]: exit 0 after 1616 s
+14:03:50 random [610000+2000]: exit 0 after 2 s
+14:03:51 greedy [610000+2000]: exit 0 after 1 s
+14:03:53 fast-new [610000+2000]: exit 0 after 2 s
+14:05:58 classic-new [610000+2000]: exit 0 after 125 s
+14:20:05 p4 [610000+2000]: exit 0 after 847 s
+14:35:14 slip3:p4 [610000+2000]: exit 0 after 909 s
+14:49:05 slip5:p4 [610000+2000]: exit 0 after 831 s
+15:01:09 slip10:p4 [610000+2000]: exit 0 after 724 s
+15:15:43 slip1:p4 [610000+2000]: exit 0 after 874 s
+15:32:42 slip2:p4 [610000+2000]: exit 0 after 1019 s
+15:41:10 slip20:p4 [610000+2000]: exit 0 after 508 s
+16:26:02 optimal7 [610000+2000]: exit 0 after 2692 s
+19:18:14 optimal6 [610000+2000]: exit 0 after 10332 s
+19:27:51 p4safe [610000+2000]: exit 0 after 577 s
+19:33:16 p3 [610000+2000]: exit 0 after 325 s
+19:51:55 optimal [612000+2000]: exit 0 after 1119 s
+20:10:36 optimal [614000+2000]: exit 0 after 1121 s
+20:31:09 optimal [616000+2000]: exit 0 after 1233 s
+20:50:32 optimal [618000+2000]: exit 0 after 1163 s
+ALL DONE 20:50:32

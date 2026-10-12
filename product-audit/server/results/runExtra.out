@@ -1,0 +1,7 @@
+15:26:22 start lt-mix3-interactive-w2
+15:35:15 done lt-mix3-interactive-w2 exit 0 after 533 s
+15:35:15 start lt-mix3-burst-w2
+15:37:19 done lt-mix3-burst-w2 exit 0 after 124 s
+15:37:19 start lt-expfallback-burst-w2
+15:38:22 done lt-expfallback-burst-w2 exit 0 after 63 s
+15:38:22 EXTRA DONE

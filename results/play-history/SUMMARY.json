@@ -1,0 +1,71 @@
+{
+ "exportedAt": "2026-10-12T20:16:53.534Z",
+ "historyDir": "/Users/alexirafael/Library/Application Support/21-strategy/history",
+ "archive": "21-replays-2026-10-12T20-16-53Z-53-games.zip",
+ "games": 53,
+ "byOutcome": {
+  "ABANDONED": 3,
+  "DECK_COMPLETE": 50
+ },
+ "firstGame": "2026-09-25T16:49:09.995Z",
+ "lastGame": "2026-10-12T20:07:38.033Z",
+ "completedGames": {
+  "games": 50,
+  "mean": 8805,
+  "median": 9000,
+  "min": 6100,
+  "max": 12300,
+  "atLeast9000": 52,
+  "perfect": 78
+ },
+ "completedBySource": {
+  "real": {
+   "games": 50,
+   "mean": 8805,
+   "median": 9000,
+   "min": 6100,
+   "max": 12300,
+   "atLeast9000": 52,
+   "perfect": 78
+  }
+ },
+ "completedByEngine": {
+  "optimal-4": {
+   "games": 3,
+   "mean": 8617,
+   "median": 8700,
+   "min": 8050,
+   "max": 9100,
+   "atLeast9000": 33.3,
+   "perfect": 66.7
+  },
+  "blitz-optimal-8-v1": {
+   "games": 4,
+   "mean": 8613,
+   "median": 8400,
+   "min": 7100,
+   "max": 9600,
+   "atLeast9000": 50,
+   "perfect": 25
+  },
+  "optimal-8": {
+   "games": 1,
+   "mean": 9100,
+   "median": 9100,
+   "min": 9100,
+   "max": 9100,
+   "atLeast9000": 100,
+   "perfect": 100
+  },
+  "optimal-8-maze:maze-lin-v1c": {
+   "games": 42,
+   "mean": 8830,
+   "median": 9000,
+   "min": 6100,
+   "max": 12300,
+   "atLeast9000": 52.4,
+   "perfect": 83.3
+  }
+ },
+ "omitted": []
+}

@@ -1,0 +1,4 @@
+[loadtest] 1 user(s): 52 decisions in 5.3 s, p95 36.205 ms, errors 0, timeouts 0, peak RSS 329.641 MB, contaminated 0, cache-diverged 0
+[loadtest] 5 user(s): 260 decisions in 12.5 s, p95 313.788 ms, errors 0, timeouts 0, peak RSS 353.734 MB, contaminated 0, cache-diverged 1
+[loadtest] 10 user(s): 455 decisions in 15.6 s, p95 293.879 ms, errors 0, timeouts 5, peak RSS 357.219 MB, contaminated 0, cache-diverged 0 · STOP: error rate 1.06 % > 1 %
+loadtest lt-expfallback-burst-w2 (burst, 2 workers): levels 1,5,10 · SATURATED at 10 users (error rate 1.06 % > 1 %) · last level: 29.094 decisions/s, latency p50 38.772 p95 293.879 p99 5960.121 max 9387.433 ms, errors 1.10 %, server RSS peak 357.219 MB · isolation: 0 contaminated, 0/52 cache-diverged | 0 contaminated, 1/249 cache-diverged | 0 contaminated, 0/260 cache-diverged → /Users/alexirafael/21-strategy/product-audit/server/results/lt-expfallback-burst-w2.json

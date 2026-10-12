@@ -1,0 +1,3 @@
+[loadtest] 10 user(s): 527 decisions in 116.1 s, p95 96.817 ms, errors 0, timeouts 0, peak RSS 464.953 MB, contaminated 0, cache-diverged 2
+[loadtest] 25 user(s): 1278 decisions in 122.9 s, p95 411.1 ms, errors 0, timeouts 0, peak RSS 586.734 MB, contaminated 0, cache-diverged 5
+loadtest lt-interactive-w4 (interactive, 4 workers): levels 10,25 · no saturation · last level: 10.401 decisions/s, latency p50 12.029 p95 411.1 p99 3851.468 max 7165.551 ms, errors 0.00 %, server RSS peak 586.734 MB · isolation: 0 contaminated, 2/507 cache-diverged | 0 contaminated, 5/1229 cache-diverged → /Users/alexirafael/21-strategy/product-audit/server/results/lt-interactive-w4.json

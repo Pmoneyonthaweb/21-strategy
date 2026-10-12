@@ -1,0 +1,5 @@
+[loadtest] 1 user(s): 52 decisions in 6.1 s, p95 119.471 ms, errors 0, timeouts 0, peak RSS 321.531 MB, contaminated 0, cache-diverged 0
+[loadtest] 5 user(s): 263 decisions in 9.7 s, p95 561.954 ms, errors 0, timeouts 0, peak RSS 373.625 MB, contaminated 0, cache-diverged 1
+[loadtest] 10 user(s): 525 decisions in 18.1 s, p95 2345.392 ms, errors 0, timeouts 0, peak RSS 389.531 MB, contaminated 0, cache-diverged 1
+[loadtest] 25 user(s): 1044 decisions in 27.8 s, p95 1099.885 ms, errors 0, timeouts 21, peak RSS 366.313 MB, contaminated 0, cache-diverged 1 · STOP: error rate 1.90 % > 1 %
+loadtest lt-mix3-burst-w2 (burst, 2 workers): levels 1,5,10,25 · SATURATED at 25 users (error rate 1.90 % > 1 %) · last level: 37.526 decisions/s, latency p50 114.878 p95 1099.885 p99 7063.429 max 9740.951 ms, errors 1.90 %, server RSS peak 366.313 MB · isolation: 0 contaminated, 0/52 cache-diverged | 0 contaminated, 1/252 cache-diverged | 0 contaminated, 1/517 cache-diverged | 0 contaminated, 1/197 cache-diverged → /Users/alexirafael/21-strategy/product-audit/server/results/lt-mix3-burst-w2.json

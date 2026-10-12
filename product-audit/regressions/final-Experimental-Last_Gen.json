@@ -1,0 +1,3439 @@
+{
+ "generatedBy": "product-audit/regressions/investigate.ts",
+ "generatedAt": "2026-10-07T18:56:31.672Z",
+ "rules": "GAME_RULES (Triumph 21, mode bust)",
+ "method": {
+  "exact": "≤ 12 cards after the decision: new EndgameSolver(getCompactRules(GAME_RULES), { memoSizeLog2: 22 }) from src/engine/endgameSolver.ts, method solve(position, card, [newMove, oldMove]) (rootMove evaluates ANY legal Hold/target pair). Options left at their defaults: bustPenalty 0, safeOnly false, targetBonus 0 → value = exact E[future points] (this card + every later reward + the no-bust award) over all uniformly random orders of the remaining cards, with the full move list and expectation-maximising play afterwards; + banked score = exact expected final score. It is the same objective as endgameSolverFor(cr, 20, 0, false, {}) (shared key \"0:open:-\"), but a private instance with a larger memo. NOT createSearchV2(...).solveEndgame: for Latest/Experimental that searcher's solver carries production's objective (+1,500 × P(final ≥ 9,000), safe-only moves).",
+  "rollouts": "otherwise: 300 paired rollouts. Card orders: uniform permutations of the remaining cards (Fisher–Yates, rejection-sampled integers from a SHA-256 counter-mode stream seeded \"regress|<deck>|<card index j>|<rollout i>\"); the SAME orders for both moves. Continuation policy (fixed, both arms): engineSpec(\"optimal@nodes=300+eg=6+egx=inf+egp=0\") = the Latest engine (streak-full-v2 value model, production search and safety rules) with a 300-node budget and its exact endgame for the last 6 cards with an unbounded state budget and no pondering, so every decision is a pure function of the position (no clock, no memo-dependent cut-offs). Reported: mean final score per move, paired mean difference, SD, SE and a 95 % Student-t interval.",
+  "verdict": "confirmed (worse/better) only when the exact difference is ≥ 0.5 points or the 95 % interval excludes 0; otherwise not confirmed. Both moves are evaluated under the SAME continuation (optimal play for exact, the fixed policy for rollouts), not under each engine’s own later play.",
+  "divergence": "first SUBSTANTIVE divergence: the first card whose two moves lead to positions that are not column permutations of each other; earlier move differences that only swap equivalent columns are listed as cosmetic. The old engine’s move is renumbered onto the new engine’s board when the boards are permuted. Columns are numbered 1–4 (raw move target + 1)."
+ },
+ "run": {
+  "set": "final",
+  "cases": 20,
+  "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+  "fromSummary": "product-audit/BENCHMARK_SUMMARY.json",
+  "pairs": [
+   {
+    "newE": "optimal@m=maze-lin-v1c",
+    "oldE": "optimal6"
+   }
+  ],
+  "decks": null,
+  "replays": "product-audit/replays/final/bust",
+  "node": "v26.9.0"
+ },
+ "cases": [
+  {
+   "key": "bust-final-0678|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0678",
+   "deckIndex": 678,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 800,
+    "oldScore": 8650,
+    "realisedGap": -7850,
+    "summary": {
+     "diff": -7850,
+     "new": 800,
+     "old": 8650,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 800
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 8650
+    }
+   },
+   "divergence": {
+    "index": 18,
+    "cardNumber": 19,
+    "literalFirstIndex": 18,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "A",
+       "7",
+       "6"
+      ],
+      "total": 14,
+      "hard": 14,
+      "words": "A 7 6 = 14"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "T",
+       "3"
+      ],
+      "total": 13,
+      "hard": 13,
+      "words": "T 3 = 13"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "T",
+       "T"
+      ],
+      "total": 20,
+      "hard": 20,
+      "words": "T T = 20"
+     },
+     {
+      "col": 4,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     }
+    ],
+    "holdsLeft": 0,
+    "busts": 1,
+    "livesLeft": 2,
+    "streak": 0,
+    "score": 400,
+    "card": "5",
+    "cardNumber": 19,
+    "cardsToComeAfter": 33,
+    "cardsLeftIncludingThis": 34,
+    "remainingDeck": "A×3 2×4 3×3 4×4 5×2 6×3 8×4 9×2 T×8"
+   },
+   "moves": {
+    "new": {
+     "code": 0,
+     "hold": -1,
+     "target": 0,
+     "words": "play col 1: total 19 (4 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 3,
+     "recordedCode": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4: total 15 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 5620.333333333333,
+    "meanFinalOld": 6347.666666666667,
+    "diff": -727.3333333333334,
+    "sdDiff": 2413.202861147896,
+    "seDiff": 139.32633214929126,
+    "ci95": [
+     -1001.5177562744539,
+     -453.1489103922129
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 258,
+    "meanBustsNew": 1.98,
+    "meanBustsOld": 1.86,
+    "noBustRateNew": 0,
+    "noBustRateOld": 0
+   },
+   "ownObjectives": null,
+   "verdict": "confirmed: new move worse in expectation (95 % interval below 0)",
+   "note": "Realised gap on this deck -7850; expected gap of the first divergent decision -727.3 (± 274.2). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 18216.876999999997,
+    "wallMs": 28743.945708
+   }
+  },
+  {
+   "key": "bust-final-0114|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0114",
+   "deckIndex": 114,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 3200,
+    "oldScore": 9100,
+    "realisedGap": -5900,
+    "summary": {
+     "diff": -5900,
+     "new": 3200,
+     "old": 9100,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 3200
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 9100
+    }
+   },
+   "divergence": {
+    "index": 3,
+    "cardNumber": 4,
+    "literalFirstIndex": 3,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "4"
+      ],
+      "total": 4,
+      "hard": 4,
+      "words": "4 = 4"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "8"
+      ],
+      "total": 8,
+      "hard": 8,
+      "words": "8 = 8"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "2",
+    "cardNumber": 4,
+    "cardsToComeAfter": 48,
+    "cardsLeftIncludingThis": 49,
+    "remainingDeck": "A×4 2×3 3×4 4×3 5×4 6×4 7×4 8×3 9×4 T×15"
+   },
+   "moves": {
+    "new": {
+     "code": 2,
+     "hold": -1,
+     "target": 2,
+     "words": "play col 3: total 12 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 3,
+     "recordedCode": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4 (empty): total 2 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8441.666666666666,
+    "meanFinalOld": 8460.166666666666,
+    "diff": -18.5,
+    "sdDiff": 993.018817161819,
+    "seDiff": 57.33196813987399,
+    "ci95": [
+     -131.3252811799153,
+     94.32528117991528
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 140,
+    "meanBustsNew": 0.34,
+    "meanBustsOld": 0.3466666666666667,
+    "noBustRateNew": 0.74,
+    "noBustRateOld": 0.7233333333333334
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -5900; expected gap of the first divergent decision -18.5 (± 112.8). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 52930.744999999995,
+    "wallMs": 77226.329375
+   }
+  },
+  {
+   "key": "bust-final-0897|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0897",
+   "deckIndex": 897,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 1600,
+    "oldScore": 7200,
+    "realisedGap": -5600,
+    "summary": {
+     "diff": -5600,
+     "new": 1600,
+     "old": 7200,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 1600
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 7200
+    }
+   },
+   "divergence": {
+    "index": 14,
+    "cardNumber": 15,
+    "literalFirstIndex": 14,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "7",
+       "T"
+      ],
+      "total": 17,
+      "hard": 17,
+      "words": "7 T = 17"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "T",
+       "T"
+      ],
+      "total": 20,
+      "hard": 20,
+      "words": "T T = 20"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "9",
+       "7"
+      ],
+      "total": 16,
+      "hard": 16,
+      "words": "9 7 = 16"
+     },
+     {
+      "col": 4,
+      "cards": [
+       "T",
+       "2"
+      ],
+      "total": 12,
+      "hard": 12,
+      "words": "T 2 = 12"
+     }
+    ],
+    "holdsLeft": 1,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 400,
+    "card": "3",
+    "cardNumber": 15,
+    "cardsToComeAfter": 37,
+    "cardsLeftIncludingThis": 38,
+    "remainingDeck": "A×4 2×3 3×2 4×4 5×4 6×2 7×1 8×3 9×3 T×11"
+   },
+   "moves": {
+    "new": {
+     "code": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4: total 15 (3 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 17,
+     "recordedCode": 17,
+     "hold": 1,
+     "target": 1,
+     "words": "Hold col 2 (discards T T) then play col 2 (empty): total 3 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": true,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain (new) vs Hold (old)",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 7357.5,
+    "meanFinalOld": 7272,
+    "diff": 85.5,
+    "sdDiff": 1710.941989559785,
+    "seDiff": 98.78128182401757,
+    "ci95": [
+     -108.89461540752421,
+     279.8946154075242
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 284,
+    "meanBustsNew": 0.86,
+    "meanBustsOld": 0.83,
+    "noBustRateNew": 0.4166666666666667,
+    "noBustRateOld": 0.4033333333333333
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -5600; expected gap of the first divergent decision +85.5 (± 194.4). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 23920.39499999999,
+    "wallMs": 28913.40591700001
+   }
+  },
+  {
+   "key": "bust-final-0872|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0872",
+   "deckIndex": 872,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 6550,
+    "oldScore": 11050,
+    "realisedGap": -4500,
+    "summary": {
+     "diff": -4500,
+     "new": 6550,
+     "old": 11050,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 6550
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 11050
+    }
+   },
+   "divergence": {
+    "index": 26,
+    "cardNumber": 27,
+    "literalFirstIndex": 26,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "T",
+       "2"
+      ],
+      "total": 12,
+      "hard": 12,
+      "words": "T 2 = 12"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "4",
+       "9"
+      ],
+      "total": 13,
+      "hard": 13,
+      "words": "4 9 = 13"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "7",
+       "4"
+      ],
+      "total": 11,
+      "hard": 11,
+      "words": "7 4 = 11"
+     },
+     {
+      "col": 4,
+      "cards": [
+       "7"
+      ],
+      "total": 7,
+      "hard": 7,
+      "words": "7 = 7"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 3300,
+    "card": "A",
+    "cardNumber": 27,
+    "cardsToComeAfter": 25,
+    "cardsLeftIncludingThis": 26,
+    "remainingDeck": "2×2 3×2 5×3 6×3 8×4 9×2 T×9"
+   },
+   "moves": {
+    "new": {
+     "code": 0,
+     "hold": -1,
+     "target": 0,
+     "words": "play col 1: total 13 (3 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 35,
+     "recordedCode": 35,
+     "hold": 3,
+     "target": 3,
+     "words": "Hold col 4 (discards 7) then play col 4 (empty): total 1/11 soft (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": true,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain (new) vs Hold (old)",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8738.333333333334,
+    "meanFinalOld": 8680.666666666666,
+    "diff": 57.666666666666664,
+    "sdDiff": 1294.5827011522395,
+    "seDiff": 74.74276709984782,
+    "ci95": [
+     -89.42184237651489,
+     204.7551757098482
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 293,
+    "meanBustsNew": 0.09333333333333334,
+    "meanBustsOld": 0.18666666666666668,
+    "noBustRateNew": 0.92,
+    "noBustRateOld": 0.8466666666666667
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -4500; expected gap of the first divergent decision +57.7 (± 147.1). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 17504.208999999988,
+    "wallMs": 21257.492457999993
+   }
+  },
+  {
+   "key": "bust-final-0383|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0383",
+   "deckIndex": 383,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 5450,
+    "oldScore": 9800,
+    "realisedGap": -4350,
+    "summary": {
+     "diff": -4350,
+     "new": 5450,
+     "old": 9800,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 5450
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 9800
+    }
+   },
+   "divergence": {
+    "index": 10,
+    "cardNumber": 11,
+    "literalFirstIndex": 10,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "2",
+       "2",
+       "5",
+       "3"
+      ],
+      "total": 12,
+      "hard": 12,
+      "words": "2 2 5 3 = 12"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "A"
+      ],
+      "total": 11,
+      "hard": 1,
+      "words": "A = 1/11 soft"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "3",
+       "T"
+      ],
+      "total": 13,
+      "hard": 13,
+      "words": "3 T = 13"
+     },
+     {
+      "col": 4,
+      "cards": [
+       "9"
+      ],
+      "total": 9,
+      "hard": 9,
+      "words": "9 = 9"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 400,
+    "card": "T",
+    "cardNumber": 11,
+    "cardsToComeAfter": 41,
+    "cardsLeftIncludingThis": 42,
+    "remainingDeck": "A×2 2×2 3×2 4×4 5×3 6×4 7×4 8×4 9×3 T×13"
+   },
+   "moves": {
+    "new": {
+     "code": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2: makes 21 (+400, streak → 1)",
+     "bust": false,
+     "scores": true,
+     "isHold": false,
+     "points": 400,
+     "gameOver": false
+    },
+    "old": {
+     "code": 3,
+     "recordedCode": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4: total 19 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8262.5,
+    "meanFinalOld": 8147,
+    "diff": 115.5,
+    "sdDiff": 1591.963959231376,
+    "seDiff": 91.91208204024173,
+    "ci95": [
+     -65.3765133393257,
+     296.3765133393257
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 263,
+    "meanBustsNew": 0.43666666666666665,
+    "meanBustsOld": 0.5533333333333333,
+    "noBustRateNew": 0.6733333333333333,
+    "noBustRateOld": 0.6
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -4350; expected gap of the first divergent decision +115.5 (± 180.9). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 37536.348,
+    "wallMs": 46805.346667000005
+   }
+  },
+  {
+   "key": "bust-final-0034|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0034",
+   "deckIndex": 34,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 6400,
+    "oldScore": 10000,
+    "realisedGap": -3600,
+    "summary": {
+     "diff": -3600,
+     "new": 6400,
+     "old": 10000,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 6400
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 10000
+    }
+   },
+   "divergence": {
+    "index": 14,
+    "cardNumber": 15,
+    "literalFirstIndex": 14,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "T",
+       "3"
+      ],
+      "total": 13,
+      "hard": 13,
+      "words": "T 3 = 13"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "5",
+       "T"
+      ],
+      "total": 15,
+      "hard": 15,
+      "words": "5 T = 15"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "9",
+       "T"
+      ],
+      "total": 19,
+      "hard": 19,
+      "words": "9 T = 19"
+     },
+     {
+      "col": 4,
+      "cards": [
+       "3",
+       "3"
+      ],
+      "total": 6,
+      "hard": 6,
+      "words": "3 3 = 6"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 800,
+    "card": "T",
+    "cardNumber": 15,
+    "cardsToComeAfter": 37,
+    "cardsLeftIncludingThis": 38,
+    "remainingDeck": "A×4 2×4 3×1 4×3 5×2 6×3 7×3 8×4 9×3 T×10"
+   },
+   "moves": {
+    "new": {
+     "code": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4: total 16 (3 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 26,
+     "recordedCode": 26,
+     "hold": 2,
+     "target": 2,
+     "words": "Hold col 3 (discards 9 T) then play col 3 (empty): total 10 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": true,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain (new) vs Hold (old)",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8342.166666666666,
+    "meanFinalOld": 8214.833333333334,
+    "diff": 127.33333333333333,
+    "sdDiff": 1315.8804505308165,
+    "seDiff": 75.97239323353328,
+    "ci95": [
+     -22.174993462149402,
+     276.84166012881605
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 264,
+    "meanBustsNew": 0.3933333333333333,
+    "meanBustsOld": 0.44,
+    "noBustRateNew": 0.6966666666666667,
+    "noBustRateOld": 0.6633333333333333
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -3600; expected gap of the first divergent decision +127.3 (± 149.5). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 33286.26699999999,
+    "wallMs": 40341.99125000002
+   }
+  },
+  {
+   "key": "bust-final-0270|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0270",
+   "deckIndex": 270,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 6250,
+    "oldScore": 9800,
+    "realisedGap": -3550,
+    "summary": {
+     "diff": -3550,
+     "new": 6250,
+     "old": 9800,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 6250
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 9800
+    }
+   },
+   "divergence": {
+    "index": 2,
+    "cardNumber": 3,
+    "literalFirstIndex": 2,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "A"
+      ],
+      "total": 11,
+      "hard": 1,
+      "words": "A = 1/11 soft"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "8"
+      ],
+      "total": 8,
+      "hard": 8,
+      "words": "8 = 8"
+     },
+     {
+      "col": 3,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "T",
+    "cardNumber": 3,
+    "cardsToComeAfter": 49,
+    "cardsLeftIncludingThis": 50,
+    "remainingDeck": "A×3 2×4 3×4 4×4 5×4 6×4 7×4 8×3 9×4 T×15"
+   },
+   "moves": {
+    "new": {
+     "code": 0,
+     "hold": -1,
+     "target": 0,
+     "words": "play col 1: makes 21 (+400, streak → 1)",
+     "bust": false,
+     "scores": true,
+     "isHold": false,
+     "points": 400,
+     "gameOver": false
+    },
+    "old": {
+     "code": 2,
+     "recordedCode": 2,
+     "hold": -1,
+     "target": 2,
+     "words": "play col 3 (empty): total 10 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8442,
+    "meanFinalOld": 8438.833333333334,
+    "diff": 3.1666666666666665,
+    "sdDiff": 872.6798990712668,
+    "seDiff": 50.38419746451713,
+    "ci95": [
+     -95.98589045625741,
+     102.31922378959075
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 121,
+    "meanBustsNew": 0.30333333333333334,
+    "meanBustsOld": 0.3433333333333333,
+    "noBustRateNew": 0.7666666666666667,
+    "noBustRateOld": 0.75
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -3550; expected gap of the first divergent decision +3.2 (± 99.2). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 48934.64199999999,
+    "wallMs": 60779.72012499996
+   }
+  },
+  {
+   "key": "bust-final-0473|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0473",
+   "deckIndex": 473,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 6000,
+    "oldScore": 9550,
+    "realisedGap": -3550,
+    "summary": {
+     "diff": -3550,
+     "new": 6000,
+     "old": 9550,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 6000
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 9550
+    }
+   },
+   "divergence": {
+    "index": 4,
+    "cardNumber": 5,
+    "literalFirstIndex": 4,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "3",
+       "T"
+      ],
+      "total": 13,
+      "hard": 13,
+      "words": "3 T = 13"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "A"
+      ],
+      "total": 11,
+      "hard": 1,
+      "words": "A = 1/11 soft"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "5",
+    "cardNumber": 5,
+    "cardsToComeAfter": 47,
+    "cardsLeftIncludingThis": 48,
+    "remainingDeck": "A×3 2×4 3×3 4×4 5×3 6×4 7×4 8×4 9×4 T×14"
+   },
+   "moves": {
+    "new": {
+     "code": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2: total 15 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 3,
+     "recordedCode": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4 (empty): total 5 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8495.666666666666,
+    "meanFinalOld": 8406.833333333334,
+    "diff": 88.83333333333333,
+    "sdDiff": 1123.5917855508783,
+    "seDiff": 64.87060198470517,
+    "ci95": [
+     -38.82744906608313,
+     216.49411573274978
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 174,
+    "meanBustsNew": 0.34,
+    "meanBustsOld": 0.39,
+    "noBustRateNew": 0.7566666666666667,
+    "noBustRateOld": 0.7133333333333334
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -3550; expected gap of the first divergent decision +88.8 (± 127.7). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 50647.234999999986,
+    "wallMs": 69786.85350000003
+   }
+  },
+  {
+   "key": "bust-final-0001|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0001",
+   "deckIndex": 1,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 6800,
+    "oldScore": 10300,
+    "realisedGap": -3500,
+    "summary": {
+     "diff": -3500,
+     "new": 6800,
+     "old": 10300,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 6800
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 10300
+    }
+   },
+   "divergence": {
+    "index": 8,
+    "cardNumber": 9,
+    "literalFirstIndex": 8,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "T",
+       "5"
+      ],
+      "total": 15,
+      "hard": 15,
+      "words": "T 5 = 15"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "8"
+      ],
+      "total": 8,
+      "hard": 8,
+      "words": "8 = 8"
+     },
+     {
+      "col": 4,
+      "cards": [
+       "7"
+      ],
+      "total": 7,
+      "hard": 7,
+      "words": "7 = 7"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 400,
+    "card": "9",
+    "cardNumber": 9,
+    "cardsToComeAfter": 43,
+    "cardsLeftIncludingThis": 44,
+    "remainingDeck": "A×4 2×3 3×4 4×4 5×3 6×4 7×3 8×3 9×2 T×13"
+   },
+   "moves": {
+    "new": {
+     "code": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4: total 16 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 1,
+     "recordedCode": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2: total 19 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8505.166666666666,
+    "meanFinalOld": 8445,
+    "diff": 60.166666666666664,
+    "sdDiff": 1664.2075978227792,
+    "seDiff": 96.0830704590402,
+    "ci95": [
+     -128.91805853800076,
+     249.25139187133408
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 268,
+    "meanBustsNew": 0.36666666666666664,
+    "meanBustsOld": 0.35,
+    "noBustRateNew": 0.7266666666666667,
+    "noBustRateOld": 0.7033333333333334
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -3500; expected gap of the first divergent decision +60.2 (± 189.1). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 43857.66699999996,
+    "wallMs": 61940.03445800004
+   }
+  },
+  {
+   "key": "bust-final-0404|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0404",
+   "deckIndex": 404,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 8800,
+    "oldScore": 12250,
+    "realisedGap": -3450,
+    "summary": {
+     "diff": -3450,
+     "new": 8800,
+     "old": 12250,
+     "list": "largestLosses"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 8800
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 12250
+    }
+   },
+   "divergence": {
+    "index": 1,
+    "cardNumber": 2,
+    "literalFirstIndex": 1,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 2,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     },
+     {
+      "col": 3,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "A",
+    "cardNumber": 2,
+    "cardsToComeAfter": 50,
+    "cardsLeftIncludingThis": 51,
+    "remainingDeck": "A×3 2×4 3×4 4×4 5×4 6×4 7×4 8×4 9×4 T×15"
+   },
+   "moves": {
+    "new": {
+     "code": 0,
+     "hold": -1,
+     "target": 0,
+     "words": "play col 1: makes 21 (+400, streak → 1)",
+     "bust": false,
+     "scores": true,
+     "isHold": false,
+     "points": 400,
+     "gameOver": false
+    },
+    "old": {
+     "code": 1,
+     "recordedCode": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2 (empty): total 1/11 soft (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8320.333333333334,
+    "meanFinalOld": 8418.833333333334,
+    "diff": -98.5,
+    "sdDiff": 925.4517562667746,
+    "seDiff": 53.43098206026342,
+    "ci95": [
+     -203.6484149290096,
+     6.64841492900959
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 112,
+    "meanBustsNew": 0.36,
+    "meanBustsOld": 0.3433333333333333,
+    "noBustRateNew": 0.73,
+    "noBustRateOld": 0.7433333333333333
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck -3450; expected gap of the first divergent decision -98.5 (± 105.1). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 46306.31599999999,
+    "wallMs": 60708.710416999995
+   }
+  },
+  {
+   "key": "bust-final-0367|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0367",
+   "deckIndex": 367,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 10250,
+    "oldScore": 6150,
+    "realisedGap": 4100,
+    "summary": {
+     "diff": 4100,
+     "new": 10250,
+     "old": 6150,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 10250
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 6150
+    }
+   },
+   "divergence": {
+    "index": 4,
+    "cardNumber": 5,
+    "literalFirstIndex": 4,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "3",
+       "T"
+      ],
+      "total": 13,
+      "hard": 13,
+      "words": "3 T = 13"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "4"
+      ],
+      "total": 4,
+      "hard": 4,
+      "words": "4 = 4"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "4",
+    "cardNumber": 5,
+    "cardsToComeAfter": 47,
+    "cardsLeftIncludingThis": 48,
+    "remainingDeck": "A×4 2×4 3×3 4×2 5×4 6×4 7×4 8×4 9×4 T×14"
+   },
+   "moves": {
+    "new": {
+     "code": 2,
+     "hold": -1,
+     "target": 2,
+     "words": "play col 3: total 14 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 3,
+     "recordedCode": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4 (empty): total 4 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8262.166666666666,
+    "meanFinalOld": 8269.833333333334,
+    "diff": -7.666666666666667,
+    "sdDiff": 856.8480129403482,
+    "seDiff": 49.470143092570595,
+    "ci95": [
+     -105.02042907043871,
+     89.68709573710537
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 103,
+    "meanBustsNew": 0.43333333333333335,
+    "meanBustsOld": 0.4,
+    "noBustRateNew": 0.6566666666666666,
+    "noBustRateOld": 0.69
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +4100; expected gap of the first divergent decision -7.7 (± 97.4). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 27119.30900000001,
+    "wallMs": 27354.496458000038
+   }
+  },
+  {
+   "key": "bust-final-0783|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0783",
+   "deckIndex": 783,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 6550,
+    "oldScore": 2650,
+    "realisedGap": 3900,
+    "summary": {
+     "diff": 3900,
+     "new": 6550,
+     "old": 2650,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 6550
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 2650
+    }
+   },
+   "divergence": {
+    "index": 2,
+    "cardNumber": 3,
+    "literalFirstIndex": 2,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "6"
+      ],
+      "total": 6,
+      "hard": 6,
+      "words": "6 = 6"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 3,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "2",
+    "cardNumber": 3,
+    "cardsToComeAfter": 49,
+    "cardsLeftIncludingThis": 50,
+    "remainingDeck": "A×4 2×3 3×4 4×4 5×4 6×3 7×4 8×4 9×4 T×15"
+   },
+   "moves": {
+    "new": {
+     "code": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2: total 12 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 2,
+     "recordedCode": 2,
+     "hold": -1,
+     "target": 2,
+     "words": "play col 3 (empty): total 2 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8537,
+    "meanFinalOld": 8567.333333333334,
+    "diff": -30.333333333333332,
+    "sdDiff": 855.6207366812799,
+    "seDiff": 49.39928626471628,
+    "ci95": [
+     -127.54765448320185,
+     66.8809878165352
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 80,
+    "meanBustsNew": 0.3466666666666667,
+    "meanBustsOld": 0.32,
+    "noBustRateNew": 0.7366666666666667,
+    "noBustRateOld": 0.76
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +3900; expected gap of the first divergent decision -30.3 (± 97.2). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 49640.717000000004,
+    "wallMs": 64134.31308399991
+   }
+  },
+  {
+   "key": "bust-final-0446|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0446",
+   "deckIndex": 446,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 9400,
+    "oldScore": 5550,
+    "realisedGap": 3850,
+    "summary": {
+     "diff": 3850,
+     "new": 9400,
+     "old": 5550,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 9400
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 5550
+    }
+   },
+   "divergence": {
+    "index": 2,
+    "cardNumber": 3,
+    "literalFirstIndex": 2,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "9"
+      ],
+      "total": 9,
+      "hard": 9,
+      "words": "9 = 9"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "A"
+      ],
+      "total": 11,
+      "hard": 1,
+      "words": "A = 1/11 soft"
+     },
+     {
+      "col": 3,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "T",
+    "cardNumber": 3,
+    "cardsToComeAfter": 49,
+    "cardsLeftIncludingThis": 50,
+    "remainingDeck": "A×3 2×4 3×4 4×4 5×4 6×4 7×4 8×4 9×3 T×15"
+   },
+   "moves": {
+    "new": {
+     "code": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2: makes 21 (+400, streak → 1)",
+     "bust": false,
+     "scores": true,
+     "isHold": false,
+     "points": 400,
+     "gameOver": false
+    },
+    "old": {
+     "code": 2,
+     "recordedCode": 2,
+     "hold": -1,
+     "target": 2,
+     "words": "play col 3 (empty): total 10 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8420.166666666666,
+    "meanFinalOld": 8430,
+    "diff": -9.833333333333334,
+    "sdDiff": 764.6528310693895,
+    "seDiff": 44.14725178545215,
+    "ci95": [
+     -96.71202000011732,
+     77.04535333345066
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 123,
+    "meanBustsNew": 0.31333333333333335,
+    "meanBustsOld": 0.34,
+    "noBustRateNew": 0.7566666666666667,
+    "noBustRateOld": 0.7633333333333333
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +3850; expected gap of the first divergent decision -9.8 (± 86.9). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 50961.58499999996,
+    "wallMs": 66220.64991700009
+   }
+  },
+  {
+   "key": "bust-final-0821|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0821",
+   "deckIndex": 821,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 10200,
+    "oldScore": 6600,
+    "realisedGap": 3600,
+    "summary": {
+     "diff": 3600,
+     "new": 10200,
+     "old": 6600,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 10200
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 6600
+    }
+   },
+   "divergence": {
+    "index": 4,
+    "cardNumber": 5,
+    "literalFirstIndex": 4,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "5",
+       "6"
+      ],
+      "total": 11,
+      "hard": 11,
+      "words": "5 6 = 11"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "4"
+      ],
+      "total": 4,
+      "hard": 4,
+      "words": "4 = 4"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "8"
+      ],
+      "total": 8,
+      "hard": 8,
+      "words": "8 = 8"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "T",
+    "cardNumber": 5,
+    "cardsToComeAfter": 47,
+    "cardsLeftIncludingThis": 48,
+    "remainingDeck": "A×4 2×4 3×4 4×3 5×3 6×3 7×4 8×3 9×4 T×15"
+   },
+   "moves": {
+    "new": {
+     "code": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2: total 14 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 3,
+     "recordedCode": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4 (empty): total 10 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8615.166666666666,
+    "meanFinalOld": 8645.333333333334,
+    "diff": -30.166666666666668,
+    "sdDiff": 1028.8391543745506,
+    "seDiff": 59.40005627309737,
+    "ci95": [
+     -147.06179984549652,
+     86.7284665121632
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 147,
+    "meanBustsNew": 0.3,
+    "meanBustsOld": 0.27666666666666667,
+    "noBustRateNew": 0.7766666666666666,
+    "noBustRateOld": 0.7866666666666666
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +3600; expected gap of the first divergent decision -30.2 (± 116.9). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 52150.30800000002,
+    "wallMs": 62176.000291000004
+   }
+  },
+  {
+   "key": "bust-final-0879|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0879",
+   "deckIndex": 879,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 9650,
+    "oldScore": 6050,
+    "realisedGap": 3600,
+    "summary": {
+     "diff": 3600,
+     "new": 9650,
+     "old": 6050,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 9650
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 6050
+    }
+   },
+   "divergence": {
+    "index": 17,
+    "cardNumber": 18,
+    "literalFirstIndex": 17,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "8",
+       "T"
+      ],
+      "total": 18,
+      "hard": 18,
+      "words": "8 T = 18"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "4"
+      ],
+      "total": 4,
+      "hard": 4,
+      "words": "4 = 4"
+     },
+     {
+      "col": 3,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     },
+     {
+      "col": 4,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 1,
+    "score": 2250,
+    "card": "2",
+    "cardNumber": 18,
+    "cardsToComeAfter": 34,
+    "cardsLeftIncludingThis": 35,
+    "remainingDeck": "A×2 2×3 3×4 4×2 5×3 6×3 7×1 8×2 9×3 T×11"
+   },
+   "moves": {
+    "new": {
+     "code": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4: total 12 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 2,
+     "recordedCode": 2,
+     "hold": -1,
+     "target": 2,
+     "words": "play col 3 (empty): total 2 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8767.5,
+    "meanFinalOld": 8765.666666666666,
+    "diff": 1.8333333333333333,
+    "sdDiff": 606.7526691830507,
+    "seDiff": 35.03088168843582,
+    "ci95": [
+     -67.10497813079502,
+     70.77164479746168
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 110,
+    "meanBustsNew": 0.15,
+    "meanBustsOld": 0.15333333333333332,
+    "noBustRateNew": 0.8666666666666667,
+    "noBustRateOld": 0.8666666666666667
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +3600; expected gap of the first divergent decision +1.8 (± 68.9). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 35260.20499999996,
+    "wallMs": 41860.86870800005
+   }
+  },
+  {
+   "key": "bust-final-0969|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0969",
+   "deckIndex": 969,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 12250,
+    "oldScore": 8650,
+    "realisedGap": 3600,
+    "summary": {
+     "diff": 3600,
+     "new": 12250,
+     "old": 8650,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 12250
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 8650
+    }
+   },
+   "divergence": {
+    "index": 7,
+    "cardNumber": 8,
+    "literalFirstIndex": 7,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "9",
+       "2"
+      ],
+      "total": 11,
+      "hard": 11,
+      "words": "9 2 = 11"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "6"
+      ],
+      "total": 6,
+      "hard": 6,
+      "words": "6 = 6"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "4"
+      ],
+      "total": 4,
+      "hard": 4,
+      "words": "4 = 4"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 400,
+    "card": "T",
+    "cardNumber": 8,
+    "cardsToComeAfter": 44,
+    "cardsLeftIncludingThis": 45,
+    "remainingDeck": "A×4 2×3 3×3 4×3 5×4 6×3 7×4 8×3 9×3 T×14"
+   },
+   "moves": {
+    "new": {
+     "code": 0,
+     "hold": -1,
+     "target": 0,
+     "words": "play col 1: makes 21 (+400, streak → 1)",
+     "bust": false,
+     "scores": true,
+     "isHold": false,
+     "points": 400,
+     "gameOver": false
+    },
+    "old": {
+     "code": 3,
+     "recordedCode": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4 (empty): total 10 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8809.833333333334,
+    "meanFinalOld": 8859.5,
+    "diff": -49.666666666666664,
+    "sdDiff": 1120.1483517770548,
+    "seDiff": 64.67179524307981,
+    "ci95": [
+     -176.9362113805109,
+     77.6028780471776
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 211,
+    "meanBustsNew": 0.16333333333333333,
+    "meanBustsOld": 0.16,
+    "noBustRateNew": 0.8766666666666667,
+    "noBustRateOld": 0.8566666666666667
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +3600; expected gap of the first divergent decision -49.7 (± 127.3). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 49095.88199999998,
+    "wallMs": 58456.45874999999
+   }
+  },
+  {
+   "key": "bust-final-0209|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0209",
+   "deckIndex": 209,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 10800,
+    "oldScore": 7450,
+    "realisedGap": 3350,
+    "summary": {
+     "diff": 3350,
+     "new": 10800,
+     "old": 7450,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 10800
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 7450
+    }
+   },
+   "divergence": {
+    "index": 1,
+    "cardNumber": 2,
+    "literalFirstIndex": 1,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "2"
+      ],
+      "total": 2,
+      "hard": 2,
+      "words": "2 = 2"
+     },
+     {
+      "col": 2,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     },
+     {
+      "col": 3,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "T",
+    "cardNumber": 2,
+    "cardsToComeAfter": 50,
+    "cardsLeftIncludingThis": 51,
+    "remainingDeck": "A×4 2×3 3×4 4×4 5×4 6×4 7×4 8×4 9×4 T×15"
+   },
+   "moves": {
+    "new": {
+     "code": 0,
+     "hold": -1,
+     "target": 0,
+     "words": "play col 1: total 12 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 1,
+     "recordedCode": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2 (empty): total 10 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8627,
+    "meanFinalOld": 8582.166666666666,
+    "diff": 44.833333333333336,
+    "sdDiff": 868.2614229313232,
+    "seDiff": 50.12909662563669,
+    "ci95": [
+     -53.817203279747126,
+     143.4838699464138
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 73,
+    "meanBustsNew": 0.26,
+    "meanBustsOld": 0.2733333333333333,
+    "noBustRateNew": 0.7833333333333333,
+    "noBustRateOld": 0.7733333333333333
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +3350; expected gap of the first divergent decision +44.8 (± 98.7). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 34040.99000000011,
+    "wallMs": 35229.275333
+   }
+  },
+  {
+   "key": "bust-final-0223|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0223",
+   "deckIndex": 223,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 7700,
+    "oldScore": 4400,
+    "realisedGap": 3300,
+    "summary": {
+     "diff": 3300,
+     "new": 7700,
+     "old": 4400,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 7700
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 4400
+    }
+   },
+   "divergence": {
+    "index": 26,
+    "cardNumber": 27,
+    "literalFirstIndex": 26,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "8",
+       "4"
+      ],
+      "total": 12,
+      "hard": 12,
+      "words": "8 4 = 12"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "T",
+       "T"
+      ],
+      "total": 20,
+      "hard": 20,
+      "words": "T T = 20"
+     },
+     {
+      "col": 4,
+      "cards": [
+       "2",
+       "T",
+       "4"
+      ],
+      "total": 16,
+      "hard": 16,
+      "words": "2 T 4 = 16"
+     }
+    ],
+    "holdsLeft": 0,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 2000,
+    "card": "3",
+    "cardNumber": 27,
+    "cardsToComeAfter": 25,
+    "cardsLeftIncludingThis": 26,
+    "remainingDeck": "A×3 2×2 3×2 4×2 5×1 6×3 7×3 8×2 9×2 T×5"
+   },
+   "moves": {
+    "new": {
+     "code": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4: total 19 (4 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 1,
+     "recordedCode": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2: total 13 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 7525.833333333333,
+    "meanFinalOld": 7220.166666666667,
+    "diff": 305.6666666666667,
+    "sdDiff": 1506.6190267820734,
+    "seDiff": 86.9846900678842,
+    "ci95": [
+     134.48691418872588,
+     476.84641914460747
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 249,
+    "meanBustsNew": 0.7966666666666666,
+    "meanBustsOld": 0.89,
+    "noBustRateNew": 0.41,
+    "noBustRateOld": 0.31
+   },
+   "ownObjectives": null,
+   "verdict": "confirmed: new move better in expectation (95 % interval above 0)",
+   "note": "Realised gap on this deck +3300; expected gap of the first divergent decision +305.7 (± 171.2). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 7837.398000000045,
+    "wallMs": 7966.780625000014
+   }
+  },
+  {
+   "key": "bust-final-0427|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0427",
+   "deckIndex": 427,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 11150,
+    "oldScore": 8050,
+    "realisedGap": 3100,
+    "summary": {
+     "diff": 3100,
+     "new": 11150,
+     "old": 8050,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 11150
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 8050
+    }
+   },
+   "divergence": {
+    "index": 18,
+    "cardNumber": 19,
+    "literalFirstIndex": 18,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "5"
+      ],
+      "total": 5,
+      "hard": 5,
+      "words": "5 = 5"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "T",
+       "7"
+      ],
+      "total": 17,
+      "hard": 17,
+      "words": "T 7 = 17"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "9"
+      ],
+      "total": 9,
+      "hard": 9,
+      "words": "9 = 9"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 1,
+    "score": 2000,
+    "card": "7",
+    "cardNumber": 19,
+    "cardsToComeAfter": 33,
+    "cardsLeftIncludingThis": 34,
+    "remainingDeck": "A×3 2×3 3×2 4×4 5×2 6×3 7×2 8×2 9×2 T×10"
+   },
+   "moves": {
+    "new": {
+     "code": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4 (empty): total 7 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 2,
+     "recordedCode": 2,
+     "hold": -1,
+     "target": 2,
+     "words": "play col 3: total 16 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8734.833333333334,
+    "meanFinalOld": 8798.666666666666,
+    "diff": -63.833333333333336,
+    "sdDiff": 1115.9756468535147,
+    "seDiff": 64.43088401199434,
+    "ci95": [
+     -190.62878168752871,
+     62.96211502086205
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 233,
+    "meanBustsNew": 0.09,
+    "meanBustsOld": 0.09333333333333334,
+    "noBustRateNew": 0.92,
+    "noBustRateOld": 0.92
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +3100; expected gap of the first divergent decision -63.8 (± 126.8). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 18708.27299999993,
+    "wallMs": 18802.45004200004
+   }
+  },
+  {
+   "key": "bust-final-0809|optimal@m=maze-lin-v1c|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0809",
+   "deckIndex": 809,
+   "pair": {
+    "new": {
+     "engine": "optimal@m=maze-lin-v1c",
+     "tier": "Experimental"
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 10250,
+    "oldScore": 7250,
+    "realisedGap": 3000,
+    "summary": {
+     "diff": 3000,
+     "new": 10250,
+     "old": 7250,
+     "list": "largestGains"
+    }
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 10250
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 7250
+    }
+   },
+   "divergence": {
+    "index": 4,
+    "cardNumber": 5,
+    "literalFirstIndex": 4,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "6"
+      ],
+      "total": 6,
+      "hard": 6,
+      "words": "6 = 6"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "7",
+       "4"
+      ],
+      "total": 11,
+      "hard": 11,
+      "words": "7 4 = 11"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 0,
+    "card": "3",
+    "cardNumber": 5,
+    "cardsToComeAfter": 47,
+    "cardsLeftIncludingThis": 48,
+    "remainingDeck": "A×4 2×4 3×3 4×3 5×4 6×3 7×3 8×4 9×4 T×15"
+   },
+   "moves": {
+    "new": {
+     "code": 0,
+     "hold": -1,
+     "target": 0,
+     "words": "play col 1: total 13 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 3,
+     "recordedCode": 3,
+     "hold": -1,
+     "target": 3,
+     "words": "play col 4 (empty): total 3 (1 card)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "search",
+    "windowWords": "search (value-model search; outside the exact window)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score] + 1500 × P(final ≥ 9000), safe-only moves; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": null
+   },
+   "evaluation": {
+    "method": "rollouts",
+    "policy": "optimal@nodes=300+eg=6+egx=inf+egp=0",
+    "rollouts": 300,
+    "seedPattern": "sha256 counter mode, seed \"regress|<deck>|<card index j>|<rollout i>\", block k = sha256(seed + \"|\" + k)",
+    "meanFinalNew": 8561.333333333334,
+    "meanFinalOld": 8608.166666666666,
+    "diff": -46.833333333333336,
+    "sdDiff": 875.9218587089262,
+    "seDiff": 50.57137209146758,
+    "ci95": [
+     -146.3542369582283,
+     52.68757029156165
+    ],
+    "tQuantile": 1.967929670662153,
+    "differingRollouts": 130,
+    "meanBustsNew": 0.27666666666666667,
+    "meanBustsOld": 0.25333333333333335,
+    "noBustRateNew": 0.78,
+    "noBustRateOld": 0.7866666666666666
+   },
+   "ownObjectives": null,
+   "verdict": "not confirmed (within noise)",
+   "note": "Realised gap on this deck +3000; expected gap of the first divergent decision -46.8 (± 99.5). The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 28973.621000000043,
+    "wallMs": 29263.41195800004
+   }
+  }
+ ]
+}

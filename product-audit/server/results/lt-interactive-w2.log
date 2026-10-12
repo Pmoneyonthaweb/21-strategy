@@ -1,0 +1,5 @@
+[loadtest] 1 user(s): 52 decisions in 107.9 s, p95 90.661 ms, errors 0, timeouts 0, peak RSS 325.5 MB, contaminated 0, cache-diverged 0
+[loadtest] 5 user(s): 263 decisions in 121.2 s, p95 128.955 ms, errors 0, timeouts 0, peak RSS 331.281 MB, contaminated 0, cache-diverged 1
+[loadtest] 10 user(s): 527 decisions in 124.3 s, p95 404.175 ms, errors 0, timeouts 0, peak RSS 337.734 MB, contaminated 0, cache-diverged 3
+[loadtest] 25 user(s): 946 decisions in 100.9 s, p95 91.234 ms, errors 0, timeouts 24, peak RSS 331.453 MB, contaminated 0, cache-diverged 0 · STOP: error rate 2.37 % > 1 %
+loadtest lt-interactive-w2 (interactive, 2 workers): levels 1,5,10,25 · SATURATED at 25 users (error rate 2.37 % > 1 %) · last level: 9.373 decisions/s, latency p50 16.07 p95 91.234 p99 427.977 max 9955.889 ms, errors 2.40 %, server RSS peak 331.453 MB · isolation: 0 contaminated, 0/52 cache-diverged | 0 contaminated, 1/252 cache-diverged | 0 contaminated, 3/498 cache-diverged | 0 contaminated, 0/17 cache-diverged → /Users/alexirafael/21-strategy/product-audit/server/results/lt-interactive-w2.json

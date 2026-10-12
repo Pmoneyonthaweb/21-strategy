@@ -1,0 +1,41 @@
+{
+ "generatedAt": "2026-10-08T01:23:23.730Z",
+ "dir": "product-audit/replays/smoke/bust",
+ "deckFile": "product-audit/decks/bust-smoke-25.json",
+ "rules": "GAME_RULES (Triumph 21)",
+ "summary": {
+  "optimal.jsonl": {
+   "engine": "optimal",
+   "games": 25,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "endMismatch": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 8,
+   "problems": []
+  },
+  "optimal6.jsonl": {
+   "engine": "optimal6",
+   "games": 25,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "endMismatch": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 8,
+   "problems": []
+  },
+  "optimal_m=maze-lin-v1c.jsonl": {
+   "engine": "optimal@m=maze-lin-v1c",
+   "games": 25,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "endMismatch": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 7,
+   "problems": []
+  }
+ }
+}

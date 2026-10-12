@@ -1,0 +1,13 @@
+captured: 2026-10-07T16:02:19Z
+os: macOS 27.0.1 (arm64), kernel 27.0.0
+cpu: Apple M1, 8 cores (perf 4 + eff 4)
+memory: 8 GiB
+node: v26.9.0
+npm: 11.19.1
+tsx: tsx v4.23.13
+vitest: vitest/5.0.1 darwin-arm64 node-v26.9.0
+typescript: Version 7.0.2
+power: Now drawing from 'Battery Power'
+repo head: a15df0520acddbe3c743a9f17425e78977cbc454 (claude/affectionate-lovelace-nph8by)
+uncommitted (pre-existing, not part of the audit): src/components/Overlays.tsx src/components/ResultsTracker.tsx src/hooks/realResults.ts src/styles.css 
+python3: Python 3.9.6 (standard library only; used by reference/*.py and scripts/analyze.py, md2html.py) – line added 2026-10-07 after the report draft (FIXES.md F15)

@@ -1,0 +1,30 @@
+{
+ "generatedAt": "2026-10-08T01:23:24.219Z",
+ "dir": "product-audit/results/parity153/replays",
+ "deckFile": "product-audit/decks/bust-final-1000.json",
+ "rules": "GAME_RULES (Triumph 21)",
+ "summary": {
+  "lastgen-6c036de.jsonl": {
+   "engine": "lastgen-6c036de",
+   "games": 1,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "endMismatch": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 0,
+   "problems": []
+  },
+  "optimal6.jsonl": {
+   "engine": "optimal6",
+   "games": 1,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "endMismatch": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 0,
+   "problems": []
+  }
+ }
+}

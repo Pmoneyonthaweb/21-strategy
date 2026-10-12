@@ -1,0 +1,5 @@
+machine: Apple M1 8 cores (4 performance + 4 efficiency), 8 GB
+ProductName:		macOS ProductVersion:		27.0.1 BuildVersion:		26A434 
+v26.9.0
+Now drawing from 'AC Power'
+14:57  up 6 days,  6:09, 1 user, load averages: 5.17 21.01 21.60

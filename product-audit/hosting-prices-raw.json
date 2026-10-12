@@ -1,0 +1,530 @@
+{
+  "summary": "Collect current official prices and limits for serverless and small-VPS hosting of a CPU-bound Node.js engine API (with sources and dates)",
+  "agentCount": 3,
+  "logs": [],
+  "result": [
+    {
+      "key": "serverless",
+      "result": {
+        "providers": [
+          {
+            "provider": "AWS",
+            "product": "Lambda (x86_64), on-demand, US East (N. Virginia)",
+            "kind": "serverless",
+            "pricing": "All figures read 2026-10-07. Duration x86, tiered by aggregate monthly GB-s per architecture/region: Tier 1 (0 to 6 billion GB-s) $0.0000166667 per GB-s; Tier 2 (6B to 15B GB-s) $0.0000150000 per GB-s; Tier 3 (over 15B GB-s) $0.0000133334 per GB-s [A1 shows $0.0000166667 and the tiering rule; all three tiers from A2]. Requests: $0.20 per 1M requests, which is $0.0000002 per request [A1, A2]. Free tier: 1M requests and 400,000 GB-s per month, applied to x86 and Arm usage combined; it does not cover Provisioned Concurrency [A1, A2]. Ephemeral storage: 512 MB included at no charge, then $0.0000000309 per GB-s [A1, A2]. INIT phase: billed for on-demand ZIP functions on managed runtimes since Aug 1, 2025 [A6]. The pricing page says 'Duration charges apply to code that runs in the handler of a function as well as initialization code that is declared outside of the handler' [A1]. Function URLs: 'There are no additional charges for the URL endpoint itself' [A5]. API Gateway is an optional extra, and its per-call prices are unverified (not fetched). Egress / data-transfer prices: unverified (not fetched).",
+            "limits": "Read 2026-10-07 from [A3] unless noted. Memory: 128 MB to 10,240 MB in 1-MB steps. CPU scales with memory: 'At 1,769 MB, a function has the equivalent of one vCPU.' New AWS accounts start with reduced concurrency and memory quotas that AWS raises automatically with usage. Timeout: 900 s (15 min). Deployment package: 50 MB zipped for direct upload (larger through S3), 250 MB unzipped including layers, 10 GB for container images. /tmp: 512 MB to 10,240 MB. Payload: 6 MB each for request and response (synchronous). Concurrency: 1,000 per region by default, increasable; scaling is 1,000 execution environments every 10 s per function. Environment variables: 4 KB total. File descriptors and processes/threads: 1,024 each. Network: 625 Mbps per environment. Node runtimes [A4]: nodejs22.x (deprecation Apr 30, 2027), nodejs24.x (Apr 30, 2028), nodejs26.x in public preview (not for production). 'All supported Lambda runtimes support both x86_64 and arm64.' Region: US East (N. Virginia) prices only; other regions not checked.",
+            "node_compat": "Full Node.js runtime (managed nodejs22.x/24.x on Amazon Linux 2023) [A4]. worker_threads and child_process are available, with up to 1,024 processes/threads [A3]. Globals survive between invocations while the execution environment is reused ('Lambda re-uses the execution environment from a previous invocation if one is available' [A4]), so an in-memory cache of 100-300 MB works per warm environment. Each environment handles one request at a time, so each concurrent environment has its own separate cache and pays its own cold start/INIT. Size memory for the cache plus the heap. Around 1,769 MB gives one full vCPU for single-threaded CPU work [A3].",
+            "notes": "Sources (all read 2026-10-07): [A1] https://aws.amazon.com/lambda/pricing/ (the HTML page shows x86 Tier-1, request and free-tier text; its Arm price tab did not render in the fetch). [A2] AWS Price List API offer file https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/us-east-1/index.json (official machine-readable AWS price list, publicationDate 2026-10-01T18:47:46Z). [A3] https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html. [A4] https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html. [A5] https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html. [A6] https://aws.amazon.com/blogs/compute/aws-lambda-standardizes-billing-for-init-phase/ (official AWS Compute Blog). Billing granularity per ms: unverified (not stated on the pages fetched). DERIVED ESTIMATE (my arithmetic, not a provider figure). Assumptions: 3,000 games/day × 30 days × 52 requests = 4.68M requests/month; 100 ms average billed duration; 1,769 MB (1.7275 GB). That is 808,470 GB-s; minus 400,000 free = 408,470 × $0.0000166667 = $6.81, plus (4.68M - 1M) × $0.20/M = $0.74, about $7.55/month on x86. At 300 games/day (468k requests, 80,847 GB-s) usage stays inside the free tier, so about $0. Wall time ≥ CPU time, and spikes of a few seconds bill at full memory.",
+            "sources": [
+              "https://aws.amazon.com/lambda/pricing/ (read 2026-10-07)",
+              "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/us-east-1/index.json (read 2026-10-07; publicationDate 2026-10-01T18:47:46Z)",
+              "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html (read 2026-10-07)",
+              "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html (read 2026-10-07)",
+              "https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html (read 2026-10-07)",
+              "https://aws.amazon.com/blogs/compute/aws-lambda-standardizes-billing-for-init-phase/ (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "AWS",
+            "product": "Lambda (arm64 / Graviton), on-demand, US East (N. Virginia)",
+            "kind": "serverless",
+            "pricing": "All figures read 2026-10-07 from the AWS Price List API [A2], because the Arm tab of https://aws.amazon.com/lambda/pricing/ did not render its numbers in the fetch. Duration Arm: Tier 1 (0 to 7.5 billion GB-s) $0.0000133334 per GB-s; Tier 2 (7.5B to 18.75B GB-s) $0.0000120001 per GB-s; Tier 3 (over 18.75B GB-s) $0.0000106667 per GB-s. Requests (Arm): $0.0000002 per request, which is $0.20 per 1M. Ephemeral storage (Arm): $0.0000000309 per GB-s. Free tier: 1M requests and 400,000 GB-s per month, shared with x86 [A1]. INIT phase is billed, as for x86 [A6]. Function URLs have no additional charge [A5].",
+            "limits": "Same as x86 (read 2026-10-07, [A3]): 128 to 10,240 MB memory; about 1 vCPU at 1,769 MB; 900 s timeout; 50 MB zipped / 250 MB unzipped package, 10 GB container image; /tmp 512 to 10,240 MB; 6 MB synchronous payload; 1,000 default concurrency. 'All supported Lambda runtimes support both x86_64 and arm64' [A4]. Per-request single-thread speed on Graviton compared with x86 for this engine: unverified, so benchmark before choosing.",
+            "node_compat": "Full Node.js (nodejs22.x / nodejs24.x on arm64) [A4]. The workload is plain JS with no native addons, so no arm64 build concerns. Per-environment in-memory cache works as on x86.",
+            "notes": "Sources (all read 2026-10-07): [A1] https://aws.amazon.com/lambda/pricing/. [A2] https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/us-east-1/index.json (publicationDate 2026-10-01T18:47:46Z). [A3] https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html. [A4] https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html. [A5] https://docs.aws.amazon.com/lambda/latest/dg/furls-http-invoke-decision.html. [A6] https://aws.amazon.com/blogs/compute/aws-lambda-standardizes-billing-for-init-phase/. Arm Tier-1 is 20% cheaper per GB-s than x86 Tier-1 ($0.0000133334 vs $0.0000166667). DERIVED ESTIMATE (same assumptions as the x86 entry: 4.68M requests/month, 100 ms, 1,769 MB): 408,470 billable GB-s × $0.0000133334 = $5.45, plus $0.74 for requests, about $6.19/month. At 300 games/day it is about $0 (inside the free tier).",
+            "sources": [
+              "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/us-east-1/index.json (read 2026-10-07)",
+              "https://aws.amazon.com/lambda/pricing/ (read 2026-10-07)",
+              "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html (read 2026-10-07)",
+              "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Cloudflare",
+            "product": "Workers (Paid plan, Standard pricing)",
+            "kind": "serverless",
+            "pricing": "Read 2026-10-07 from [C1]. Base fee: '$5 USD per month for an account'. Requests: 10 million included per month, then +$0.30 per additional million. CPU time: 30 million CPU-ms included per month, then +$0.02 per additional million CPU-ms. Duration: 'No charge or limit for duration'; only CPU time is billed, not wall-clock time. Requests to static assets are free and unlimited. Example on the page: 15M requests/month at 7 ms average CPU costs $8.00 total. Free plan: 100,000 requests/day and 10 ms CPU per invocation. Workers KV on Paid [C1]: 10M reads/month included then $0.50/M; 1M writes/deletes included then $5.00/M; 1 GB storage included then $0.50/GB-month.",
+            "limits": "Read 2026-10-07 from [C2]. CPU time per HTTP request: Paid '5 min (default: 30 seconds)', configurable up to 300,000 ms; Free 10 ms. Memory: 128 MB per isolate, covering the JS heap and WebAssembly. Worker size: 64 MiB uncompressed on both Free and Paid; 'There is no compressed size limit.' Startup: 'A Worker must parse and execute its global scope within 1 second.' Wall-clock time for HTTP: no limit while the client stays connected; waitUntil() extends up to 30 s. Cron: 30 s (<1 h interval) or 15 min (>=1 h interval). Subrequests: Paid 10,000 (up to 10M); Free 50. Workers per account: Paid 500, Free 100. Request body size depends on the Cloudflare account plan: Free/Pro 100 MB.",
+            "node_compat": "NOT a full Node.js runtime (read 2026-10-07 from [C3], [C4]). Node.js APIs need the nodejs_compat flag for compatibility dates 2024-09-23 through 2026-08-03. For compatibility dates of 2026-08-04 or later, 'Workers enables both nodejs_compat and nodejs_compat_v2 by default.' Supported modules include Buffer, Crypto, Events, fs, http/https, net, path, process, stream, timers, url, util and zlib; console, dns, module, os, perf_hooks, test runner and tls are partial. node:worker_threads and node:child_process are non-functional STUB modules (stubs enabled from compat date 2026-03-17). node:cluster is a stub (2025-12-04) and node:vm is a stub (2025-10-01). The page notes that APIs which 'do not fit in a serverless context, are not included'. Key blocker: the 128 MB per-isolate memory limit cannot hold a 100-300 MB in-memory cache. Model data of 1-5 MB fits the 64 MiB size limit but must load within the 1 s startup budget.",
+            "notes": "Sources (all read 2026-10-07): [C1] https://developers.cloudflare.com/workers/platform/pricing/. [C2] https://developers.cloudflare.com/workers/platform/limits/. [C3] https://developers.cloudflare.com/workers/runtime-apis/nodejs/. [C4] https://developers.cloudflare.com/workers/configuration/compatibility-flags/. Caveat: the 64 MiB uncompressed / no compressed-limit size rule is what the limits page says on 2026-10-07; older docs used different compressed limits. The cache would have to shrink below 128 MB, minus heap, or move to KV/D1/Durable Objects; Durable Objects pricing is unverified (not fetched). DERIVED ESTIMATE (my arithmetic): 4.68M requests/month is inside the 10M included. CPU at 100 ms average is 468M CPU-ms; minus 30M = 438M × $0.02/M = $8.76; plus $5 base, about $13.76/month. At 300 games/day (46.8M CPU-ms) it is about $5.34/month. Unlike Lambda, Cloud Run and Vercel, I/O wait is free.",
+            "sources": [
+              "https://developers.cloudflare.com/workers/platform/pricing/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/workers/platform/limits/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/workers/runtime-apis/nodejs/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/workers/configuration/compatibility-flags/ (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Cloudflare",
+            "product": "Containers (on Workers Paid) - full-runtime alternative to Workers",
+            "kind": "container",
+            "pricing": "Read 2026-10-07 from [CC1]. Requires the Workers Paid plan ($5 USD/month). Billed 'for every 10ms that they are actively running'. Memory: 25 GiB-hours/month included, then $0.0000025 per GiB-s, billed on provisioned memory. CPU: 375 vCPU-minutes/month included, then $0.000020 per vCPU-s; 'CPU usage is based on active usage only.' Disk: 200 GB-hours/month included, then $0.00000007 per GB-s, billed on provisioned disk. Egress: $0.025/GB in North America and Europe (1 TB included); $0.05/GB in Oceania/Korea/Taiwan (500 GB included); $0.04/GB elsewhere (500 GB included). 'Charges stop after the container instance goes to sleep, which can happen automatically after a timeout.'",
+            "limits": "Instance types (read 2026-10-07, [CC1]): lite 1/16 vCPU and 256 MiB; basic 1/4 vCPU and 1 GiB; standard-1 1/2 vCPU and 4 GiB; standard-2 1 vCPU and 6 GiB; standard-3 2 vCPU and 8 GiB; standard-4 4 vCPU and 12 GiB. Max instances, image size, request timeout and cold-start time: unverified (limits page not fetched).",
+            "node_compat": "Runs an arbitrary container image, so a full Node.js process with worker_threads and a long-lived in-memory cache works. A 'basic' (1 GiB) or larger instance fits a 100-300 MB cache. Requests are routed from a Worker.",
+            "notes": "Source: [CC1] https://developers.cloudflare.com/containers/pricing/ (read 2026-10-07). Not in the requested list, but included because Workers' 128 MB isolate memory rules out the in-memory cache. Container limits and scaling behaviour are unverified.",
+            "sources": [
+              "https://developers.cloudflare.com/containers/pricing/ (read 2026-10-07)"
+            ],
+            "verified": false
+          },
+          {
+            "provider": "Google Cloud",
+            "product": "Cloud Run services (request-based billing; instance-based also listed)",
+            "kind": "serverless",
+            "pricing": "Read 2026-10-07 from [G1]. Figures are for the table's default region, Iowa (us-central1). REQUEST-BASED billing: CPU $0.000024 per vCPU-s active, $0.0000025 per vCPU-s idle (minimum instances only). Memory $0.0000025 per GiB-s for both active and idle min-instance time. Requests $0.40 per 1,000,000. Free tier: first 180,000 vCPU-s, 360,000 GiB-s and 2 million requests per month. It is 'based on us-central1 active pricing', aggregated across projects per billing account, and 'applied as a spending based discount using Tier 1 pricing'. Idle instances that are not minimum instances are not charged. INSTANCE-BASED billing: CPU $0.000018 per vCPU-s; memory $0.000002 per GiB-s. Free tier: 240,000 vCPU-s and 450,000 GiB-s per month. Committed-use discounts, request-based: CPU $0.00001992 per vCPU-s active, requests $0.332 per M (1-yr or 3-yr Cloud Run CUD). Instance-based: 1-yr Cloud Run CUD CPU $0.00001494; 3-yr Compute Flexible CUD CPU $0.00000972. Usage is 'rounded up to the nearest 100 millisecond.' Egress: 1 GiB free per month within North America; beyond that, Premium Tier networking prices apply (unverified, not fetched). Tier 2 region prices: unverified.",
+            "limits": "Read 2026-10-07. Memory: max 32 GiB per instance; default 512 MiB; minimum 128 MiB (gen1) or 512 MiB (gen2) [G3]. vCPU: max 8 per instance; higher CPU needs a minimum memory (for example, 4 vCPU needs 2-16 GiB) [G2, G3]. Request timeout: default 300 s, max 3,600 s (60 min) [G4]. Concurrency: max 1,000 concurrent requests per instance [G2]. HTTP/1 request and response size: 32 MiB each [G2]. Container image: 'no direct limit' [G2]. Minimum instances: default 0 [G5]. Under request-based billing, instances are charged 'when they process requests, when they start, and when they shut down'. 'An instance will never stay idle for more than 15 minutes after processing a request unless it is kept active using minimum instances' [G6]. Default max-instances value: unverified; it depends on regional quota [G2].",
+            "node_compat": "Any container, so a full Node.js process. worker_threads and a long-lived in-memory cache (100-300 MB) persist across requests on a warm instance. One instance can serve many concurrent requests (up to 1,000), all sharing one cache. CPU-bound moves block the event loop unless you use worker_threads or set concurrency low. With request-based billing, CPU is only allocated while requests are processed [G6].",
+            "notes": "Sources (all read 2026-10-07): [G1] https://cloud.google.com/run/pricing (prices taken from the page's default us-central1 table). [G2] https://docs.cloud.google.com/run/quotas (redirected from cloud.google.com/run/quotas). [G3] https://docs.cloud.google.com/run/docs/configuring/services/memory-limits. [G4] https://docs.cloud.google.com/run/docs/configuring/request-timeout. [G5] https://docs.cloud.google.com/run/docs/configuring/min-instances. [G6] https://docs.cloud.google.com/run/docs/configuring/billing-settings. DERIVED ESTIMATES (my arithmetic). (a) Request-based, 1 vCPU / 1 GiB, concurrency 1, 4.68M requests/month at 100 ms billed: 468,000 vCPU-s minus 180,000 free = 288,000 × $0.000024 = $6.91; memory 468,000 GiB-s minus 360,000 free = 108,000 × $0.0000025 = $0.27; requests 2.68M × $0.40 = $1.07; total about $8.25/month. Concurrency above 1 overlaps billed instance time and lowers this; 100 ms rounding and start/shutdown time raise it. (b) One warm min instance (1 vCPU, 1 GiB) idle 24/7 at idle rates: 2,592,000 s × ($0.0000025 + $0.0000025) = about $12.96/month before free tier. At 300 games/day, usage is about inside the free tier, so about $0.",
+            "sources": [
+              "https://cloud.google.com/run/pricing (read 2026-10-07)",
+              "https://docs.cloud.google.com/run/quotas (read 2026-10-07)",
+              "https://docs.cloud.google.com/run/docs/configuring/services/memory-limits (read 2026-10-07)",
+              "https://docs.cloud.google.com/run/docs/configuring/request-timeout (read 2026-10-07)",
+              "https://docs.cloud.google.com/run/docs/configuring/min-instances (read 2026-10-07)",
+              "https://docs.cloud.google.com/run/docs/configuring/billing-settings (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Vercel",
+            "product": "Vercel Functions - Hobby plan (Fluid compute)",
+            "kind": "serverless",
+            "pricing": "Read 2026-10-07. Plan price: $0/month [V5]. Included per month, with no paid overage possible: Active CPU 4 CPU-hours; Provisioned Memory 360 GB-hours; Function Invocations first 1,000,000 [V1, V3, V4]. Fast Data Transfer: first 100 GB; Fast Origin Transfer: first 10 GB [V3, V4]. When limits are exceeded: 'In most cases, if you exceed your usage limits on the Hobby plan, you will have to wait until 30 days have passed before you can use the feature again' [V4].",
+            "limits": "Read 2026-10-07 from [V2]. Memory: 2 GB / 1 vCPU, both default and maximum. Max duration: 300 s default and maximum. Bundle: 250 MB uncompressed; Large Functions beta allows up to 5 GB. Request/response body: 4.5 MB. Concurrency: auto-scales up to 30,000. File descriptors: 1,024 shared across concurrent executions. Region: single region, default iad1. Node versions [V6]: 24.x (default), 22.x, 20.x.",
+            "node_compat": "'Full Node.js coverage' [V2]. Fluid compute lets one instance serve multiple concurrent requests and keeps it alive between them ('optimized concurrency'), so a module-level in-memory cache is shared by requests on that instance [V1]. 'After all requests complete, the instance is paused' [V1]. How long a paused instance's memory/cache survives: unverified.",
+            "notes": "COMMERCIAL USE (read 2026-10-07, [V3]): 'Hobby teams are restricted to non-commercial personal use only. All commercial usage of the platform requires either a Pro or Enterprise plan.' Commercial usage means any deployment used 'for the purpose of financial gain of anyone involved in any part of the production of the project'. That includes payment processing, advertising a product or service, being paid to build or host, affiliate-first sites, and ads such as AdSense. Asking for donations is not commercial. The pricing page FAQ also says 'Our Hobby plan is for personal, non-commercial use' [V5]. Sources (all read 2026-10-07): [V1] https://vercel.com/docs/functions/usage-and-pricing. [V2] https://vercel.com/docs/functions/limitations. [V3] https://vercel.com/docs/limits/fair-use-guidelines. [V4] https://vercel.com/docs/plans/hobby. [V5] https://vercel.com/pricing. [V6] https://vercel.com/docs/functions/runtimes/node-js/node-js-versions. DERIVED (my arithmetic): 4 CPU-hours = 14,400 CPU-s. At 52 requests × 100 ms = 5.2 CPU-s per game, that covers about 2,770 games/month (about 92/day), below the stated load.",
+            "sources": [
+              "https://vercel.com/docs/functions/usage-and-pricing (read 2026-10-07)",
+              "https://vercel.com/docs/functions/limitations (read 2026-10-07)",
+              "https://vercel.com/docs/limits/fair-use-guidelines (read 2026-10-07)",
+              "https://vercel.com/docs/plans/hobby (read 2026-10-07)",
+              "https://vercel.com/pricing (read 2026-10-07)",
+              "https://vercel.com/docs/functions/runtimes/node-js/node-js-versions (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Vercel",
+            "product": "Vercel Functions - Pro plan (Fluid compute)",
+            "kind": "serverless",
+            "pricing": "Read 2026-10-07. Platform fee: $20/month, which includes 1 deploying seat and $20/month of usage credit. The credit expires at month end; additional deploying seats cost $20/month each; viewer seats are free [V7]. Usage after the credit, billed on demand [V1, V3]. Active CPU per hour, by region: iad1 Washington DC, cle1 Cleveland and pdx1 Portland $0.128; yul1 $0.147; bom1 $0.140; sin1/arn1 $0.160; dub1 $0.168; icn1 $0.169; hkg1 $0.176; sfo1/lhr1/cdg1 $0.177; syd1 $0.180; fra1 $0.184; cpt1 $0.200; hnd1/kix1 $0.202; gru1 $0.221. Provisioned Memory per GB-hour: iad1/cle1/pdx1 $0.0106; fra1 $0.0152; gru1 $0.0183; and others as listed on [V1]. Invocations: $0.60 per 1,000,000. Active CPU 'pauses billing when your code is waiting for external services'. Provisioned Memory is 'billed for the entire instance lifetime' until the last in-flight request completes; there are no CPU or memory charges while the instance is paused between requests [V1]. Spend-management notifications are on by default at $200 per billing cycle [V7].",
+            "limits": "Read 2026-10-07 from [V2]. Memory: default 2 GB / 1 vCPU, max 4 GB / 2 vCPU. Max duration: 300 s default, 800 s max, 1,800 s extended max (beta). Bundle: 250 MB uncompressed; Large Functions beta allows up to 5 GB. Request/response body: 4.5 MB. Concurrency: auto-scales up to 30,000. File descriptors: 1,024 shared. Regions: iad1 by default; Pro can set multiple regions. Node versions [V6]: 24.x (default), 22.x, 20.x. A changelog link titled 'Node.js 20 is being deprecated on October 1, 2026' appears on [V6]; the changelog itself was not fetched.",
+            "node_compat": "'Full Node.js coverage' [V2]. Fluid compute shares one instance across concurrent requests, so a module-level 100-300 MB cache fits inside the 2-4 GB memory. CPU-bound moves block the event loop for other requests on that instance unless worker_threads are used. Whether worker_threads add CPU beyond the 1-2 vCPU allotment is unverified; they are bounded by the vCPU allotment.",
+            "notes": "Sources (all read 2026-10-07): [V1] https://vercel.com/docs/functions/usage-and-pricing. [V2] https://vercel.com/docs/functions/limitations. [V3] https://vercel.com/docs/limits/fair-use-guidelines. [V6] https://vercel.com/docs/functions/runtimes/node-js/node-js-versions. [V7] https://vercel.com/docs/plans/pro-plan. Discrepancy: the vercel.com/pricing summary seemed to show '4 hours / 1M / 360 GB-hrs included' beside Pro. The docs ([V1], [V3]) say Pro has no separate function allowances ('N/A'; 'Usage-based') and uses the $20 credit instead. Treat the docs as authoritative. DERIVED ESTIMATE (my arithmetic, iad1, 4.68M requests/month at 100 ms average CPU, 2 GB): Active CPU 468,000 s = 130 h × $0.128 = $16.64. Memory is at least 2 GB × 130 h = 260 GB-h × $0.0106 = $2.76 (a lower bound, because instance lifetime ≥ CPU time). Invocations 4.68M × $0.60/M = $2.81. Usage is about $22.21; minus the $20 credit, plus the $20 fee, gives about $22.2/month minimum. At 300 games/day, usage is about $2.2, inside the credit, so the total is $20/month.",
+            "sources": [
+              "https://vercel.com/docs/functions/usage-and-pricing (read 2026-10-07)",
+              "https://vercel.com/docs/functions/limitations (read 2026-10-07)",
+              "https://vercel.com/docs/limits/fair-use-guidelines (read 2026-10-07)",
+              "https://vercel.com/docs/plans/pro-plan (read 2026-10-07)",
+              "https://vercel.com/pricing (read 2026-10-07)",
+              "https://vercel.com/docs/functions/runtimes/node-js/node-js-versions (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Cloudflare",
+            "product": "D1 (serverless SQLite) - candidate for per-user game history",
+            "kind": "database",
+            "pricing": "Read 2026-10-07 from [D2]. Workers Paid: rows read, first 25 billion/month included then $0.001 per million; rows written, first 50 million/month included then $1.00 per million; storage, first 5 GB included then $0.75 per GB-month. Workers Free: 5 million rows read/day, 100,000 rows written/day, 5 GB total storage. 'There are no data transfer (egress) or throughput (bandwidth) charges for data accessed from D1.' Whether Time Travel / backups are billed: unverified (not stated on the pricing page).",
+            "limits": "Read 2026-10-07 from [D1]. Max database size: 10 GB on Paid, 500 MB on Free. Storage per account: 1 TB on Paid, 5 GB on Free. Databases per account: 50,000 on Paid, 10 on Free. Time Travel point-in-time recovery: 30 days on Paid, 7 days on Free. Max row/string/BLOB size: 2,000,000 bytes (2 MB). Queries per Worker invocation: 1,000 on Paid, 50 on Free.",
+            "node_compat": "Accessed through a Worker binding, or via the Cloudflare REST API from an external Node.js backend (REST API details unverified).",
+            "notes": "Sources (all read 2026-10-07): [D1] https://developers.cloudflare.com/d1/platform/limits/. [D2] https://developers.cloudflare.com/d1/platform/pricing/ (also summarized on https://developers.cloudflare.com/workers/platform/pricing/). DERIVED (my arithmetic): at 50 KB per game, 3,000 games/day is about 4.5 GB/month. That passes the 5 GB included storage in about month 2 and the 10 GB per-database cap in about month 3, so you would need to shard per user or time, or move old history to R2/object storage (R2 pricing unverified). At 300 games/day it is about 0.45 GB/month. Time Travel gives 30-day point-in-time restore on Paid; long-term backups would need exports (unverified).",
+            "sources": [
+              "https://developers.cloudflare.com/d1/platform/limits/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/d1/platform/pricing/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/workers/platform/pricing/ (read 2026-10-07)"
+            ],
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "vps",
+      "result": {
+        "providers": [
+          {
+            "provider": "Hetzner",
+            "product": "Hetzner Cloud Cost-Optimized (shared vCPU): CX23, CX33 (x86 Intel/AMD); CAX11, CAX21 (Arm64 Ampere)",
+            "kind": "vps",
+            "pricing": "All read 2026-10-07. Prices are net (excl. VAT). Server price / price incl. primary IPv4, monthly cap, EU locations FSN1/NBG1/HEL1: CX23 2 vCPU/4 GB/40 GB NVMe = EUR 5.49 / USD 6.49 per month (EUR 0.0088/h, USD 0.0104/h); with IPv4 EUR 5.99 / USD 7.09. CX33 4 vCPU/8 GB/80 GB = EUR 8.49 / USD 9.99 (EUR 0.0136/h); with IPv4 EUR 8.99 / USD 10.59. CAX11 2 vCPU Arm/4 GB/40 GB = EUR 5.99 / USD 6.99 (EUR 0.0096/h); with IPv4 EUR 6.49 / USD 7.59. CAX21 4 vCPU Arm/8 GB/80 GB = EUR 10.49 / USD 12.49 (EUR 0.0168/h); with IPv4 EUR 10.99 / USD 13.09. Primary IPv4: EUR 0.50/month excl. VAT (USD 0.60); IPv6 free. Backups: 20% of the server price per month (7 daily slots). Snapshots: EUR 0.0143 / USD 0.0199 per GB per month. Included traffic 20 TB (EU); overage EUR 1.00 / USD 1.20 per additional TB, billed in 100 MB blocks. Billing is hourly with a monthly price cap. These prices took effect 15 June 2026 8 AM CEST for new orders and rescales. Before that, CX23 was EUR 3.99 / USD 4.99 and CAX11 was EUR 4.49 / USD 5.49.",
+            "limits": "Specs are as listed above. By default an account can have up to 20 shared vCPUs; the limit can be raised on request. The Cost-Optimized page describes the plans as for 'Low to medium CPU usage'. AVAILABILITY: on 2026-10-07 the cost-optimized page HTML marked CX23, CX33, CX43, CX53 and CAX11, CAX21, CAX31, CAX41 as 'not available'. Hetzner status incident 'Limited availability of cloud instances' (started 2026-06-26, status 'Identified') says creation of new cloud servers is restricted 'for both new customers and some of our existing customers'.",
+            "node_compat": "Full Linux VM. Runs plain long-lived Node.js, worker_threads and an in-memory cache of 100-300 MB easily (4 GB RAM). CAX is Arm64: fine for pure JS with no native addons. Shared vCPU: Hetzner FAQ says shared instances 'provide a baseline CPU performance and have the option to temporarily burst CPU usage above the baseline level'. The baseline percentage is not published (unverified). No explicit fair-use or steal rule was found in the docs.",
+            "notes": "Hetzner's plan pages load prices with JavaScript from Hetzner's own website price API (website-price-api.hetzner.com, found in the page's JS bundle). The numbers above come from that API and match the official price-adjustment doc for CX23, CX33, CAX11 and CAX21. VAT is added per country by the site. In practice the cheapest x86 plan (CX23) appears to be sold out, so CPX02 on the Regular Performance page may be the realistic entry plan.",
+            "sources": [
+              "https://www.hetzner.com/cloud/cost-optimized/ (read 2026-10-07)",
+              "https://website-price-api.hetzner.com/api/v1/products/CLOUD_132 (CX23; also CLOUD_133, CLOUD_111, CLOUD_112, CLOUD_21 IPv4, CLOUD_24 snapshots, CLOUD_66 traffic; read 2026-10-07)",
+              "https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/ (read 2026-10-07)",
+              "https://docs.hetzner.com/cloud/billing/faq/ (backups 20%, traffic in 100 MB blocks; read 2026-10-07)",
+              "https://docs.hetzner.com/cloud/servers/overview/ (IPv4 EUR 0.50/month excl. VAT, 20 shared vCPU default limit; read 2026-10-07)",
+              "https://docs.hetzner.com/cloud/servers/faq/ (shared = baseline + burst; read 2026-10-07)",
+              "https://status.hetzner.com/incident/0a75c7ae-3377-41dc-aabe-601063724d24 (limited availability since 2026-06-26; read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Hetzner",
+            "product": "Hetzner Cloud Regular Performance (shared vCPU AMD): CPX02, CPX12, CPX22 (EU/SIN); CPX11, CPX21 (US)",
+            "kind": "vps",
+            "pricing": "All read 2026-10-07, net (excl. VAT). EU (FSN1/NBG1/HEL1): CPX02 1 vCPU/1 GB/20 GB NVMe = EUR 5.99 / USD 7.49 per month (EUR 0.0096/h); with IPv4 EUR 6.49 / USD 8.09. CPX12 1 vCPU/2 GB/40 GB = EUR 11.49 / USD 13.49 (EUR 0.0184/h); with IPv4 EUR 11.99 / USD 14.09. CPX22 2 vCPU/4 GB/80 GB = EUR 19.49 / USD 22.99 (EUR 0.0312/h); with IPv4 EUR 19.99 / USD 23.59. Singapore (SIN1): CPX02 EUR 7.49 / USD 8.99 (with IPv4 EUR 7.99 / USD 9.59); CPX12 EUR 15.49 / USD 17.99. US (ASH1/HIL1): CPX11 2 vCPU/2 GB/40 GB = EUR 17.49 / USD 20.49 (with IPv4 EUR 17.99 / USD 21.09); CPX21 3 vCPU/4 GB/80 GB = EUR 31.99 / USD 37.49 (with IPv4 EUR 32.49 / USD 38.09). Add-ons as for Cost-Optimized: IPv4 EUR 0.50/month, backups 20% of server price, snapshots EUR 0.0143 per GB per month, traffic overage EUR 1.00 / USD 1.20 per TB (EU/US) and EUR 7.40 / USD 8.30 per TB in SIN1.",
+            "limits": "Included traffic: 20 TB in EU; US CPX11 1 TB, CPX21 2 TB; SIN1 0.5 TB for most tiers. Default limit of 20 shared vCPUs per account. The page says 'Medium CPU usage. Suited for workloads that can handle variable processor performance.' These plans were not marked 'not available' in the page HTML on 2026-10-07. However, the June 2026 limited-availability incident (new-server creation restricted) still applies, so whether you can actually get one is unverified.",
+            "node_compat": "Full Linux x86 VM: any Node.js version, worker_threads and a long-lived in-memory cache. CPX02 (1 GB RAM) is tight but workable for a 100-300 MB cache plus Node. CPX12 (2 GB) is more comfortable. CPU is shared: baseline plus burst, with the baseline not published (unverified).",
+            "notes": "Dedicated-vCPU reference from the same price API: CCX13 (2 dedicated AMD vCPU/8 GB/80 GB) costs EUR 43.49 / USD 51.09 per month incl. IPv4 in EU (EUR 43.99 in US), from https://www.hetzner.com/cloud/general-purpose/ and product CLOUD_115+CLOUD_21, read 2026-10-07. CPX02 is marked 'New' on the page.",
+            "sources": [
+              "https://www.hetzner.com/cloud/regular-performance/ (read 2026-10-07)",
+              "https://website-price-api.hetzner.com/api/v1/products/CLOUD_136 (CPX02; also CLOUD_122, CLOUD_124, CLOUD_121, CLOUD_123 and +CLOUD_21 combinations; read 2026-10-07)",
+              "https://www.hetzner.com/cloud/general-purpose/ (CCX13; read 2026-10-07)",
+              "https://docs.hetzner.com/cloud/billing/faq/ (read 2026-10-07)",
+              "https://docs.hetzner.com/cloud/servers/faq/ (read 2026-10-07)",
+              "https://status.hetzner.com/incident/0a75c7ae-3377-41dc-aabe-601063724d24 (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "DigitalOcean",
+            "product": "Basic Droplets (shared CPU), Regular CPU, $4-$24 plans",
+            "kind": "vps",
+            "pricing": "Read 2026-10-07, USD. $4.00/mo ($0.00595/h): 1 vCPU, 512 MiB, 10 GiB SSD, 500 GiB transfer. $6.00/mo ($0.00893/h): 1 vCPU, 1 GiB, 25 GiB SSD, 1,000 GiB transfer. $12.00/mo ($0.01786/h): 1 vCPU, 2 GiB, 50 GiB, 2,000 GiB. $18.00/mo ($0.02679/h): 2 vCPU, 2 GiB, 60 GiB, 3,000 GiB. $24.00/mo ($0.03571/h): 2 vCPU, 4 GiB, 80 GiB, 4,000 GiB. Backups: weekly 20% or daily 30% of the Droplet cost. Usage-based backups cost $0.04/GiB-month (weekly), $0.03 (daily), $0.02 (every 12 h), $0.015 (every 6 h) or $0.01 (every 4 h). Snapshots $0.06/GB per month. Extra outbound transfer $0.01 per GiB. Public IPv4 is included at no extra cost on bundled plans.",
+            "limits": "Per-second billing with a 60-second or $0.01 minimum (effective 2026-01-01). Bundled plans are capped at 672 hours (28 days) per month. Transfer allowance is pooled across all Droplets in a team. Inbound traffic is free.",
+            "node_compat": "Full Linux VM: plain Node.js, worker_threads and an in-memory cache all fine. The $4 plan (512 MiB) is too tight for a 100-300 MB cache plus Node, so $6 (1 GiB) or $12 (2 GiB) is the practical minimum. Shared CPU per the docs: 'the hyper-thread allocated to the Droplet may be shared between multiple other Droplets'; 'Shared CPU Droplets can have access to full hyper-threads, but it's not guaranteed'; Basic is 'ideal for apps that mostly run at low to medium load, and occasionally burst for brief periods'. No numeric baseline or throttle rule is published.",
+            "notes": "Dedicated-CPU reference from the same page: the CPU-Optimized Regular plan with 2 vCPU/4 GiB/25 GiB costs $42.00/mo ($0.06250/h). The docs advise dedicated CPU 'for production workloads where time is of the essence or variable performance is intolerable'.",
+            "sources": [
+              "https://www.digitalocean.com/pricing/droplets (read 2026-10-07)",
+              "https://docs.digitalocean.com/products/droplets/details/pricing/ (per-second billing, 672 h cap, $0.01/GiB overage, pooling; read 2026-10-07)",
+              "https://docs.digitalocean.com/products/backups/details/pricing/ (read 2026-10-07)",
+              "https://docs.digitalocean.com/products/droplets/concepts/choosing-a-plan/ (shared CPU wording; read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "DigitalOcean",
+            "product": "Basic Droplets (shared CPU), Premium Intel / Premium AMD",
+            "kind": "vps",
+            "pricing": "Read 2026-10-07, USD, from the plan data embedded in the official pricing page. Intel and AMD are priced the same: 1 vCPU/1 GiB/25 GiB NVMe/1,000 GiB = $7/mo ($0.01042/h). Intel only: 1 vCPU/1 GiB/35 GiB = $8/mo ($0.0119/h). 1 vCPU/2 GiB/50 GiB/2,000 GiB = $14/mo ($0.02083/h). Intel only: 1 vCPU/2 GiB/70 GiB = $16/mo ($0.02381/h). 2 vCPU/2 GiB/60 GiB/3,000 GiB = $21/mo ($0.03125/h). AMD: 2 vCPU/4 GiB/80 GiB/4,000 GiB = $28/mo ($0.04167/h). Backups 20% (weekly) or 30% (daily) of the Droplet cost. Overage $0.01/GiB.",
+            "limits": "Same billing rules as Regular Basic: per-second, 60 s minimum, 672 h monthly cap, pooled transfer. The docs say Premium is 'guaranteed to use one of the latest two generations of CPUs we have and NVMe SSDs'.",
+            "node_compat": "Full Linux VM; same as Regular Basic. CPU is still shared, so the same no-guarantee wording applies.",
+            "notes": "The Premium tables are not in the static HTML table; they are in the page's embedded JSON (premiumIntel / premiumAMD arrays).",
+            "sources": [
+              "https://www.digitalocean.com/pricing/droplets (read 2026-10-07)",
+              "https://docs.digitalocean.com/products/droplets/concepts/choosing-a-plan/ (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Vultr",
+            "product": "Cloud Compute Regular Performance (shared vCPU, previous-generation Intel, SSD)",
+            "kind": "vps",
+            "pricing": "Read 2026-10-07 from the vultr.com/pricing page (via browser) and the public plans API. 1 vCPU/0.5 GB/10 GB/0.5 TB = $2.50/mo ($0.004/h), IPv6-only. 1 vCPU/0.5 GB/10 GB/0.5 TB = $3.50/mo ($0.005/h). 1 vCPU/1 GB/25 GB/1 TB = $5.00/mo ($0.007/h). 1 vCPU/2 GB/55 GB/2 TB = $10.00/mo ($0.015/h; the API says $0.014/h). 2 vCPU/2 GB/65 GB/3 TB = $15.00/mo ($0.022/h). 2 vCPU/4 GB/80 GB/3 TB = $20.00/mo ($0.03/h). Some locations cost more: São Paulo is 1.5x per the API (for example the 1 GB plan is $7.50). Automatic backups add 20% of the instance's base hourly or monthly price. Bandwidth overage is $0.01 per GB.",
+            "limits": "Per the API, the $2.50 plan is offered in only 2 locations and the $3.50 plan in 1 location; the 1 GB plans and up are in 31 locations. A separate IPv4 price was not found on the pages read (unverified).",
+            "node_compat": "Full Linux VM; plain Node.js, worker_threads and cache all fine. Use 1 GB or more. The AUP (Last Modified March 11, 2026) says: 'In the event any instance uses excessive CPU from your activities that are not otherwise prohibited, Vultr reserves the right to limit the CPU available to your instances in order to maintain a consistent level of performance on all our nodes.' The pricing page calls Cloud Compute VMs ones that 'run atop shared vCPUs'. No numeric baseline is published.",
+            "notes": "WebFetch and curl got HTTP 403 from www.vultr.com, so the pricing page and AUP were read in the desktop browser pane. Plan specs and prices were cross-checked against the official API at api.vultr.com/v2/plans. The API's hourly prices differ slightly from the page (monthly prices match).",
+            "sources": [
+              "https://www.vultr.com/pricing/ (read 2026-10-07 via browser)",
+              "https://api.vultr.com/v2/plans?per_page=500 (official public plans API; read 2026-10-07)",
+              "https://docs.vultr.com/support/platform/billing/how-much-does-it-cost-to-enable-automatic-backups (20%; page updated 16 Dec 2025; read 2026-10-07)",
+              "https://docs.vultr.com/support/platform/billing/what-is-the-bandwidth-overage-rate ($0.01/GB; read 2026-10-07)",
+              "https://www.vultr.com/legal/use-policy/ (CPU clause; read 2026-10-07 via browser)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Vultr",
+            "product": "Cloud Compute High Performance (AMD EPYC or Intel Xeon, NVMe) and High Frequency (3GHz+ Intel, NVMe), shared vCPU",
+            "kind": "vps",
+            "pricing": "Read 2026-10-07. High Performance (AMD and Intel priced the same): 1 vCPU/1 GB/25 GB/2 TB = $6.00/mo ($0.009/h on the page; $0.008/h in the API). 1 vCPU/2 GB/50 GB/3 TB = $12.00/mo ($0.018/h). 2 vCPU/2 GB/60 GB/4 TB = $18.00/mo ($0.027/h). 2 vCPU/4 GB/100 GB/5 TB = $24.00/mo ($0.036/h). High Frequency: 1 vCPU/1 GB/32 GB/1 TB = $6.00/mo ($0.009/h). 1 vCPU/2 GB/64 GB/2 TB = $12.00/mo. 2 vCPU/2 GB/80 GB/3 TB = $18.00/mo. 2 vCPU/4 GB/128 GB/3 TB = $24.00/mo. São Paulo is 1.5x (for example $9 for the 1 GB plan). Backups +20%. Overage $0.01/GB.",
+            "limits": "Shared vCPU, with the same AUP excessive-CPU clause as Regular Performance. Per the API, HP plans are in 31-32 locations and HF in 30-31.",
+            "node_compat": "Full Linux VM; all Node features fine. Newer and faster cores than Regular Performance, which helps single-thread move latency (the speed difference itself is not quantified by Vultr; unverified).",
+            "notes": "Dedicated-vCPU reference from the API: the cheapest Optimized Cloud Compute plan is voc-c-1c-2gb-25s-amd (1 dedicated vCPU, 2 GB, 25 GB, 4 TB) at $28/mo ($0.038/h). voc-g-1c-4gb is $30/mo. The cheapest VX1 is vx1-g-2c-8g at $43.80/mo. All read 2026-10-07.",
+            "sources": [
+              "https://www.vultr.com/pricing/ (read 2026-10-07 via browser)",
+              "https://api.vultr.com/v2/plans?per_page=500 (read 2026-10-07)",
+              "https://docs.vultr.com/support/platform/billing/how-much-does-it-cost-to-enable-automatic-backups (read 2026-10-07)",
+              "https://docs.vultr.com/support/platform/billing/what-is-the-bandwidth-overage-rate (read 2026-10-07)",
+              "https://www.vultr.com/legal/use-policy/ (read 2026-10-07 via browser)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Fly.io",
+            "product": "Fly Machines shared-cpu-1x / shared-cpu-Nx (always-on or per-second)",
+            "kind": "container",
+            "pricing": "Read 2026-10-07. Prices are per 30 days of continuous running, billed per second, for iad/ewr (the cheapest regions). shared-cpu-1x: 256 MB $2.19 (published), 512 MB $3.69 (published), 1 GB $6.70 (published), 2 GB $12.70 (computed from the page's formula). Per second: 256 MB $0.00000085 ($0.0030/h); 1 GB $0.00000258 ($0.0093/h). Formula constants published in the page source: shared vCPU $0.0000008465/s, including 0.25 GB RAM per vCPU; extra RAM $0.000002316/GB-s (about $6.00/GB/month). Also computed: shared-cpu-2x 2 GB $13.39 (published); shared-cpu-4x 1 GB about $8.78; shared-cpu-8x 2 GB about $17.55. Regional multipliers: fra x1.1538 (shared-1x 1 GB = $7.73, published), ams/arn x1.0385, lhr/cdg x1.1346, sin x1.2692. Stopped machine: $0.15/GB-month of rootfs. Dedicated IPv4 $2/month (a shared IPv4 and IPv6 are free). Static egress IP $0.005/h (about $3.60/month). Egress to the internet: $0.02/GB in North America and Europe, $0.04/GB in APAC/Oceania/South America, $0.12/GB in Africa/India. Inbound is free. Reservation blocks give 40% off: shared $36/year buys $5/month of credit.",
+            "limits": "No free tier for new organizations; the trial is 2 h of Machine runtime or 7 days. A credit card is required. CPU throttling is documented: shared vCPUs use the Linux CFS quota with an 80 ms period and a baseline quota of 5 ms (6.25%) per shared vCPU, an initial burst balance of 5 s and a max burst balance of 500 s. When the balance is depleted the machine is throttled to the baseline. Quotas are pooled across a Machine's vCPUs (shared-cpu-2x = 10 ms per 80 ms). Fly notes these numbers 'might change'.",
+            "node_compat": "Runs any OCI image as a Firecracker microVM: plain long-lived Node.js, worker_threads and an in-memory cache all work. Use 512 MB-1 GB for a 100-300 MB cache. For this workload, shared-cpu-1x sustains only 0.0625 core, about 5,400 CPU-seconds per day. Estimated load is roughly 1,000 games x 52 x 0.1 s = 5,200 CPU-s/day at the low end and 3,000 x 52 x 0.3 s = 46,800 CPU-s/day (about 0.54 core) at the high end. So shared-cpu-1x only fits the very low end. Multi-second spikes are fine while burst balance remains.",
+            "notes": "https://fly.io/docs/about/pricing/ returns a 301 redirect to https://docs.fly.io/about/pricing. The per-preset table on that page is rendered by JavaScript from constants in the page source (pricing.md). Values marked 'computed' come from those constants; values marked 'published' appear as literal text.",
+            "sources": [
+              "https://docs.fly.io/about/pricing (read 2026-10-07)",
+              "https://docs.fly.io/about/pricing.md (page source with PRICE_PER_VCPU_SECOND and RAM constants and region markups; read 2026-10-07)",
+              "https://docs.fly.io/machines/cpu-performance (throttling rules; read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Fly.io",
+            "product": "Fly Machines performance-1x (dedicated-time vCPU) + Fly Volumes",
+            "kind": "container",
+            "pricing": "Read 2026-10-07, iad/ewr. performance-1x 2 GB = $33.00 per 30 days (published), $0.00001273/s, $0.0458/h. performance-1x 4 GB about $45.01 and 8 GB about $69.02 (computed). performance-2x 4 GB = $66.00 (published). Constants: performance vCPU $0.000012732/s including 2 GB RAM per vCPU; extra RAM $0.000002316/GB-s. In fra, performance-1x 2 GB is about $38.08 (x1.1538, computed). Volumes: $0.15/GB-month of provisioned capacity, pro-rated hourly, charged even when detached. Volume snapshots: $0.08/GB-month of stored data with the first 10 GB free each month (charges started 2026-01-01). Automatic daily snapshots with 5-day retention are on by default. Managed Postgres costs $38/month (Basic) up to $1,922/month, with storage at $0.28/GB-month. Egress is the same as shared ($0.02/GB in NA/EU). Reservation blocks give 40% off: performance $144/year buys $20/month of credit.",
+            "limits": "Performance vCPU quota is the full 80 ms per 80 ms period (100%) with no burst model. Volumes are local to one Machine.",
+            "node_compat": "Same as shared: plain Node.js, worker_threads and an in-memory cache are fine. A full core with no throttling suits CPU-bound move computation. A volume can host SQLite for game history (about 50 KB x a few thousand games per day = about 150 MB/day at most). Managed Postgres is expensive at this scale.",
+            "notes": "For a small DB, a volume plus daily snapshots (first 10 GB free) is far cheaper than Managed Postgres ($38+/month).",
+            "sources": [
+              "https://docs.fly.io/about/pricing (read 2026-10-07)",
+              "https://docs.fly.io/about/pricing.md (read 2026-10-07)",
+              "https://docs.fly.io/machines/cpu-performance (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Render",
+            "product": "Render web service / background worker instances",
+            "kind": "container",
+            "pricing": "Read 2026-10-07, USD. Workspace plans: Hobby $0/mo + compute; Pro $25/mo + compute; Scale $499/mo + compute; Enterprise custom. Web service instances: Free $0 (512 MB RAM, limits apply); 'Less than 1 CPU' (0.5c-512mb) 512 MB = $7/month; 1 CPU/2 GB (1c-2g) = $25/month; 2 CPU/4 GB (2c-4g) = $85/month; 2 CPU/8 GB = $135/month; 4 CPU/8 GB = $175/month. Persistent disks: $0.25/GB per month. Bandwidth: Hobby includes 5 GB/month then $0.15/GB; Pro includes 25 GB/month then $0.15/GB; Scale includes 1 TB. Custom domains: Hobby 2 included, Pro 15, then $0.25/domain/month.",
+            "limits": "Free web services spin down after '15 minutes without receiving any inbound traffic', with a spin-up time of 'about one minute'. Each workspace gets 750 free instance-hours per month. Hobby allows up to 25 services. Services scale up to 12 CPU / 96 GB.",
+            "node_compat": "Native Node runtime or Docker. Paid instances are long-lived processes, so worker_threads and an in-memory cache are fine. The $7 instance gets only 0.5 CPU and 512 MB, so a 100-300 MB cache is tight. Whether the CPU allocation is shared or throttled is not documented on the pricing page (unverified).",
+            "notes": "For a CPU-bound engine, the realistic Render tier is 1 CPU/2 GB at $25/month. On Hobby, 5 GB of included bandwidth may be exceeded by a JSON game API (52 requests per game), with overage at $0.15/GB.",
+            "sources": [
+              "https://render.com/pricing (read 2026-10-07)",
+              "https://render.com/docs/free (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Render",
+            "product": "Render Postgres (managed)",
+            "kind": "database",
+            "pricing": "Read 2026-10-07. Free: $0, 256 MB RAM, 100 connections, expires 30 days after creation, 1 GB fixed storage, one per workspace. Smallest paid: 'Less than 1 CPU' (0.1c-256mb), 256 MB RAM, 100 connections = $6/month. Next tiers: 0.5c-1g at $19/month and 1c-2g at $40/month. Storage: 1 GB SSD included, expandable at $0.30/GB. Point-in-time recovery window: 3 days on Hobby, 7 days on Pro/Scale. Paid instances get 'Logical backup'.",
+            "limits": "Paid Postgres scales up to 128 CPU / 1024 GB RAM.",
+            "node_compat": "Standard Postgres over TCP from any Node service.",
+            "notes": "About 50 KB per game x a few thousand games per day is roughly 1.5-4.5 GB per month of history, so storage at $0.30/GB is the main growth cost.",
+            "sources": [
+              "https://render.com/pricing (read 2026-10-07)",
+              "https://render.com/docs/free (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Railway",
+            "product": "Railway services (usage-based containers), Hobby / Pro plans",
+            "kind": "container",
+            "pricing": "Read 2026-10-07. Subscriptions: Free $0 with $1/month credit (per pricing page); Trial $5 one-time for 30 days (per pricing page); Hobby $5/month including $5 of usage; Pro $20/month including $20 of usage; Enterprise custom. Resources: CPU $20 per vCPU per month ($0.000463/vCPU-minute, $0.00000772/vCPU-s). RAM $10 per GB per month ($0.000231/GB-minute, $0.00000386/GB-s). Volumes $0.15/GB per month. Egress $0.05/GB. Billing is on resources actually used, not allocated.",
+            "limits": "Per service: Hobby max 48 vCPU / 48 GB RAM and 5 GB volume; Pro max 1,000 vCPU / 1 TB RAM and 1 TB volume (self-serve increase available). Per the pricing page, Free is 1 vCPU / 0.5 GB and Trial is 2 vCPU / 1 GB. There is no fixed 'smallest instance': cost scales with measured usage.",
+            "node_compat": "Long-lived containers (Nixpacks/Railpack or Dockerfile): plain Node.js, worker_threads and an in-memory cache all fine. No CPU throttling or shared-CPU rule is documented on the pages read (unverified).",
+            "notes": "Rough derived example, not a quote: a 300 MB resident process costs about 0.3 x $10 = $3/month for RAM. CPU is billed only for use; at 5,200-46,800 CPU-s/day (about 0.06-0.54 vCPU average), that is roughly $1.2-$10.8/month. So Hobby's $5 included usage may cover the low end. Volume backups and pricing for Railway's database templates were not checked (unverified).",
+            "sources": [
+              "https://railway.com/pricing (read 2026-10-07)",
+              "https://docs.railway.com/reference/pricing/plans (read 2026-10-07)"
+            ],
+            "verified": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "data",
+      "result": {
+        "providers": [
+          {
+            "provider": "Cloudflare",
+            "product": "D1 (serverless SQLite) - Workers Free vs Workers Paid",
+            "kind": "database",
+            "pricing": "All read 2026-10-07. Workers FREE plan: rows read 5 million/day; rows written 100,000/day; storage 5 GB (total). Daily limits reset at 00:00 UTC. Workers PAID plan (minimum charge $5 USD/month for the Workers Paid subscription): rows read first 25 billion/month included + $0.001 per million rows; rows written first 50 million/month included + $1.00 per million rows; storage first 5 GB included + $0.75/GB-month. 'No data transfer (egress) or throughput (bandwidth) charges for data accessed from D1.' BACKUP/PITR: Time Travel is always on; restore to any minute within 7 days (Free) or 30 days (Paid); 'Database history and restoring a database incur no additional costs.' Longer retention = export to R2 yourself (R2 pricing applies).",
+            "limits": "Read 2026-10-07 from limits page. Max database size: 500 MB (Free) / 10 GB (Paid) - 'the 10 GB limit of a D1 database cannot be further increased'. Databases per account: 10 (Free) / 50,000 (Paid, increasable). Storage per account: 5 GB (Free) / 1 TB (Paid, increasable). Queries per Worker invocation: 50 (Free) / 1000 (Paid). Max string/BLOB/row size 2,000,000 bytes (2 MB); max SQL statement 100,000 bytes; max 100 columns/table. Each database is single-threaded and processes queries one at a time. Time Travel: 7 days Free / 30 days Paid.",
+            "node_compat": "D1 is a managed SQLite service, not a process host. It is designed for Worker bindings; access from an external Node.js server would go through Cloudflare's REST API (latency/rate limits for that path NOT verified here). A 50 KB JSON game record fits easily under the 2 MB row limit.",
+            "notes": "Sizing: 50 KB/game -> 500 MB Free DB cap is about 10,000 games per database; 10 GB Paid cap is about 200,000 games per database (shard by DB if more). Storing one row per game: e.g. 3,000 games/day = 3,000 rows written/day (well under Free 100k/day). Storing one row per move (52 per game) at 3,000 games/day = 156,000 rows/day, which EXCEEDS the Free 100k/day write limit; Paid includes 50M rows written/month. Cheapest option with free 30-day PITR once on the $5 Workers Paid plan.",
+            "sources": [
+              "https://developers.cloudflare.com/d1/platform/pricing/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/d1/platform/limits/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/d1/reference/time-travel/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/workers/platform/pricing/ (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Cloudflare",
+            "product": "R2 object storage",
+            "kind": "storage",
+            "pricing": "Read 2026-10-07. Standard storage $0.015/GB-month; Infrequent Access storage $0.01/GB-month. Class A operations (writes/lists): $4.50/million (Standard), $9.00/million (IA). Class B operations (reads): $0.36/million (Standard), $0.90/million (IA). Data retrieval: Standard none; IA $0.01/GB. Egress: free (both classes). FREE TIER (Standard only), per month: 10 GB-month storage, 1 million Class A ops, 10 million Class B ops, egress free.",
+            "limits": "Read 2026-10-07 from limits page: max object size 5 TiB (4.995 TiB); max buckets per account 1,000,000; data storage per bucket unlimited; concurrent writes to the same object key limited to 1 per second (HTTP 429 beyond).",
+            "node_compat": "S3-compatible object store; usable from any Node process via an S3 client (S3-API compatibility details not re-verified in this pass).",
+            "notes": "Good fit as backup target (e.g. D1 exports or Postgres dumps) or for storing per-game JSON blobs: 50,000 games x 50 KB = ~2.5 GB, inside the 10 GB free storage. Built-in versioning / point-in-time restore for R2 objects: UNVERIFIED (not found on pricing or limits pages).",
+            "sources": [
+              "https://developers.cloudflare.com/r2/pricing/ (read 2026-10-07)",
+              "https://developers.cloudflare.com/r2/platform/limits/ (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "AWS",
+            "product": "DynamoDB on-demand capacity mode (Standard table class) + Free Tier",
+            "kind": "database",
+            "pricing": "Read 2026-10-07, US East (N. Virginia). On-demand writes $0.625 per million write request units; reads $0.125 per million read request units. 'Standard writes require 1 WRU per 1 KB or part thereof'; 'Eventually consistent reads require one-half RRUs per 4 KB or part thereof' (strongly consistent = 1 RRU per 4 KB). Storage (Standard table class) $0.25/GB-month, 'the first 25 GB of storage are included in the AWS Free Tier'. Standard-IA table storage shown as $0.10/GB in page examples. BACKUPS: continuous backups / PITR $0.20/GB-month (recovery to any point in the preceding 1 to 35 days); on-demand backup $0.10/GB-month; restore $0.15/GB. FREE TIER (per Region, per payer account, monthly): 25 WCUs, 25 RCUs, 25 rWCUs for global tables, 25 GB data storage, 2.5 million DynamoDB Streams read requests, 1 GB data transfer out. The page states the free tier 'uses provisioned capacity and the DynamoDB Standard table class' - i.e. the free 25 WCU/25 RCU apply to PROVISIONED mode; on-demand requests are billed per request (only the 25 GB storage free-tier line is stated on the on-demand page).",
+            "limits": "Read 2026-10-07. Max item size 400 KB (includes attribute names). Table size: no practical limit. Default on-demand per-table throughput quota 40,000 RRU and 40,000 WRU per second (adjustable). 2,500 tables per Region initial quota. Query/Scan result 1 MB per call. BatchWriteItem up to 25 items / 16 MB; BatchGetItem up to 100 items / 16 MB.",
+            "node_compat": "Fully managed key-value/document DB accessed over HTTPS from any Node.js process via the AWS SDK; no connection pool limits relevant to a single small server.",
+            "notes": "Worked cost from verified unit prices: one 50 KB game write = 50 WRU -> $0.00003125 per game; 90,000 games/month (3,000/day) = 4.5M WRU = about $2.81/month in writes. One eventually-consistent 50 KB read = 13 x 4 KB chunks x 0.5 = 6.5 RRU (about $0.0000008). Storage 50,000 games x 50 KB = ~2.5 GB, inside the 25 GB free storage. PITR on 2.5 GB = ~$0.50/month at $0.20/GB-month. 400 KB item cap is fine for 50 KB games.",
+            "sources": [
+              "https://aws.amazon.com/dynamodb/pricing/on-demand/ (read 2026-10-07)",
+              "https://aws.amazon.com/dynamodb/pricing/ (read 2026-10-07)",
+              "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html (read 2026-10-07)",
+              "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ServiceQuotas.html (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "AWS",
+            "product": "S3 Standard",
+            "kind": "storage",
+            "pricing": "Read 2026-10-07, US East (N. Virginia). S3 Standard storage $0.023/GB-month for the first 50 TB/month. PUT/COPY/POST/LIST requests $0.005 per 1,000; GET/SELECT requests $0.0004 per 1,000. Data transfer out to internet: first 1 GB/month free, then $0.09/GB for the first 10 TB. FREE TIER: 'As of July 15, 2025, new AWS customers will receive up to $200 in AWS Free Tier credits' usable on eligible services including S3; free plan available 6 months after account creation; credits must be used within 12 months. A fixed S3 free allocation (e.g. GB of storage / request counts) is NOT stated on the page - UNVERIFIED. S3 Standard-IA per-GB price: UNVERIFIED (not extracted); IA has a 128 KB minimum billable object size and 30-day minimum storage duration.",
+            "limits": "Per-object/bucket limits not re-fetched in this pass (UNVERIFIED here). IA minimum billable object 128 KB would make 50 KB objects billed as 128 KB if stored in IA.",
+            "node_compat": "Object storage accessed via AWS SDK from any Node.js process.",
+            "notes": "50,000 games x 50 KB = ~2.5 GB -> about $0.06/month storage at $0.023/GB-month; 90,000 PUTs/month = about $0.45. Backup/PITR: S3 has no point-in-time restore price on this page; versioning or AWS Backup pricing for S3 UNVERIFIED in this pass. Egress is the main cost difference vs R2 ($0.09/GB vs free).",
+            "sources": [
+              "https://aws.amazon.com/s3/pricing/ (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Supabase",
+            "product": "Supabase Postgres - Free vs Pro",
+            "kind": "database",
+            "pricing": "Read 2026-10-07. FREE: $0/month; 500 MB database size (Shared CPU, 500 MB RAM, Nano compute $0); 1 GB file storage; 5 GB egress; 50,000 MAU; backups 'Not included'; PITR 'Not included'; limit of 2 active free projects; 'Free projects are paused after 1 week of inactivity'. PRO: from $25/month; includes $10/month compute credits (covers one project on Micro compute: $0.01344/hr, ~$10/mo, shared CPU, 1 GB RAM); 8 GB disk per project included, then $0.125/GB (gp3); file storage 100 GB included then $0.0213/GB; egress 250 GB included then $0.09/GB; 100,000 MAU included then $0.00325/MAU; daily backups with 7 days retention included. PITR add-on: '$100 per month per 7 days retention' (docs: $0.137/hr for 7 days, $0.274/hr for 14 days, $0.55/hr for 28 days) and PITR requires at least the Small compute add-on ($0.0206/hr, ~$15/month, shared CPU, 2 GB RAM).",
+            "limits": "Read 2026-10-07. Free: 'Free Plan projects enter read-only mode when your database size exceeds 500 MB'; paused after 1 week inactivity; no automatic backups (docs recommend `supabase db dump` exports). Pro: disk auto-expands at 90% use by 50% (e.g. 8 GB -> 12 GB), max 4 auto-scaling modifications per rolling 24h (read-only at 95% if quota exhausted); max disk 60 TB. Team plan: 14 days daily backups; Enterprise up to 30 days.",
+            "node_compat": "Standard Postgres reachable from any Node.js process (pg driver) plus Supabase REST/JS client. Connection limits per compute size not verified in this pass.",
+            "notes": "Sizing: 500 MB Free cap = about 10,000 games at 50 KB (less after indexes/TOAST overhead) and the project pauses after 1 week inactive and has no backups -> Free is only suitable for dev. Pro ($25/mo) holds ~160,000 games in the included 8 GB with 7-day daily backups. Adding PITR costs about +$100/mo plus Small compute.",
+            "sources": [
+              "https://supabase.com/pricing (read 2026-10-07)",
+              "https://supabase.com/docs/guides/platform/backups (read 2026-10-07)",
+              "https://supabase.com/docs/guides/platform/compute-and-disk (read 2026-10-07)",
+              "https://supabase.com/docs/guides/platform/database-size (read 2026-10-07)",
+              "https://supabase.com/docs/guides/platform/billing-on-supabase (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Neon",
+            "product": "Neon serverless Postgres - Free vs Launch",
+            "kind": "database",
+            "pricing": "Read 2026-10-07 (docs plans page; neon.com/pricing did not render). FREE: $0/month; 100 CU-hours per project per month; storage 1 GB per project, 20 GB account total; autoscaling up to 2 CU (8 GB RAM); instant restore (PITR) window '6 hours, up to 1 GB-month' at no charge; 1 manual snapshot; 100 projects; 5 GB public network transfer per project. LAUNCH: 'Pay only for what you use' - no minimum monthly fee stated; compute $0.106/CU-hour; storage $0.35/GB-month; instant restore up to 7 days at $0.20/GB-month (of change history); 100 manual snapshots, snapshot storage $0.09/GB-month; 100 projects; 500 GB public network transfer per project included, then $0.10/GB. (For reference: Scale plan $0.222/CU-hour, restore up to 30 days.)",
+            "limits": "Read 2026-10-07. Free: scale to zero after 5 min of inactivity, cannot be disabled (expect cold starts); 1 GB storage per project. Launch: scale to zero after 5 min, can be disabled; paid plans have no hard per-branch storage limit ('unlimited').",
+            "node_compat": "Standard Postgres reachable from Node.js (pg) or Neon's serverless HTTP/WebSocket driver. Compute is billed per CU-hour while active, so an always-on connection from the game server keeps compute running (cost = 0.106 x CU x hours).",
+            "notes": "Sizing: 1 GB Free project = ~20,000 games at 50 KB (before index overhead). Launch storage for 2.5 GB = ~$0.88/month; compute is the main cost: e.g. 0.25 CU running 24/7 (~730 h) = ~182 CU-h = ~$19.3/month, or far less if it scales to zero between bursts (my arithmetic from verified unit prices; minimum CU size not verified in this pass).",
+            "sources": [
+              "https://neon.com/docs/introduction/plans (read 2026-10-07)",
+              "https://neon.com/docs/introduction/plans.md (read 2026-10-07)",
+              "https://neon.com/pricing (fetched 2026-10-07, content did not render - not used)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "Turso",
+            "product": "Turso Cloud (libSQL/SQLite) - Free vs Developer",
+            "kind": "database",
+            "pricing": "Read 2026-10-07. FREE: $0/month; 100 databases; 5 GB storage; 500 million rows read/month; 10 million rows written/month; 3 GB monthly syncs; point-in-time restore 1 day ('within the last 24 hours'). DEVELOPER: $4.99/month (save $1/month billed yearly); unlimited databases; 9 GB storage + $0.75/GB overage; 2.5 billion rows read/month + $1 per billion overage; 25 million rows written/month + $1 per million overage; 10 GB syncs + $0.35/GB overage; point-in-time restore 10 days. PITR and branching 'carry no extra usage costs'. (Higher tiers per PITR docs: Scaler 30 days, Pro 90 days restore; their prices not verified in this pass.)",
+            "limits": "Read 2026-10-07. Free plan: 'Databases get archived after 10 days of inactivity for users on a free plan' (unarchive via API POST /v1/organizations/{org}/groups/{group}/unarchive). Rows read = row scans during statement execution; rows written = inserts and updates. Deleted databases recoverable for up to 5 days (from docs index summary). Max row/value size: UNVERIFIED.",
+            "node_compat": "Accessed from Node.js over the network via the libSQL client (HTTP/WebSocket); no native addon required for remote access (client package details not re-verified in this pass).",
+            "notes": "Sizing: 5 GB Free = ~100,000 games at 50 KB; 10M writes/month free is ample for one row per game, and also for one row per move at ~3,000 games/day (4.7M rows/month). Watch the 10-day inactivity archive on Free. Developer at $4.99 gives 10-day PITR included.",
+            "sources": [
+              "https://turso.tech/pricing (read 2026-10-07)",
+              "https://docs.turso.tech/features/point-in-time-recovery.md (read 2026-10-07)",
+              "https://docs.turso.tech/api-reference/groups/unarchive.md (read 2026-10-07)",
+              "https://docs.turso.tech/help/usage-and-billing (read 2026-10-07)",
+              "https://docs.turso.tech/llms.txt (read 2026-10-07)"
+            ],
+            "verified": true
+          },
+          {
+            "provider": "DigitalOcean",
+            "product": "Managed PostgreSQL - smallest single-node cluster",
+            "kind": "database",
+            "pricing": "Read 2026-10-07. Pricing page cheapest row: 1 GiB RAM / 1 vCPU / storage range 10 GiB-30 GiB, $0.02254/hour, $15.15/month; additional storage $0.215/GiB/month in 10 GiB increments. NOTE DISCREPANCY: the docs pricing page says 'Single node clusters begin at $15.00 per month for a single node cluster with 1 GiB of RAM' - pricing page ($15.15) and docs ($15.00) disagree; treat exact figure as $15.00-$15.15. HA: primary 2 GiB/1 vCPU $30/month plus matching standby at $30/month; read-only nodes from $15/month. BACKUPS: daily full backups + WAL, PITR to any point within the previous 7 days, retained 7 days; no separate backup price is stated on the pages read - whether backups are free/included is UNVERIFIED (not stated explicitly). Restoring creates a new cluster (billing of the restored cluster not stated - UNVERIFIED).",
+            "limits": "Read 2026-10-07. PITR limited to the last 7 days. Backend connections: 22 for 1 GiB RAM (47 at 2 GiB, 97 at 4 GiB). Up to 21 PgBouncer pools and up to 1,000 pooled connections per cluster. Max 3 nodes per cluster. Default 10 clusters per account/team. Up to 2,000 trusted-source IPs.",
+            "node_compat": "Standard Postgres reachable from any Node.js process (pg); always-on node (no scale-to-zero, no cold starts). 22 direct connections on the 1 GiB plan - use a small pool or PgBouncer.",
+            "notes": "Sizing: 10 GiB base disk = ~200,000 games at 50 KB (before index overhead). Flat ~$15/month with 7-day PITR built in; most predictable but no free tier.",
+            "sources": [
+              "https://www.digitalocean.com/pricing/managed-databases (read 2026-10-07)",
+              "https://docs.digitalocean.com/products/databases/postgresql/details/pricing/ (read 2026-10-07)",
+              "https://docs.digitalocean.com/products/databases/postgresql/details/features/ (read 2026-10-07)",
+              "https://docs.digitalocean.com/products/databases/postgresql/details/limits/ (read 2026-10-07)",
+              "https://docs.digitalocean.com/products/databases/postgresql/how-to/restore-from-backups/ (read 2026-10-07)"
+            ],
+            "verified": true
+          }
+        ]
+      }
+    }
+  ],
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Research"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "prices:serverless",
+      "phaseIndex": 1,
+      "phaseTitle": "Research",
+      "agentId": "a5a5bd6ad09ef3e04",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1791388931458,
+      "queuedAt": 1791388931439,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Today is 2026-10-07. Use WebSearch and WebFetch to read the providers' OFFICIAL pricing / limits / docs pages (not blogs or aggregators). For every number give the exact source URL and say it was read on 2026-10-07. If a page cannot be fetched or a number cannot be confirmed, say \"unverified\" - never guess.\nContext: we need to host a CPU-bound Node.js (TypeScript, plain JS output, no native addons…",
+      "promptFramed": true,
+      "lastProgressAt": 1791389259436,
+      "tokens": 156338,
+      "toolCalls": 45,
+      "durationMs": 327974,
+      "resultPreview": "{\"providers\":[{\"provider\":\"AWS\",\"product\":\"Lambda (x86_64), on-demand, US East (N. Virginia)\",\"kind\":\"serverless\",\"pricing\":\"All figures read 2026-10-07. Duration x86, tiered by aggregate monthly GB-s per architecture/region: Tier 1 (0 to 6 billion GB-s) $0.0000166667 per GB-s; Tier 2 (6B to 15B GB-s) $0.0000150000 per GB-s; Tier 3 (over 15B GB-s) $0.0000133334 per GB-s [A1 shows $0.0000166667 and…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "prices:vps",
+      "phaseIndex": 1,
+      "phaseTitle": "Research",
+      "agentId": "a1c39c349279cecaa",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1791388931460,
+      "queuedAt": 1791388931439,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Today is 2026-10-07. Use WebSearch and WebFetch to read the providers' OFFICIAL pricing / limits / docs pages (not blogs or aggregators). For every number give the exact source URL and say it was read on 2026-10-07. If a page cannot be fetched or a number cannot be confirmed, say \"unverified\" - never guess.\nContext: we need to host a CPU-bound Node.js (TypeScript, plain JS output, no native addons…",
+      "promptFramed": true,
+      "lastProgressAt": 1791389433991,
+      "tokens": 174092,
+      "toolCalls": 76,
+      "durationMs": 501488,
+      "resultPreview": "{\"providers\":[{\"provider\":\"Hetzner\",\"product\":\"Hetzner Cloud Cost-Optimized (shared vCPU): CX23, CX33 (x86 Intel/AMD); CAX11, CAX21 (Arm64 Ampere)\",\"kind\":\"vps\",\"pricing\":\"All read 2026-10-07. Prices are net (excl. VAT). Server price / price incl. primary IPv4, monthly cap, EU locations FSN1/NBG1/HEL1: CX23 2 vCPU/4 GB/40 GB NVMe = EUR 5.49 / USD 6.49 per month (EUR 0.0088/h, USD 0.0104/h); with I…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "prices:data",
+      "phaseIndex": 1,
+      "phaseTitle": "Research",
+      "agentId": "a1700c6a570eb6e99",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1791388931462,
+      "queuedAt": 1791388931439,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Today is 2026-10-07. Use WebSearch and WebFetch to read the providers' OFFICIAL pricing / limits / docs pages (not blogs or aggregators). For every number give the exact source URL and say it was read on 2026-10-07. If a page cannot be fetched or a number cannot be confirmed, say \"unverified\" - never guess.\nContext: we need to host a CPU-bound Node.js (TypeScript, plain JS output, no native addons…",
+      "promptFramed": true,
+      "lastProgressAt": 1791389124697,
+      "tokens": 94305,
+      "toolCalls": 36,
+      "durationMs": 192193,
+      "resultPreview": "{\"providers\":[{\"provider\":\"Cloudflare\",\"product\":\"D1 (serverless SQLite) - Workers Free vs Workers Paid\",\"kind\":\"database\",\"pricing\":\"All read 2026-10-07. Workers FREE plan: rows read 5 million/day; rows written 100,000/day; storage 5 GB (total). Daily limits reset at 00:00 UTC. Workers PAID plan (minimum charge $5 USD/month for the Workers Paid subscription): rows read first 25 billion/month incl…"
+    }
+  ],
+  "totalTokens": 424735,
+  "totalToolCalls": 157
+}

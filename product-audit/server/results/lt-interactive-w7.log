@@ -1,0 +1,5 @@
+[loadtest] 1 user(s): 52 decisions in 107.8 s, p95 89.928 ms, errors 0, timeouts 0, peak RSS 596.656 MB, contaminated 0, cache-diverged 0
+[loadtest] 5 user(s): 263 decisions in 115.6 s, p95 79.493 ms, errors 0, timeouts 0, peak RSS 570.109 MB, contaminated 0, cache-diverged 1
+[loadtest] 10 user(s): 527 decisions in 115.6 s, p95 116.195 ms, errors 0, timeouts 0, peak RSS 627.813 MB, contaminated 0, cache-diverged 1
+[loadtest] 25 user(s): 1278 decisions in 119.3 s, p95 238.188 ms, errors 0, timeouts 0, peak RSS 645.797 MB, contaminated 0, cache-diverged 3
+loadtest lt-interactive-w7 (interactive, 7 workers): levels 1,5,10,25 · no saturation · last level: 10.715 decisions/s, latency p50 8.915 p95 238.188 p99 3540.544 max 6255.565 ms, errors 0.00 %, server RSS peak 645.797 MB · isolation: 0 contaminated, 0/52 cache-diverged | 0 contaminated, 1/252 cache-diverged | 0 contaminated, 1/516 cache-diverged | 0 contaminated, 3/1248 cache-diverged → /Users/alexirafael/21-strategy/product-audit/server/results/lt-interactive-w7.json

@@ -1,0 +1,1438 @@
+{
+ "set": "final",
+ "benchmarkRevision": 2,
+ "generatedBy": "product-audit/scripts/analyze.py",
+ "failureRules": {
+  "exception": "failed, headline score 0",
+  "timeoutMs": 10000.0,
+  "timeout": "any single decision > 10,000 ms: failed, headline score 0",
+  "invalid": "reference scorer verdict other than ok/verified: invalid-action failure, headline score 0"
+ },
+ "modes": {
+  "bust": {
+   "productName": "52 Card Bust",
+   "repoMode": "Triumph 21",
+   "rulesVersion": "r130489e2",
+   "deckSet": "bust-final-1000",
+   "deckSetHash": "826b7688da0c73a246c04699b3d02daec41ee8cb666ab36576069261fc2fe9b3",
+   "engines": {
+    "lastgen": {
+     "tier": "Last Gen",
+     "engineId": "optimal-6@6c036de",
+     "revision": "6c036de",
+     "role": "evaluation",
+     "gamesAttempted": 1000,
+     "gamesFinishedWithoutFailure": 1000,
+     "failures": {
+      "exception": 0,
+      "timeout": 0,
+      "invalid-action": 0
+     },
+     "referenceChecked": 1000,
+     "headlineScore": {
+      "n": 1000,
+      "mean": 8755.55,
+      "median": 8900.0,
+      "sd": 1368.69,
+      "min": 0,
+      "p10": 6950.0,
+      "p25": 8100.0,
+      "p75": 9550.0,
+      "p90": 10300.0,
+      "max": 12650
+     },
+     "completedOnlyScore": {
+      "n": 1000,
+      "mean": 8755.55,
+      "median": 8900.0,
+      "sd": 1368.69,
+      "min": 0,
+      "p10": 6950.0,
+      "p25": 8100.0,
+      "p75": 9550.0,
+      "p90": 10300.0,
+      "max": 12650
+     },
+     "deckCompletionRate": 0.992,
+     "bustOutRate (3 busts)": 0.008,
+     "bustsPerGame": 0.32,
+     "gamesWithAnyBust": 0.236,
+     "avoidableBustsPerGame": 0.0,
+     "perfectRate": 0.764,
+     "longestStreakMean": 2.835,
+     "streakPointsMean": 1470.75,
+     "decisionMsPerGame (wall, under benchmark load)": {
+      "n": 1000,
+      "mean": 6784.89,
+      "median": 5970.85,
+      "sd": 4835.39,
+      "min": 278.2,
+      "p10": 1181.75,
+      "p25": 2300.0499999999997,
+      "p75": 10072.35,
+      "p90": 13933.19,
+      "max": 21433.9
+     },
+     "maxSingleDecisionMs": 8827.3,
+     "searchFallbacksTotal": 0,
+     "holdsUsedPerGame": 1.774,
+     "handsPerGame": {
+      "21": 13.093,
+      "7-7-7": 0.035,
+      "fiveCard": 0.757,
+      "fiveCard21": 0.657
+     }
+    },
+    "latest": {
+     "tier": "Latest",
+     "engineId": "optimal-8@a15df05",
+     "revision": "5376bd5+dirty",
+     "role": "evaluation",
+     "gamesAttempted": 1000,
+     "gamesFinishedWithoutFailure": 1000,
+     "failures": {
+      "exception": 0,
+      "timeout": 0,
+      "invalid-action": 0
+     },
+     "referenceChecked": 1000,
+     "headlineScore": {
+      "n": 1000,
+      "mean": 8770.65,
+      "median": 9000.0,
+      "sd": 1351.36,
+      "min": 0,
+      "p10": 7000.0,
+      "p25": 8100.0,
+      "p75": 9550.0,
+      "p90": 10250.0,
+      "max": 12650
+     },
+     "completedOnlyScore": {
+      "n": 1000,
+      "mean": 8770.65,
+      "median": 9000.0,
+      "sd": 1351.36,
+      "min": 0,
+      "p10": 7000.0,
+      "p25": 8100.0,
+      "p75": 9550.0,
+      "p90": 10250.0,
+      "max": 12650
+     },
+     "deckCompletionRate": 0.992,
+     "bustOutRate (3 busts)": 0.008,
+     "bustsPerGame": 0.315,
+     "gamesWithAnyBust": 0.236,
+     "avoidableBustsPerGame": 0.0,
+     "perfectRate": 0.764,
+     "longestStreakMean": 2.836,
+     "streakPointsMean": 1473.25,
+     "decisionMsPerGame (wall, under benchmark load)": {
+      "n": 1000,
+      "mean": 5941.55,
+      "median": 4242.950000000001,
+      "sd": 4887.23,
+      "min": 390.7,
+      "p10": 1316.09,
+      "p25": 2010.175,
+      "p75": 8487.15,
+      "p90": 12937.970000000003,
+      "max": 28535.6
+     },
+     "maxSingleDecisionMs": 7182.5,
+     "searchFallbacksTotal": 0,
+     "holdsUsedPerGame": 1.792,
+     "handsPerGame": {
+      "21": 13.112,
+      "7-7-7": 0.034,
+      "fiveCard": 0.754,
+      "fiveCard21": 0.665
+     }
+    },
+    "experimental": {
+     "tier": "Experimental",
+     "engineId": "optimal-8-maze-v1c@a15df05",
+     "revision": "5376bd5+dirty",
+     "role": "evaluation",
+     "gamesAttempted": 1000,
+     "gamesFinishedWithoutFailure": 1000,
+     "failures": {
+      "exception": 0,
+      "timeout": 0,
+      "invalid-action": 0
+     },
+     "referenceChecked": 1000,
+     "headlineScore": {
+      "n": 1000,
+      "mean": 8763.0,
+      "median": 9000.0,
+      "sd": 1377.63,
+      "min": 0,
+      "p10": 7050.0,
+      "p25": 8150.0,
+      "p75": 9550.0,
+      "p90": 10200.0,
+      "max": 13300
+     },
+     "completedOnlyScore": {
+      "n": 1000,
+      "mean": 8763.0,
+      "median": 9000.0,
+      "sd": 1377.63,
+      "min": 0,
+      "p10": 7050.0,
+      "p25": 8150.0,
+      "p75": 9550.0,
+      "p90": 10200.0,
+      "max": 13300
+     },
+     "deckCompletionRate": 0.989,
+     "bustOutRate (3 busts)": 0.011,
+     "bustsPerGame": 0.297,
+     "gamesWithAnyBust": 0.218,
+     "avoidableBustsPerGame": 0.0,
+     "perfectRate": 0.782,
+     "longestStreakMean": 2.825,
+     "streakPointsMean": 1437.0,
+     "decisionMsPerGame (wall, under benchmark load)": {
+      "n": 1000,
+      "mean": 6888.59,
+      "median": 5217.700000000001,
+      "sd": 5559.61,
+      "min": 377.2,
+      "p10": 1466.4,
+      "p25": 2286.65,
+      "p75": 9893.2,
+      "p90": 15138.240000000003,
+      "max": 31548.5
+     },
+     "maxSingleDecisionMs": 8464.4,
+     "searchFallbacksTotal": 0,
+     "holdsUsedPerGame": 1.752,
+     "handsPerGame": {
+      "21": 13.168,
+      "7-7-7": 0.035,
+      "fiveCard": 0.731,
+      "fiveCard21": 0.671
+     }
+    },
+    "lastgen-headcopy": {
+     "tier": "Last Gen (HEAD copy, parity check)",
+     "engineId": "optimal6@HEAD",
+     "revision": "5376bd5+dirty",
+     "role": "parity-check",
+     "gamesAttempted": 1000,
+     "gamesFinishedWithoutFailure": 1000,
+     "failures": {
+      "exception": 0,
+      "timeout": 0,
+      "invalid-action": 0
+     },
+     "referenceChecked": 1000,
+     "headlineScore": {
+      "n": 1000,
+      "mean": 8754.55,
+      "median": 8900.0,
+      "sd": 1367.12,
+      "min": 0,
+      "p10": 6950.0,
+      "p25": 8100.0,
+      "p75": 9550.0,
+      "p90": 10300.0,
+      "max": 12650
+     },
+     "completedOnlyScore": {
+      "n": 1000,
+      "mean": 8754.55,
+      "median": 8900.0,
+      "sd": 1367.12,
+      "min": 0,
+      "p10": 6950.0,
+      "p25": 8100.0,
+      "p75": 9550.0,
+      "p90": 10300.0,
+      "max": 12650
+     },
+     "deckCompletionRate": 0.992,
+     "bustOutRate (3 busts)": 0.008,
+     "bustsPerGame": 0.32,
+     "gamesWithAnyBust": 0.236,
+     "avoidableBustsPerGame": 0.0,
+     "perfectRate": 0.764,
+     "longestStreakMean": 2.834,
+     "streakPointsMean": 1469.75,
+     "decisionMsPerGame (wall, under benchmark load)": {
+      "n": 1000,
+      "mean": 10199.26,
+      "median": 8733.25,
+      "sd": 7317.14,
+      "min": 386.8,
+      "p10": 1691.8400000000001,
+      "p25": 3434.5,
+      "p75": 15413.325,
+      "p90": 20981.2,
+      "max": 33254.2
+     },
+     "maxSingleDecisionMs": 8912.6,
+     "searchFallbacksTotal": 0,
+     "holdsUsedPerGame": 1.774,
+     "handsPerGame": {
+      "21": 13.093,
+      "7-7-7": 0.035,
+      "fiveCard": 0.757,
+      "fiveCard21": 0.657
+     }
+    }
+   },
+   "pairs": [
+    {
+     "new": "Latest",
+     "old": "Last Gen",
+     "decks": 1000,
+     "meanPairedDiff": 15.1,
+     "medianPairedDiff": 0.0,
+     "sdPairedDiff": 298.92,
+     "wins": 115,
+     "ties": 803,
+     "losses": 82,
+     "bootstrap95": [
+      -3.75,
+      33.7
+     ],
+     "bootstrap": "10000 paired resamples of whole decks, seed 20261007, percentile interval",
+     "substantiallyWorse": {
+      ">=1000": {
+       "count": 17,
+       "share": 0.017
+      },
+      ">=500": {
+       "count": 40,
+       "share": 0.04
+      }
+     },
+     "substantiallyBetter": {
+      ">=1000": {
+       "count": 10,
+       "share": 0.01
+      },
+      ">=500": {
+       "count": 58,
+       "share": 0.058
+      }
+     },
+     "binaryOutcomes": {
+      "perfect": {
+       "newShare": 0.764,
+       "oldShare": 0.764,
+       "onlyNew": 4,
+       "onlyOld": 4,
+       "mcnemarExactP": 1.0
+      },
+      "score>=9000": {
+       "newShare": 0.504,
+       "oldShare": 0.471,
+       "onlyNew": 43,
+       "onlyOld": 10,
+       "mcnemarExactP": 5.55e-06
+      },
+      "score>=10000": {
+       "newShare": 0.151,
+       "oldShare": 0.156,
+       "onlyNew": 10,
+       "onlyOld": 15,
+       "mcnemarExactP": 0.424
+      },
+      "deckNotCompleted(3 busts)": {
+       "newShare": 0.008,
+       "oldShare": 0.008,
+       "onlyNew": 0,
+       "onlyOld": 0,
+       "mcnemarExactP": 1.0
+      },
+      "anyBust": {
+       "newShare": 0.236,
+       "oldShare": 0.236,
+       "onlyNew": 4,
+       "onlyOld": 4,
+       "mcnemarExactP": 1.0
+      }
+     },
+     "largestLosses": [
+      {
+       "deck": "bust-final-0456",
+       "diff": -2150,
+       "new": 6550,
+       "old": 8700
+      },
+      {
+       "deck": "bust-final-0556",
+       "diff": -1800,
+       "new": 6600,
+       "old": 8400
+      },
+      {
+       "deck": "bust-final-0272",
+       "diff": -1500,
+       "new": 9250,
+       "old": 10750
+      },
+      {
+       "deck": "bust-final-0585",
+       "diff": -1500,
+       "new": 9300,
+       "old": 10800
+      },
+      {
+       "deck": "bust-final-0258",
+       "diff": -1400,
+       "new": 6750,
+       "old": 8150
+      },
+      {
+       "deck": "bust-final-0352",
+       "diff": -1400,
+       "new": 9550,
+       "old": 10950
+      },
+      {
+       "deck": "bust-final-0724",
+       "diff": -1300,
+       "new": 9000,
+       "old": 10300
+      },
+      {
+       "deck": "bust-final-0200",
+       "diff": -1250,
+       "new": 8800,
+       "old": 10050
+      },
+      {
+       "deck": "bust-final-0059",
+       "diff": -1150,
+       "new": 6100,
+       "old": 7250
+      },
+      {
+       "deck": "bust-final-0308",
+       "diff": -1150,
+       "new": 7500,
+       "old": 8650
+      }
+     ],
+     "largestGains": [
+      {
+       "deck": "bust-final-0813",
+       "diff": 2750,
+       "new": 8650,
+       "old": 5900
+      },
+      {
+       "deck": "bust-final-0572",
+       "diff": 1900,
+       "new": 9650,
+       "old": 7750
+      },
+      {
+       "deck": "bust-final-0904",
+       "diff": 1500,
+       "new": 10550,
+       "old": 9050
+      },
+      {
+       "deck": "bust-final-0446",
+       "diff": 1400,
+       "new": 6950,
+       "old": 5550
+      },
+      {
+       "deck": "bust-final-0249",
+       "diff": 1150,
+       "new": 7250,
+       "old": 6100
+      },
+      {
+       "deck": "bust-final-0027",
+       "diff": 1000,
+       "new": 11750,
+       "old": 10750
+      },
+      {
+       "deck": "bust-final-0522",
+       "diff": 1000,
+       "new": 9900,
+       "old": 8900
+      },
+      {
+       "deck": "bust-final-0625",
+       "diff": 1000,
+       "new": 9800,
+       "old": 8800
+      },
+      {
+       "deck": "bust-final-0639",
+       "diff": 1000,
+       "new": 10050,
+       "old": 9050
+      },
+      {
+       "deck": "bust-final-0903",
+       "diff": 1000,
+       "new": 10550,
+       "old": 9550
+      }
+     ]
+    },
+    {
+     "new": "Experimental",
+     "old": "Latest",
+     "decks": 1000,
+     "meanPairedDiff": -7.65,
+     "medianPairedDiff": 0.0,
+     "sdPairedDiff": 1111.78,
+     "wins": 370,
+     "ties": 276,
+     "losses": 354,
+     "bootstrap95": [
+      -78.4,
+      60.15
+     ],
+     "bootstrap": "10000 paired resamples of whole decks, seed 20261007, percentile interval",
+     "substantiallyWorse": {
+      ">=1000": {
+       "count": 121,
+       "share": 0.121
+      },
+      ">=500": {
+       "count": 233,
+       "share": 0.233
+      }
+     },
+     "substantiallyBetter": {
+      ">=1000": {
+       "count": 137,
+       "share": 0.137
+      },
+      ">=500": {
+       "count": 241,
+       "share": 0.241
+      }
+     },
+     "binaryOutcomes": {
+      "perfect": {
+       "newShare": 0.782,
+       "oldShare": 0.764,
+       "onlyNew": 75,
+       "onlyOld": 57,
+       "mcnemarExactP": 0.139
+      },
+      "score>=9000": {
+       "newShare": 0.505,
+       "oldShare": 0.504,
+       "onlyNew": 114,
+       "onlyOld": 113,
+       "mcnemarExactP": 1.0
+      },
+      "score>=10000": {
+       "newShare": 0.151,
+       "oldShare": 0.151,
+       "onlyNew": 76,
+       "onlyOld": 76,
+       "mcnemarExactP": 1.0
+      },
+      "deckNotCompleted(3 busts)": {
+       "newShare": 0.011,
+       "oldShare": 0.008,
+       "onlyNew": 6,
+       "onlyOld": 3,
+       "mcnemarExactP": 0.508
+      },
+      "anyBust": {
+       "newShare": 0.218,
+       "oldShare": 0.236,
+       "onlyNew": 57,
+       "onlyOld": 75,
+       "mcnemarExactP": 0.139
+      }
+     },
+     "largestLosses": [
+      {
+       "deck": "bust-final-0678",
+       "diff": -7850,
+       "new": 800,
+       "old": 8650
+      },
+      {
+       "deck": "bust-final-0114",
+       "diff": -5900,
+       "new": 3200,
+       "old": 9100
+      },
+      {
+       "deck": "bust-final-0897",
+       "diff": -5600,
+       "new": 1600,
+       "old": 7200
+      },
+      {
+       "deck": "bust-final-0872",
+       "diff": -4500,
+       "new": 6550,
+       "old": 11050
+      },
+      {
+       "deck": "bust-final-0383",
+       "diff": -4350,
+       "new": 5450,
+       "old": 9800
+      },
+      {
+       "deck": "bust-final-0034",
+       "diff": -3600,
+       "new": 6400,
+       "old": 10000
+      },
+      {
+       "deck": "bust-final-0270",
+       "diff": -3550,
+       "new": 6250,
+       "old": 9800
+      },
+      {
+       "deck": "bust-final-0473",
+       "diff": -3550,
+       "new": 6000,
+       "old": 9550
+      },
+      {
+       "deck": "bust-final-0404",
+       "diff": -3450,
+       "new": 8800,
+       "old": 12250
+      },
+      {
+       "deck": "bust-final-0026",
+       "diff": -3350,
+       "new": 5850,
+       "old": 9200
+      }
+     ],
+     "largestGains": [
+      {
+       "deck": "bust-final-0367",
+       "diff": 4100,
+       "new": 10250,
+       "old": 6150
+      },
+      {
+       "deck": "bust-final-0783",
+       "diff": 3900,
+       "new": 6550,
+       "old": 2650
+      },
+      {
+       "deck": "bust-final-0821",
+       "diff": 3600,
+       "new": 10200,
+       "old": 6600
+      },
+      {
+       "deck": "bust-final-0879",
+       "diff": 3600,
+       "new": 9650,
+       "old": 6050
+      },
+      {
+       "deck": "bust-final-0969",
+       "diff": 3600,
+       "new": 12250,
+       "old": 8650
+      },
+      {
+       "deck": "bust-final-0209",
+       "diff": 3350,
+       "new": 10800,
+       "old": 7450
+      },
+      {
+       "deck": "bust-final-0223",
+       "diff": 3300,
+       "new": 7700,
+       "old": 4400
+      },
+      {
+       "deck": "bust-final-0326",
+       "diff": 2900,
+       "new": 8600,
+       "old": 5700
+      },
+      {
+       "deck": "bust-final-0442",
+       "diff": 2900,
+       "new": 9000,
+       "old": 6100
+      },
+      {
+       "deck": "bust-final-0663",
+       "diff": 2900,
+       "new": 10000,
+       "old": 7100
+      }
+     ]
+    },
+    {
+     "new": "Experimental",
+     "old": "Last Gen",
+     "decks": 1000,
+     "meanPairedDiff": 7.45,
+     "medianPairedDiff": 0.0,
+     "sdPairedDiff": 1126.01,
+     "wins": 409,
+     "ties": 222,
+     "losses": 369,
+     "bootstrap95": [
+      -63.3,
+      76.15
+     ],
+     "bootstrap": "10000 paired resamples of whole decks, seed 20261007, percentile interval",
+     "substantiallyWorse": {
+      ">=1000": {
+       "count": 131,
+       "share": 0.131
+      },
+      ">=500": {
+       "count": 249,
+       "share": 0.249
+      }
+     },
+     "substantiallyBetter": {
+      ">=1000": {
+       "count": 142,
+       "share": 0.142
+      },
+      ">=500": {
+       "count": 262,
+       "share": 0.262
+      }
+     },
+     "binaryOutcomes": {
+      "perfect": {
+       "newShare": 0.782,
+       "oldShare": 0.764,
+       "onlyNew": 76,
+       "onlyOld": 58,
+       "mcnemarExactP": 0.142
+      },
+      "score>=9000": {
+       "newShare": 0.505,
+       "oldShare": 0.471,
+       "onlyNew": 138,
+       "onlyOld": 104,
+       "mcnemarExactP": 0.0337
+      },
+      "score>=10000": {
+       "newShare": 0.151,
+       "oldShare": 0.156,
+       "onlyNew": 75,
+       "onlyOld": 80,
+       "mcnemarExactP": 0.748
+      },
+      "deckNotCompleted(3 busts)": {
+       "newShare": 0.011,
+       "oldShare": 0.008,
+       "onlyNew": 6,
+       "onlyOld": 3,
+       "mcnemarExactP": 0.508
+      },
+      "anyBust": {
+       "newShare": 0.218,
+       "oldShare": 0.236,
+       "onlyNew": 58,
+       "onlyOld": 76,
+       "mcnemarExactP": 0.142
+      }
+     },
+     "largestLosses": [
+      {
+       "deck": "bust-final-0678",
+       "diff": -7850,
+       "new": 800,
+       "old": 8650
+      },
+      {
+       "deck": "bust-final-0114",
+       "diff": -5900,
+       "new": 3200,
+       "old": 9100
+      },
+      {
+       "deck": "bust-final-0897",
+       "diff": -5600,
+       "new": 1600,
+       "old": 7200
+      },
+      {
+       "deck": "bust-final-0872",
+       "diff": -4500,
+       "new": 6550,
+       "old": 11050
+      },
+      {
+       "deck": "bust-final-0383",
+       "diff": -4350,
+       "new": 5450,
+       "old": 9800
+      },
+      {
+       "deck": "bust-final-0034",
+       "diff": -3600,
+       "new": 6400,
+       "old": 10000
+      },
+      {
+       "deck": "bust-final-0270",
+       "diff": -3550,
+       "new": 6250,
+       "old": 9800
+      },
+      {
+       "deck": "bust-final-0473",
+       "diff": -3550,
+       "new": 6000,
+       "old": 9550
+      },
+      {
+       "deck": "bust-final-0001",
+       "diff": -3500,
+       "new": 6800,
+       "old": 10300
+      },
+      {
+       "deck": "bust-final-0404",
+       "diff": -3450,
+       "new": 8800,
+       "old": 12250
+      }
+     ],
+     "largestGains": [
+      {
+       "deck": "bust-final-0367",
+       "diff": 4100,
+       "new": 10250,
+       "old": 6150
+      },
+      {
+       "deck": "bust-final-0783",
+       "diff": 3900,
+       "new": 6550,
+       "old": 2650
+      },
+      {
+       "deck": "bust-final-0446",
+       "diff": 3850,
+       "new": 9400,
+       "old": 5550
+      },
+      {
+       "deck": "bust-final-0821",
+       "diff": 3600,
+       "new": 10200,
+       "old": 6600
+      },
+      {
+       "deck": "bust-final-0879",
+       "diff": 3600,
+       "new": 9650,
+       "old": 6050
+      },
+      {
+       "deck": "bust-final-0969",
+       "diff": 3600,
+       "new": 12250,
+       "old": 8650
+      },
+      {
+       "deck": "bust-final-0209",
+       "diff": 3350,
+       "new": 10800,
+       "old": 7450
+      },
+      {
+       "deck": "bust-final-0223",
+       "diff": 3300,
+       "new": 7700,
+       "old": 4400
+      },
+      {
+       "deck": "bust-final-0427",
+       "diff": 3100,
+       "new": 11150,
+       "old": 8050
+      },
+      {
+       "deck": "bust-final-0809",
+       "diff": 3000,
+       "new": 10250,
+       "old": 7250
+      }
+     ]
+    }
+   ],
+   "unsupported": [],
+   "parityLastGenHistoricalVsHeadCopy": {
+    "decks": 1000,
+    "fieldsCompared": [
+     "score",
+     "busts",
+     "holds",
+     "cards",
+     "n21",
+     "n777",
+     "n5",
+     "n521",
+     "longestStreak",
+     "ptsStreak",
+     "completed",
+     "perfect",
+     "scoringEvents",
+     "isolated",
+     "chains2",
+     "chains3",
+     "chains4plus",
+     "chains4",
+     "chains5plus",
+     "avoidableBusts",
+     "unavoidableBusts",
+     "firstBustCard",
+     "fallbacks",
+     "failed",
+     "cardsScored",
+     "cardsStranded",
+     "cardsHeld",
+     "cardsBusted"
+    ],
+    "decksWithAnyDifference": 1,
+    "differences": [
+     {
+      "deck": "bust-final-0153",
+      "fields": [
+       "score",
+       "longestStreak",
+       "ptsStreak",
+       "isolated",
+       "chains3",
+       "chains4plus",
+       "chains4"
+      ],
+      "lastgen": {
+       "score": 11400,
+       "longestStreak": 4,
+       "ptsStreak": 3000,
+       "isolated": 6,
+       "chains3": 1,
+       "chains4plus": 1,
+       "chains4": 1
+      },
+      "headcopy": {
+       "score": 10400,
+       "longestStreak": 3,
+       "ptsStreak": 2000,
+       "isolated": 7,
+       "chains3": 2,
+       "chains4plus": 0,
+       "chains4": 0
+      }
+     }
+    ],
+    "verdict": "DIFFERENT - the historical run is the reported Last Gen result"
+   },
+   "latestRetime": {
+    "file": "results/final-retime/bust-latest-retime.json",
+    "commit": "5376bd5+dirty",
+    "generatedAt": "2026-10-07T18:36:42.441Z",
+    "decksWithRecordDifferences": [],
+    "decksWithMoveDifferences": [],
+    "decisionIdentical": true,
+    "used": "timings of the re-timed run replace the original (invalid) timings",
+    "originalTimingTimeouts": 48
+   }
+  },
+  "undo": {
+   "productName": "52 Card Undo",
+   "repoMode": "21 Blitz",
+   "rulesVersion": "r56d027b6",
+   "deckSet": "undo-final-1000",
+   "deckSetHash": "348d5cb7d0969313b7b012d026590f14b352ce3a0c23252f2bcf3999a7506b46",
+   "timeModel (ASSUMED)": {
+    "limitSec": 180,
+    "pointsPerSecond": 10,
+    "secondsPerCard": 2,
+    "secondsPerUndo": 0.5,
+    "secondsPerReplace": 0.8,
+    "evidence": "ASSUMED"
+   },
+   "engines": {
+    "latest": {
+     "tier": "Latest",
+     "engineId": "blitz-optimal-8-v1@a15df05 (arm none)",
+     "revision": "5376bd5+dirty",
+     "role": "evaluation",
+     "gamesAttempted": 1000,
+     "gamesFinishedWithoutFailure": 1000,
+     "failures": {
+      "exception": 0,
+      "timeout": 0,
+      "invalid-action": 0
+     },
+     "referenceChecked": 1000,
+     "headlineScore": {
+      "n": 1000,
+      "mean": 8398.05,
+      "median": 8475.0,
+      "sd": 1631.4,
+      "min": 0,
+      "p10": 6900.0,
+      "p25": 7700.0,
+      "p75": 9350.0,
+      "p90": 10205.000000000002,
+      "max": 12350
+     },
+     "completedOnlyScore": {
+      "n": 1000,
+      "mean": 8398.05,
+      "median": 8475.0,
+      "sd": 1631.4,
+      "min": 0,
+      "p10": 6900.0,
+      "p25": 7700.0,
+      "p75": 9350.0,
+      "p90": 10205.000000000002,
+      "max": 12350
+     },
+     "deckCompletionRate": 0.962,
+     "bustOutRate (3 busts)": 0.038,
+     "bustsPerGame": 0.663,
+     "gamesWithAnyBust": 0.479,
+     "avoidableBustsPerGame": 0.0,
+     "perfectRate": 0.223,
+     "longestStreakMean": 2.942,
+     "streakPointsMean": 1645.75,
+     "decisionMsPerGame (wall, under benchmark load)": {
+      "n": 1000,
+      "mean": 1596.58,
+      "median": 1579.5,
+      "sd": 382.76,
+      "min": 352.1,
+      "p10": 1108.21,
+      "p25": 1351.0500000000002,
+      "p75": 1847.675,
+      "p90": 2074.51,
+      "max": 2989.8
+     },
+     "maxSingleDecisionMs": 492.9,
+     "searchFallbacksTotal": null,
+     "undosPerGame": 0.04,
+     "recoveriesPerGame": 0.04,
+     "noBustAwardRate": 0.521,
+     "wildClearsPerGame": 1.956,
+     "displayedScoreTimed (CONDITIONAL on the assumed time model)": {
+      "n": 1000,
+      "mean": 9155.98,
+      "median": 9228.5,
+      "sd": 1639.2,
+      "min": 455,
+      "p10": 7660.0,
+      "p25": 8460.0,
+      "p75": 10110.0,
+      "p90": 10965.000000000002,
+      "max": 13110
+     },
+     "timeAwardMean (assumed time model)": 757.932,
+     "forcedBustsPerGame": 0.663,
+     "recoveriesConsideredPerGame": 0.697,
+     "clearsPerGame": 15.674,
+     "timeUpGames": 0
+    },
+    "latest-arm-base": {
+     "tier": "Latest (arm base, supplementary)",
+     "engineId": "blitz-optimal-8-v1@a15df05 (arm base)",
+     "revision": "5376bd5+dirty",
+     "role": "supplementary",
+     "gamesAttempted": 1000,
+     "gamesFinishedWithoutFailure": 1000,
+     "failures": {
+      "exception": 0,
+      "timeout": 0,
+      "invalid-action": 0
+     },
+     "referenceChecked": 1000,
+     "headlineScore": {
+      "n": 1000,
+      "mean": 8407.95,
+      "median": 8500.0,
+      "sd": 1623.25,
+      "min": 0,
+      "p10": 6945.0,
+      "p25": 7737.5,
+      "p75": 9350.0,
+      "p90": 10200.0,
+      "max": 12350
+     },
+     "completedOnlyScore": {
+      "n": 1000,
+      "mean": 8407.95,
+      "median": 8500.0,
+      "sd": 1623.25,
+      "min": 0,
+      "p10": 6945.0,
+      "p25": 7737.5,
+      "p75": 9350.0,
+      "p90": 10200.0,
+      "max": 12350
+     },
+     "deckCompletionRate": 0.964,
+     "bustOutRate (3 busts)": 0.036,
+     "bustsPerGame": 0.675,
+     "gamesWithAnyBust": 0.489,
+     "avoidableBustsPerGame": 0.0,
+     "perfectRate": 0.227,
+     "longestStreakMean": 2.945,
+     "streakPointsMean": 1649.25,
+     "decisionMsPerGame (wall, under benchmark load)": {
+      "n": 1000,
+      "mean": 1564.49,
+      "median": 1560.4,
+      "sd": 365.42,
+      "min": 272.7,
+      "p10": 1092.97,
+      "p25": 1341.625,
+      "p75": 1791.625,
+      "p90": 2020.9,
+      "max": 3532.9
+     },
+     "maxSingleDecisionMs": 483.4,
+     "searchFallbacksTotal": null,
+     "undosPerGame": 0.0,
+     "recoveriesPerGame": 0.0,
+     "noBustAwardRate": 0.511,
+     "wildClearsPerGame": 1.956,
+     "displayedScoreTimed (CONDITIONAL on the assumed time model)": {
+      "n": 1000,
+      "mean": 9166.26,
+      "median": 9260.0,
+      "sd": 1631.28,
+      "min": 455,
+      "p10": 7705.0,
+      "p25": 8497.5,
+      "p75": 10110.0,
+      "p90": 10960.0,
+      "max": 13110
+     },
+     "timeAwardMean (assumed time model)": 758.31,
+     "forcedBustsPerGame": 0.675,
+     "recoveriesConsideredPerGame": 0.0,
+     "clearsPerGame": 15.678,
+     "timeUpGames": 0
+    }
+   },
+   "pairs": [
+    {
+     "new": "Latest (shipping, recovery on)",
+     "old": "Latest arm base (recovery off, supplementary)",
+     "decks": 1000,
+     "meanPairedDiff": -9.9,
+     "medianPairedDiff": 0.0,
+     "sdPairedDiff": 310.99,
+     "wins": 16,
+     "ties": 964,
+     "losses": 20,
+     "bootstrap95": [
+      -29.5,
+      9.05
+     ],
+     "bootstrap": "10000 paired resamples of whole decks, seed 20261007, percentile interval",
+     "substantiallyWorse": {
+      ">=1000": {
+       "count": 11,
+       "share": 0.011
+      },
+      ">=500": {
+       "count": 12,
+       "share": 0.012
+      }
+     },
+     "substantiallyBetter": {
+      ">=1000": {
+       "count": 7,
+       "share": 0.007
+      },
+      ">=500": {
+       "count": 10,
+       "share": 0.01
+      }
+     },
+     "binaryOutcomes": {
+      "perfect": {
+       "newShare": 0.223,
+       "oldShare": 0.227,
+       "onlyNew": 4,
+       "onlyOld": 8,
+       "mcnemarExactP": 0.388
+      },
+      "score>=9000": {
+       "newShare": 0.347,
+       "oldShare": 0.349,
+       "onlyNew": 4,
+       "onlyOld": 6,
+       "mcnemarExactP": 0.754
+      },
+      "score>=10000": {
+       "newShare": 0.132,
+       "oldShare": 0.129,
+       "onlyNew": 4,
+       "onlyOld": 1,
+       "mcnemarExactP": 0.375
+      },
+      "deckNotCompleted(3 busts)": {
+       "newShare": 0.038,
+       "oldShare": 0.036,
+       "onlyNew": 3,
+       "onlyOld": 1,
+       "mcnemarExactP": 0.625
+      },
+      "anyBust": {
+       "newShare": 0.479,
+       "oldShare": 0.489,
+       "onlyNew": 0,
+       "onlyOld": 10,
+       "mcnemarExactP": 0.00195
+      }
+     },
+     "largestLosses": [
+      {
+       "deck": "undo-final-0990",
+       "diff": -5050,
+       "new": 3600,
+       "old": 8650
+      },
+      {
+       "deck": "undo-final-0613",
+       "diff": -2650,
+       "new": 5400,
+       "old": 8050
+      },
+      {
+       "deck": "undo-final-0840",
+       "diff": -2500,
+       "new": 8000,
+       "old": 10500
+      },
+      {
+       "deck": "undo-final-0713",
+       "diff": -2450,
+       "new": 4600,
+       "old": 7050
+      },
+      {
+       "deck": "undo-final-0059",
+       "diff": -2350,
+       "new": 7200,
+       "old": 9550
+      },
+      {
+       "deck": "undo-final-0614",
+       "diff": -1850,
+       "new": 7550,
+       "old": 9400
+      },
+      {
+       "deck": "undo-final-0471",
+       "diff": -1800,
+       "new": 6500,
+       "old": 8300
+      },
+      {
+       "deck": "undo-final-0199",
+       "diff": -1450,
+       "new": 6800,
+       "old": 8250
+      },
+      {
+       "deck": "undo-final-0938",
+       "diff": -1450,
+       "new": 8000,
+       "old": 9450
+      },
+      {
+       "deck": "undo-final-0600",
+       "diff": -1050,
+       "new": 6750,
+       "old": 7800
+      }
+     ],
+     "largestGains": [
+      {
+       "deck": "undo-final-0421",
+       "diff": 3950,
+       "new": 7800,
+       "old": 3850
+      },
+      {
+       "deck": "undo-final-0146",
+       "diff": 2250,
+       "new": 10550,
+       "old": 8300
+      },
+      {
+       "deck": "undo-final-0628",
+       "diff": 2000,
+       "new": 10150,
+       "old": 8150
+      },
+      {
+       "deck": "undo-final-0532",
+       "diff": 1300,
+       "new": 8650,
+       "old": 7350
+      },
+      {
+       "deck": "undo-final-0863",
+       "diff": 1200,
+       "new": 10150,
+       "old": 8950
+      },
+      {
+       "deck": "undo-final-0972",
+       "diff": 1150,
+       "new": 10450,
+       "old": 9300
+      },
+      {
+       "deck": "undo-final-0096",
+       "diff": 1100,
+       "new": 6150,
+       "old": 5050
+      },
+      {
+       "deck": "undo-final-0137",
+       "diff": 950,
+       "new": 8900,
+       "old": 7950
+      },
+      {
+       "deck": "undo-final-0093",
+       "diff": 600,
+       "new": 9050,
+       "old": 8450
+      },
+      {
+       "deck": "undo-final-0887",
+       "diff": 600,
+       "new": 8050,
+       "old": 7450
+      }
+     ],
+     "note": "Supplementary: the same engine with and without the forced-bust Undo recovery; not a tier comparison."
+    }
+   ],
+   "unsupported": [
+    {
+     "tier": "Last Gen",
+     "reason": "optimal-6@6c036de has no 21 Blitz rules, no wild rank and no undo planning (ENGINE_MANIFEST.json)"
+    },
+    {
+     "tier": "Experimental",
+     "reason": "no experimental 21 Blitz engine exists in the repository (ENGINE_MANIFEST.json)"
+    }
+   ],
+   "timerSensitivity": {
+    "note": "Time award recomputed from each game's recorded cards, undos and re-places with a different assumed seconds per card (0.5 s per undo and 0.8 s per re-place kept). Valid only while the clock does not expire: at about 3.46 s per card a 52-card game exceeds 180 s, the game would be cut short and the board score would change too (needs a re-simulation, not done). The recorded run used the repo time model {\"limitSec\": 180, \"pointsPerSecond\": 10, \"secondsPerCard\": 2, \"secondsPerUndo\": 0.5, \"secondsPerReplace\": 0.8, \"evidence\": \"ASSUMED\"}. Human input speed is NOT measured; these rows are what-ifs.",
+    "rows": [
+     {
+      "secondsPerCard": 1.0,
+      "meanTimeAward": 1267.922,
+      "gamesWhereClockWouldExpire": 0,
+      "meanDisplayed": 9666.0
+     },
+     {
+      "secondsPerCard": 1.5,
+      "meanTimeAward": 1012.931,
+      "gamesWhereClockWouldExpire": 0,
+      "meanDisplayed": 9411.0
+     },
+     {
+      "secondsPerCard": 2.0,
+      "meanTimeAward": 757.932,
+      "gamesWhereClockWouldExpire": 0,
+      "meanDisplayed": 9156.0
+     },
+     {
+      "secondsPerCard": 2.5,
+      "meanTimeAward": 502.899,
+      "gamesWhereClockWouldExpire": 0,
+      "meanDisplayed": 8900.9
+     },
+     {
+      "secondsPerCard": 3.0,
+      "meanTimeAward": 247.902,
+      "gamesWhereClockWouldExpire": 0,
+      "meanDisplayed": 8646.0
+     },
+     {
+      "secondsPerCard": 3.4,
+      "meanTimeAward": 43.934,
+      "gamesWhereClockWouldExpire": 0,
+      "meanDisplayed": 8442.0
+     }
+    ],
+    "basedOn": "blitzTimeAward: floor(10 * max(0, 180 - timeSec)), scaled by cardsPlayed/52 for early endings (PROVISIONAL rule)",
+    "checkAtRecordedModel": {
+     "recordedMeanTimeAward": 757.932,
+     "recomputedAt2.0": 757.932
+    }
+   }
+  }
+ },
+ "failures": [],
+ "gameCounts": {
+  "bust/Last Gen": 1000,
+  "bust/Latest": 1000,
+  "bust/Experimental": 1000,
+  "bust/Last Gen (HEAD copy, parity check)": 1000,
+  "undo/Latest": 1000,
+  "undo/Latest (arm base, supplementary)": 1000
+ },
+ "appRulesEngineReplay": {
+  "tool": "scripts/appReplay.ts (src/engine/gameEngine.ts applyCard)",
+  "file": "reference/appReplay-final.json",
+  "byReplayFile": {
+   "optimal.jsonl": {
+    "games": 1000,
+    "scoreMismatch": 0,
+    "deckMismatch": 0,
+    "illegal": 0,
+    "endMismatch": 0,
+    "avoidableBusts": 0,
+    "locallyForcedBusts": 315
+   },
+   "optimal6.jsonl": {
+    "games": 1000,
+    "scoreMismatch": 0,
+    "deckMismatch": 0,
+    "illegal": 0,
+    "endMismatch": 0,
+    "avoidableBusts": 0,
+    "locallyForcedBusts": 320
+   },
+   "optimal_m=maze-lin-v1c.jsonl": {
+    "games": 1000,
+    "scoreMismatch": 0,
+    "deckMismatch": 0,
+    "illegal": 0,
+    "endMismatch": 0,
+    "avoidableBusts": 0,
+    "locallyForcedBusts": 297
+   }
+  }
+ }
+}

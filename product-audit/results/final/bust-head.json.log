@@ -1,0 +1,60 @@
+deck file /Users/alexirafael/21-strategy/product-audit/decks/bust-final-1000.json: set "bust-final-1000", 1000 decks, set hash 826b7688da0c73a246c04699b3d02daec41ee8cb666ab36576069261fc2fe9b3
+
+Paired benchmark · 1,000 bust-final-1000 decks (0…999) · rules: streak ON_A_ROLL [0,250,500,1000] beyond=REPEAT_LAST
+
+  Optimal · production (optimal-8: never busts when a non-busting action exists – root, tree and exact endgame; 9,000-target endgame) mean 8,771 · median 9,000 · streak pts 1,473 · perfect 76.4%   (2549s)
+  Optimal · production (optimal-8: never busts when a non-busting action exists – root, tree and exact endgame; 9,000-target endgame) [m=maze-lin-v1c] mean 8,763 · median 9,000 · streak pts 1,437 · perfect 78.2%   (1047s)
+  optimal6 · production until 2026-09-26 (never busts when a safe move exists) mean 8,755 · median 8,900 · streak pts 1,470 · perfect 76.4%   (1524s)
+
+                                           optimaloptimal@m=maze-lin-v1c        optimal6
+Average score                            8,771 ±84       8,763 ±85       8,755 ±85
+Median score                                 9,000           9,000           8,900
+Std dev                                      1,351           1,377           1,366
+P1 / P5 (left tail)                  5,300 / 6,550   4,600 / 6,550   5,300 / 6,350
+P10 / P25                            7,000 / 8,100   7,050 / 8,150   6,950 / 8,100
+P75 / P90                           9,550 / 10,250  9,550 / 10,200  9,550 / 10,300
+P95 / P99                          10,750 / 11,700 10,750 / 11,450 10,750 / 11,550
+Highest / lowest                        12,650 / 0      13,300 / 0      12,650 / 0
+Perfect completion %                         76.4%           78.2%           76.4%
+Deck completion %                            99.2%           98.9%           99.2%
+Bust rate (games with a bust)                23.6%           21.8%           23.6%
+Busts / game                                  0.32            0.30            0.32
+— avoidable / unavoidable              0.00 / 0.32     0.00 / 0.30     0.00 / 0.32
+Cards scored / game                          44.83           44.97           44.76
+Cards stranded / held / busted    2.52 / 3.54 / 0.992.48 / 3.44 / 0.952.60 / 3.50 / 1.01
+Normal 21s / game                            13.11           13.17           13.09
+Five-card hands / game                        0.75            0.73            0.76
+Five-card 21s / game                          0.67            0.67            0.66
+777s / game                                   0.03            0.04            0.04
+STREAK BONUS points / game                   1,473           1,437           1,470
+2-score chains / game                         2.42            2.33            2.42
+3-score chains / game                         0.77            0.76            0.76
+4-score chains / game                         0.17            0.16            0.17
+5+ score chains / game                        0.00            0.00            0.00
+Longest chain (avg)                           2.84            2.83            2.83
+Scoring events / game                        14.56           14.61           14.54
+Isolated scoring events %                    46.3%           48.0%           46.4%
+Points per scoring event                       550             546             549
+Base hand points / game                      6,533           6,544           6,521
+Perfect bonus points / game                    764             782             764
+Streak bonus per 21                             98              96              98
+Streak bonus per 777                           118              93             129
+Streak bonus per five-card                     150             146             147
+Streak bonus per five-card 21                  110             101             110
+Scored ALONE: 21 / 777 / 5c / 5c21   47/38/34/45 %   49/49/37/45 %   47/34/35/44 %
+STAY used / game                              1.79            1.75            1.77
+STAY: average card number                     27.5            29.0            27.4
+% ≥ 8,000                                    76.7%           77.4%           77.0%
+% ≥ 8,500                                    66.5%           66.8%           65.9%
+% ≥ 9,000                                    50.4%           50.5%           47.1%
+% ≥ 9,500                                    29.9%           29.4%           29.9%
+% ≥ 10,000                                   15.1%           15.1%           15.6%
+% ≥ 10,500                                    6.9%            7.4%            7.3%
+% ≥ 11,000                                    3.3%            2.9%            3.2%
+
+Paired differences vs optimal (same decks):
+  optimal@m=maze-lin-v1c mean -7.7 (SE 35.1, 95% CI [-76.5, +61.2]) · median diff +0.0 · wins 37.0% ties 27.6% losses 35.4% · streak pts -36.3 · perfect +1.8 pp
+  optimal6     mean -16.1 (SE 9.4, 95% CI [-34.5, +2.3]) · median diff +0.0 · wins 8.1% ties 80.4% losses 11.5% · streak pts -3.5 · perfect +0.0 pp
+Replays → /Users/alexirafael/21-strategy/product-audit/replays/final/bust
+
+Saved → /Users/alexirafael/21-strategy/product-audit/results/final/bust-head.json

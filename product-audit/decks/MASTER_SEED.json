@@ -1,0 +1,6 @@
+{
+  "createdAt": "2026-10-07T16:16:56.244Z",
+  "source": "node:crypto randomBytes(32)",
+  "master": "1d3bda5e49436879b49603c434a22ff11f8f6d01365f7abd0f9b6d947c2e767b",
+  "commitment": "05a3eb7841961195cc9f934bed04ed073cd807b88284e0b66ec37c7f38121b89"
+}

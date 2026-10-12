@@ -1,0 +1,55 @@
+deck file /Users/alexirafael/21-strategy/product-audit/decks/bust-final-1000.json: set "bust-final-1000", 1000 decks, set hash 826b7688da0c73a246c04699b3d02daec41ee8cb666ab36576069261fc2fe9b3
+
+Paired benchmark · 11 bust-final-1000 decks (143…153) · rules: streak ON_A_ROLL [0,250,500,1000] beyond=REPEAT_LAST
+
+  Optimal · shipped engine (optimal-6 again since 2026-09-27: p4 search, exact endgame from 12 cards, never busts when a safe move exists) mean 8,755 · median 8,550 · streak pts 1,227 · perfect 81.8%   (79s)
+
+                                           optimal
+Average score                           8,755 ±642
+Median score                                 8,550
+Std dev                                      1,087
+P1 / P5 (left tail)                  7,200 / 7,200
+P10 / P25                            7,850 / 7,900
+P75 / P90                            9,300 / 9,500
+P95 / P99                          11,400 / 11,400
+Highest / lowest                    11,400 / 7,200
+Perfect completion %                         81.8%
+Deck completion %                           100.0%
+Bust rate (games with a bust)                18.2%
+Busts / game                                  0.18
+— avoidable / unavoidable              0.00 / 0.18
+Cards scored / game                          45.82
+Cards stranded / held / busted    2.36 / 3.18 / 0.64
+Normal 21s / game                            13.36
+Five-card hands / game                        0.73
+Five-card 21s / game                          0.73
+777s / game                                   0.09
+STREAK BONUS points / game                   1,227
+2-score chains / game                         2.64
+3-score chains / game                         0.55
+4-score chains / game                         0.09
+5+ score chains / game                        0.00
+Longest chain (avg)                           2.64
+Scoring events / game                        14.91
+Isolated scoring events %                    51.2%
+Points per scoring event                       532
+Base hand points / game                      6,709
+Perfect bonus points / game                    818
+Streak bonus per 21                             85
+Streak bonus per 777                             0
+Streak bonus per five-card                      63
+Streak bonus per five-card 21                   63
+Scored ALONE: 21 / 777 / 5c / 5c21  52/100/50/38 %
+STAY used / game                              1.64
+STAY: average card number                     25.9
+% ≥ 8,000                                    63.6%
+% ≥ 8,500                                    54.5%
+% ≥ 9,000                                    45.5%
+% ≥ 9,500                                    18.2%
+% ≥ 10,000                                    9.1%
+% ≥ 10,500                                    9.1%
+% ≥ 11,000                                    9.1%
+
+Paired differences vs optimal (same decks):
+
+Saved → /Users/alexirafael/21-strategy/product-audit/results/parity153/lastgen-run1.json

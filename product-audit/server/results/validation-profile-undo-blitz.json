@@ -1,0 +1,923 @@
+{
+  "generatedAt": "2026-10-07T17:27:02.363Z",
+  "tool": "product-audit/server/profile.ts",
+  "label": "VALIDATION ONLY - measured under a concurrent 7-thread benchmark load",
+  "truncated": null,
+  "machine": {
+    "atStart": {
+      "cpu": "Apple M1",
+      "cores": 8,
+      "memoryGB": 8,
+      "freeMemoryGB": 0.076,
+      "loadavg1_5_15": [
+        14.842,
+        23.28,
+        23.492
+      ],
+      "node": "v26.9.0",
+      "platform": "darwin-arm64",
+      "commit": "85c682a"
+    },
+    "atEnd": {
+      "cpu": "Apple M1",
+      "cores": 8,
+      "memoryGB": 8,
+      "freeMemoryGB": 0.069,
+      "loadavg1_5_15": [
+        14.293,
+        23.026,
+        23.401
+      ],
+      "node": "v26.9.0",
+      "platform": "darwin-arm64",
+      "commit": "85c682a"
+    }
+  },
+  "engine": {
+    "name": "blitz",
+    "mode": "undo",
+    "tier": "Latest",
+    "productId": "blitz-optimal-8-v1",
+    "model": "streak-full-v2",
+    "modelVersion": 1,
+    "endgameWindowCards": 12,
+    "blitzAudit": true,
+    "search": {
+      "depthSchedule": [
+        [
+          10,
+          99
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          52,
+          3
+        ]
+      ],
+      "endgameExactMaxCards": 10,
+      "innerHolds": "FORCED_ONLY",
+      "ttSizeLog2": 17,
+      "rootPruneKeep": 4,
+      "rootPruneMargin": 300,
+      "nodeBudget": 8000,
+      "scoringExtensions": 2,
+      "innerHoldsMaxPly": 1,
+      "tacticalBudgetFactor": 1.75,
+      "relativeValues": true,
+      "pruneDominatedStays": true,
+      "confidence": {
+        "easyGap": 300,
+        "closeGap": 100,
+        "closeBoost": 2
+      },
+      "endgame": {
+        "maxCards": 12,
+        "maxExpanded": 40000,
+        "ponderExpanded": 2000000
+      },
+      "safetyFilter": true,
+      "innerSafeMoves": true,
+      "safetyTieBreak": true,
+      "tieEpsilon": 25
+    }
+  },
+  "deckFile": {
+    "path": "product-audit/decks/undo-smoke-25.json",
+    "name": "undo-smoke-25",
+    "setHash": "33c2c7f5de07ebfab097f5ef4d2412dfc0556b9875dd99c9149e01898853cdf0"
+  },
+  "games": 1,
+  "start": 0,
+  "startup": {
+    "note": "ms since process start (performance.timeOrigin). scriptStart includes Node boot, the tsx loader and transpiling the static imports; a precompiled server would not pay the transpile.",
+    "scriptStartMs": 326.265,
+    "cpuBeforeScriptMs": 552.146,
+    "engineModulesImportMs": 120.917,
+    "modulesImportedAtMs": 493.471,
+    "engineBuild": {
+      "specMs": 0.001,
+      "rulesMs": 5.419,
+      "modelLoadMs": 0.28,
+      "searcherMs": 21.267,
+      "totalMs": 26.967
+    },
+    "engineLoadIncludingInstrumentationMs": 27.228,
+    "engineReadyAtMs": 520.928,
+    "firstDecisionDoneAtMs": 521.389,
+    "coldFirstDecisionMs": 0.261,
+    "coldFirstSearchedDecision": {
+      "ms": 52.84,
+      "game": 0,
+      "idx": 1,
+      "rootMoves": 2
+    },
+    "warmMedianSearchedDecisionMs": 17.599,
+    "warmMedianSearchedSamePhaseMs": 68.503,
+    "coldWarmNote": "cold = the first decision with more than one root move in this process (module JIT, column-table and memo pages first touched); warm = the median of later searched decisions (all, and within 5 cards of the cold one in the same phase)",
+    "firstDecisionPerGameMs": [
+      0.261
+    ]
+  },
+  "memory": {
+    "note": "rss = whole process (code, V8 heap, typed-array backing stores such as the endgame memo, native); heap* = JS heap only; external/arrayBuffers = typed arrays outside the JS heap. maxRss = peak RSS (getrusage).",
+    "afterImport": {
+      "rssMB": 80.453,
+      "heapTotalMB": 19.891,
+      "heapUsedMB": 13.897,
+      "externalMB": 3.993,
+      "arrayBuffersMB": 1.518,
+      "maxRssMB": 80.453
+    },
+    "afterLoad": {
+      "rssMB": 111.938,
+      "heapTotalMB": 20.391,
+      "heapUsedMB": 11.824,
+      "externalMB": 39.355,
+      "arrayBuffersMB": 36.88,
+      "maxRssMB": 111.938
+    },
+    "afterGame": [
+      {
+        "game": 0,
+        "rssMB": 131.234,
+        "heapTotalMB": 30.641,
+        "heapUsedMB": 16.582,
+        "externalMB": 39.919,
+        "arrayBuffersMB": 37.443,
+        "maxRssMB": 131.234,
+        "memoFilled": 57814
+      }
+    ],
+    "peakRssMB": 132.109,
+    "growthFirstToLastGame": {
+      "rssMB": 0,
+      "heapUsedMB": 0,
+      "externalMB": 0,
+      "memoFilled": 0
+    },
+    "endgameMemo": {
+      "bytes": 33554432,
+      "capacity": 1048576,
+      "note": "preallocated (fixed size, filled with -1 at construction): occupancy grows, bytes do not"
+    }
+  },
+  "decisions": {
+    "count": 52,
+    "phaseThreshold": "endgame = cards remaining incl. the decided card ≤ 12",
+    "all": {
+      "wallMs": {
+        "n": 52,
+        "mean": 37.289,
+        "p50": 14.716,
+        "p95": 126.299,
+        "p99": 177.057,
+        "max": 224.37,
+        "min": 0.013,
+        "sum": 1939.004
+      },
+      "cpuMs": {
+        "n": 52,
+        "mean": 39.755,
+        "p50": 12.76,
+        "p95": 136.054,
+        "p99": 195.23,
+        "max": 240.005,
+        "min": 0.03,
+        "sum": 2067.266
+      },
+      "threadCpuMs": {
+        "n": 52,
+        "mean": 33.414,
+        "p50": 12.651,
+        "p95": 116.226,
+        "p99": 155.425,
+        "max": 186.312,
+        "min": 0.021,
+        "sum": 1737.53
+      },
+      "ponderMs": {
+        "n": 52,
+        "mean": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "min": 0,
+        "sum": 0
+      },
+      "wallMinusPonderMs": {
+        "n": 52,
+        "mean": 37.289,
+        "p50": 14.716,
+        "p95": 126.299,
+        "p99": 177.057,
+        "max": 224.37,
+        "min": 0.013,
+        "sum": 1939.004
+      }
+    },
+    "byPhase": {
+      "pre": {
+        "wallMs": {
+          "n": 40,
+          "mean": 35.72,
+          "p50": 17.048,
+          "p95": 100.929,
+          "p99": 124.301,
+          "max": 127.183,
+          "min": 0.013,
+          "sum": 1428.815
+        },
+        "cpuMs": {
+          "n": 40,
+          "mean": 38.799,
+          "p50": 14.934,
+          "p95": 135.433,
+          "p99": 146.242,
+          "max": 152.211,
+          "min": 0.03,
+          "sum": 1551.966
+        },
+        "threadCpuMs": {
+          "n": 40,
+          "mean": 32.062,
+          "p50": 14.912,
+          "p95": 92.986,
+          "p99": 112.551,
+          "max": 117.33,
+          "min": 0.021,
+          "sum": 1282.478
+        },
+        "ponderMs": {
+          "n": 40,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0,
+          "sum": 0
+        },
+        "wallMinusPonderMs": {
+          "n": 40,
+          "mean": 35.72,
+          "p50": 17.048,
+          "p95": 100.929,
+          "p99": 124.301,
+          "max": 127.183,
+          "min": 0.013,
+          "sum": 1428.815
+        }
+      },
+      "endgame": {
+        "wallMs": {
+          "n": 12,
+          "mean": 42.516,
+          "p50": 0.261,
+          "p95": 173.346,
+          "p99": 214.165,
+          "max": 224.37,
+          "min": 0.018,
+          "sum": 510.189
+        },
+        "cpuMs": {
+          "n": 12,
+          "mean": 42.942,
+          "p50": 0.278,
+          "p95": 180.551,
+          "p99": 228.114,
+          "max": 240.005,
+          "min": 0.032,
+          "sum": 515.3
+        },
+        "threadCpuMs": {
+          "n": 12,
+          "mean": 37.921,
+          "p50": 0.27,
+          "p95": 153.002,
+          "p99": 179.65,
+          "max": 186.312,
+          "min": 0.025,
+          "sum": 455.052
+        },
+        "ponderMs": {
+          "n": 12,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0,
+          "max": 0,
+          "min": 0,
+          "sum": 0
+        },
+        "wallMinusPonderMs": {
+          "n": 12,
+          "mean": 42.516,
+          "p50": 0.261,
+          "p95": 173.346,
+          "p99": 214.165,
+          "max": 224.37,
+          "min": 0.018,
+          "sum": 510.189
+        }
+      }
+    },
+    "ponderNote": "undo: simulateBlitzGame never ponders"
+  },
+  "perGame": [
+    {
+      "index": 0,
+      "deck": "undo-smoke-0000",
+      "score": 10200,
+      "cardsProcessed": 52,
+      "busts": 0,
+      "recoveries": 0,
+      "decisions": 52,
+      "wallMs": 1946.346,
+      "cpuMs": 2072.845,
+      "threadCpuMs": 1743.021,
+      "ponderMs": 0,
+      "endgame": {
+        "decisions": 12,
+        "solved": 9,
+        "expandedStates": 130190,
+        "ms": 463.154
+      },
+      "gc": {
+        "count": 22,
+        "ms": 10.777
+      },
+      "firstDecisionMs": 0.261
+    }
+  ],
+  "slowest": [
+    {
+      "game": 0,
+      "idx": 40,
+      "card": 2,
+      "cardsRemaining": 12,
+      "phase": "endgame",
+      "rootMoves": 3,
+      "wallMs": 224.37,
+      "cpuMs": 240.005,
+      "ponderMs": 0,
+      "move": 3,
+      "recovered": false,
+      "key": "[4/1,14/2,20/3,-] card 3 n12 b0 st0 sc5400",
+      "state": {
+        "cols": [
+          33,
+          114,
+          163,
+          0
+        ],
+        "deck": [
+          2,
+          1,
+          2,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          3,
+          1
+        ],
+        "n": 12,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 0,
+        "score": 5400
+      }
+    },
+    {
+      "game": 0,
+      "idx": 41,
+      "card": 6,
+      "cardsRemaining": 11,
+      "phase": "endgame",
+      "rootMoves": 3,
+      "wallMs": 131.599,
+      "cpuMs": 131.906,
+      "ponderMs": 0,
+      "move": 1,
+      "recovered": false,
+      "key": "[4/1,14/2,20/3,3/1] card 7 n11 b0 st0 sc5400",
+      "state": {
+        "cols": [
+          33,
+          114,
+          163,
+          25
+        ],
+        "deck": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          3,
+          1
+        ],
+        "n": 11,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 0,
+        "score": 5400
+      }
+    },
+    {
+      "game": 0,
+      "idx": 6,
+      "card": 2,
+      "cardsRemaining": 46,
+      "phase": "pre",
+      "rootMoves": 4,
+      "wallMs": 127.183,
+      "cpuMs": 152.211,
+      "ponderMs": 0,
+      "move": 0,
+      "recovered": false,
+      "key": "[10/1,12/2,11/2,7/1] card 3 n46 b0 st0 sc0",
+      "state": {
+        "cols": [
+          81,
+          98,
+          90,
+          569
+        ],
+        "deck": [
+          4,
+          3,
+          4,
+          3,
+          4,
+          4,
+          2,
+          4,
+          4,
+          12,
+          2
+        ],
+        "n": 46,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 0,
+        "score": 0
+      }
+    },
+    {
+      "game": 0,
+      "idx": 42,
+      "card": 7,
+      "cardsRemaining": 10,
+      "phase": "endgame",
+      "rootMoves": 3,
+      "wallMs": 125.575,
+      "cpuMs": 115.622,
+      "ponderMs": 0,
+      "move": 3,
+      "recovered": false,
+      "key": "[4/1,-,20/3,3/1] card 8 n10 b0 st1 sc5800",
+      "state": {
+        "cols": [
+          33,
+          0,
+          163,
+          25
+        ],
+        "deck": [
+          2,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          3,
+          1
+        ],
+        "n": 10,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 1,
+        "score": 5800
+      }
+    },
+    {
+      "game": 0,
+      "idx": 7,
+      "card": 4,
+      "cardsRemaining": 45,
+      "phase": "pre",
+      "rootMoves": 4,
+      "wallMs": 119.792,
+      "cpuMs": 105.105,
+      "ponderMs": 0,
+      "move": 3,
+      "recovered": false,
+      "key": "[13/2,12/2,11/2,7/1] card 5 n45 b0 st0 sc0",
+      "state": {
+        "cols": [
+          106,
+          98,
+          90,
+          569
+        ],
+        "deck": [
+          4,
+          3,
+          3,
+          3,
+          4,
+          4,
+          2,
+          4,
+          4,
+          12,
+          2
+        ],
+        "n": 45,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 0,
+        "score": 0
+      }
+    },
+    {
+      "game": 0,
+      "idx": 5,
+      "card": 6,
+      "cardsRemaining": 47,
+      "phase": "pre",
+      "rootMoves": 4,
+      "wallMs": 99.936,
+      "cpuMs": 136.906,
+      "ponderMs": 0,
+      "move": 3,
+      "recovered": false,
+      "key": "[10/1,12/2,11/2,-] card 7 n47 b0 st0 sc0",
+      "state": {
+        "cols": [
+          81,
+          98,
+          90,
+          0
+        ],
+        "deck": [
+          4,
+          3,
+          4,
+          3,
+          4,
+          4,
+          3,
+          4,
+          4,
+          12,
+          2
+        ],
+        "n": 47,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 0,
+        "score": 0
+      }
+    },
+    {
+      "game": 0,
+      "idx": 10,
+      "card": 5,
+      "cardsRemaining": 42,
+      "phase": "pre",
+      "rootMoves": 3,
+      "wallMs": 94.713,
+      "cpuMs": 104.349,
+      "ponderMs": 0,
+      "move": 2,
+      "recovered": false,
+      "key": "[13/2,16/3,-,12/2] card 6 n42 b0 st1 sc400",
+      "state": {
+        "cols": [
+          106,
+          131,
+          0,
+          98
+        ],
+        "deck": [
+          4,
+          3,
+          3,
+          2,
+          3,
+          4,
+          2,
+          4,
+          4,
+          11,
+          2
+        ],
+        "n": 42,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 1,
+        "score": 400
+      }
+    },
+    {
+      "game": 0,
+      "idx": 33,
+      "card": 3,
+      "cardsRemaining": 19,
+      "phase": "pre",
+      "rootMoves": 4,
+      "wallMs": 89.61,
+      "cpuMs": 85.524,
+      "ponderMs": 0,
+      "move": 2,
+      "recovered": false,
+      "key": "[13/2,12/2,16/2,11s/1] card 4 n19 b0 st0 sc3950",
+      "state": {
+        "cols": [
+          106,
+          98,
+          130,
+          265
+        ],
+        "deck": [
+          2,
+          1,
+          2,
+          2,
+          1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          1
+        ],
+        "n": 19,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 0,
+        "score": 3950
+      }
+    },
+    {
+      "game": 0,
+      "idx": 29,
+      "card": 1,
+      "cardsRemaining": 23,
+      "phase": "pre",
+      "rootMoves": 3,
+      "wallMs": 86.603,
+      "cpuMs": 83.826,
+      "ponderMs": 0,
+      "move": 1,
+      "recovered": false,
+      "key": "[13/2,10/1,16/2,10/1] card 2 n23 b0 st0 sc3750",
+      "state": {
+        "cols": [
+          106,
+          81,
+          130,
+          81
+        ],
+        "deck": [
+          3,
+          2,
+          2,
+          2,
+          1,
+          0,
+          1,
+          2,
+          3,
+          5,
+          2
+        ],
+        "n": 23,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 0,
+        "score": 3750
+      }
+    },
+    {
+      "game": 0,
+      "idx": 27,
+      "card": 9,
+      "cardsRemaining": 25,
+      "phase": "pre",
+      "rootMoves": 3,
+      "wallMs": 81.611,
+      "cpuMs": 69.795,
+      "ponderMs": 0,
+      "move": 2,
+      "recovered": false,
+      "key": "[13/2,10/1,6/1,-] card T n25 b0 st0 sc3750",
+      "state": {
+        "cols": [
+          106,
+          81,
+          49,
+          0
+        ],
+        "deck": [
+          3,
+          2,
+          2,
+          2,
+          1,
+          0,
+          1,
+          2,
+          3,
+          7,
+          2
+        ],
+        "n": 25,
+        "holds": 0,
+        "holdsUsed": 0,
+        "busts": 0,
+        "streak": 0,
+        "score": 3750
+      }
+    }
+  ],
+  "replayCheck": {
+    "replayFile": "product-audit/replays/smoke/undo/blitz-optimal-8-v1__none.jsonl",
+    "assumption": "benchmark worker 0 played decks 0-3 sequentially from a fresh memo; only those games (and only game 0 when truncated) are comparable",
+    "blitzAudit": true,
+    "rows": [
+      {
+        "index": 0,
+        "equal": true,
+        "compared": 52,
+        "firstDiff": null
+      }
+    ]
+  },
+  "artifacts": {
+    "model": {
+      "path": "src/strategies/generated/streak-full-v2.ts",
+      "bytes": 9165
+    },
+    "engineSourceClosure": {
+      "files": 29,
+      "totalBytes": 392797,
+      "list": [
+        {
+          "path": "src/engine/strategyEngineV2.ts",
+          "bytes": 79163
+        },
+        {
+          "path": "src/engine/endgameSolver.ts",
+          "bytes": 45295
+        },
+        {
+          "path": "src/config/gameRules.ts",
+          "bytes": 22118
+        },
+        {
+          "path": "src/engine/rolloutTieBreak.ts",
+          "bytes": 21092
+        },
+        {
+          "path": "src/engine/features.ts",
+          "bytes": 19225
+        },
+        {
+          "path": "src/engine/blitzPlanning.ts",
+          "bytes": 18218
+        },
+        {
+          "path": "src/engine/laneRules.ts",
+          "bytes": 17611
+        },
+        {
+          "path": "src/engine/reranker.ts",
+          "bytes": 14452
+        },
+        {
+          "path": "src/engine/valueModel.ts",
+          "bytes": 13192
+        },
+        {
+          "path": "src/engine/chainReadiness.ts",
+          "bytes": 12789
+        },
+        {
+          "path": "src/config/blitzRules.ts",
+          "bytes": 12566
+        },
+        {
+          "path": "src/engine/compactGame.ts",
+          "bytes": 12344
+        },
+        {
+          "path": "src/engine/mlp.ts",
+          "bytes": 11650
+        },
+        {
+          "path": "src/types/game.ts",
+          "bytes": 10004
+        },
+        {
+          "path": "src/strategies/generated/streak-full-v2.ts",
+          "bytes": 9165
+        },
+        {
+          "path": "src/engine/columnTable.ts",
+          "bytes": 8022
+        },
+        {
+          "path": "src/engine/streakPlanner.ts",
+          "bytes": 7475
+        },
+        {
+          "path": "src/strategies/generated/reranker-v1.ts",
+          "bytes": 6974
+        },
+        {
+          "path": "src/engine/valueNet.ts",
+          "bytes": 6599
+        },
+        {
+          "path": "src/strategies/generated/perfectModel.ts",
+          "bytes": 6284
+        },
+        {
+          "path": "src/engine/scoringEngine.ts",
+          "bytes": 6106
+        },
+        {
+          "path": "src/engine/cards.ts",
+          "bytes": 5635
+        },
+        {
+          "path": "src/config/blitzEngine.ts",
+          "bytes": 5407
+        },
+        {
+          "path": "src/engine/laneTables.ts",
+          "bytes": 5126
+        },
+        {
+          "path": "src/engine/transpositionTable.ts",
+          "bytes": 4372
+        },
+        {
+          "path": "src/config/strategyProfiles.ts",
+          "bytes": 3498
+        },
+        {
+          "path": "src/engine/wildScoring.ts",
+          "bytes": 2861
+        },
+        {
+          "path": "src/engine/perfectModel.ts",
+          "bytes": 2837
+        },
+        {
+          "path": "src/engine/handEvaluator.ts",
+          "bytes": 2717
+        }
+      ]
+    },
+    "serverHarnessClosure": {
+      "files": 72,
+      "totalBytes": 886685,
+      "note": "what these tools load: scripts/engines.ts pulls every research engine definition and all 30+ value models (STRATEGY_MODELS)"
+    },
+    "bundle": {
+      "bytes": 90266,
+      "gzipBytes": 35971,
+      "tool": "esbuild 0.28.2 (repo copy), minified ESM, tree-shaken"
+    }
+  }
+}
