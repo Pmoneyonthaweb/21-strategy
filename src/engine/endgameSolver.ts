@@ -52,6 +52,8 @@ export interface EndgameTelemetry {
   timeMs: number;
   /** Column equivalence classes among reachable codes for this root (vs. all valid codes). */
   columnClasses: number;
+  /** What interrupted the solve: the wall clock or the state budget; null when it completed. */
+  stoppedBy?: 'deadline' | 'states' | null;
 }
 
 export interface EndgameResult {
@@ -214,6 +216,13 @@ export class EndgameSolver {
   private budget = Infinity;
   private expanded = 0;
   private clockTick = 0;
+  /**
+   * STRICT budget (bounded recovery, opt-in per `solve` call): the state budget is an integer cap on states expanded –
+   * the state that would exceed it is refused at every level, small subtrees included – and the clock is checked every
+   * 8 expansions at every level. Off (the default) = the production behaviour: interruption only at nodes with
+   * ≥ INTERRUPT_MIN_CARDS cards left, so the budgets of simulations and of the live path are untouched.
+   */
+  private strict = false;
   private moveEvals = 0;
   private lookups = 0;
   private hits = 0;
@@ -685,9 +694,16 @@ export class EndgameSolver {
     // INTERRUPTION only at nodes with ≥ ${INTERRUPT_MIN_CARDS} cards left: a smaller subtree (≈ 1–2 ms of work) always runs to
     // completion and is memoised, so every slice of an interrupted / pondered solve makes progress –
     // checking everywhere could abort the same unfinished low-level subtree again and again (livelock).
-    this.expanded++;
-    this.expandedByLevel[n]!++;
-    if (n >= INTERRUPT_MIN_CARDS && (this.expanded > this.budget || ((++this.clockTick & 7) === 0 && now() > this.deadline))) throw ABORT;
+    if (this.strict) {
+      if (this.expanded >= this.budget) throw ABORT; // exact cap: refused before the state is expanded or counted
+      this.expanded++;
+      this.expandedByLevel[n]!++;
+      if ((++this.clockTick & 7) === 0 && now() > this.deadline) throw ABORT;
+    } else {
+      this.expanded++;
+      this.expandedByLevel[n]!++;
+      if (n >= INTERRUPT_MIN_CARDS && (this.expanded > this.budget || ((++this.clockTick & 7) === 0 && now() > this.deadline))) throw ABORT;
+    }
     let sum = 0;
     const pow = this.deckPow;
     for (let r = 0; r < this.nr; r++) {
@@ -863,8 +879,9 @@ export class EndgameSolver {
    * Stops at `deadlineMs` (absolute performance.now()) or after `maxExpanded` newly expanded states;
    * everything solved so far stays in the memo, so a later call resumes instead of restarting.
    */
-  solve(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs = Infinity, maxExpanded = Infinity, known = -1): EndgameResult {
+  solve(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs = Infinity, maxExpanded = Infinity, known = -1, strict = false): EndgameResult {
     const t0 = now();
+    this.strict = strict;
     // KNOWN NEXT CARD (Blitz): the root placement is followed by this rank for certain instead of a chance node. It is
     // consumed in the root's own place() call and never reaches the memo (every deeper node is an ordinary chance node).
     if (known >= 0 && !(root.deck[known]! > 0)) throw new Error(`EndgameSolver: the known next card (rank ${known}) is not in the remaining deck`);
@@ -879,17 +896,22 @@ export class EndgameSolver {
     const values = new Float64Array(moves.length);
     const deckKey = this.load(root);
     let complete = true;
+    let stoppedBy: 'deadline' | 'states' | null = null;
     try {
       for (let i = 0; i < moves.length; i++) values[i] = this.rootMove(root, r, moves[i]!, deckKey, known);
     } catch (e) {
       if (e !== ABORT) throw e;
       complete = false;
+      // the abort site tests the state budget first, so a count at / over the budget is what stopped it
+      stoppedBy = (strict ? this.expanded >= this.budget : this.expanded > this.budget) ? 'states' : 'deadline';
       this.cols.set(root.cols);
       for (let k = 0; k < this.nr; k++) this.deck[k] = root.deck[k]!;
+    } finally {
+      this.strict = false;
     }
     return {
       values,
-      telemetry: { complete, expanded: this.expanded, moveEvals: this.moveEvals, memoLookups: this.lookups, memoHits: this.hits, timeMs: now() - t0, columnClasses: this.classes },
+      telemetry: { complete, expanded: this.expanded, moveEvals: this.moveEvals, memoLookups: this.lookups, memoHits: this.hits, timeMs: now() - t0, columnClasses: this.classes, stoppedBy },
     };
   }
 

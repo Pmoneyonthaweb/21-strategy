@@ -1,0 +1,167 @@
+{
+  "purpose": "Undo-simulator breakdown fixtures (audit decks whose ptsHands/clears were under-counted): corrected verification output, written separately from the historical audit",
+  "generated": "2026-10-12T22:29:05.437Z",
+  "commit": "c01351a+dirty",
+  "node": "v24.15.0",
+  "platform": "win32 x64",
+  "deckSet": {
+    "file": "product-audit/decks/undo-final-1000.json",
+    "name": "undo-final-1000",
+    "setHash": "348d5cb7d0969313b7b012d026590f14b352ce3a0c23252f2bcf3999a7506b46"
+  },
+  "configuration": {
+    "search": "BLITZ_SIM_SEARCH",
+    "arm": "none (recovery on, no peeks)",
+    "model": "streak-full-v2",
+    "rulesVersion": "r56d027b6"
+  },
+  "allOk": true,
+  "games": [
+    {
+      "id": "undo-final-0287",
+      "reference": {
+        "score": 8400,
+        "displayed": 9147,
+        "ptsHands": 6800,
+        "clears": 15,
+        "recordedBeforeFix": {
+          "ptsHands": 6400,
+          "clears": 14
+        }
+      },
+      "record": {
+        "displayed": 9147,
+        "score": 8400,
+        "timeAward": 747,
+        "ptsHands": 6800,
+        "ptsStreak": 1500,
+        "ptsTerminal": 100,
+        "timeSec": 105.3,
+        "timeUp": false,
+        "cardsPlayed": 52,
+        "busts": 0,
+        "completed": true,
+        "perfect": false,
+        "noBust": true,
+        "wildClears": 2,
+        "clears": 15,
+        "longestStreak": 3,
+        "peeks": 0,
+        "peekChanges": 0,
+        "recoveries": 1,
+        "recoveriesConsidered": 1,
+        "forcedBusts": 0,
+        "avoidableBusts": 0,
+        "undos": 1,
+        "decisionUs": 776466,
+        "maxDecisionUs": 73369,
+        "failed": false
+      },
+      "recoveries": [
+        {
+          "step": 46,
+          "card": 7,
+          "known": -1,
+          "provisional": -1,
+          "move": 2,
+          "undo": false,
+          "recovered": true,
+          "replaceMove": 0,
+          "recovery": {
+            "acceptValue": 8400,
+            "bestAlternative": 8483.333333333334,
+            "gain": 70.33333333333394
+          }
+        }
+      ],
+      "retally": {
+        "ptsHands": 6800,
+        "clears": 15,
+        "score": 8400,
+        "busts": 0
+      },
+      "checks": {
+        "score": true,
+        "displayed": true,
+        "ptsHands": true,
+        "clears": true,
+        "retallyAgrees": true
+      },
+      "ok": true,
+      "simulationMs": 777
+    },
+    {
+      "id": "undo-final-0985",
+      "reference": {
+        "score": 7750,
+        "displayed": 8497,
+        "ptsHands": 6400,
+        "clears": 16,
+        "recordedBeforeFix": {
+          "ptsHands": 5800,
+          "clears": 15
+        }
+      },
+      "record": {
+        "displayed": 8497,
+        "score": 7750,
+        "timeAward": 747,
+        "ptsHands": 6400,
+        "ptsStreak": 1250,
+        "ptsTerminal": 100,
+        "timeSec": 105.3,
+        "timeUp": false,
+        "cardsPlayed": 52,
+        "busts": 0,
+        "completed": true,
+        "perfect": false,
+        "noBust": true,
+        "wildClears": 2,
+        "clears": 16,
+        "longestStreak": 3,
+        "peeks": 0,
+        "peekChanges": 0,
+        "recoveries": 1,
+        "recoveriesConsidered": 1,
+        "forcedBusts": 0,
+        "avoidableBusts": 0,
+        "undos": 1,
+        "decisionUs": 594130,
+        "maxDecisionUs": 129871,
+        "failed": false
+      },
+      "recoveries": [
+        {
+          "step": 41,
+          "card": 9,
+          "known": -1,
+          "provisional": -1,
+          "move": 0,
+          "undo": false,
+          "recovered": true,
+          "replaceMove": 2,
+          "recovery": {
+            "acceptValue": 7806.285957762599,
+            "bestAlternative": 8172.413781293568,
+            "gain": 353.1278235309692
+          }
+        }
+      ],
+      "retally": {
+        "ptsHands": 6400,
+        "clears": 16,
+        "score": 7750,
+        "busts": 0
+      },
+      "checks": {
+        "score": true,
+        "displayed": true,
+        "ptsHands": true,
+        "clears": true,
+        "retallyAgrees": true
+      },
+      "ok": true,
+      "simulationMs": 594
+    }
+  ]
+}

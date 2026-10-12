@@ -136,12 +136,14 @@ export interface RecoveryTelemetry {
   exhausted: 'deadline' | 'nodes' | 'states' | null;
   /** True when the alternatives were valued (a null plan then means: no alternative beats accepting the bust). */
   completed: boolean;
+  /** True when a recovery was offered (a plan was returned). `completed`, `exhausted` and `offered` can all hold at once. */
+  offered: boolean;
   /** Number of alternatives the previous card could be re-placed with (0 = nothing to evaluate). */
   alternatives: number;
 }
 
 export function emptyRecoveryTelemetry(): RecoveryTelemetry {
-  return { ms: 0, nodesUsed: 0, statesUsed: 0, exhausted: null, completed: false, alternatives: 0 };
+  return { ms: 0, nodesUsed: 0, statesUsed: 0, exhausted: null, completed: false, offered: false, alternatives: 0 };
 }
 
 /**
@@ -187,6 +189,7 @@ export function planUndoRecoveryLive(
       t.statesUsed = budget.statesUsed;
       t.exhausted = budget.exhausted;
       t.completed = budget.completed;
+      t.offered = plan !== null;
       t.alternatives = Math.max(0, alternatives);
     }
   }

@@ -292,8 +292,9 @@ describe('bounded live recovery planner', () => {
     expect(t.completed).toBe(true);
     expect(t.exhausted).toBeNull();
     expect(t.alternatives).toBeGreaterThan(0);
-    expect(t.nodesUsed).toBeLessThanOrEqual(BLITZ_RECOVERY_BUDGET.nodes + 32); // the search checks its limit every 32 nodes
+    expect(t.nodesUsed).toBeLessThanOrEqual(BLITZ_RECOVERY_BUDGET.nodes); // an integer cap on nodes used, no granularity slack
     expect(t.statesUsed).toBeLessThanOrEqual(BLITZ_RECOVERY_BUDGET.states);
+    expect(t.offered).toBe(true);
   });
 
   it('deadline exhaustion: no offer, nothing computed, the base recommendation (the bust) is kept and the session goes on', () => {
@@ -328,11 +329,14 @@ describe('bounded live recovery planner', () => {
     expect(none.exhausted).toBe('nodes');
     expect(none.completed).toBe(false);
     expect(none.statesUsed).toBe(0);
-    for (const nodes of [64, 200, 1_000]) {
+    for (const nodes of [1, 7, 64, 200, 1_000]) {
       const t = emptyRecoveryTelemetry();
       planUndoRecoveryLive(before, '2', play(3), 'T', accept, cost, { ...liveOptions, budget: { deadlineMs: 1_000, nodes, states: 40_000 }, telemetry: t });
-      expect(t.nodesUsed).toBeLessThanOrEqual(nodes + 32);
+      expect(t.nodesUsed).toBeLessThanOrEqual(nodes);
       if (!t.completed) expect(t.exhausted).toBe('nodes');
+      // (this board has ONE alternative, so the root-confidence rule ends the search on its own after depth 1 – a
+      // budget of exactly 1 is then used up without any cap having stopped anything; the cap tests use positions with
+      // several alternatives, see "exact caps and honest telemetry")
     }
   });
 
@@ -348,8 +352,8 @@ describe('bounded live recovery planner', () => {
     expect(none).toBeNull();
     expect(starved.exhausted).toBe('states');
     expect(starved.completed).toBe(false);
-    expect(starved.statesUsed).toBeGreaterThanOrEqual(1);
-    expect(starved.statesUsed).toBeLessThanOrEqual(2); // the solver checks after every expanded state
+    expect(starved.statesUsed).toBe(1); // an exact cap: the second state is refused before it is expanded
+    expect(starved.offered).toBe(false);
     const rec = blitzRecommender(g, 'T');
     expect(rec.bustClass).toBe('locally_forced_bust');
     // 2. the same state budget with search nodes: the solve still stops first, the bounded search answers
@@ -386,12 +390,12 @@ describe('bounded live recovery planner', () => {
     const first = planUndoRecovery(search, prev, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), accept, cost, shared);
     const used = shared.nodesUsed;
     expect(used).toBeGreaterThan(0);
-    expect(used).toBeLessThanOrEqual(40 + 32);
+    expect(used).toBeLessThanOrEqual(40);
     expect(shared.nodesLeft).toBe(40 - used);
     if (first) expect(moveTarget(first.replaceMove)).toBe(2);
     planUndoRecovery(search, prev, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), accept, cost, shared);
-    expect(shared.nodesUsed).toBeLessThanOrEqual(40 + 64);
-    expect(shared.nodesUsed - used).toBeLessThanOrEqual(Math.max(0, 40 - used) + 32);
+    expect(shared.nodesUsed).toBeLessThanOrEqual(40); // the second call only ever gets the remainder
+    expect(shared.nodesUsed - used).toBeLessThanOrEqual(Math.max(0, 40 - used));
     // the searcher is intact: the unbounded simulation call and a fresh bounded call both find the recovery
     expect(moveTarget(planUndoRecovery(search, prev, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), accept, cost)!.replaceMove)).toBe(2);
     const fresh = createSharedBudget(performance.now() + 1_000, 8_000, 40_000);
@@ -404,4 +408,209 @@ describe('bounded live recovery planner', () => {
     expect(search.cfg.nodeBudget).toBe(BLITZ_LIVE_SEARCH.nodeBudget);
     expect(cards('T,T')).toHaveLength(2);
   });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// 3b. The budget contract, exactly (follow-up of 2026-10-12): integer caps on nodes and states USED, one cooperative
+//     deadline, and telemetry in which "values exist", "a limit stopped further work" and "an offer was made" coexist.
+// ---------------------------------------------------------------------------------------------------------------------
+describe('bounded recovery: exact caps and honest telemetry', () => {
+  const cost = undoReplaceCostPoints();
+  const cr = getCompactRules(BLITZ_RULES);
+  /** The forced-bust board outside the endgame window (42 cards left): the search path. */
+  function searchCase() {
+    const { before, session } = forcedBustSession();
+    const rec = blitzRecommender(session.game, 'T');
+    return { before, accept: rec.value };
+  }
+  /** The 10-card position inside the window: the exact-solver path (a different deck from the earlier endgame test). */
+  function solverCase() {
+    const prev = syntheticState(BEFORE_COLS, { remaining: { A: 0, '2': 1, '3': 0, '4': 1, '5': 0, '6': 1, '7': 0, '8': 1, '9': 2, T: 4, W: 0 } }, BLITZ_RULES);
+    expect(prev.remainingDeck.reduce((a, b) => a + b, 0)).toBe(10);
+    return prev;
+  }
+
+  /** Committed stress-corpus positions (docs/blitz-undo-reliability/stress-corpus.json), identified by index. */
+  type CorpusItem = { prevState: GameState; prevCard: Rank; prevMove: CardMove; card: Rank; acceptValue: number; cardsLeft: number; inEndgameWindow: boolean };
+  const corpus = (JSON.parse(readFileSync('docs/blitz-undo-reliability/stress-corpus.json', 'utf8')) as { items: CorpusItem[] }).items;
+  /** The position whose search needs more than the whole node budget (two alternatives, 40 cards left). */
+  const HUNGRY = 52;
+  /** A position where the node budget ends the deepening AND the values make an offer (three alternatives). */
+  const OFFERING = 86;
+  const call = (i: number, budget: { deadlineMs: number; nodes: number; states: number }) => {
+    const it = corpus[i]!;
+    const t = emptyRecoveryTelemetry();
+    const plan = planUndoRecoveryLive(it.prevState, it.prevCard, it.prevMove, it.card, it.acceptValue, cost, { ...liveOptions, budget, telemetry: t });
+    return { t, plan, it };
+  };
+  const LONG = 5_000; // a deadline that never binds: the node / state caps alone decide (deterministic)
+
+  it('the node cap is an integer limit on nodes used: exactly 8,000 for 8,000, never one over for any budget', () => {
+    expect(corpus[HUNGRY]!.cardsLeft).toBe(40);
+    const full = call(HUNGRY, { deadlineMs: LONG, nodes: 8_000, states: 40_000 });
+    expect(full.t.alternatives).toBe(2);
+    expect(full.t.nodesUsed).toBe(8_000); // the budget is used to the last node – before this follow-up it read 8,032
+    expect(full.t.exhausted).toBe('nodes');
+    expect(full.t.completed).toBe(true);
+    for (const nodes of [1, 2, 3, 5, 31, 32, 33, 100, 4_000]) {
+      const { t } = call(HUNGRY, { deadlineMs: LONG, nodes, states: 40_000 });
+      expect(t.nodesUsed).toBeLessThanOrEqual(nodes);
+      expect(Number.isInteger(t.nodesUsed)).toBe(true);
+      expect(t.exhausted).toBe('nodes'); // this search never finishes on its own inside 8,000 nodes, so every smaller budget stops it
+      if (!t.completed) expect(t.nodesUsed).toBe(nodes); // depth 1 not reached: every node of the budget was spent
+    }
+  });
+
+  it('the state cap is an integer limit on states expanded, small subtrees included', () => {
+    const prev = solverCase();
+    for (const states of [1, 2, 3, 7, 25, 100]) {
+      const search = createSearchV2(loadValueModel(blitzEvaluator().model), cr, BLITZ_LIVE_SEARCH);
+      const compact = compactFromGame(prev, '2', BLITZ_RULES);
+      const budget = createSharedBudget(performance.now() + 5_000, 0, states);
+      planUndoRecovery(search, compact, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), 0, cost, budget);
+      expect(budget.statesUsed).toBeLessThanOrEqual(states);
+      expect(budget.statesLeft).toBe(states - budget.statesUsed);
+      // the shared memo is process-wide: a cold solve of this position needs far more than 100 states, so every one of
+      // these budgets is used up exactly and the stop is reported as the state cap – unless the memo already holds it
+      if (!budget.completed) {
+        expect(budget.statesUsed).toBe(states);
+        expect(budget.exhausted).toBe('states');
+      }
+    }
+  });
+
+  it('a limit reached after an earlier depth completed keeps the values, records the stop and can still make an offer', () => {
+    // 100 nodes hold depth 1 of the hungry position but not its deepening: values from depth 1, stop = nodes
+    const partial = call(HUNGRY, { deadlineMs: LONG, nodes: 100, states: 40_000 });
+    expect(partial.t.completed).toBe(true);
+    expect(partial.t.exhausted).toBe('nodes');
+    expect(partial.t.nodesUsed).toBeLessThanOrEqual(100);
+    // the same three facts from the engine-level budget object: the values are returned, not erased
+    const search = createSearchV2(loadValueModel(blitzEvaluator().model), cr, BLITZ_LIVE_SEARCH);
+    const it = corpus[HUNGRY]!;
+    const compact = compactFromGame(it.prevState, it.prevCard, BLITZ_RULES);
+    const buf = new Int32Array(64);
+    const k = search.rootMoveList(compact, rankIndex(it.prevCard), buf);
+    const prevCode = encodeMove(-1, it.prevMove.column);
+    const alternatives = Array.from(buf.subarray(0, k)).filter((m) => m !== prevCode);
+    const budget = createSharedBudget(performance.now() + LONG, 100, 40_000);
+    const values = search.rootValuesBounded(compact, rankIndex(it.prevCard), alternatives, rankIndex(it.card), budget);
+    expect(values).not.toBeNull();
+    expect(values!.length).toBe(alternatives.length);
+    expect(budget.completed).toBe(true);
+    expect(budget.exhausted).toBe('nodes');
+    expect(budget.nodesUsed).toBeLessThanOrEqual(100);
+    // and all three conditions at once – values, a recorded stop, an offer – on the offering position with the real budget
+    const offering = call(OFFERING, { deadlineMs: LONG, nodes: 8_000, states: 40_000 });
+    expect(offering.t.alternatives).toBe(3);
+    expect([offering.t.completed, offering.t.exhausted, offering.t.offered]).toEqual([true, 'nodes', true]);
+    expect(offering.plan).not.toBeNull();
+  });
+
+  it('the stopping reason is the real one: deadline, nodes or states – never a guess', () => {
+    const { before, accept } = searchCase();
+    const prev = solverCase();
+    const d = emptyRecoveryTelemetry();
+    planUndoRecoveryLive(before, '2', play(3), 'T', accept, cost, { ...liveOptions, budget: { deadlineMs: -1, nodes: 8_000, states: 40_000 }, telemetry: d });
+    expect([d.exhausted, d.completed, d.offered, d.nodesUsed, d.statesUsed]).toEqual(['deadline', false, false, 0, 0]);
+    const n = emptyRecoveryTelemetry();
+    planUndoRecoveryLive(before, '2', play(3), 'T', accept, cost, { ...liveOptions, budget: { deadlineMs: 5_000, nodes: 0, states: 40_000 }, telemetry: n });
+    expect([n.exhausted, n.completed, n.nodesUsed]).toEqual(['nodes', false, 0]);
+    // inside the window with no states at all: the solver is skipped and reported, the search is not even tried without nodes
+    const s0 = emptyRecoveryTelemetry();
+    planUndoRecoveryLive(prev, '2', play(3), 'T', 0, cost, { ...liveOptions, budget: { deadlineMs: 5_000, nodes: 0, states: 0 }, telemetry: s0 });
+    expect([s0.exhausted, s0.completed, s0.statesUsed, s0.nodesUsed]).toEqual(['states', false, 0, 0]);
+    // inside the window, states run out, the search has nodes: 'states' stays the first stop even though values follow
+    const search = createSearchV2(loadValueModel(blitzEvaluator().model), cr, BLITZ_LIVE_SEARCH);
+    const budget = createSharedBudget(performance.now() + 5_000, 8_000, 2);
+    const values = search.rootValuesBounded(compactFromGame(prev, '2', BLITZ_RULES), rankIndex('2'), [encodeMove(-1, 2)], rankIndex('T'), budget);
+    if (!budget.completed || budget.statesUsed === 2) {
+      expect(budget.exhausted).toBe('states');
+      expect(budget.statesUsed).toBe(2);
+    }
+    if (values) expect(budget.completed).toBe(true);
+  });
+
+  it('shared debiting: several calls on one budget never use more than the budget in total, nodes and states alike', () => {
+    const { before, accept } = searchCase();
+    const prev = solverCase();
+    const search = createSearchV2(loadValueModel(blitzEvaluator().model), cr, BLITZ_LIVE_SEARCH);
+    const outside = compactFromGame(before, '2', BLITZ_RULES);
+    const inside = compactFromGame(prev, '2', BLITZ_RULES);
+    const budget = createSharedBudget(performance.now() + 5_000, 50, 60);
+    for (let i = 0; i < 4; i++) {
+      planUndoRecovery(search, outside, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), accept, cost, budget);
+      planUndoRecovery(search, inside, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), 0, cost, budget);
+      expect(budget.nodesUsed).toBeLessThanOrEqual(50);
+      expect(budget.statesUsed).toBeLessThanOrEqual(60);
+      expect(budget.nodesLeft).toBe(50 - budget.nodesUsed);
+      expect(budget.statesLeft).toBe(60 - budget.statesUsed);
+    }
+    // once a budget is empty, later calls on it compute nothing (counters frozen)
+    const drained = createSharedBudget(performance.now() + 5_000, 0, 0);
+    planUndoRecovery(search, inside, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), 0, cost, drained);
+    expect([drained.nodesUsed, drained.statesUsed, drained.completed]).toEqual([0, 0, false]);
+    expect(drained.exhausted).toBe('states');
+  });
+
+  it('after strict interruptions the searcher and the solver answer exactly like a fresh pair', () => {
+    const { before, accept } = searchCase();
+    const prev = solverCase();
+    const used = createSearchV2(loadValueModel(blitzEvaluator().model), cr, BLITZ_LIVE_SEARCH);
+    const outside = compactFromGame(before, '2', BLITZ_RULES);
+    const inside = compactFromGame(prev, '2', BLITZ_RULES);
+    // interrupt the search (node cap, mid-iteration) and the solver (state cap, deep inside a subtree) several times
+    for (const [nodes, states] of [[5, 3], [33, 1], [2, 9]] as const) {
+      planUndoRecovery(used, outside, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), accept, cost, createSharedBudget(performance.now() + 5_000, nodes, 40_000));
+      planUndoRecovery(used, inside, rankIndex('2'), encodeMove(-1, 3), rankIndex('T'), 0, cost, createSharedBudget(performance.now() + 5_000, 0, states));
+    }
+    // unbounded answers afterwards equal those of a searcher that was never interrupted (same shared memo contents are
+    // fine: exact values do not depend on memo state, and the search's table is cleared per decision)
+    const fresh = createSearchV2(loadValueModel(blitzEvaluator().model), cr, BLITZ_LIVE_SEARCH);
+    const alt = [encodeMove(-1, 2)];
+    const a = used.rootValuesForSimulation(inside, rankIndex('2'), alt, rankIndex('T'))!;
+    const b = fresh.rootValuesForSimulation(inside, rankIndex('2'), alt, rankIndex('T'))!;
+    expect(Array.from(a)).toEqual(Array.from(b));
+    const c = used.rootValuesForSimulation(outside, rankIndex('2'), alt, rankIndex('T'), 2_000)!;
+    const d = fresh.rootValuesForSimulation(outside, rankIndex('2'), alt, rankIndex('T'), 2_000)!;
+    expect(Array.from(c)).toEqual(Array.from(d));
+    // and a full-budget bounded call still produces the recovery
+    const t = emptyRecoveryTelemetry();
+    expect(planUndoRecoveryLive(before, '2', play(3), 'T', accept, cost, { ...liveOptions, telemetry: t })?.replace).toEqual(play(2));
+    expect(t.completed && t.offered).toBe(true);
+  });
+
+  it(
+    'over the committed stress corpus every call respects the integer caps, and stops are recorded when a cap is reached',
+    () => {
+      // 1. the node / state caps alone (deadline never binds): deterministic, so the cap hits can be counted
+      let capHits = 0;
+      let completedAndStopped = 0;
+      for (let i = 0; i < corpus.length; i++) {
+        const { t, plan } = call(i, { deadlineMs: LONG, nodes: BLITZ_RECOVERY_BUDGET.nodes, states: BLITZ_RECOVERY_BUDGET.states });
+        expect(t.nodesUsed).toBeLessThanOrEqual(BLITZ_RECOVERY_BUDGET.nodes);
+        expect(t.statesUsed).toBeLessThanOrEqual(BLITZ_RECOVERY_BUDGET.states);
+        expect(t.exhausted).not.toBe('deadline');
+        if (t.nodesUsed === BLITZ_RECOVERY_BUDGET.nodes || t.statesUsed === BLITZ_RECOVERY_BUDGET.states) {
+          capHits++;
+          expect(t.exhausted).not.toBeNull();
+        }
+        if (t.completed && t.exhausted !== null) completedAndStopped++;
+        expect(t.offered).toBe(plan !== null);
+        if (t.offered) expect(t.completed).toBe(true);
+        if (t.alternatives === 0) expect([t.completed, t.exhausted, t.nodesUsed, t.statesUsed]).toEqual([false, null, 0, 0]);
+      }
+      expect(capHits).toBeGreaterThan(0); // the corpus contains the position that uses the whole node budget
+      expect(completedAndStopped).toBeGreaterThan(0); // …and its values are kept while the stop is recorded
+      // 2. the production budget (50 ms deadline included): the caps still hold whatever the clock does
+      for (let i = 0; i < corpus.length; i++) {
+        const { t, plan } = call(i, BLITZ_RECOVERY_BUDGET);
+        expect(t.nodesUsed).toBeLessThanOrEqual(BLITZ_RECOVERY_BUDGET.nodes);
+        expect(t.statesUsed).toBeLessThanOrEqual(BLITZ_RECOVERY_BUDGET.states);
+        expect(t.offered).toBe(plan !== null);
+        if (!t.completed && t.alternatives > 0) expect(t.exhausted).not.toBeNull(); // no values → a limit must say why
+      }
+    },
+    120_000,
+  );
 });

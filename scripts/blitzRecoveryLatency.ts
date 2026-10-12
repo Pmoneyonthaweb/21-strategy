@@ -13,7 +13,7 @@
  *        one un-timed pass over the corpus – what the app sees once a game is under way.
  * Both run the production budget (BLITZ_RECOVERY_BUDGET) and the live search configuration of the Blitz preset.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { cpus, hostname, platform, release, totalmem, arch } from 'node:os';
 import { execSync } from 'node:child_process';
@@ -37,7 +37,15 @@ const corpusPath = arg('corpus', 'docs/blitz-undo-reliability/stress-corpus.json
 const calls = Number(arg('calls', '100'));
 const date = new Date().toISOString().slice(0, 10);
 const host = hostname().toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const outPath = arg('out', `docs/blitz-undo-reliability/latency-${host}-${date}.json`);
+/** A new dated file per run: an existing measurement is never overwritten (…-2.json, …-3.json, …). */
+function freshPath(base: string): string {
+  if (!existsSync(base)) return base;
+  for (let i = 2; ; i++) {
+    const p = base.replace(/\.json$/, `-${i}.json`);
+    if (!existsSync(p)) return p;
+  }
+}
+const outPath = arg('out', freshPath(`docs/blitz-undo-reliability/latency-${host}-${date}.json`));
 
 interface Item {
   deckId: string;
@@ -123,6 +131,7 @@ function summarise(samples: Sample[]) {
     evaluated: stats(evaluated),
     /** The previous card had no alternative lane: answered at once, nothing computed. */
     noAlternative: samples.length - evaluated.length,
+    /** The FIRST limit that stopped further work (a completed depth may still have supplied values). */
     exhausted: {
       deadline: samples.filter((s) => s.exhausted === 'deadline').length,
       nodes: samples.filter((s) => s.exhausted === 'nodes').length,
@@ -131,7 +140,12 @@ function summarise(samples: Sample[]) {
       /** A limit stopped the whole evaluation before any values existed: no offer possible. */
       noValues: evaluated.filter((s) => !s.completed).length,
     },
+    /** A value vector existed (evaluated positions only). */
+    completedValues: evaluated.filter((s) => s.completed).length,
+    /** Values existed AND a limit stopped deeper work (the two coexist). */
+    completedAndStopped: evaluated.filter((s) => s.completed && s.exhausted !== null).length,
     offers: samples.filter((s) => s.offered).length,
+    offersWithStop: samples.filter((s) => s.offered && s.exhausted !== null).length,
     inEndgameWindow: samples.filter((s) => s.inEndgameWindow).length,
     maxNodesUsed: Math.max(0, ...samples.map((s) => s.nodesUsed)),
     maxStatesUsed: Math.max(0, ...samples.map((s) => s.statesUsed)),
@@ -169,10 +183,10 @@ const result = {
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, JSON.stringify(result, null, 2) + '\n');
 const row = (name: string, s: ReturnType<typeof summarise>) =>
-  `| ${name} | ${s.calls} | ${s.p50Ms} | ${s.p95Ms} | ${s.maxMs} | ${s.evaluated.calls} | ${s.evaluated.p50Ms} | ${s.evaluated.p95Ms} | ${s.evaluated.maxMs} | ${s.exhausted.deadline} / ${s.exhausted.nodes} / ${s.exhausted.states} | ${s.exhausted.noValues} | ${s.offers} | ${s.maxNodesUsed} | ${s.maxStatesUsed} |`;
+  `| ${name} | ${s.calls} | ${s.p50Ms} | ${s.p95Ms} | ${s.maxMs} | ${s.evaluated.calls} | ${s.evaluated.p50Ms} | ${s.evaluated.p95Ms} | ${s.evaluated.maxMs} | ${s.exhausted.deadline} / ${s.exhausted.nodes} / ${s.exhausted.states} | ${s.completedValues} | ${s.completedAndStopped} | ${s.exhausted.noValues} | ${s.offers} (${s.offersWithStop}) | ${s.maxNodesUsed} | ${s.maxStatesUsed} |`;
 console.log(`${hardware.cpu} · ${hardware.cores} threads · ${hardware.memoryGiB} GiB · ${hardware.platform} · Node ${hardware.node} · ${commit}`);
-console.log('| cache | calls | p50 ms | p95 ms | max ms | evaluated | p50 ms | p95 ms | max ms | exhausted deadline / nodes / states | no values | offers | max nodes | max states |');
-console.log('|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|');
+console.log('| cache | calls | p50 ms | p95 ms | max ms | evaluated | p50 ms | p95 ms | max ms | first stop deadline / nodes / states | values | values+stop | no values | offers (with a stop) | max nodes | max states |');
+console.log('|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|');
 console.log(row('cold', result.cold));
 console.log(row('warm', result.warm));
 console.log(`acceptance (M1 only): p95 ≤ 80 ms ${result.cold.p95Ms <= 80 && result.warm.p95Ms <= 80 ? 'met' : 'NOT met'}, max ≤ 150 ms ${result.cold.maxMs <= 150 && result.warm.maxMs <= 150 ? 'met' : 'NOT met'} on THIS machine (${hardware.cpu}) → ${outPath}`);

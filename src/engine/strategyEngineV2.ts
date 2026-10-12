@@ -553,7 +553,10 @@ export const RESEARCH_DEEP_PONDER_SEARCH: SearchConfig = {
 /**
  * One budget shared by every search and exact solve of a bounded side computation (see `SearchV2.rootValuesBounded`):
  * an absolute `performance.now()` deadline, the search nodes still allowed and the solver states still allowed. Debited
- * in place; `exhausted` names the first limit that stopped a computation (null while everything finished).
+ * in place. The caps are integer limits on what is USED (nodes and states never exceed them: bounded mode refuses the
+ * node / state that would go over); the deadline is cooperative – checked every 32 search nodes and every 8 expanded
+ * solver states – not a hard real-time guarantee. `exhausted` names the FIRST limit that stopped further work and
+ * `completed` says whether a value vector exists; both can be true at once (a depth completed, the next one was stopped).
  */
 export interface SharedSearchBudget {
   readonly deadlineMs: number;
@@ -585,6 +588,13 @@ export interface SearchTelemetry {
   extensions: number;
   /** The position was classified as tactical and got the larger budget. */
   tactical: boolean;
+  /**
+   * What ended the deepening before the deepest possible depth: the wall clock, the node budget (an aborted
+   * iteration, or the predictive cut-off that refuses to start an iteration the budget cannot hold), or null when the
+   * search finished on its own (full depth, or the root-confidence easy stop). Values at the completed depth stay valid
+   * whatever stopped the next one.
+   */
+  stoppedBy?: 'deadline' | 'nodes' | null;
 }
 
 export interface SearchResultV2 {
@@ -909,8 +919,15 @@ export class SearchV2 {
 
   private maxNode(s: CompactState, r: number, depth: number, ply: number, ext: number): number {
     this.decisionNodes++;
-    // A decision node can cost ~50 leaf evaluations (~0.1 ms), so check the clock often.
-    if ((++this.nodes & 31) === 0 && (this.nodes > this.nodeLimit || now() > this.deadline)) throw ABORT;
+    if (this.strictNodes) {
+      // BOUNDED MODE: the node budget is an integer cap on nodes USED – refused before the node that would exceed it
+      // is counted (no 32-node granularity); the clock stays cooperative (checked every 32 nodes).
+      if (this.nodes >= this.nodeLimit) throw ABORT;
+      if ((++this.nodes & 31) === 0 && now() > this.deadline) throw ABORT;
+    } else if ((++this.nodes & 31) === 0 && (this.nodes > this.nodeLimit || now() > this.deadline)) {
+      // A decision node can cost ~50 leaf evaluations (~0.1 ms), so check the clock often.
+      throw ABORT;
+    }
     const buf = this.moveBufs[ply]!;
     // Strategic STAY: shallow reply plies consider every Hold, deeper ones only forced Holds.
     const holdPolicy = ply <= this.cfg.innerHoldsMaxPly ? this.allHolds : this.holdPolicy;
@@ -1010,10 +1027,12 @@ export class SearchV2 {
     const conf = this.cfg.confidence;
     let lastIterMoves = moves.length;
     let boosted = false;
+    let stoppedBy: 'deadline' | 'nodes' | null = null;
     for (const depth of order) {
       const iterStart = now();
       if (iterStart > this.deadline) {
         timedOut = true;
+        stoppedBy = 'deadline';
         break;
       }
       const nodesSoFar = this.nodes;
@@ -1055,6 +1074,7 @@ export class SearchV2 {
             this.deadline = deadlineCeilingMs;
           } else {
             timedOut = true;
+            stoppedBy = 'deadline';
             break;
           }
         }
@@ -1066,10 +1086,12 @@ export class SearchV2 {
             this.nodeLimit *= conf.closeBoost;
             if (nodesSoFar + lastIterNodes * growth > this.nodeLimit) {
               timedOut = true;
+              stoppedBy = 'nodes';
               break;
             }
           } else {
             timedOut = true;
+            stoppedBy = 'nodes';
             break;
           }
         }
@@ -1095,6 +1117,8 @@ export class SearchV2 {
       } catch (e) {
         if (e === ABORT) {
           timedOut = true;
+          // the abort site tests the node limit first, so a node count at / over the limit is what stopped it
+          stoppedBy = (this.strictNodes ? this.nodes >= this.nodeLimit : this.nodes > this.nodeLimit) ? 'nodes' : 'deadline';
           break;
         }
         throw e;
@@ -1123,6 +1147,7 @@ export class SearchV2 {
         timedOut,
         extensions: this.extensions,
         tactical,
+        stoppedBy,
       },
     };
   }
@@ -1315,7 +1340,8 @@ export class SearchV2 {
     if (eg && this.endgameSolver && s.n + 1 <= eg.maxCards) {
       if (budget.statesLeft > 0) {
         this.endgameStats.decisions++;
-        const res = this.endgameSolver.solve(s, r, moves, budget.deadlineMs, budget.statesLeft, known);
+        // strict: the state cap is exact (no small-subtree exemption) and the solver reports what stopped it
+        const res = this.endgameSolver.solve(s, r, moves, budget.deadlineMs, budget.statesLeft, known, true);
         this.endgameStats.expanded += res.telemetry.expanded;
         this.endgameStats.ms += res.telemetry.timeMs;
         budget.statesLeft -= res.telemetry.expanded;
@@ -1327,7 +1353,7 @@ export class SearchV2 {
           for (let i = 0; i < out.length; i++) out[i]! += s.score;
           return out;
         }
-        hit(now() > budget.deadlineMs ? 'deadline' : 'states');
+        hit(res.telemetry.stoppedBy ?? 'states');
       } else hit('states');
       // the solve did not finish: the ordinary search takes what is left of the budget (as the live path does)
     }
@@ -1339,15 +1365,16 @@ export class SearchV2 {
       hit('nodes');
       return null;
     }
-    const res = this.search(s, r, moves, budget.deadlineMs, budget.nodesLeft, budget.deadlineMs, known, true);
+    const res = this.search(s, r, moves, budget.deadlineMs, Math.floor(budget.nodesLeft), budget.deadlineMs, known, true);
     budget.nodesLeft -= res.telemetry.nodes;
     budget.nodesUsed += res.telemetry.nodes;
+    // a limit that ended the deepening is recorded even when a completed depth supplies valid values
+    if (res.telemetry.stoppedBy) hit(res.telemetry.stoppedBy);
     if (res.telemetry.depth >= 1) {
       budget.completed = true;
       return res.values;
     }
-    hit(now() > budget.deadlineMs ? 'deadline' : 'nodes');
-    return null;
+    return null; // depth 0: the stop (if any) is already recorded from the search's own report – never guessed here
   }
 
   /**

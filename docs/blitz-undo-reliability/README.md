@@ -15,7 +15,7 @@ Machine for everything in this report: **Windows desktop, AMD Ryzen 5 5600X (6 c
 | Remembered next card after two presses (UNDO-3k) | stale: the engine was told the wrong next card | cannot arise (second press refused); the kept observation is also validated against the restored deck |
 | Undo guard across save / reload | nothing recorded | marker saved with the session; old saves load with Undo available |
 | Simulator breakdown after a recovery (FIXES F5) | re-placement applied but not counted (`ptsHands`, `clears` short) | counted exactly once; the re-placement column is in the trace |
-| Live recovery planner | infinite deadline, node and state budgets on the input path | 50 ms / 8,000 nodes / 40,000 states, one budget shared by everything |
+| Live recovery planner | infinite deadline, node and state budgets on the input path | 50 ms / 8,000 nodes / 40,000 states, one budget shared by everything; follow-up: the node and state caps are exact integer limits on what is used, and telemetry records every stop (see §3, §4) |
 
 ## 1. Game Undo state (`src/engine/session.ts`)
 
@@ -50,8 +50,12 @@ placements on top of it are undoable as usual.
 **PROVISIONAL.** Whether the real client refuses a second consecutive Undo is unverified (the transcribed rule – "Undo
 is unlimited but reverses only the latest action" – is ambiguous). The app now enforces the written one-step model
 (`BLITZ_RULES.blitz.undo.depth = 1`), recorded as calibration item `undo-consecutive` in
-`BLITZ_CALIBRATION_CHECKLIST` (`src/config/blitzRules.ts`). If the client turns out to allow repeated presses, the
-guard is the only thing to relax, and the planner's one-step recovery stays valid either way.
+`BLITZ_CALIBRATION_CHECKLIST` (`src/config/blitzRules.ts`). If the client turns out to allow repeated presses,
+supporting that is NOT just a matter of relaxing the guard (correction, follow-up of 2026-10-12): after a second rewind
+the card that follows the card in hand is the first undone card, not the observed one, so the card-knowledge ordering
+(what `knownNext` means after each rewind, when it must be invalidated or re-derived) would have to be implemented and
+tested, and the planner's recovery would have to be re-examined for multi-step rewinds. None of that is implemented;
+the one-step model stands until the client is observed.
 
 ## 2. Simulator accounting (`src/engine/blitzPlanning.ts`)
 
@@ -82,19 +86,29 @@ the audit's short counters bit for bit (6,400 / 14 and 5,800 / 15) on this machi
 `SearchV2.rootValuesBounded` call:
 
 - the exact endgame solver runs first inside its window (≤ 12 cards), with the **deadline** and the **remaining state
-  budget** passed into `EndgameSolver.solve` (it checks both after every expanded state with ≥ 4 cards left; smaller
-  subtrees always complete, ≈ 1–2 ms);
+  budget** passed into `EndgameSolver.solve` in its *strict* mode (opt-in, used only here): the state budget is an
+  **integer cap on states expanded** – the state that would exceed it is refused before it is expanded, at every level,
+  small subtrees included – and the clock is checked every 8 expansions at every level;
 - if the solve does not finish, the ordinary search takes what is left: the same deadline and the **remaining node
-  budget as a hard cap** (bounded mode: no tactical ×1.75, late-game or close-decision boost; the search checks its
-  limits every 32 decision nodes, so the overshoot is < 32 nodes);
-- the budget object is debited in place, so nested work shares it, and `exhausted` names the first limit hit.
+  budget as an integer cap on nodes used** (bounded mode: the node that would exceed the cap is refused before it is
+  counted; no tactical ×1.75, late-game or close-decision boost; the clock is checked every 32 nodes);
+- the budget object is debited in place, so nested work shares it; `exhausted` names the **first** limit that stopped
+  further work, including a limit that ended the deepening after a depth had already completed.
 
-When no values could be produced the planner returns null: `enterCard` makes no offer and the recommendation it already
-has – the legal forced bust – is what the player sees. The simulator / benchmark path (`rootValuesForSimulation`,
-deterministic node budgets) is untouched, so every saved benchmark still reproduces.
+**Contract, as enforced (follow-up of 2026-10-12).** Across one recovery call: search nodes used ≤ 8,000 and solver
+states expanded ≤ 40,000, exactly (the first version checked the node count every 32 nodes with a greater-than test
+and so recorded 8,032 for a budget of 8,000; the solver exempted subtrees with < 4 cards). The 50 ms deadline is shared
+by the solve and the search and is **cooperative**: it is checked at the granularities above, so the wall-clock
+overshoot is small (measured ≤ 0.4 ms) but not a hard real-time guarantee. The production solver and search
+(simulations, benchmarks, the live recommendation) keep their previous behaviour: strict mode is a per-call opt-in of
+the bounded recovery path only.
 
-Telemetry (`RecoveryTelemetry`: ms, nodes, states, exhausted, completed, alternatives) is available to callers and is
-what the latency script reports.
+**Telemetry** (`RecoveryTelemetry`) distinguishes three facts that can all hold at once: `completed` – a value vector
+exists (an exact solve, or at least one completed search depth; values from a completed depth are kept even when the
+next depth was stopped); `exhausted` – the first limit that stopped further work (`deadline` / `nodes` / `states`, taken
+from the solver's and the search's own stop reports, never inferred from a missing result); `offered` – a recovery plan
+was returned. When no values exist the planner returns null: `enterCard` makes no offer and the recommendation it
+already has – the legal forced bust – is what the player sees.
 
 ## 4. Latency of the bounded planner on this machine (not an M1 verification)
 
@@ -104,20 +118,35 @@ rules engine, so every item is a real `GameState`). Measurement: `scripts/blitzR
 cold caches (a new searcher with a private, empty solver memo per call) and warm caches (the live wrapper and the shared
 memo after one pass), production budget, output `latency-<host>-2026-10-12.json`.
 
-Result file: `latency-desktop-31tdcri-2026-10-12.json`. 100 positions; in 70 of them the previous card has no other
-non-busting lane, so the planner answers at once without searching ("evaluated" = the other 30, which search or solve;
-18 of the 100 are inside the 12-card exact-endgame window).
+100 positions; in 70 of them the previous card has no other non-busting lane, so the planner answers at once without
+searching ("evaluated" = the other 30, which search or solve; 18 of the 100 are inside the 12-card exact-endgame
+window). Every table cell is in ms unless it says otherwise.
 
-| Cache | Calls | p50 | p95 | max | Evaluated calls | p50 | p95 | max | Stopped by deadline / nodes / states | No values (no offer possible) | Offers | Max nodes used | Max states used |
+**Run 2 (follow-up, exact caps and honest stop reports) – file `latency-desktop-31tdcri-2026-10-12-2.json`:**
+
+| Cache | Calls | p50 | p95 | max | Evaluated | p50 | p95 | max | First stop deadline / nodes / states | Values exist | Values AND a stop | No values | Offers (with a stop) | Max nodes | Max states |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| cold | 100 | 0.01 | 14.1 | 50.3 | 30 | 2.3 | 50.1 | 50.3 | 7 / 7 / 0 | 28 | 12 | 2 | 8 (4) | **8,000** | 20,956 |
+| warm | 100 | 0.02 | 4.9 | 17.9 | 30 | 0.18 | 12.6 | 17.9 | 5 / 7 / 0 | 30 | 12 | 0 | 10 (4) | **8,000** | 13,533 |
+
+Reading: nodes used never exceed 8,000 and the position that needs more than the budget now stops at exactly 8,000
+with `nodes` recorded; the state cap (40,000) was not reached by any position. "First stop" counts every call whose
+deepening a limit ended, whether or not values existed by then – which is why the counts rose from run 1: the same
+stops happened there but went unrecorded whenever a completed depth supplied values. The `deadline` stops are mostly
+the search's predictive cut-off (an iteration that would not fit before the deadline is not started); the two cold
+calls without values are endgame positions whose exact solve starts from an empty memo (warm, after pondering has
+filled the memo, they solve and make their offers). Maximum wall-clock overshoot of the 50 ms deadline: 0.25 ms
+(cooperative checking). Nothing ran over 80 ms or 150 ms, cold or warm.
+
+**Run 1 (first version, kept for the record) – file `latency-desktop-31tdcri-2026-10-12.json`:**
+
+| Cache | Calls | p50 | p95 | max | Evaluated | p50 | p95 | max | Stops recorded deadline / nodes / states | No values | Offers | Max nodes | Max states |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|
-| cold | 100 | 0.01 ms | 12.5 ms | 50.4 ms | 30 | 1.8 ms | 50.1 ms | 50.4 ms | 2 / 0 / 0 | 2 | 8 | 8,032 | 28,006 |
-| warm | 100 | 0.01 ms | 3.9 ms | 14.2 ms | 30 | 0.06 ms | 11.2 ms | 14.2 ms | 0 / 0 / 0 | 0 | 10 | 8,032 | 12,771 |
+| cold | 100 | 0.01 | 12.5 | 50.4 | 30 | 1.8 | 50.1 | 50.4 | 2 / 0 / 0 | 2 | 8 | 8,032 | 28,006 |
+| warm | 100 | 0.01 | 3.9 | 14.2 | 30 | 0.06 | 11.2 | 14.2 | 0 / 0 / 0 | 0 | 10 | 8,032 | 12,771 |
 
-Reading: the 50 ms deadline is the binding limit – the two cold calls that could not finish are endgame positions whose
-exact solve starts from an empty memo (in the app the memo is filled by idle-time pondering, which is what the warm row
-shows: the same two positions then solve in time and produce their offers). Maximum overshoot of the deadline: 0.4 ms.
-The node cap was reached with the expected ≤ 32-node overshoot (8,032); the state cap was never reached. Nothing ran
-over 80 ms or 150 ms, cold or warm.
+Run 1's "8,032" and "0 node stops" are the two defects the follow-up fixed: the node check ran every 32 nodes with a
+greater-than test, and a stop that followed a completed depth was not recorded.
 
 **Acceptance (p95 ≤ 80 ms, max ≤ 150 ms) is defined for an idle Apple M1.** The numbers above are from the Ryzen
 desktop and are reported as such; no M1 verification is claimed. The budget itself (50 ms deadline) bounds the
@@ -131,11 +160,12 @@ All on this machine, 2026-10-12, from a clean checkout of `b3f75f6` plus the cha
 |---|---|
 | `npm run typecheck` | passes |
 | `npm test` (before the change) | 48 files, 645 passed, 1 expected fail, 1 skipped (647) – 612 s |
-| `npm test` (after) | **49 files, 659 passed, 1 expected fail, 1 skipped (661)** – 637 s |
-| `npm run build` | passes (tsc + vite build) |
-| New tests (`blitzUndoReliability.test.ts`) | 14 passed: 7 Undo-state, 2 simulator accounting (incl. the two audit fixtures under the original configuration), 5 bounded-planner |
-| Fixture script (`scripts/blitzUndoFixtures.ts`) | ALL OK, `fixtures-verification.json` |
-| Latency script | §4 |
+| `npm test` (after the repair, c01351a) | 49 files, 659 passed, 1 expected fail, 1 skipped (661) – 637 s |
+| `npm test` (after the follow-up) | **49 files, 666 passed, 1 expected fail, 1 skipped (668)** – 656 s |
+| `npm run build` | passes (tsc + vite build), both times |
+| New tests (`blitzUndoReliability.test.ts`) | 21 passed: 7 Undo-state, 2 simulator accounting (incl. the two audit fixtures under the original configuration), 5 bounded-planner, 7 budget-contract (exact node and state caps, a stop after a completed depth, real stopping reasons, shared debiting, searcher usable after interruption, the whole corpus under both a long deadline and the production budget) |
+| Fixture script (`scripts/blitzUndoFixtures.ts`) | ALL OK twice: `fixtures-verification.json` (repair) and `fixtures-verification-2026-10-12-followup.json` (after the shared solver / search changes: same counters, same scores) |
+| Latency script | §4 (two runs, two files) |
 
 The pre-existing **expected failure** is `strategy.test.ts` "KNOWN WEAKNESS: prefers a five-card 21 over an ordinary
 21" (declared `it.fails`, unchanged). The pre-existing **skip** is a `skipIf` test whose optional input is absent on
@@ -163,9 +193,12 @@ engine comparison.
 - `src/engine/session.ts` – `undoSpentAt`, `undoSpent()`, the refusal, the next-card validation, persistence.
 - `src/engine/blitzPlanning.ts` – recovery accounting, `replaceMove` in traces, `budget` parameter of `planUndoRecovery`.
 - `src/engine/strategyEngineV2.ts` – `SharedSearchBudget`, `createSharedBudget`, `SearchV2.rootValuesBounded`, bounded
-  mode of `search`.
-- `src/engine/strategyEngineV2Live.ts` – bounded `planUndoRecoveryLive`, `RecoveryTelemetry`.
+  mode of `search` (exact node cap, `SearchTelemetry.stoppedBy`).
+- `src/engine/endgameSolver.ts` – strict mode of `solve` (exact state cap, `EndgameTelemetry.stoppedBy`), opt-in per call.
+- `src/engine/strategyEngineV2Live.ts` – bounded `planUndoRecoveryLive`, `RecoveryTelemetry` (completed / exhausted / offered).
 - `src/config/blitzEngine.ts` – `BLITZ_RECOVERY_BUDGET`. `src/config/blitzRules.ts` – calibration item `undo-consecutive`.
-- `src/tests/blitzUndoReliability.test.ts` – 14 tests for the three repairs.
-- `scripts/blitzUndoFixtures.ts`, `scripts/blitzRecoveryCorpus.ts`, `scripts/blitzRecoveryLatency.ts`.
-- This folder: `fixtures-verification.json`, `stress-corpus.json`, `latency-<host>-<date>.json`.
+- `src/tests/blitzUndoReliability.test.ts` – 21 tests (14 for the three repairs, 7 for the budget contract).
+- `scripts/blitzUndoFixtures.ts`, `scripts/blitzRecoveryCorpus.ts`, `scripts/blitzRecoveryLatency.ts` (never overwrites
+  an earlier measurement: a new dated file per run).
+- This folder: `fixtures-verification.json`, `fixtures-verification-2026-10-12-followup.json`, `stress-corpus.json`,
+  `latency-desktop-31tdcri-2026-10-12.json` (run 1), `latency-desktop-31tdcri-2026-10-12-2.json` (run 2).

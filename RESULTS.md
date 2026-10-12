@@ -77,6 +77,9 @@ Audit conclusions:
     7,750); new traces record the re-placement column.
   - The live Undo-recovery planner has no time or node limit → one shared budget of 50 ms, 8,000 search nodes and
     40,000 exact-solver states; when it runs out there is no recovery offer and the legal base recommendation stands.
+    Follow-up the same day: the node and state caps are exact integer limits on what is used (the first version could
+    record 8,032 nodes for 8,000), the deadline is cooperative (checked every 32 nodes / 8 states; overshoot measured
+    ≤ 0.25 ms), and telemetry records every stop even when an earlier depth already supplied values.
 - **Legal flag:** the repository's notes say the Triumph platform's terms (§8.1(b)) ban AI-assistance software. The
   live terms were not checked.
 
@@ -114,8 +117,11 @@ level (~8,800).
 
 **Cloud reference:** same verdicts. **Windows desktop: the A/B/C decision-speed check is still not measured.** The only
 Windows measurement so far is the bounded Blitz undo-recovery planner (2026-10-12, Ryzen 5 5600X, 48 GB, Node 24;
-`docs/blitz-undo-reliability/latency-desktop-31tdcri-2026-10-12.json`): 100 fixed positions, cold caches p95 12.5 ms /
-max 50.4 ms (2 of 100 stopped by the 50 ms deadline → no offer), warm p95 3.9 ms / max 14.2 ms, 0 stopped. Reported as
+`docs/blitz-undo-reliability/latency-desktop-31tdcri-2026-10-12-2.json`, the follow-up run with exact caps): 100 fixed
+positions (30 need a search or solve), cold caches p95 14.1 ms / max 50.3 ms overall, evaluated-only p50 2.3 / p95 50.1
+/ max 50.3 ms; warm p95 4.9 ms / max 17.9 ms overall, evaluated-only p50 0.18 / p95 12.6 / max 17.9 ms. Nodes used
+never exceed 8,000 (max exactly 8,000), states never exceed 40,000 (max 20,956); first-stop counts cold 7 deadline / 7
+nodes / 0 states, warm 5 / 7 / 0; 2 cold calls (0 warm) ended without values and so without an offer. Reported as
 Windows numbers only; the p95 ≤ 80 ms / max ≤ 150 ms acceptance is defined for the M1 and is not claimed.
 
 ## 5. Game history fix (`docs/history-persistence/README.md`, 2026-10-08)
