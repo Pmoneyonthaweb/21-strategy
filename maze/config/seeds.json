@@ -42,5 +42,15 @@
     "seed": 8300001,
     "count": 5000,
     "use": "v2 PRIMARY CONFIRMATION (reserved 2026-10-06 before any v2 development): frozen C vs B (and A) once, fixed size. Never trained, tuned, mined or selected on."
+  },
+  "final5": {
+    "seed": 8400001,
+    "count": 20000,
+    "use": "windows-v3 FINAL CONFIRMATION (reserved 2026-10-12 before any v3 development): frozen finalist vs B (and C when a new model D is the finalist) once, fixed size, 250-deck shards, 4 threads. Never trained, tuned, mined or selected on."
+  },
+  "dev3": {
+    "seed": 8500001,
+    "count": 2000,
+    "use": "windows-v3 DEVELOPMENT set (reserved 2026-10-12): bounded paired comparisons for candidate selection only – selection evidence, never confirmation."
   }
 }
