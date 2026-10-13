@@ -1,0 +1,335 @@
+{
+ "name": "maze-lin-v3c",
+ "modelSha256": "ce4ec92ea25850d160c032f9b7e9f681cdafdcfeca5a6c0c5781206f010238c9",
+ "data": [
+  {
+   "dir": "maze/data/gen-v5",
+   "config": {
+    "schema": "maze-gen/1",
+    "dataset": "gen-v5",
+    "seedsFile": "maze/config/seeds.json",
+    "gamesPerUnit": 3,
+    "units": 800,
+    "sources": {
+     "baseline": 0.15,
+     "cont": 0.45,
+     "explore": 0.4
+    },
+    "sampleRate": 0.35,
+    "boost": 1,
+    "maxPerGame": 8,
+    "exactMaxCards": 9,
+    "exactMaxExpanded": 3000000,
+    "rolloutK": 32,
+    "truncH": 6,
+    "searchShare": 0,
+    "searchNodes": 40000,
+    "contNodes": 800,
+    "sourceNodes": 2000,
+    "model": "maze-lin-v2a",
+    "closeGap": 100,
+    "gameOffset": 300000,
+    "cv": true
+   }
+  }
+ ],
+ "hyper": {
+  "lambda": 30,
+  "beta": 1,
+  "alpha": 0,
+  "tau": 150,
+  "tauDiff": 60,
+  "features": 103,
+  "base": "maze-lin-v2a"
+ },
+ "trainSamples": 11929,
+ "valSamples": 1308,
+ "byKind": {
+  "trunc-cv": 10645,
+  "exact": 1197
+ },
+ "rowsPerPhase": [
+  2424,
+  4096,
+  6041,
+  9670,
+  10643,
+  14177
+ ],
+ "valBase": {
+  "all": {
+   "samples": 1308,
+   "meanRegret": 23.46468588734989,
+   "significantWrongPct": 13.685015290519878,
+   "rmse": 196.48296341161713,
+   "bias": -72.73815147752266
+  },
+  "kind:trunc-cv": {
+   "samples": 1163,
+   "meanRegret": 24.42747750242353,
+   "significantWrongPct": 11.349957007738608,
+   "rmse": 173.58374547039037,
+   "bias": -71.85286125433102
+  },
+  "stage:early": {
+   "samples": 570,
+   "meanRegret": 17.485062695298524,
+   "significantWrongPct": 9.298245614035087,
+   "rmse": 117.80379622626691,
+   "bias": -54.452190483261155
+  },
+  "source:explore": {
+   "samples": 487,
+   "meanRegret": 22.591490965459208,
+   "significantWrongPct": 13.347022587268993,
+   "rmse": 189.9866281018249,
+   "bias": -67.40964989963808
+  },
+  "streakLive": {
+   "samples": 294,
+   "meanRegret": 20.91263687503263,
+   "significantWrongPct": 14.285714285714286,
+   "rmse": 202.48959453848047,
+   "bias": -77.96686174760751
+  },
+  "holdMove": {
+   "samples": 384,
+   "meanRegret": 34.34168398930185,
+   "significantWrongPct": 17.1875,
+   "rmse": 194.57138529530454,
+   "bias": -73.73913571491802
+  },
+  "crowded": {
+   "samples": 458,
+   "meanRegret": 32.93574363036823,
+   "significantWrongPct": 17.685589519650655,
+   "rmse": 202.81464961032066,
+   "bias": -74.88910815948154
+  },
+  "stage:end": {
+   "samples": 186,
+   "meanRegret": 26.596387950656236,
+   "significantWrongPct": 27.956989247311828,
+   "rmse": 337.76796715101506,
+   "bias": -86.81027737669037
+  },
+  "kind:exact": {
+   "samples": 145,
+   "meanRegret": 15.742433140242058,
+   "significantWrongPct": 32.41379310344828,
+   "rmse": 350.72327141166903,
+   "bias": -81.55541702672855
+  },
+  "source:cont": {
+   "samples": 634,
+   "meanRegret": 24.158671807468195,
+   "significantWrongPct": 14.195583596214512,
+   "rmse": 196.66255106584927,
+   "bias": -70.25182751985437
+  },
+  "stage:mid": {
+   "samples": 384,
+   "meanRegret": 27.840497297569698,
+   "significantWrongPct": 13.541666666666666,
+   "rmse": 188.59014789606985,
+   "bias": -59.001801453821855
+  },
+  "source:baseline": {
+   "samples": 187,
+   "meanRegret": 23.385856227487874,
+   "significantWrongPct": 12.834224598930481,
+   "rmse": 211.4664793820112,
+   "bias": -94.66075594720104
+  },
+  "fiveCardOpp": {
+   "samples": 115,
+   "meanRegret": 22.327337463179866,
+   "significantWrongPct": 13.043478260869565,
+   "rmse": 248.22322372004243,
+   "bias": -74.79379896494325
+  },
+  "stage:late": {
+   "samples": 168,
+   "meanRegret": 30.28359692407568,
+   "significantWrongPct": 13.095238095238095,
+   "rmse": 238.45114323287177,
+   "bias": -154.4523138010063
+  },
+  "forcedBust": {
+   "samples": 10,
+   "meanRegret": 4.865058779383844,
+   "significantWrongPct": 20,
+   "rmse": 196.27396698097238,
+   "bias": -89.62764039359253
+  }
+ },
+ "valNew": {
+  "all": {
+   "samples": 1308,
+   "meanRegret": 23.11806256622994,
+   "significantWrongPct": 13.226299694189603,
+   "rmse": 199.41274050957338,
+   "bias": -79.1422751185949
+  },
+  "kind:trunc-cv": {
+   "samples": 1163,
+   "meanRegret": 23.582810638982544,
+   "significantWrongPct": 10.748065348237317,
+   "rmse": 174.95868288638383,
+   "bias": -75.77545308766435
+  },
+  "stage:early": {
+   "samples": 570,
+   "meanRegret": 16.93431845677896,
+   "significantWrongPct": 8.596491228070175,
+   "rmse": 117.18447741780588,
+   "bias": -54.71244195515941
+  },
+  "source:explore": {
+   "samples": 487,
+   "meanRegret": 22.001366156366693,
+   "significantWrongPct": 12.936344969199178,
+   "rmse": 191.62077579409976,
+   "bias": -73.78320526865294
+  },
+  "streakLive": {
+   "samples": 294,
+   "meanRegret": 20.629542547319915,
+   "significantWrongPct": 13.945578231292517,
+   "rmse": 203.57425001539036,
+   "bias": -76.22568621415311
+  },
+  "holdMove": {
+   "samples": 384,
+   "meanRegret": 33.6082308513462,
+   "significantWrongPct": 16.927083333333332,
+   "rmse": 199.66398257515414,
+   "bias": -86.6303972522655
+  },
+  "crowded": {
+   "samples": 458,
+   "meanRegret": 32.320796021252576,
+   "significantWrongPct": 17.467248908296945,
+   "rmse": 207.28634824125837,
+   "bias": -88.81876894095481
+  },
+  "stage:end": {
+   "samples": 186,
+   "meanRegret": 31.073448567358124,
+   "significantWrongPct": 29.56989247311828,
+   "rmse": 349.5622292046471,
+   "bias": -124.57133840986543
+  },
+  "kind:exact": {
+   "samples": 145,
+   "meanRegret": 19.390462506841843,
+   "significantWrongPct": 33.10344827586207,
+   "rmse": 361.86450661551805,
+   "bias": -112.67496657496181
+  },
+  "source:cont": {
+   "samples": 634,
+   "meanRegret": 24.344590098772308,
+   "significantWrongPct": 14.195583596214512,
+   "rmse": 200.14682678819514,
+   "bias": -77.42343397941139
+  },
+  "stage:mid": {
+   "samples": 384,
+   "meanRegret": 25.51440713635583,
+   "significantWrongPct": 12.5,
+   "rmse": 188.30804515256992,
+   "bias": -58.82216915015819
+  },
+  "source:baseline": {
+   "samples": 187,
+   "meanRegret": 21.867863079446852,
+   "significantWrongPct": 10.695187165775401,
+   "rmse": 215.58930440450425,
+   "bias": -98.5366836130532
+  },
+  "fiveCardOpp": {
+   "samples": 115,
+   "meanRegret": 21.652746207349647,
+   "significantWrongPct": 13.91304347826087,
+   "rmse": 249.92407457629452,
+   "bias": -82.82220409123568
+  },
+  "stage:late": {
+   "samples": 168,
+   "meanRegret": 29.813515133187675,
+   "significantWrongPct": 12.5,
+   "rmse": 242.55030479704615,
+   "bias": -167.4879998287799
+  },
+  "forcedBust": {
+   "samples": 10,
+   "meanRegret": 4.865058779383844,
+   "significantWrongPct": 20,
+   "rmse": 219.62773526673513,
+   "bias": -127.94384092310642
+  }
+ },
+ "teacherAgreement": {
+  "samples": 0,
+  "agreePct": 0,
+  "meanRegretVsRollout": 0,
+  "significantWrongPct": 0
+ },
+ "pairedGainVal": {
+  "all": {
+   "n": 1308,
+   "mean": 0.3466233211199594,
+   "se": 0.5583864871390174,
+   "differ": 81
+  },
+  "stage:early": {
+   "n": 570,
+   "mean": 0.5507442385195661,
+   "se": 0.3568563438249659,
+   "differ": 33
+  },
+  "kind:trunc-cv": {
+   "n": 1163,
+   "mean": 0.8446668634409933,
+   "se": 0.5126309276666957,
+   "differ": 66
+  },
+  "holdMove": {
+   "n": 384,
+   "mean": 0.7334531379556388,
+   "se": 1.607178533315776,
+   "differ": 38
+  },
+  "stage:end": {
+   "n": 186,
+   "mean": -4.4770606167019,
+   "se": 2.5871079106684327,
+   "differ": 20
+  },
+  "kind:exact": {
+   "n": 145,
+   "mean": -3.6480293665997814,
+   "se": 2.8974566010294334,
+   "differ": 15
+  },
+  "stage:mid": {
+   "n": 384,
+   "mean": 2.3260901612138625,
+   "se": 0.9803016635029654,
+   "differ": 17
+  },
+  "stage:late": {
+   "n": 168,
+   "mean": 0.4700817908880026,
+   "se": 2.017754647306962,
+   "differ": 11
+  }
+ },
+ "pairedGainTrain": {
+  "n": 11929,
+  "mean": 0.391269818490145,
+  "se": 0.19819146496872833,
+  "differ": 623
+ }
+}
