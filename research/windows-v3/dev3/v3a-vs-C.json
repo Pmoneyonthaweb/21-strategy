@@ -1,0 +1,146 @@
+{
+  "comparison": "optimal@m=maze-lin-v3a − optimal@m=maze-lin-v2a",
+  "decks": {
+    "file": "maze/decks/dev3-2000.json",
+    "name": "maze-dev3",
+    "setHash": "a88449bea678bee8f697f7837599bcd06b46b00efdbd89e069c8e683a71d862d",
+    "games": 2000,
+    "startIndex": 0
+  },
+  "resultFile": "research/windows-v3/dev3/merged.json",
+  "commit": "1268b2a",
+  "threads": "4",
+  "old": {
+    "name": "optimal@m=maze-lin-v2a",
+    "games": 2000,
+    "mean": 8845.825,
+    "median": 9050,
+    "p10Linear": 7150,
+    "p10NearestRank": 7150,
+    "sd": 1351.218603791623,
+    "min": 0,
+    "max": 12450,
+    "below6000": 49,
+    "below6000Pct": 2.45,
+    "at9000Pct": 53.7,
+    "perfectPct": 80.10000000000001,
+    "completedPct": 98.85000000000001,
+    "bustsPerGame": 0.2755,
+    "forcedBustsPerGame": 0.2755,
+    "avoidableBusts": 0,
+    "holdsPerGame": 1.7395,
+    "failed": 0,
+    "fallbacks": 0,
+    "msPerDecision": 57.04974598439633,
+    "maxDecisionMs": 3627.212
+  },
+  "new": {
+    "name": "optimal@m=maze-lin-v3a",
+    "games": 2000,
+    "mean": 8884.45,
+    "median": 9050,
+    "p10Linear": 7250,
+    "p10NearestRank": 7250,
+    "sd": 1305.8055987131977,
+    "min": 0,
+    "max": 12450,
+    "below6000": 37,
+    "below6000Pct": 1.8499999999999999,
+    "at9000Pct": 54.50000000000001,
+    "perfectPct": 81.2,
+    "completedPct": 99,
+    "bustsPerGame": 0.2475,
+    "forcedBustsPerGame": 0.2475,
+    "avoidableBusts": 0,
+    "holdsPerGame": 1.7125,
+    "failed": 0,
+    "fallbacks": 0,
+    "msPerDecision": 57.022470640750306,
+    "maxDecisionMs": 3547.568
+  },
+  "paired": {
+    "meanDiff": 38.625,
+    "medianDiff": 0,
+    "sdDiff": 831.6114767119917,
+    "seDiff": 18.595397927969966,
+    "ci95": [
+      2.075,
+      74.95
+    ],
+    "higher": 466,
+    "tied": 1147,
+    "lower": 387,
+    "below6000IncreasePp": {
+      "point": -0.6,
+      "ci95": [
+        -1.15,
+        -0.05
+      ]
+    },
+    "perfectDiffPp": {
+      "point": 1.0999999999999999,
+      "ci95": [
+        0.05,
+        2.1999999999999997
+      ]
+    },
+    "at9000DiffPp": {
+      "point": 0.8,
+      "ci95": [
+        -0.75,
+        2.35
+      ]
+    },
+    "bootstrap": {
+      "resamples": 10000,
+      "seeds": [
+        20261012,
+        20261013,
+        20261014,
+        20261015
+      ]
+    }
+  },
+  "criteria": {
+    "c1_meanLowerBoundAboveZero": {
+      "value": [
+        2.075,
+        74.95
+      ],
+      "pass": true
+    },
+    "c2_noAvoidableBustsFailuresNew": {
+      "value": {
+        "avoidableBusts": 0,
+        "failed": 0,
+        "fallbacks": 0
+      },
+      "pass": true,
+      "note": "invalid moves / crashes are counted independently by verifyReplays.ts (UI engine re-simulation)"
+    },
+    "c3_p10NotBelowOldMinus100": {
+      "value": {
+        "old": 7150,
+        "new": 7250,
+        "oldNearestRank": 7150,
+        "newNearestRank": 7250
+      },
+      "pass": true
+    },
+    "c4_below6000IncreaseUpperBoundAtMost0_5pp": {
+      "value": [
+        -1.15,
+        -0.05
+      ],
+      "pass": true
+    },
+    "c5_perfectDiffLowerBoundAtLeastMinus1pp": {
+      "value": [
+        0.05,
+        2.1999999999999997
+      ],
+      "pass": true
+    }
+  },
+  "allPass": true
+}
