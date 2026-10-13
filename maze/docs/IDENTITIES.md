@@ -19,3 +19,13 @@ work does not change the default.
 ## Outcome of the v2 evaluation (REPORT Part 7, 2026-10-06)
 C − B on the fresh 5,000-deck confirmation +24.0 [−1.8, +50.2]: the predeclared improvement criterion failed narrowly.
 **B remains the current best reported model.** C − A +77.2 [+43.0, +113.2]; B − A +53.2 [+22.0, +85.0]. App unchanged.
+
+## windows-v3 (2026-10-13): research finalist D frozen (research engine only – not in any app menu)
+| | identity | benchmark name | leaf model file (sha256) | frozen at commit |
+|---|---|---|---|---|
+| **D** | maze-lin-v3b: round-3 refit of C on gen-v4 + gen-v5 (C-played states, luck-corrected truncated labels h 6, K 32, C as π_c / tail / control-variate model), prior = C, λ 10, β 1, α 0.1, 103 features | `optimal@m=maze-lin-v3b` | `src/strategies/generated/maze-lin-v3b.ts` 8e929056d1e7bb9d40d615193ebe031c6f57fb9d1645370bb5a1fb796aa72d18 (model.json 4d7462c8c1e3d3bc866215c113ed23626a3273e8bd56937c20418a3ae2905811) | research/windows-v3 REPORT §4 (export commit 1268b2a) |
+
+Same rules (r130489e2), search settings, safety and information as A / B / C. Note: `strategyEngineV2.ts` and
+`endgameSolver.ts` at the windows-v3 commits (a77f2951…, 800e94c9…) differ from the hashes above by the Blitz
+undo-reliability commits c01351a / 325eb4f only (opt-in strict-budget mode for the Blitz recovery planner; default path
+unchanged). Primary question of the round: D vs B on final5-20000; D vs C only if D vs B passes every criterion.
