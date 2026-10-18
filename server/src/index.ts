@@ -43,7 +43,7 @@ async function main(): Promise<void> {
 
   const workerUrl = existsSync(path.join(here, 'engineWorker.js')) ? new URL(`file://${path.join(here, 'engineWorker.js').replace(/\\/g, '/')}`) : new URL('./engine/worker.ts', import.meta.url);
   const engines = new EnginePool({
-    workers: process.env['ENGINE_WORKERS'] === undefined || process.env['ENGINE_WORKERS'] === '' ? undefined : config.ENGINE_WORKERS,
+    workers: config.engineWorkers,
     timeoutMs: config.ENGINE_TIMEOUT_MS,
     queueMax: config.ENGINE_QUEUE_MAX,
     perAccountMax: config.ENGINE_PER_ACCOUNT_MAX,
@@ -59,7 +59,22 @@ async function main(): Promise<void> {
   const staticDir = path.join(root, 'dist');
   const app = createApp(ctx, { staticDir: existsSync(staticDir) ? staticDir : null });
   const stopCleanup = scheduleCleanup(ctx);
-  const server = app.listen(config.PORT, () => log.info('listening', { port: config.PORT, env: config.NODE_ENV, inMemory: config.inMemory, static: existsSync(staticDir), workers: engines.stats().workers, inline: engines.stats().inline }));
+  const server = app.listen(config.PORT, () =>
+    log.info('listening', {
+      port: config.PORT,
+      env: config.NODE_ENV,
+      inMemory: config.inMemory,
+      authProvider: config.inMemory ? 'memory (DEV ONLY)' : 'supabase',
+      static: existsSync(staticDir),
+      engineWorkersSetting: config.ENGINE_WORKERS,
+      engineWorkers: engines.stats().workers,
+      inline: engines.stats().inline,
+      cookieSecure: config.cookieSecure,
+      adminMfaRequired: config.adminMfaRequired,
+      identityDomain: config.identityDomain,
+      budgets: { searchMs: config.ENGINE_TIME_BUDGET_MS, endgameMs: config.ENGINE_ENDGAME_BUDGET_MS },
+    }),
+  );
 
   const shutdown = async (signal: string) => {
     log.info('shutting down', { signal });

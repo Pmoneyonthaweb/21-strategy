@@ -1,0 +1,49 @@
+/** Production can never run insecure, and the engine-worker setting is never ambiguous. */
+import { describe, expect, it } from 'vitest';
+import { loadConfig, resolveEngineWorkers } from '../src/config';
+
+const PROD = {
+  NODE_ENV: 'production',
+  APP_ORIGIN: 'https://example-52.onrender.com',
+  DATABASE_URL: 'postgresql://u:p@db.example.net:5432/postgres',
+  SUPABASE_URL: 'https://abc.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_x',
+  SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_x',
+  SESSION_SECRET: 'a-real-looking-session-secret-with-enough-length-0123',
+};
+
+describe('production guards', () => {
+  it('accepts a complete production environment with secure defaults forced on', () => {
+    const c = loadConfig(PROD);
+    expect(c.isProduction).toBe(true);
+    expect(c.cookieSecure).toBe(true);
+    expect(c.adminMfaRequired).toBe(true);
+    expect(c.inMemory).toBe(false);
+    expect(c.identityDomain).toBe('id.example-52.onrender.com');
+  });
+  it('refuses the development provider, insecure cookies, disabled MFA, placeholders and http origins', () => {
+    expect(() => loadConfig({ ...PROD, DEV_INMEMORY: '1' })).toThrow(/DEV_INMEMORY/);
+    expect(() => loadConfig({ ...PROD, COOKIE_SECURE: 'false' })).toThrow(/COOKIE_SECURE/);
+    expect(() => loadConfig({ ...PROD, ADMIN_MFA_REQUIRED: 'false' })).toThrow(/ADMIN_MFA_REQUIRED/);
+    expect(() => loadConfig({ ...PROD, SESSION_SECRET: 'CHANGE-ME-TO-AT-LEAST-32-RANDOM-CHARACTERS' })).toThrow(/placeholder/);
+    expect(() => loadConfig({ ...PROD, SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_PLACEHOLDER' })).toThrow(/placeholder/);
+    expect(() => loadConfig({ ...PROD, APP_ORIGIN: 'http://example-52.onrender.com' })).toThrow(/https/);
+    expect(() => loadConfig({ ...PROD, SUPABASE_ANON_KEY: undefined })).toThrow(/SUPABASE_ANON_KEY/);
+  });
+  it('ENGINE_WORKERS: "1" = one thread, "0" = inline, empty = automatic (cpus − 1, 1…4)', () => {
+    expect(loadConfig({ ...PROD, ENGINE_WORKERS: '1' }).engineWorkers).toBe(1);
+    expect(loadConfig({ ...PROD, ENGINE_WORKERS: '0' }).engineWorkers).toBe(0);
+    expect(loadConfig({ ...PROD, ENGINE_WORKERS: '3' }).engineWorkers).toBe(3);
+    expect(loadConfig({ ...PROD, ENGINE_WORKERS: '' }).ENGINE_WORKERS).toBe('auto');
+    expect(resolveEngineWorkers('auto', 1)).toBe(1);
+    expect(resolveEngineWorkers('auto', 2)).toBe(1);
+    expect(resolveEngineWorkers('auto', 12)).toBe(4);
+    expect(() => loadConfig({ ...PROD, ENGINE_WORKERS: 'many' })).toThrow();
+  });
+  it('development without DEV_INMEMORY still needs the Supabase settings', () => {
+    expect(() => loadConfig({ NODE_ENV: 'development' })).toThrow(/Missing required/);
+    const dev = loadConfig({ NODE_ENV: 'development', DEV_INMEMORY: '1' });
+    expect(dev.inMemory).toBe(true);
+    expect(dev.cookieSecure).toBe(false);
+  });
+});

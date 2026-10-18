@@ -7,7 +7,10 @@ npm run test:hosted                                      # server suite (embedde
 npm run build:hosted                                     # dist/ (audited) + server/dist (esbuild bundles)
 npm run audit:bundle                                     # the browser-asset audit on its own
 npm run test:e2e                                         # Playwright: desktop + phone flows against the real server
-npm run latency:hosted -- --players 8 --decks 1 --workers 2   # end-to-end recommendation latency
+npm run latency:hosted -- --players 8 --decks 1 --workers 2   # end-to-end recommendation latency (local stack)
+npx tsx scripts/hosted/quality.ts --games 40                  # app path with pre-search vs hosted path, same decks
+node --import tsx scripts/hosted/verifySupabase.ts --memory   # the live-auth verification script's self-check
+node --env-file=.env --import tsx scripts/hosted/verifySupabase.ts   # the same against the real Supabase project
 ```
 
 ## Running the whole stack locally without Supabase
@@ -35,9 +38,18 @@ account, never under someone else's.
 
 * `server/test/auth.test.ts` – create + login, no registration, generic errors, atomic first-login activation,
   exact 24 h / 168 h, revoked session, suspension, logout, device limit, CSRF, rate limit, owner MFA.
-* `server/test/engine.test.ts` – A/B/C permissions through the API, Custom plans, C unavailable, expiry with an open
-  session, result withheld after expiry / revocation mid-computation, impossible positions, and the equivalence of the
-  server path with `createOptimalRecommender` on whole decks (bit-for-bit identical moves).
+* `server/test/engine.test.ts` – A/B/C permissions through the API, Custom plans, Experimental = C + B, expiry with an
+  open session, result withheld after expiry / revocation mid-computation, impossible positions, and the equivalence
+  of the server path with `createOptimalRecommender` on whole decks (identical moves with an unexhaustible budget).
+* `server/test/engineC.test.ts` – maze-lin-v2a: file and model.json hashes pinned to maze/docs/IDENTITIES.md, feature
+  count / phases / rules version, loader acceptance, distinct from B, registered + available, server path = in-process
+  recommender with the same model on whole decks.
+* `server/test/deviceLimit.test.ts` – simultaneous successful logins with max_sessions 1 and 3 leave exactly that many
+  usable sessions (row-locked `repo.openSession`); first-login activation still once; password reset revokes all.
+* `server/test/config.test.ts` – production refuses DEV_INMEMORY, insecure cookies, disabled MFA, placeholders and
+  http origins; ENGINE_WORKERS semantics ("1", "0", empty = automatic).
+* `server/test/static.test.ts` – only dist/ is served: source, engine, env and server files are unreachable; security
+  headers present.
 * `server/test/subscription.test.ts` – idempotent renewals, additive on max(now, expiry), suspension survives renewal,
   pending-hours renewal + activate-now, set-expiration, engine grants, presets never touch accounts, audit, password
   reset shows once + signs out, site config.

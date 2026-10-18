@@ -1,9 +1,10 @@
 /**
  * LOGIN. Username → account row (server-side only) → opaque identity → Supabase password check → (owner: TOTP)
- * → first-login activation (atomic) → device limit → server session + cookie → login record.
- * Every failure is the same generic answer to the caller.
+ * → first-login activation (atomic) → session opened under the device limit (atomic, row-locked) → login record.
+ * Every failure is the same generic answer to the caller. The slow external calls (password check, MFA) happen
+ * before any database lock is taken.
  */
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { identityEmail } from '../auth/provider';
 import { deviceLabel, issueToken } from '../auth/sessions';
 import type { AccountRow, SessionRow } from '../db/repo';
@@ -18,7 +19,7 @@ export interface LoginInput {
 }
 
 export type LoginOutcome =
-  | { readonly kind: 'ok'; readonly account: AccountRow; readonly session: SessionRow; readonly cookieValue: string; readonly activatedNow: boolean }
+  | { readonly kind: 'ok'; readonly account: AccountRow; readonly session: SessionRow; readonly cookieValue: string; readonly activatedNow: boolean; readonly revokedByLimit: number }
   | { readonly kind: 'mfa_required' }
   | { readonly kind: 'invalid' }
   | { readonly kind: 'rate_limited'; readonly retryAfterMs: number };
@@ -64,28 +65,23 @@ export async function login(ctx: ServerContext, input: LoginInput): Promise<Logi
     activatedNow = r.activatedNow;
   }
 
-  // device limit: the oldest live sessions make room for the new one (tabs of one browser share a session)
-  if (current.max_sessions !== null) {
-    const live = await ctx.repo.listLiveSessions(current.id);
-    const excess = live.length - current.max_sessions + 1;
-    for (let i = 0; i < excess; i++) await ctx.repo.revokeSession(live[i]!.id, 'device limit');
-  }
-
+  // the token is minted before the transaction; only its HMAC is stored
+  const sessionId = randomUUID();
+  const token = issueToken(ctx.config.SESSION_SECRET!, sessionId);
   const label = deviceLabel(input.userAgent ?? undefined);
-  const placeholder = await ctx.repo.createSession({
+  const userAgent = input.userAgent ? input.userAgent.slice(0, 300) : null;
+  const { session, revoked } = await ctx.repo.openSession({
+    id: sessionId,
     accountId: current.id,
-    tokenHash: `pending:${randomBytes(16).toString('hex')}`,
+    tokenHash: token.tokenHash,
     aal,
     ip: input.ip,
-    userAgent: input.userAgent ? input.userAgent.slice(0, 300) : null,
+    userAgent,
     deviceLabel: label,
     absoluteHours: ctx.config.SESSION_ABSOLUTE_DAYS * 24,
     idleHours: ctx.config.SESSION_IDLE_HOURS,
   });
-  const token = issueToken(ctx.config.SESSION_SECRET!, placeholder.id);
-  await ctx.repo.pool.query('update app.sessions set token_hash = $2 where id = $1', [placeholder.id, token.tokenHash]);
-  const session = { ...placeholder, token_hash: token.tokenHash };
-  await ctx.repo.recordLogin({ accountId: current.id, sessionId: session.id, ip: input.ip, userAgent: input.userAgent ? input.userAgent.slice(0, 300) : null, deviceLabel: label, region: null });
-  ctx.log.info('login', { accountId: current.id, sessionId: session.id, aal, activatedNow });
-  return { kind: 'ok', account: current, session, cookieValue: token.cookieValue, activatedNow };
+  await ctx.repo.recordLogin({ accountId: current.id, sessionId: session.id, ip: input.ip, userAgent, deviceLabel: label, region: null });
+  ctx.log.info('login', { accountId: current.id, sessionId: session.id, aal, activatedNow, revokedByLimit: revoked });
+  return { kind: 'ok', account: current, session, cookieValue: token.cookieValue, activatedNow, revokedByLimit: revoked };
 }

@@ -68,7 +68,11 @@ after `PRESENCE_STALE_SECONDS`. Visibility is a client hint.
 
 * One process: rate limits and the engine queue are per instance. Scaling to several instances would need a shared
   limiter (not needed at this size).
-* The server search uses the benchmark configuration (deterministic node budget) rather than the local app's
-  28 ms budget + background pre-search; see `docs/hosted/HANDOFF.md` for the equivalence test and the latency numbers.
-* `engine_c` does not exist in this repository and stays unavailable until a `maze-lin-v2a` model is integrated,
-  validated and registered.
+* The server search uses the app's live configuration with per-request time budgets (`ENGINE_TIME_BUDGET_MS` /
+  `ENGINE_ENDGAME_BUDGET_MS`) and no background pre-search; see `docs/hosted/HANDOFF.md` for the equivalence tests,
+  the measured effect of the missing pre-search and the latency numbers.
+* `engine_c` = `maze-lin-v2a` (copied from the research branch; integration validated in `server/test/engineC.test.ts`).
+  The research verdict (maze/docs/REPORT.md Part 7) is C − B +24.0 [−1.8, +50.2] on 5,000 decks: not proven better
+  than B, which remains the best reported model. Experimental = C + B; nothing in the product calls C superior.
+* Device limits are enforced in one row-locked transaction per login (`repo.openSession`); the credential checks
+  happen before the lock.

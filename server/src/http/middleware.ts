@@ -152,6 +152,10 @@ export function errorHandler(ctx: ServerContext) {
       res.status(413).json({ error: 'Request too large', code: 'INVALID_REQUEST' });
       return;
     }
+    if (e && e.status === 404) {
+      res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' });
+      return;
+    }
     if (e && (e.type === 'entity.parse.failed' || e.status === 400)) {
       res.status(400).json({ error: 'Malformed request body', code: 'INVALID_REQUEST' });
       return;

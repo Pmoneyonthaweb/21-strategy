@@ -15,7 +15,17 @@ export function healthRoutes(ctx: ServerContext): Router {
       return;
     }
     const engines = ctx.engines.stats();
-    res.json({ ok: true, database: true, engines: { workers: engines.workers, inline: engines.inline, queued: engines.queued }, available: engineAvailability().map((e) => ({ id: e.id, available: e.available })) });
+    const mem = process.memoryUsage();
+    res.json({
+      ok: true,
+      database: true,
+      engines: { workers: engines.workers, inline: engines.inline, queued: engines.queued, busy: engines.busy, completed: engines.completed, timeouts: engines.timeouts, crashes: engines.crashes },
+      available: engineAvailability().map((e) => ({ id: e.id, available: e.available })),
+      budgets: { searchMs: ctx.config.ENGINE_TIME_BUDGET_MS, endgameMs: ctx.config.ENGINE_ENDGAME_BUDGET_MS },
+      // process memory (MB); the main thread's RSS includes the engine worker threads
+      memoryMb: { rss: Math.round(mem.rss / 1048576), heapUsed: Math.round(mem.heapUsed / 1048576) },
+      uptimeSeconds: Math.round(process.uptime()),
+    });
   });
   return r;
 }

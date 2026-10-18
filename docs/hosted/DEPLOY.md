@@ -26,7 +26,7 @@ Nothing engine-related is ever sent to a browser.
    set `INTERNAL_IDENTITY_DOMAIN` to a subdomain of a domain you own. Nothing is ever delivered to these addresses and
    they are never displayed. The owner-bootstrap command performs the first `createUser`; if Supabase refuses the
    domain it prints the exact error so you can change `INTERNAL_IDENTITY_DOMAIN` before any account exists.
-   (This could not be exercised end-to-end here: the service-role key is not available to this environment.)
+   `scripts/hosted/verifySupabase.ts` (§8) exercises exactly this path with throw-away accounts.
 4. **Authentication → Multi-Factor**: TOTP is enabled by default on Supabase projects; keep it on. The owner enrols
    from the dashboard's *Settings → Two-factor authentication* panel (QR secret shown once, verified with a code).
 5. **Project Settings → Data API**: leave *Exposed schemas* at `public` (the default). All application tables live in
@@ -72,8 +72,7 @@ Environment variables (Render → Environment). **Secrets go here, never in the 
 | `INTERNAL_IDENTITY_DOMAIN` | empty = `id.<host of APP_ORIGIN>`; or a subdomain of a domain you own (no reserved TLDs) |
 | `ENGINE_TIME_BUDGET_MS` / `ENGINE_ENDGAME_BUDGET_MS` | `80` / `400` (search time per decision, see §7) |
 | `TRUST_PROXY` | `1` (Render terminates TLS and sets `X-Forwarded-For` with one hop) |
-| `ADMIN_MFA_REQUIRED` | `true` |
-| `ENGINE_WORKERS` | empty = automatic (CPUs − 1, max 4). Set `1` on the 0.5-CPU Starter instance |
+| `ENGINE_WORKERS` | `1` for the Starter instance (one engine thread). `N` = N threads, `0` = inline, empty = automatic (CPUs − 1, 1…4). The start-up log line `listening` prints the setting and the resolved count |
 | `ENGINE_TIMEOUT_MS` | `8000` |
 | `LOGIN_IP_RETENTION_DAYS` | `30` |
 | `HEARTBEAT_SECONDS` / `PRESENCE_STALE_SECONDS` | `25` / `90` |
@@ -82,6 +81,14 @@ Environment variables (Render → Environment). **Secrets go here, never in the 
 Cookies: the session cookie is `HttpOnly; Secure; SameSite=Lax; Path=/`, 30 days absolute, 7 days idle (sliding).
 `APP_ORIGIN` must match the public origin exactly: it is the CSRF origin check. HTTPS is provided by Render;
 `Strict-Transport-Security` is sent in production.
+
+Production safety is enforced by the server, not by convention (`server/src/config.ts`, tested in
+`server/test/config.test.ts`): with `NODE_ENV=production` it **refuses to start** on `DEV_INMEMORY=1` (the in-memory
+credential store and the seeded demo accounts exist only in that mode), `COOKIE_SECURE=false`,
+`ADMIN_MFA_REQUIRED=false`, an `http://` `APP_ORIGIN`, a placeholder `SESSION_SECRET` or placeholder Supabase values.
+Secure cookies and owner MFA are therefore always on in production. The static server serves `dist/` only
+(`server/test/static.test.ts`: source, engine, env and server files are never reachable over HTTP), and the browser
+bundle is audited for engine code at every build.
 
 Deploy. Watch the logs for `migrations applied` and `listening`. `GET /readyz` returns the database and engine status.
 
@@ -105,7 +112,7 @@ A second owner needs `--allow-additional`.
 Dashboard → *Customers* → **New account**:
 
 1. username (3–32 chars, lowercase letters, digits, `. _ -`), plan preset (Regular = A, Premium = B, Experimental =
-   C + B – refused while C is unavailable –, Custom = tick engines), duration (Daily = 24 h, Weekly = 168 h, Custom
+   C + B, Custom = tick engines), duration (Daily = 24 h, Weekly = 168 h, Custom
    hours), activation (**on the first successful login** – the default – or **immediately**), optional device
    limit, payment reference and private note, optional password (otherwise a strong one is generated);
 2. the password is shown **once** with a Copy button – send it to the customer, then *Done – hide it*.
@@ -142,12 +149,37 @@ retention period and the plan presets.
 
 Each recommendation is one bounded search with the app's own live configuration: `ENGINE_TIME_BUDGET_MS` (default
 80 ms; tactical positions may use 1.75×) outside the 12-card window and `ENGINE_ENDGAME_BUDGET_MS` (default 400 ms)
-inside it, where the exact solver works. Lower budgets = lower latency and slightly shallower searches; the browser
-app uses 28 ms plus a background pre-search that the server does not have. Measured on the development machine
-(12 logical CPUs, Node 24) with `npm run latency:hosted`; the numbers are in `docs/hosted/HANDOFF.md`. A Render **Starter** instance (0.5 CPU, 512 MB) is roughly 3–5× slower per core and
-has half a core: run `ENGINE_WORKERS=1` and expect a few customers at a time; on the Standard instance (1 CPU, 2 GB)
-`ENGINE_WORKERS=1`–`2`; Pro (2 CPU) `ENGINE_WORKERS=2`–`3`. The queue (`ENGINE_QUEUE_MAX`) and the per-account cap
-(`ENGINE_PER_ACCOUNT_MAX`) keep one customer from blocking the others; when the queue is full the client shows
-"ENGINE BUSY · TRY AGAIN" instead of waiting. Memory per worker is about 60–120 MB (models + search tables).
-Re-run the latency script against a deployed instance (point `--base` at it after creating test accounts) before
-promising capacity.
+inside it, where the exact solver works. Lower budgets = lower latency and shallower searches; the browser app uses
+28 ms plus a background pre-search that the server does not have (see HANDOFF.md, "Effect of the missing
+pre-search"). The queue (`ENGINE_QUEUE_MAX`) and the per-account cap (`ENGINE_PER_ACCOUNT_MAX`) keep one customer from
+blocking the others; when the queue is full the client shows "ENGINE BUSY · TRY AGAIN" instead of waiting.
+
+There are no hardware-speed or customer-capacity estimates for Render in these documents: the only numbers are
+measurements, and they live in `docs/hosted/HANDOFF.md` with the machine they were taken on. To measure the deployed
+instance (the number that matters), create two to six test customers in the dashboard (Custom plan with the engine
+under test, immediate activation) and run from any machine:
+
+```bash
+LATENCY_ACCOUNTS="user1:pass1,user2:pass2" npx tsx scripts/hosted/latency.ts --base https://<service>.onrender.com --decks 1 --engine engine_a --think 2500
+```
+
+`--think 2500` paces each simulated player like a person (one card every 1.25–3.75 s); `--think 0` is a saturation
+test. The report prints p50 / p95 / p99, errors, and the server's RSS from `/readyz` before and after. Start with the
+Starter plan and `ENGINE_WORKERS=1`; move up a plan (and raise `ENGINE_WORKERS`) only when the measured p95 at your
+real number of simultaneous customers is not acceptable or `/readyz` shows timeouts or a growing queue.
+
+## 8. Live verification (after the secrets exist)
+
+Put the production values in a git-ignored `.env` (copy `.env.example`; `.env` is never committed) or export them in
+the shell, then:
+
+```bash
+node --env-file=.env --import tsx scripts/hosted/verifySupabase.ts
+```
+
+It runs the real server against the real Supabase project with throw-away accounts (`zzverify…`, deleted at the end)
+and reports PASS / FAIL for: admin account creation through `auth.admin.createUser` with the configured identity
+domain, the private username → identity mapping, correct / wrong password (same generic error), first-login
+activation, Regular / Premium / Experimental engine permissions over the API, password reset + session revocation,
+suspension, public sign-up rejection at the provider, owner TOTP enrolment, code verification and code-required
+login. The same script with `--memory` runs the identical checks against the in-memory provider (the CI self-check).

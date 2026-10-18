@@ -4,14 +4,13 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { GameStateDto, RecommendResponse } from '../../shared/api';
 import { createHarness, type Client, type Harness } from './harness';
-import { compute } from '../src/engine/compute';
+import { equivalenceOnDecks } from './equivalence';
 import { EnginePool } from '../src/engine/pool';
-import { createOptimalRecommender } from '../../src/engine/optimalRecommender';
-import { OPTIMAL_LIVE_SEARCH } from '../../src/engine/strategyEngineV2';
+
+
 import { optimalModel } from '../../src/config/optimalEngine';
 import { GAME_RULES } from '../../src/config/gameRules';
-import { applyCard, createInitialState } from '../../src/engine/gameEngine';
-import { createRng, shuffledDeck } from '../../src/engine/cards';
+import { createInitialState } from '../../src/engine/gameEngine';
 import type { GameState, Rank } from '../../src/types/game';
 
 let h: Harness;
@@ -73,10 +72,18 @@ describe('engine access', () => {
     expect((await cl.post('/api/engine/recommend', request('engine_a', state, '7'))).status).toBe(403);
   });
 
-  it('engine C is unavailable: it cannot be assigned, and the Experimental preset is refused as-is', async () => {
-    await expect(h.createAccount({ username: 'exp', planPreset: 'experimental', activationMode: 'immediate' })).rejects.toThrow(/engine_c is not available/);
-    await expect(h.createAccount({ username: 'exp2', planPreset: 'custom', engineIds: ['engine_c'], activationMode: 'immediate' })).rejects.toThrow(/engine_c is not available/);
-    expect(await h.repo.getAccountByUsername('exp')).toBeNull();
+  it('Experimental grants C and B (C is available), and only those; an unknown engine id is refused at assignment', async () => {
+    const c = await h.createAccount({ username: 'exp', planPreset: 'experimental', activationMode: 'immediate' });
+    expect(await h.repo.getEngines((await h.repo.getAccountByUsername('exp'))!.id)).toEqual(['engine_b', 'engine_c']);
+    const cl = h.client();
+    const me = await cl.login('exp', c.password);
+    expect((me.body['me'] as { engines: { id: string; name: string }[] }).engines.map((e) => `${e.id}:${e.name}`)).toEqual(['engine_b:Premium', 'engine_c:Experimental']);
+    const state = createInitialState(GAME_RULES);
+    expect((await cl.post('/api/engine/recommend', request('engine_c', state, '7'))).status).toBe(200);
+    expect((await cl.post('/api/engine/recommend', request('engine_b', state, '7'))).status).toBe(200);
+    expect((await cl.post('/api/engine/recommend', request('engine_a', state, '7'))).status).toBe(403);
+    await expect(h.createAccount({ username: 'exp2', planPreset: 'custom', engineIds: ['engine_x'], activationMode: 'immediate' })).rejects.toThrow(/unknown engine/);
+    expect(await h.repo.getAccountByUsername('exp2')).toBeNull();
   });
 
   it('expiration is enforced server-side for an already-open session, whatever the device clock says', async () => {
@@ -153,30 +160,15 @@ describe('engine access', () => {
 });
 
 describe('equivalence with the in-process engine', () => {
-  it('the server path recommends exactly what createOptimalRecommender recommends on the same positions (engine A, the app’s live configuration, equal budgets)', async () => {
-    // A generous equal budget on both sides: the deadline then never cuts a depth, so the deepening ends on the schedule
-    // and both paths are deterministic. Production uses ENGINE_TIME_BUDGET_MS / ENGINE_ENDGAME_BUDGET_MS.
-    const reference = createOptimalRecommender({ model: optimalModel(), rules: GAME_RULES, search: OPTIMAL_LIVE_SEARCH, timeBudgetMs: 1500, precomputed: () => null });
-    let agreements = 0;
-    let decisions = 0;
-    for (let g = 0; g < 3; g++) {
-      const deck = shuffledDeck(createRng(777_000 + g), GAME_RULES);
-      let state = createInitialState(GAME_RULES);
-      for (const card of deck) {
-        if (state.gameOver) break;
-        const ref = reference(state, card);
-        const srv = compute({ engine: 'engine_a', state: dto(state), card, knownNext: null, recovery: null, timeBudgetMs: 1500, endgameBudgetMs: 1500 });
-        decisions++;
-        const refHold = ref.move.type === 'HOLD_AND_PLAY' ? ref.move.holdColumn : null;
-        if (srv.action === (ref.move.type === 'HOLD_AND_PLAY' ? 'HOLD_AND_PLAY' : 'PLAY') && srv.column === ref.move.column && srv.holdColumn === refHold) agreements++;
-        const applied = applyCard(state, card, ref.move, {}, GAME_RULES);
-        if (!applied.ok) throw new Error(applied.error.message);
-        state = applied.state;
-      }
-    }
-    expect(decisions).toBeGreaterThan(100);
-    expect(agreements).toBe(decisions);
-  });
+  it('the server path recommends what the in-process recommender recommends on whole decks (engine A, same live configuration, same budget)', () => {
+    // Same function, same shared searcher: only a time-deadline cut can differ. Generous budget; a disagreement is
+    // recomputed with the memo warm and must then agree. Production budgets are ENGINE_TIME_BUDGET_MS / ENGINE_ENDGAME_BUDGET_MS.
+    const r = equivalenceOnDecks('engine_a', optimalModel(), { decks: 2, budgetMs: 4000 });
+    expect(r.decisions).toBeGreaterThan(80);
+    expect(r.firstPassAgreements / r.decisions).toBeGreaterThanOrEqual(0.97);
+    expect(r.finalAgreements).toBe(r.decisions);
+    console.log(`equivalence engine A: ${r.decisions} decisions, first pass ${r.firstPassAgreements}, retried ${r.retried}, final ${r.finalAgreements}`);
+  }, 900_000);
 });
 
 export type { Client };

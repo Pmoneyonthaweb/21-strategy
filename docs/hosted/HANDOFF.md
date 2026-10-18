@@ -1,149 +1,149 @@
-# HANDOFF – 52 Private (hosted subscription product), 2026-10-10
+# HANDOFF – 52 Private (hosted subscription product)
 
-Branch `hosted/52-private` (from the maze branch head `7955990`). Read `ARCHITECTURE.md` (how it fits together),
-`DEPLOY.md` (Supabase + Render, owner bootstrap, operations) and `DEVELOPMENT.md` (how to run and test) next to this.
-The research app under `src/` is untouched and still runs locally (`npm run dev:local`).
+Branch `hosted/52-private`, worktree `C:\Users\rania\Desktop\game-hosted` on the PC (the main checkout `game/` stays on
+the research branch). Read `ARCHITECTURE.md`, `DEPLOY.md` and `DEVELOPMENT.md` next to this. The research app under
+`src/` is untouched and still runs locally (`npm run dev:local`).
 
-## Engine identities (verified against the repository)
+Status in one line: **everything that can be verified without the Supabase secrets and a Render deployment is
+implemented and passing; the live Supabase checks and the deployed-customer workflow have NOT run yet, so the app is
+not launch-ready.** Section "Remaining blockers" lists exactly what is needed.
 
-| | identity in the repo | hosted id | status |
+## Round 2 (2026-10-18) – changes made
+
+1. **Engine C integrated.** The 2026-10-10 handoff said `maze-lin-v2a` did not exist in the repository. That was true
+   of the commit the hosted branch forked from (`7955990`) but wrong for the research branch, which added
+   `src/strategies/generated/maze-lin-v2a.ts` on 2026-10-06 (`maze/docs/IDENTITIES.md`, `maze/docs/REPORT.md`
+   Part 5–7). Copied into the hosted branch without touching anything else: the model file (sha256
+   `2432ca10…6daa`, as frozen in IDENTITIES.md), `maze/artifacts/models/maze-lin-v2a/{model.json,report.json}`
+   (model.json sha256 `06fc84e9…e1e9`), the manifest and identities docs, plus the generated model index and the two
+   other generated models it lists. `server/src/engine/registry.ts` registers `engine_c` with the same validation as
+   B (rules version `r130489e2`, 103 features × 6 phases, loader acceptance) – an engine whose model fails validation
+   is unavailable, never substituted. `server/test/engineC.test.ts` pins both hashes, checks shape/rules/feature
+   ordering (the loader is the one the app uses; C has the same feature set and model class as B), confirms C ≠ B,
+   and compares the server path with the in-process recommender decision by decision on whole decks.
+   Experimental = C + B is assignable now. **C is not advertised as better than B**: the research verdict is
+   C − B +24.0 [−1.8, +50.2] on 5,000 fresh decks (criterion failed narrowly; B remains the best reported model),
+   C − A +77 [+43, +113]. Nothing was retrained; no research benchmark was run.
+2. **Deployment configuration repaired.** `render.yaml` now lists every variable `config.ts` requires in production
+   (`SUPABASE_ANON_KEY` was missing) and sets `ENGINE_WORKERS=1` explicitly for the Starter instance. `ENGINE_WORKERS`
+   is resolved into an unambiguous thread count (`"1"` = one thread, `"0"` = inline, empty = automatic) and the
+   start-up log prints both the setting and the resolved count (`server/test/config.test.ts`). In production the
+   server **refuses to start** on `DEV_INMEMORY`, `COOKIE_SECURE=false`, `ADMIN_MFA_REQUIRED=false`, an `http://`
+   origin or placeholder secrets; secure cookies and owner MFA are forced on. The demo seed exists only in
+   `DEV_INMEMORY` mode. `server/test/static.test.ts` proves only `dist/` is served (no source, engine, env or server
+   files over HTTP). `/readyz` now reports worker state, budgets, memory and uptime.
+3. **Device limit made atomic.** Login now mints the session token first (no external call inside the lock) and
+   calls `repo.openSession`, one transaction that locks the account row (`SELECT … FOR UPDATE`), counts the live
+   sessions, revokes the oldest excess and inserts the new session. `server/test/deviceLimit.test.ts`: 8 simultaneous
+   logins with `max_sessions = 1` leave exactly one usable session (first-login activation still exactly once);
+   10 with `max_sessions = 3` leave exactly three; a password reset still revokes everything.
+4. **Live Supabase verification script** `scripts/hosted/verifySupabase.ts` (DEPLOY.md §8): exercises the REAL
+   provider through the real server with throw-away accounts – admin create user with the configured identity
+   domain, private username → identity mapping, correct / wrong password, first-login activation, Regular / Premium /
+   Experimental permissions over the API, password reset + revocation, suspension, public sign-up rejection at the
+   provider, owner TOTP enrolment, code verification, code-required login – and deletes the accounts again. Its
+   `--memory` self-check passes (15 checks, 1 skip). **It has not run against Supabase yet: no secrets.**
+5. **Latency / quality tooling**: `scripts/hosted/latency.ts` gained `--base <url>` + `LATENCY_ACCOUNTS` (environment,
+   never arguments) and `--think` pacing for the deployed instance, and reports the server's memory from `/readyz`;
+   `scripts/hosted/quality.ts` plays the same decks through the app's pondered live path and the hosted path to
+   measure the effect of the missing pre-search. Unsupported hardware-speed / capacity estimates were removed from
+   DEPLOY.md.
+
+## Engine versions in the build
+
+| hosted id | customer name (default) | identity | search configuration |
 |---|---|---|---|
-| A | Optimal-8, leaf model `streak-full-v2` (`src/config/optimalEngine.ts`) | `engine_a` | available |
-| B | Optimal-8 search with leaf model `maze-lin-v1c` (`src/config/mazeEngine.ts`, maze/docs/IDENTITIES.md) | `engine_b` | available |
-| C | `maze-lin-v2a` | `engine_c` | **does not exist in this repository** (no model under `src/strategies/generated`, no benchmark record; `maze/docs/IDENTITIES.md` lists C as "selected later"). Registered **unavailable**: it cannot be assigned, the Experimental preset is refused at account creation, and `/api/engine/recommend` refuses it. Nothing was substituted. |
-| – | 21 Blitz preset of Optimal-8 (`src/config/blitzEngine.ts`) | `engine_blitz` | available; assignable through Custom plans only (a different game: separate board, Blitz keys) |
+| `engine_a` | Regular | Optimal-8, leaf `streak-full-v2` (`src/config/optimalEngine.ts`, id `optimal-8`) | `OPTIMAL_LIVE_SEARCH` (safety everywhere, 12-card exact endgame, 9,000-target), budgets `ENGINE_TIME_BUDGET_MS` / `ENGINE_ENDGAME_BUDGET_MS` |
+| `engine_b` | Premium | Optimal-8 search, leaf `maze-lin-v1c` v1 (IDENTITIES.md B) | same |
+| `engine_c` | Experimental | Optimal-8 search, leaf `maze-lin-v2a` v1 (IDENTITIES.md C) | same |
+| `engine_blitz` | Blitz | 21 Blitz preset (`blitz-optimal-8-v1`, Triumph leaf model as labelled fallback) | `BLITZ_LIVE_SEARCH` |
 
-No model was retrained, no strategy parameter changed, no research benchmark run.
+Plan presets: Regular → A, Premium → B, Experimental → C + B, Custom → any (Blitz only through Custom).
 
-## What was implemented
+## Tests run (this round, hosted worktree, embedded PostgreSQL 18)
 
-* **Server** (`server/`): Express 5 + TypeScript (ESM, Node 22/24), bundled with esbuild to `server/dist`.
-  Cookie sessions (HttpOnly/Secure/SameSite=Lax, HMAC-hashed tokens in Postgres, sliding idle + absolute expiry,
-  revocation, per-account device limit), username → opaque Supabase identity lookup done only on the server, generic
-  login errors, per-IP and per-username login rate limits, CSRF (custom header + Origin + Sec-Fetch-Site), security
-  headers / CSP, no-store on `/api`, JSON size limits, request-level engine rate limit and per-account in-flight cap.
-* **Engines on the server only** (`server/src/engine`): explicit registry, legal-position validation, worker-thread pool
-  with queue/timeouts, the app's own live search configuration, reduced answers (`action, column, holdColumn, busts,
-  recovery`), access re-checked after the computation, Blitz known-next-card and undo-recovery supported.
-* **Subscriptions**: Daily 24 h / Weekly 168 h / Custom; activation on first login (atomic single-row UPDATE) or
-  immediately; renewal = max(expiry, now) + hours under the row lock with idempotency keys; set-expiration;
-  activate-now; suspension independent of renewal; owner never gated by the clock.
-* **Presence + login records**: heartbeats per tab (25 s, stale 90 s, configurable), aggregated per account
-  (visible / background / connection lost / logged out), total connected and per-plan counts, server-observed IP +
-  device label at login, IP retention cleanup (30 days default, configurable), nothing readable by customers.
-* **History**: Supabase Postgres is the source of truth (`app.games`, per-account primary key, revision guard,
-  retry-safe), account-scoped local cache for reload recovery, "Saved" only after the server confirmed, automatic
-  retry with back-off, download of the game in progress, ZIP export of everything, import under the signed-in account,
-  records kept after expiry, sanitised on the server (no engine internals ever stored).
-* **Customer app** (`src/hosted`): login, game (board, card pad, recommendation, Hold, Undo/fix, New game,
-  History, engine tabs only when more than one engine, red HHH:MM:SS countdown on the server clock, Blitz controls),
-  history + replay, expired / suspended / pending screens with the Instagram link, privacy page, sign out. No sound,
-  haptics, explanations, research controls, settings menus or diagnostics.
-* **Owner dashboard** (`/admin`): overview (connected now, per plan, active subscriptions, engine availability),
-  customer table with search / plan / status / connection filters, create account (password shown once with Copy),
-  account panel (renew, set expiration, activate now, engines, apply preset, note, payment reference, device limit,
-  suspend / re-enable, reset password shown once, sessions + revoke one/all, logins, audit trail), presence tab,
-  settings (TOTP enrolment through Supabase MFA, site name, Instagram, engine display names, retention, presets),
-  audit log. Owner role comes from the database row only; the first owner is created by `npm run bootstrap:owner`.
-* **Database**: `server/src/db/migrations/0001_init.sql` (mirrored in `supabase/migrations/`), private schema `app`,
-  RLS on + no policies + revokes for the API roles; applied to the Supabase project `52-private`
-  (`xtvsbnfswyfqjrvqfbau`, us-east-2, free plan) and recorded in `app.schema_migrations`.
-* **Deployment**: `render.yaml`, `.env.example` (placeholders only), health `/healthz` + readiness `/readyz`,
-  migrations on start, docs.
+RESULTS_PLACEHOLDER
 
-## What was verified
+## Effect of the missing background pre-search (measured)
 
-* `npm run typecheck` + `npm run typecheck:hosted`: clean.
-* **Server suite** `npm run test:hosted` – 37 tests, 6 files, against a real embedded PostgreSQL 18 (not mocks):
-  admin-created customer logs in; no registration route and admin create needs an owner; generic errors, no identity
-  leak; first-login activation exactly once under 6 simultaneous logins; 24 h / 168 h exact; revoked session and
-  suspended account refused; logout; device limit; CSRF; login rate limit; owner TOTP enrol/verify/login; Regular
-  cannot request B/C/Blitz or arbitrary ids; Custom grants; C unavailable → cannot be assigned; expiry enforced on an
-  open session (server clock, device clock irrelevant); answer withheld when access expired or session revoked during
-  the computation; impossible positions refused; **server path = `createOptimalRecommender` bit-for-bit on 3 whole
-  decks (156 decisions)** with equal budgets; idempotent renewals; additive on max(now, expiry); suspension survives
-  renewal; pending-hours renewal + activate-now (once); set-expiration; engine grants; preset edits never touch
-  accounts; audit entries; password reset shown once + signs out everywhere; config; sanitisation strips every engine
-  field; revision guard (older / same revision refused); cross-account isolation; restart on the same DB keeps history
-  and sessions; import ownership; records readable/saveable after expiry; oversized records refused; tabs/devices
-  aggregate; one closed tab keeps the account connected; stale after threshold; customers get 403 on every admin
-  route; login records + IP redaction; production bundle audit.
-* **Browser tests** `npm run test:e2e` – 6 passed (desktop Chrome + Pixel 7): login → recommendation → Saved →
-  reload restores the board → Undo → History shows the game in progress; the wire answer carries only the allowed
-  keys; owner creates a customer in the dashboard (password shown once, hidden on Done), the customer signs in with
-  the Premium engine, the owner expires the account and the customer's open tab locks with "Your access has expired.
-  DM us on Instagram to renew."
-* **Bundle audit** `npm run audit:bundle` on `dist/` (5 files, 396 KB): no model names, no value-model loader, no
-  search / endgame / feature / heuristic code, no ponder or research tooling, no source maps, no WebAssembly.
-  `local.html` (the research app) is excluded from the production build by configuration.
-* **Manual, in the browser pane** (dev stack): login, play, restore after reload, phone layout (375 px: countdown
-  on its own row), menu, Blitz tab (separate game, WILD card, SAW NEXT), owner dashboard (table, account panel,
-  settings), privacy page.
-* **Latency** (`npm run latency:hosted`, this machine: 12 logical CPUs, Node 24; the real server over HTTP with worker
-  threads; every simulated player sends the next card the instant the previous answer arrives – a saturation test,
-  far above human pace):
+QUALITY_PLACEHOLDER
 
-| engine | concurrent players | workers | requests | req/s | mean | p50 | p95 | p99 | max |
-|---|---|---|---|---|---|---|---|---|---|
-| A | 2 | 1 | 104 | 28.5 | 70 ms | 38 ms | 202 ms | 521 ms | 704 ms |
-| A | 4 | 1 | 208 | 30.2 | 132 ms | 103 ms | 325 ms | 884 ms | 1,038 ms |
-| A | 8 | 2 | 416 | 46.6 | 171 ms | 136 ms | 421 ms | 1,040 ms | 1,383 ms |
-| A | 16 | 4 | 832 | 96.2 | 151 ms | 125 ms | 420 ms | 662 ms | 889 ms |
-| B | 8 | 2 | 416 | 49.4 | 147 ms | 124 ms | 481 ms | 604 ms | 1,065 ms |
+## Latency
 
-  In-process compute per decision (no HTTP, `scripts/hosted/timeCompute.ts`, budgets 80 / 400 ms): A mean 33 ms,
-  p50 12 ms, p95 140 ms, max 458 ms (exact-endgame solves are the tail). 0 errors in every run. These numbers are
-  NOT a Render measurement: a Starter instance is slower and has half a core – measure there before promising
-  capacity (DEPLOY.md §7).
+Local (12-core PC, Node 24, real HTTP + worker threads; saturation = every simulated player sends the next card the
+instant the previous answer arrives). From the 2026-10-10 run with the same engine configuration:
 
-## Known limitations and honest notes
+| engine | players | workers | p50 | p95 | p99 | max |
+|---|---|---|---|---|---|---|
+| A | 2 | 1 | 38 ms | 202 ms | 521 ms | 704 ms |
+| A | 4 | 1 | 103 ms | 325 ms | 884 ms | 1,038 ms |
+| A | 8 | 2 | 136 ms | 421 ms | 1,040 ms | 1,383 ms |
+| A | 16 | 4 | 125 ms | 420 ms | 662 ms | 889 ms |
+| B | 8 | 2 | 124 ms | 481 ms | 604 ms | 1,065 ms |
 
-* The server has no background pre-search (the browser app pondered the next decision in a worker). Each answer is
-  one bounded search with the app's live configuration; `ENGINE_TIME_BUDGET_MS` / `ENGINE_ENDGAME_BUDGET_MS` trade
-  latency for depth. The equivalence test holds with equal budgets; under production budgets the server's decisions
-  can be shallower than the local app's pondered ones in rare close positions.
-* Moving the engines to the server stops shipping them; it does not make the policy impossible to infer from many
-  observed recommendations. There is no record of a previous public deployment of the app or of distributed engine
-  files in this repository (the earlier `dist/` was a local, git-ignored build); if the app was ever hosted or shared
-  before, those copies cannot be recalled.
-* Rate limits and the engine queue are per process (one web service).
-* Session records keep the login IP for the retention period, then it is nulled; the Supabase `auth` schema keeps
-  the opaque identity e-mails (never shown).
-* `.invalid` / `.example` / `.test` identity domains are rejected by Supabase Auth (verified live): the default is
-  `id.<host of APP_ORIGIN>`.
+LATENCY_PLACEHOLDER
 
-## Actual remaining blockers (need the owner)
+**Render: not measured** – no deployment exists yet. The command to run against the deployed instance is in
+DEPLOY.md §7; paste its JSON output here.
 
-1. **Supabase secrets**: the service-role key and the database password are not available to this environment, so
-   the Supabase Auth path (`createUser`, `signInWithPassword`, MFA enrol/verify) ran only against the in-memory
-   double; the SQL ran against a real Postgres (embedded) and the schema was applied to the real project. First
-   production login + owner MFA enrolment must be exercised after deployment (DEPLOY.md §1–3).
-2. **Supabase dashboard settings** that have no API here: disable *Allow new users to sign up*, turn off every
-   provider except email, turn off *Confirm email* (DEPLOY.md §1).
-3. **Render**: create the service from `render.yaml`, paste the secrets, deploy, run `npm run bootstrap:owner`.
-4. **Instagram** handle / URL in the dashboard settings (seeded empty).
-5. Engine C: integrate and validate `maze-lin-v2a` before offering Experimental.
+## Live Supabase verification
 
-## Next steps (not blockers)
+**Not run** – the service-role key and database password are not available in this environment. The script and the
+exact command are ready (DEPLOY.md §8). Facts established so far against the live project: the schema is applied,
+the project was restored from its idle pause on 2026-10-18, and reserved identity TLDs are rejected by Supabase Auth
+(2026-10-10 probe), hence the `id.<host>` default.
 
-* Measure latency on the deployed Render instance and pick the instance size / `ENGINE_WORKERS` accordingly.
-* Optional: approximate region from a trusted proxy header (Render provides none) – the column exists, unused.
-* Optional: server-side pre-search for the next decision per active game (would restore the browser app's pondered
-  depth at the cost of worker time).
+## Remaining blockers (need the owner – shortest path)
 
-## Files
+1. **Secrets, entered through environment settings** (never in chat): in Render → Environment set `APP_ORIGIN`,
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (the rest comes from
+   `render.yaml`). For the local checks put the same values in a git-ignored `.env` in the worktree (copy
+   `.env.example`).
+2. Supabase dashboard (no API for these): Authentication → *Allow new users to sign up* OFF, every provider except
+   e-mail OFF, *Confirm email* OFF.
+3. `node --env-file=.env --import tsx scripts/hosted/verifySupabase.ts` → every line PASS; if "admin account creation"
+   fails with an invalid-e-mail error, set `INTERNAL_IDENTITY_DOMAIN` to a subdomain of a domain you control and rerun.
+4. Render: *New → Blueprint* on the repo (`render.yaml`, branch `hosted/52-private`), paste the five secrets, deploy;
+   watch for `migrations applied` and the `listening` line (shows `engineWorkers: 1`, `cookieSecure: true`,
+   `adminMfaRequired: true`); `GET /readyz` must be `ok: true`.
+5. From a Render Shell: `npm run bootstrap:owner -- --username <you>` → sign in → Menu → Dashboard → Settings →
+   enrol the authenticator → set the Instagram handle/URL.
+6. The deployed customer workflow (DEPLOY.md §4 + the checklist below) and the Render latency run
+   (DEPLOY.md §7); paste the results into this file.
+
+### Deployed workflow checklist (to be executed once deployed)
+
+create a controlled customer (first-login activation) → the customer signs in → countdown shows 24:00:00 and the
+account shows "activated" in the dashboard → play a few cards → "Saved" → reload: the board is restored → direct
+API calls: the Regular account gets 403 ENGINE_FORBIDDEN for `engine_b`/`engine_c` → set the expiration to the past
+while the game is open → the open tab shows "Your access has expired. DM us on Instagram to renew." on its next
+contact → renew → the customer signs in again, History still lists the game → two tabs + a phone: dashboard shows
+Connected (visible / background), closing one tab keeps "Connected", airplane mode turns it into "Connection lost"
+after ~90 s → a second customer cannot read the first one's games (`/api/games/<id>` 404) and gets 403 on
+`/api/admin/*`.
+
+## How the owner creates customers and renews access
+
+Dashboard → Customers → **New account**: username, plan (Regular = A, Premium = B, Experimental = C + B, Custom =
+tick engines incl. Blitz), duration (Daily 24 h / Weekly 168 h / Custom hours), activation (first login or now),
+optional device limit, payment reference, note, optional password → **Create** → the password is shown once with
+Copy → send it over Instagram. Later: **Open** the account → **Renew** (+ Daily / Weekly / Custom; a retried click
+never adds time twice), **Set expiration**, **Activate now**, tick engines → **Save engines**, **Suspend** /
+**Re-enable**, **Reset password**, **Revoke** sessions. Expired customers are moved to the renewal screen and keep
+their records; renewal adds time to the later of the old expiry and now.
+
+## Files added or changed in round 2
 
 ```
-server/src/            config, log, db/{pool,repo,migrations}, auth/{sessions,csrf,rateLimit,totp,provider},
-                       access/entitlement, engine/{registry,compute,pool,worker}, services/{context,accounts,login,me},
-                       http/{middleware,routes/*}, app, index, cleanup, devStack, devSeed, cli/{migrate,bootstrapOwner}
-server/test/           harness, globalSetup (embedded Postgres), auth/engine/subscription/games/presence/bundleAudit tests
-shared/                api.ts (wire contract), sanitise.ts (record whitelist)
-src/hosted/            main, HostedApp, api, authStore, presence, router, hostedGameStore, hostedHistory, hostedJournal,
-                       useHostedKeyboard, hosted.css, components/{GameParts,GameScreen,SubscriptionTimer,LoginScreen,
-                       StatusScreens,HistoryScreen,HReplay,AdminDashboard}
-scripts/hosted/        buildServer (esbuild), auditBundle, latency, timeCompute
-e2e/                   playwright.config, flows.spec
-docs/hosted/           this file, DEPLOY, ARCHITECTURE, DEVELOPMENT
-render.yaml · .env.example · supabase/migrations · index.html (hosted) · local.html (research app, dev only)
+src/strategies/generated/{maze-lin-v2a,maze-lin-v2b,maze-rep-v2c,maze-rep113-v2,index}.ts   (copied from research)
+maze/artifacts/models/maze-lin-v2{a,b}/*, maze/artifacts/MANIFEST.json, maze/docs/IDENTITIES.md (copied)
+server/src/engine/registry.ts            C registered, leaf-model validation shared by B and C
+server/src/config.ts                     production guards, ENGINE_WORKERS resolution
+server/src/db/repo.ts                    openSession (row-locked device limit)
+server/src/services/login.ts             token minted first, atomic session
+server/src/http/routes/health.ts         readiness: workers, budgets, memory
+server/src/index.ts                      start-up log shows the resolved security/engine settings
+server/test/{deviceLimit,engineC,config,static}.test.ts (new), engine/subscription tests updated
+scripts/hosted/{verifySupabase,quality}.ts (new), latency.ts (--base, memory)
+render.yaml, .env.example, docs/hosted/*
 ```

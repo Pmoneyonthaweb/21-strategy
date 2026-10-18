@@ -1,13 +1,17 @@
 /**
  * Server configuration – every value comes from the environment; nothing secret has a default. The schema is
- * the documentation (see .env.example and docs/hosted/DEPLOY.md).
+ * the documentation (see .env.example, render.yaml and docs/hosted/DEPLOY.md).
+ *
+ * Production is never allowed to run insecure: DEV_INMEMORY (the in-memory credential store + seeded demo accounts),
+ * COOKIE_SECURE=false and ADMIN_MFA_REQUIRED=false are REFUSED when NODE_ENV=production, not merely defaulted.
  */
+import os from 'node:os';
 import { z } from 'zod';
 
 const bool = z
   .string()
   .optional()
-  .transform((v) => (v === undefined ? undefined : /^(1|true|yes|on)$/i.test(v)));
+  .transform((v) => (v === undefined || v.trim() === '' ? undefined : /^(1|true|yes|on)$/i.test(v)));
 
 const int = (def: number, min = 0, max = Number.MAX_SAFE_INTEGER) =>
   z
@@ -47,7 +51,15 @@ const EnvSchema = z.object({
   SESSION_IDLE_HOURS: int(24 * 7, 1, 24 * 365),
   SESSION_ABSOLUTE_DAYS: int(30, 1, 365),
   ADMIN_MFA_REQUIRED: bool,
-  ENGINE_WORKERS: int(0, 0, 32),
+  /**
+   * Engine worker threads: a number ≥ 1 = that many threads; "0" = compute inline on the event loop (no isolation,
+   * tiny instances only); unset or "" = automatic (CPUs − 1, between 1 and 4). Resolved into `engineWorkers`.
+   */
+  ENGINE_WORKERS: z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined || v.trim() === '' ? 'auto' : Number(v)))
+    .pipe(z.union([z.literal('auto'), z.number().int().min(0).max(32)])),
   ENGINE_TIMEOUT_MS: int(8000, 500, 60_000),
   /** Search budget per decision outside the exact-endgame window (the browser app uses 28 ms + background pre-search). */
   ENGINE_TIME_BUDGET_MS: int(80, 10, 30_000),
@@ -75,6 +87,8 @@ export interface ServerConfig extends Env {
   readonly inMemory: boolean;
   /** The resolved identity domain (INTERNAL_IDENTITY_DOMAIN, else derived from APP_ORIGIN). */
   readonly identityDomain: string;
+  /** Resolved ENGINE_WORKERS: a thread count (0 = inline), never ambiguous. */
+  readonly engineWorkers: number;
 }
 
 export function defaultIdentityDomain(appOrigin: string | undefined): string {
@@ -86,6 +100,13 @@ export function defaultIdentityDomain(appOrigin: string | undefined): string {
     return 'id.52private.local.dev';
   }
 }
+
+export function resolveEngineWorkers(setting: 'auto' | number, cpus: number): number {
+  if (setting === 'auto') return Math.max(1, Math.min(4, cpus - 1));
+  return setting;
+}
+
+const DEV_SESSION_SECRET = 'dev-only-in-memory-session-secret-not-for-production';
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const parsed = EnvSchema.safeParse(env);
@@ -101,15 +122,23 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     const missing = (['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SESSION_SECRET'] as const).filter((k) => !e[k]);
     if (missing.length > 0) throw new Error(`Missing required environment variables: ${missing.join(', ')} (set DEV_INMEMORY=1 for a local in-memory run)`);
   } else if (!e.SESSION_SECRET) {
-    e.SESSION_SECRET = 'dev-only-in-memory-session-secret-not-for-production';
+    e.SESSION_SECRET = DEV_SESSION_SECRET;
   }
-  if (isProduction && !e.APP_ORIGIN) throw new Error('APP_ORIGIN is required in production (e.g. https://your-site.onrender.com)');
+  if (isProduction) {
+    if (!e.APP_ORIGIN) throw new Error('APP_ORIGIN is required in production (e.g. https://your-site.onrender.com)');
+    if (!e.APP_ORIGIN.startsWith('https://')) throw new Error('APP_ORIGIN must be an https:// origin in production');
+    if (e.COOKIE_SECURE === false) throw new Error('COOKIE_SECURE=false is refused in production');
+    if (e.ADMIN_MFA_REQUIRED === false) throw new Error('ADMIN_MFA_REQUIRED=false is refused in production');
+    if (e.SESSION_SECRET === DEV_SESSION_SECRET || /CHANGE-ME/i.test(e.SESSION_SECRET ?? '')) throw new Error('SESSION_SECRET is a placeholder');
+    if (/PLACEHOLDER/i.test(`${e.SUPABASE_ANON_KEY} ${e.SUPABASE_SERVICE_ROLE_KEY} ${e.DATABASE_URL}`)) throw new Error('a Supabase setting still holds a placeholder value');
+  }
   return {
     ...e,
     isProduction,
-    cookieSecure: e.COOKIE_SECURE ?? isProduction,
-    adminMfaRequired: e.ADMIN_MFA_REQUIRED ?? isProduction,
+    cookieSecure: isProduction ? true : (e.COOKIE_SECURE ?? false),
+    adminMfaRequired: isProduction ? true : (e.ADMIN_MFA_REQUIRED ?? false),
     inMemory,
     identityDomain: e.INTERNAL_IDENTITY_DOMAIN ?? defaultIdentityDomain(e.APP_ORIGIN),
+    engineWorkers: resolveEngineWorkers(e.ENGINE_WORKERS, os.cpus().length || 1),
   };
 }

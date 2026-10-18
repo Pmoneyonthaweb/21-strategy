@@ -406,6 +406,38 @@ export class Repo {
     return r.rows[0]!;
   }
 
+  /**
+   * Open a session ATOMICALLY under the account's device limit: one transaction locks the account row, counts the
+   * live sessions, revokes the oldest excess ones and inserts the new session. Two simultaneous logins therefore
+   * serialise on the row lock and can never both slip under the limit. Nothing external happens inside the lock –
+   * the password / MFA checks are done before. The limit is read from the locked row (the authoritative value).
+   */
+  async openSession(input: { id: string; accountId: string; tokenHash: string; aal: 'aal1' | 'aal2'; ip: string | null; userAgent: string | null; deviceLabel: string | null; absoluteHours: number; idleHours: number }): Promise<{ session: SessionRow; revoked: number }> {
+    return withTransaction(this.pool, async (c) => {
+      const locked = await c.query<{ max_sessions: number | null }>('select max_sessions from app.accounts where id = $1 for update', [input.accountId]);
+      if (!locked.rows[0]) throw new Error('no such account');
+      const limit = locked.rows[0].max_sessions;
+      let revoked = 0;
+      if (limit !== null) {
+        const live = await c.query<{ id: string }>('select id from app.sessions where account_id = $1 and revoked_at is null and absolute_expires_at > now() and idle_expires_at > now() order by created_at asc, id asc', [input.accountId]);
+        const excess = live.rows.length - limit + 1;
+        for (let i = 0; i < excess; i++) {
+          const id = live.rows[i]!.id;
+          await c.query(`update app.sessions set revoked_at = now(), revoked_reason = 'device limit' where id = $1 and revoked_at is null`, [id]);
+          await c.query('delete from app.presence where session_id = $1', [id]);
+          revoked++;
+        }
+      }
+      const r = await c.query<SessionRow>(
+        `insert into app.sessions (id, account_id, token_hash, aal, ip, user_agent, device_label, absolute_expires_at, idle_expires_at)
+         values ($1, $2, $3, $4, $5::inet, $6, $7, now() + ($8::numeric * interval '1 hour'), now() + ($9::numeric * interval '1 hour'))
+         returning *`,
+        [input.id, input.accountId, input.tokenHash, input.aal, input.ip, input.userAgent, input.deviceLabel, input.absoluteHours, input.idleHours],
+      );
+      return { session: r.rows[0]!, revoked };
+    });
+  }
+
   /** A session that is live right now (not revoked, inside both expiry windows), by id – or null. */
   async findLiveSession(id: string): Promise<SessionRow | null> {
     const r = await this.pool.query<SessionRow>('select * from app.sessions where id = $1 and revoked_at is null and absolute_expires_at > now() and idle_expires_at > now()', [id]);

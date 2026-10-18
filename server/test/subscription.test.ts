@@ -98,7 +98,7 @@ describe('admin renewals', () => {
     const eng = await admin.put(`/api/admin/accounts/${id}/engines`, { engineIds: ['engine_a', 'engine_b'] });
     expect(eng.status).toBe(200);
     expect(await h.repo.getEngines(id)).toEqual(['engine_a', 'engine_b']);
-    const badEng = await admin.put(`/api/admin/accounts/${id}/engines`, { engineIds: ['engine_c'] });
+    const badEng = await admin.put(`/api/admin/accounts/${id}/engines`, { engineIds: ['engine_x'] });
     expect(badEng.status).toBe(400);
 
     // editing the Regular preset must not change 'tuned'
