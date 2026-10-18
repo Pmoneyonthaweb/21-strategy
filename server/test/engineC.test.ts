@@ -26,10 +26,10 @@ const MODEL_JSON_SHA256 = '06fc84e9be1a3791e261f6ebdae1128852e739b5db5863d832ca7
 
 describe('engine C – maze-lin-v2a', () => {
   it('ships the frozen model file (hash pinned to maze/docs/IDENTITIES.md) with the expected shape and rules', () => {
-    const file = readFileSync(path.join(ROOT, 'src', 'strategies', 'generated', 'maze-lin-v2a.ts'));
-    expect(createHash('sha256').update(file).digest('hex')).toBe(APP_FILE_SHA256);
-    const json = readFileSync(path.join(ROOT, 'maze', 'artifacts', 'models', 'maze-lin-v2a', 'model.json'));
-    expect(createHash('sha256').update(json).digest('hex')).toBe(MODEL_JSON_SHA256);
+    // hashes are over LF line endings (as frozen on Linux); a Windows checkout with autocrlf is normalised first
+    const lf = (p: string) => createHash('sha256').update(readFileSync(p, 'utf8').replace(/\r\n/g, '\n')).digest('hex');
+    expect(lf(path.join(ROOT, 'src', 'strategies', 'generated', 'maze-lin-v2a.ts'))).toBe(APP_FILE_SHA256);
+    expect(lf(path.join(ROOT, 'maze', 'artifacts', 'models', 'maze-lin-v2a', 'model.json'))).toBe(MODEL_JSON_SHA256);
     expect(V2A.name).toBe('maze-lin-v2a');
     expect(V2A.featureCount).toBe(103);
     expect(V2A.phases).toBe(6);

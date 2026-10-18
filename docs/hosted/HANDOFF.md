@@ -62,11 +62,58 @@ Plan presets: Regular → A, Premium → B, Experimental → C + B, Custom → a
 
 ## Tests run (this round, hosted worktree, embedded PostgreSQL 18)
 
-RESULTS_PLACEHOLDER
+| suite | result |
+|---|---|
+| `npm run typecheck` + `npm run typecheck:hosted` | clean |
+| `npm run test:hosted` – 10 files, **50 tests passed, 0 failed** (218 s): auth, engine permissions + expiry + withheld results + equivalence (A), engine C (hashes, shape, availability, equivalence), device limit under concurrency (limits 1 and 3), config guards + ENGINE_WORKERS, static-serving safety, subscriptions / renewals, games / history, presence / login records / retention, bundle audit | pass |
+| `npm run test:e2e` – 6 Playwright flows, desktop Chrome + Pixel 7, against the real server in dev mode | pass |
+| `npm run audit:bundle` on `dist/` (5 files, 396 KB) – no engine code, model data (incl. maze-lin-v2a), research tooling, source maps or WASM | pass |
+| `scripts/hosted/verifySupabase.ts --memory` (the live-auth script's self-check) | 15 checks pass, 1 skipped (public sign-up has no in-memory equivalent) |
+| `scripts/hosted/verifySupabase.ts` against Supabase | **not run – no secrets** |
+
+The equivalence tests compare the server path and the in-process recommender decision by decision on whole decks
+with the same model, the same live configuration and the same 4 s budget: ≥ 97 % agreement on the first pass is
+required and 100 % after recomputing a disagreement with the memo warm (both sides run the same function; only a
+time-deadline cut can differ). Both passed for A and for C.
 
 ## Effect of the missing background pre-search (measured)
 
-QUALITY_PLACEHOLDER
+`scripts/hosted/quality.ts` plays the same decks three ways with the same model and the same live configuration
+(PC: Ryzen 5 5600X, Node 24; VALIDATION decks 700,000+; 1.5 s of simulated player time between cards):
+
+* **app** – the browser app's path as `scripts/liveLatency.ts` models it: 28 ms budget + the ponder worker's
+  pre-search + the main-thread exact-endgame pre-solve (pre-search hit rate 94.5 %);
+* **hosted** – the server path at the production budgets (80 ms search / 400 ms exact-endgame window), no pre-search;
+* **deep** – the server path with 1.5 s everywhere (what the hosted path would do with ~20× the budget).
+
+| engine A, 40 decks | mean score | Perfect | busts/game | decision time mean / p95 / max |
+|---|---|---|---|---|
+| app (pondered) | 9,090 | 87.5 % | 0.15 | 0.2 ms / 0.1 ms / 30 ms (the answer was pre-searched) |
+| hosted (80 / 400 ms) | 9,141 | 87.5 % | 0.15 | 36 ms / 140 ms / 513 ms |
+| deep (1,500 ms) | 9,352 | 87.5 % | 0.15 | 237 ms / 1,312 ms / 2,625 ms |
+
+Paired differences (95 % normal interval, wins / losses / ties on the 40 decks): hosted − app **+51** [−217, +319]
+(12 / 9 / 19); deep − app +262 [−58, +583] (21 / 13 / 6); hosted − deep −211 [−510, +87] (11 / 12 / 17). On the app
+arm's 2,080 positions the hosted path chose the same move 97.8 % of the time (deep: 94.7 %).
+
+Reading: at the production budgets the hosted engine is statistically indistinguishable from the pondered browser
+app on these decks (same Perfect rate, same busts, moves identical in 97.8 % of positions, score difference well inside
+the noise of 40 decks); what the missing pre-search costs is the *option* of searching deeper for free – giving the
+server 1.5 s per decision (`ENGINE_TIME_BUDGET_MS=1500`) scored +262 on these decks but at ~7× the mean latency and a
+2.6 s worst case, which the Starter instance cannot afford with several customers. Nothing was changed in the engine
+to improve latency; the budgets are the only knob, and they are documented. 40 decks cannot resolve differences
+below ~±250 points; this is a characterisation, not a benchmark.
+
+| engine C (maze-lin-v2a), 20 decks | mean score | Perfect | busts/game | decision time mean |
+|---|---|---|---|---|
+| app (pondered, hit rate 94.3 %) | 9,143 | 90 % | 0.15 | 0.4 ms |
+| hosted (80 / 400 ms) | 9,000 | 85 % | 0.25 | 41 ms |
+| deep (1,500 ms) | 9,278 | 90 % | 0.15 | 241 ms |
+
+Paired: hosted − app −143 [−358, +73] (4 / 5 / 11 of 20); deep − app +135 [−239, +509]; hosted − deep −278
+[−651, +96]; hosted chose the app's move in 97.4 % of 1,040 positions (deep 95.1 %). Twenty decks are far too few to
+call a difference (one extra bust on one deck moves the mean by ~100); the direction matches the A result: the
+production budgets are close to the pondered app, a bigger budget helps, and the cost is latency.
 
 ## Latency
 
@@ -81,7 +128,10 @@ instant the previous answer arrives). From the 2026-10-10 run with the same engi
 | A | 16 | 4 | 125 ms | 420 ms | 662 ms | 889 ms |
 | B | 8 | 2 | 124 ms | 481 ms | 604 ms | 1,065 ms |
 
-LATENCY_PLACEHOLDER
+Round 2 changed nothing on the recommendation path (the registry switch to C uses the same code as B), so these
+numbers stand; in-process compute per decision at the production budgets is in the quality table above (A: mean
+36 ms, p95 140 ms, max 513 ms; C: mean 41 ms). Memory: `/readyz` now reports the process RSS and heap, and the latency
+script prints them before and after a run – no Render figure exists yet.
 
 **Render: not measured** – no deployment exists yet. The command to run against the deployed instance is in
 DEPLOY.md §7; paste its JSON output here.
