@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ARENA_RULES, endPenalty, type BlackjackRules } from '../blackjack/rules';
-import { applyEvent, cannotContinue, deadUnknown, describeEvent, legalActions, liveHidden, normaliseMatch, replayEvents, startEvent, type BjEvent, type BjEventInput, type MatchState } from '../blackjack/match';
+import { applyEvent, cannotContinue, deadUnknown, dealerNaturalAllowed, describeEvent, legalActions, liveHidden, normaliseMatch, replayEvents, startEvent, type BjEvent, type BjEventInput, type MatchState } from '../blackjack/match';
 import { bjRankIndex, displayRank, keyToBjRank, pickTenRank, unseenTenValue, type BjRank } from '../blackjack/cards';
 import { poolSize, unseenAces, unseenTens } from '../blackjack/count';
 import { requestFor } from '../blackjack/recommend';
@@ -151,7 +151,8 @@ describe('settlement and ledger', () => {
 
   it('dealer natural with peek costs the original stake only, and pushes a player natural', () => {
     let s = run([up('A'), first('9'), bet(500), second('8')]);
-    expect(s.phase).toBe('peek');
+    expect(s.phase).toBe('action'); // no check question: "no natural" is assumed, a blackjack is declared as a side event
+    expect(dealerNaturalAllowed(s)).toBe(true);
     s = applyEvent(s, peek(true));
     expect(s.phase).toBe('hole-natural');
     expect(() => applyEvent(s, hole('5'))).toThrow(/not a natural/);
@@ -162,6 +163,29 @@ describe('settlement and ledger', () => {
     expect(p.bankroll).toBe(3000);
     expect(p.history[0]!.hands[0]!.outcome).toBe('push');
   });
+
+  it('a dealer blackjack can be declared only before the first play, with the dealer showing an Ace or a ten', () => {
+    const open = run([first('9'), up('K'), bet(200), second('8')]);
+    expect(open.phase).toBe('action');
+    expect(dealerNaturalAllowed(open)).toBe(true);
+    const req = requestFor(open);
+    expect(req?.kind).toBe('decision');
+    if (req?.kind === 'decision') expect(req.input.peekApplied).toBe(true); // conditioned on the check without any PEEK event
+
+    expect(dealerNaturalAllowed(run([first('9'), up('6'), bet(200), second('8')]))).toBe(false); // dealer shows 6
+    expect(dealerNaturalAllowed(run([first('9'), up('K'), bet(200), second('8')], { ...ARENA_RULES, dealerPeek: 'none' }))).toBe(false);
+    const hit = run([first('9'), up('K'), bet(200), second('2'), act('HIT'), card('5')]);
+    expect(dealerNaturalAllowed(hit)).toBe(false);
+    expect(() => applyEvent(hit, peek(true))).toThrow(/before your first play/);
+    const stood = run([first('9'), up('K'), bet(200), second('8'), act('STAND')]);
+    expect(stood.phase).toBe('hole');
+    expect(dealerNaturalAllowed(stood)).toBe(true); // noticed after standing: still the dealer's blackjack
+    const done = applyEvent(applyEvent(stood, peek(true)), hole('A'));
+    expect(done.phase).toBe('settled');
+    expect(done.bankroll).toBe(2800);
+    expect(applyEvent(open, peek(false))).toEqual({ ...open, events: open.events + 1 }); // older recordings: no-op
+  });
+
 
   it('after "no natural" the hand continues and the decision is conditioned on the check', () => {
     const s = run([up('A'), first('9'), bet(500), second('8'), peek(false)]);

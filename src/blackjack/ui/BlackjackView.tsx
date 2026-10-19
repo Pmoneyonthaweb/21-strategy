@@ -2,8 +2,10 @@
  * BLACKJACK ARENA – the guided screen. One prompt at a time, one recommendation, big rank buttons.
  *
  *   your first card → dealer card → BET (recommended; entering your second card places it, or change it first) →
- *   [dealer check] → ACTION (recommended, confirm or change) → cards as they come → dealer hole card → dealer draws →
- *   settlement → your first card deals the next hand (no confirmation key between steps) →
+ *   ACTION shown (the next card follows it: the card you get after a hit / double / split, the dealer's hole card
+ *   after a stand; tap an action only to play differently; DEALER HAS BLACKJACK is a side button while the dealer
+ *   shows an Ace or a ten and nothing has been played) → dealer draws → settlement → your first card deals the next
+ *   hand. Numbers only; no confirmation key anywhere →
  *   next hand (same shoe) … finish match.
  *
  * Model internals stay in the Advanced panel. Nothing here computes probabilities: the store asks the engine and this
@@ -14,7 +16,7 @@ import { BJ_RANKS, KEY_HINT, PAD_RANKS, bjRankIndex, displayRank, keyToBjRank, p
 import { poolSize, unseenAces, unseenTens } from '../count';
 import { handTotal } from '../hand';
 import { ARENA_RULES, RULE_FIELDS, normaliseRules, type BlackjackRules, type RuleStatus } from '../rules';
-import { allBusted, cannotContinue, deadUnknown, describeEvent, legalActions, replayEvents, type BjEvent, type MatchState, type PlayerHand, type Round } from '../match';
+import { allBusted, cannotContinue, deadUnknown, dealerNaturalAllowed, describeEvent, legalActions, replayEvents, type BjEvent, type MatchState, type PlayerHand, type Round } from '../match';
 import { explainBet, explainDecision, type Explanation } from '../recommend';
 import type { Action } from '../engine';
 import { blackjackStore, useBlackjack, type BjSnapshot, type RecState, type SavedMatch } from '../store';
@@ -31,9 +33,12 @@ const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 const CARD_PHASES = new Set<MatchState['phase']>(['deal', 'upcard', 'first', 'second', 'card', 'hole', 'hole-natural', 'dealer']);
 
-/** A rank key or button does something in this state: a card phase, the bet (places the stake) or a settled hand (deals the next). */
+/**
+ * A rank key or button does something in this state: a card phase, the bet (places the stake), an action (follows
+ * the recommended play) or a settled hand (deals the next).
+ */
 function acceptsRank(s: MatchState): boolean {
-  return CARD_PHASES.has(s.phase) || s.phase === 'bet' || (s.phase === 'settled' && cannotContinue(s) === null);
+  return CARD_PHASES.has(s.phase) || s.phase === 'bet' || s.phase === 'action' || (s.phase === 'settled' && cannotContinue(s) === null);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -46,7 +51,7 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
   const [panel, setPanel] = useState<Panel>(null);
   const [identify, setIdentify] = useState(false);
   const [picked, setPicked] = useState<{ sig: string; stake: number } | null>(null);
-  /** Second card entered while the bet recommendation was still being computed: placed as soon as a stake is known. */
+  /** A card entered while a recommendation (bet or action) was still being computed: applied as soon as it arrives. */
   const [queued, setQueued] = useState<BjRankIndex | null>(null);
   const [replayDoc, setReplayDoc] = useState<{ title: string; events: readonly BjEvent[] } | null>(null);
   const snapRef = useRef(snap);
@@ -69,17 +74,36 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
   const stakeRef = useRef(selectedStake);
   stakeRef.current = selectedStake;
 
+  /** Play `action`, then give `rank` to whatever the table asks for next (the card received, or the dealer's hole card). */
+  const follow = useCallback(
+    (action: Action, rank: BjRankIndex) => {
+      if (!store.dispatch({ type: 'ACTION', action })) return;
+      const next = store.getSnapshot().state;
+      if (!next) return;
+      if (next.phase === 'card') store.dispatch({ type: 'CARD', rank });
+      else if (next.phase === 'hole') store.dispatch({ type: 'HOLE_CARD', rank });
+      else if (next.phase === 'action') setQueued(rank); // the next split hand gets its own recommendation first
+    },
+    [store],
+  );
+
   useEffect(() => {
-    if (queued === null) return;
-    if (!state || state.phase !== 'bet') return void setQueued(null);
-    if (selectedStake === null) return;
-    setQueued(null);
-    if (store.dispatch({ type: 'BET', stake: selectedStake })) store.dispatch({ type: 'SECOND_CARD', rank: queued });
-  }, [queued, state, selectedStake, store]);
+    if (queued === null || !state) return;
+    if (state.phase === 'bet') {
+      if (selectedStake === null) return;
+      setQueued(null);
+      if (store.dispatch({ type: 'BET', stake: selectedStake })) store.dispatch({ type: 'SECOND_CARD', rank: queued });
+    } else if (state.phase === 'action') {
+      if (!rec.decision) return;
+      setQueued(null);
+      follow(rec.decision.best, queued);
+    } else setQueued(null);
+  }, [queued, state, selectedStake, rec.decision, store, follow]);
 
   const enterRank = useCallback(
     (rank: BjRank) => {
-      const s = snapRef.current.state;
+      const live = store.getSnapshot();
+      const s = live.state;
       if (!s) return;
       const r = rank === '10' ? pickTenRank(s.count.unseen) : bjRankIndex(rank);
       if (identify) {
@@ -103,6 +127,12 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
           if (cannotContinue(s) !== null) return;
           if (store.dispatch({ type: 'NEXT_HAND' })) store.dispatch({ type: 'FIRST_CARD', rank: r });
           return;
+        case 'action': {
+          // the card follows the recommended play; before the recommendation is in, it waits
+          const best = live.rec.decision?.best ?? null;
+          if (best === null) return void setQueued(r);
+          return follow(best, r);
+        }
         case 'second':
           return void store.dispatch({ type: 'SECOND_CARD', rank: r });
         case 'card':
@@ -116,14 +146,15 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
           return;
       }
     },
-    [identify, store],
+    [identify, store, follow],
   );
 
 
   const act = useCallback((action: Action) => void store.dispatch({ type: 'ACTION', action }), [store]);
 
-  // keyboard: ranks (1 = A, 2–9, 0 = any ten), H/S/D/P, Y/N, Backspace/U = undo, Esc = close. No confirmation key:
-  // the next card entered places the shown stake and, after a settled hand, deals the next one.
+  // keyboard: ranks (1 = A, 2–9, 0 = any ten), H/S/D/P only to play differently, B = dealer has blackjack,
+  // N = hole card not revealed, Backspace/U = undo, Esc = close. No confirmation key: the next card entered places
+  // the shown stake, follows the shown action, and after a settled hand deals the next one.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -156,9 +187,9 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
           return act(a);
         }
       }
-      if (s.phase === 'peek' && (lower === 'y' || lower === 'n')) {
+      if (lower === 'b' && dealerNaturalAllowed(s)) {
         e.preventDefault();
-        return void store.dispatch({ type: 'PEEK', natural: lower === 'y' });
+        return void store.dispatch({ type: 'PEEK', natural: true });
       }
       if (s.phase === 'hole' && lower === 'n' && s.round && allBusted(s.round)) {
         e.preventDefault();
@@ -454,21 +485,6 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
       );
     case 'second':
       return <Ask title="YOUR SECOND CARD?" sub={`${f0(r?.stake ?? 0)} placed · reveal and enter your second card`} />;
-    case 'peek':
-      return (
-        <div className="bj-main">
-          <div className="bj-headline">DEALER BLACKJACK?</div>
-          <div className="bj-reason">The dealer shows {displayRank(r!.up!)} and checks the hole card (assumed rule)</div>
-          <div className="bj-actions">
-            <button type="button" className="bj-action" onClick={() => p.store.dispatch({ type: 'PEEK', natural: false })}>
-              NO <small>N</small>
-            </button>
-            <button type="button" className="bj-action bj-action--bad" onClick={() => p.store.dispatch({ type: 'PEEK', natural: true })}>
-              YES <small>Y</small>
-            </button>
-          </div>
-        </div>
-      );
     case 'hole-natural':
       return <Ask title="DEALER'S HOLE CARD?" sub="The card that completed the dealer's blackjack" />;
     case 'action': {
@@ -483,6 +499,15 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
             {expl?.reason ?? rec.error ?? `${totalLabel(h.cards)} vs ${displayRank(r!.up!)}`}
           </div>
           <Warnings expl={expl} />
+          <div className="bj-note">
+            {p.queued !== null
+              ? `Card ${displayRank(p.queued)} entered – it follows the recommendation as soon as it is ready`
+              : best === null
+                ? 'Waiting for the recommendation – a card entered now follows it as soon as it arrives'
+                : best === 'STAND'
+                  ? 'Enter the dealer’s hole card · tap an action to play differently'
+                  : `Enter the card you get · tap an action to play differently`}
+          </div>
           <div className="bj-actions">
             {(['HIT', 'STAND', 'DOUBLE', 'SPLIT'] as const).map((a) => {
               const ok = legal.includes(a);
@@ -494,6 +519,7 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
                 </button>
               );
             })}
+            <DealerBlackjack state={s} store={p.store} />
           </div>
         </div>
       );
@@ -508,11 +534,14 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
         <div className="bj-main">
           <div className="bj-headline">DEALER'S HOLE CARD?</div>
           <div className="bj-reason">{allBusted(r!) ? 'Every hand busted – enter the hole card if the dealer turned it, otherwise mark it not revealed' : r!.hands.some((h) => h.natural) ? 'Your blackjack is paid; enter the hole card as the dealer reveals it' : 'The dealer turns the hole card and plays out'}</div>
-          {allBusted(r!) && (
+          {(allBusted(r!) || dealerNaturalAllowed(s)) && (
             <div className="bj-actions">
-              <button type="button" className="bj-action" onClick={() => p.store.dispatch({ type: 'HOLE_NOT_REVEALED' })}>
-                NOT REVEALED <small>N</small>
-              </button>
+              {allBusted(r!) && (
+                <button type="button" className="bj-action" onClick={() => p.store.dispatch({ type: 'HOLE_NOT_REVEALED' })}>
+                  NOT REVEALED <small>N</small>
+                </button>
+              )}
+              <DealerBlackjack state={s} store={p.store} />
             </div>
           )}
         </div>
@@ -557,7 +586,18 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
   }
 }
 
+/** Side button: the dealer turned up a blackjack on the check (only while nothing has been played yet). */
+function DealerBlackjack({ state, store }: { state: MatchState; store: ReturnType<typeof blackjackStore> }) {
+  if (!dealerNaturalAllowed(state)) return null;
+  return (
+    <button type="button" className="bj-action bj-action--bad" onClick={() => store.dispatch({ type: 'PEEK', natural: true })} title="The dealer checked and has blackjack – the hand ends now">
+      DEALER HAS BLACKJACK <small>B</small>
+    </button>
+  );
+}
+
 function Ask({ title, sub }: { title: string; sub: string }) {
+
   return (
     <div className="bj-main">
       <div className="bj-headline">{title}</div>

@@ -55,7 +55,6 @@ export type Phase =
   | 'first' // older order: the dealer's card is in, waiting for your first card
   | 'bet'
   | 'second'
-  | 'peek' // did the dealer have a natural?
   | 'hole-natural' // dealer natural: which card completed it?
   | 'action'
   | 'card' // waiting for the card a hit / double / split produced
@@ -349,7 +348,9 @@ function applyInner(s: MatchState, e: BjEvent): MatchState {
       let round = withHand(s.round!, 0, { cards, natural });
       const up = round.up!;
       const peekable = s.rules.dealerPeek === 'peek' && (up === 0 || isTenValueIndex(up));
-      if (peekable) return { ...s, count, round, phase: 'peek' };
+      // With the peek rule the dealer checks now. "No natural" is assumed and play goes on; a dealer blackjack is
+      // declared with PEEK { natural: true } while `dealerNaturalAllowed` (nothing played yet).
+      if (peekable) round = { ...round, dealerChecked: true, dealerNatural: false };
       if (natural) {
         round = withHand(round, 0, { done: true });
         return advance({ ...s, count }, round);
@@ -359,12 +360,9 @@ function applyInner(s: MatchState, e: BjEvent): MatchState {
     }
 
     case 'PEEK': {
-      need(s.phase === 'peek' && s.round !== null, 'The dealer is not checking for a natural now');
-      let round: Round = { ...s.round!, dealerChecked: true, dealerNatural: e.natural };
-      if (e.natural) return { ...s, round, phase: 'hole-natural' };
-      const h0 = round.hands[0]!;
-      if (h0.natural || handTotal(h0.cards).total === 21) round = withHand(round, 0, { done: true });
-      return round.hands[0]!.done ? advance(s, round) : { ...s, round: { ...round, active: 0 }, phase: 'action' };
+      need(dealerNaturalAllowed(s), 'A dealer blackjack can only be declared before your first play, with the dealer showing an Ace or a ten');
+      if (!e.natural) return s; // older recordings answered the check explicitly; "no natural" is now the default
+      return { ...s, round: { ...s.round!, dealerChecked: true, dealerNatural: true }, phase: 'hole-natural' };
     }
 
     case 'ACTION': {
@@ -465,7 +463,20 @@ function applyInner(s: MatchState, e: BjEvent): MatchState {
   }
 }
 
+/**
+ * A dealer blackjack can still be declared: peek rule in force, the dealer shows an Ace or a ten, and only the
+ * opening two cards are on the table (no hit, double or split yet; a stand or a player natural is fine).
+ */
+export function dealerNaturalAllowed(s: MatchState): boolean {
+  const r = s.round;
+  if (!r || r.dealerChecked !== true || r.settled) return false;
+  if (s.phase !== 'action' && s.phase !== 'hole') return false;
+  const h = r.hands[0];
+  return r.dealer.length === 1 && r.hands.length === 1 && h !== undefined && h.cards.length === 2 && !h.doubled && r.awaiting === null;
+}
+
 /** Hidden cards that belong to the hand in progress (second card, hole card) – not available for repairs. */
+
 export function liveHidden(s: MatchState): number {
   const r = s.round;
   if (!r) return 0;

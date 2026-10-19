@@ -36,7 +36,8 @@ import { createRng, deriveSeed } from '../src/engine/cards';
 import { ARENA_RULES, type BlackjackRules } from '../src/blackjack/rules';
 import { BJ_RANK_COUNT, GROUP_VALUE, groupCounts, groupOf, isTenValueIndex, fullShoe, type BjRankIndex } from '../src/blackjack/cards';
 import { handTotal, isPair } from '../src/blackjack/hand';
-import { applyEvent, cannotContinue, initialMatch, legalActions, type BjEvent, type BjEventInput, type MatchState } from '../src/blackjack/match';
+import { applyEvent, cannotContinue, dealerNaturalAllowed, initialMatch, legalActions, type BjEvent, type BjEventInput, type MatchState } from '../src/blackjack/match';
+
 import { evaluateBet, evaluateDecision, type Action } from '../src/blackjack/engine';
 import { BET_BUDGET, DECISION_BUDGET, requestFor } from '../src/blackjack/recommend';
 import { unseenAces, unseenTens, poolSize } from '../src/blackjack/count';
@@ -218,13 +219,11 @@ function playMatch(seed: number, policy: Policy): GameRecord {
     seconds += SEC_DECISION;
     apply(E({ type: 'SECOND_CARD', rank: p2 }));
     seconds += SEC_CARD;
-    if (s.phase === 'peek') {
-      const natural = handTotal([up, hole]).total === 21;
-      apply(E({ type: 'PEEK', natural }));
-      if (natural) {
-        apply(E({ type: 'HOLE_CARD', rank: hole }));
-        seconds += SEC_CARD;
-      }
+    // the dealer's check (peek rule, dealer shows A / ten): a natural is declared, "no natural" is implicit
+    if (dealerNaturalAllowed(s) && handTotal([up, hole]).total === 21) {
+      apply(E({ type: 'PEEK', natural: true }));
+      apply(E({ type: 'HOLE_CARD', rank: hole }));
+      seconds += SEC_CARD;
     }
     while (s.phase === 'action' || s.phase === 'card') {
       if (s.phase === 'action') {
