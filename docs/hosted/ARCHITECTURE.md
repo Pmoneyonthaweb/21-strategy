@@ -76,3 +76,10 @@ after `PRESENCE_STALE_SECONDS`. Visibility is a client hint.
   than B, which remains the best reported model. Experimental = C + B; nothing in the product calls C superior.
 * Device limits are enforced in one row-locked transaction per login (`repo.openSession`); the credential checks
   happen before the lock.
+* Public `/healthz` and `/readyz` carry only a status; the detailed diagnostics (pool, budgets, memory, uptime) are
+  behind the owner session + MFA at `/api/admin/diagnostics`.
+* Request bodies: route-specific JSON parsers run before the general 64 KB one (a game save may be up to
+  `MAX_GAME_RECORD_BYTES` + 64 KB; an import request up to `IMPORT_MAX_BYTES` + 64 KB and `IMPORT_MAX_RECORDS`
+  records – the client batches larger imports); everything else is capped at 64 KB.
+* Expired customers: history reads and export stay available; saves, deletes, imports and recommendations need an
+  active subscription (the client keeps an unsaved game in its account-scoped mirror and replays it after renewal).

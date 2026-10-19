@@ -14,7 +14,9 @@ import { auth, rateLimited, requireActiveAccess, requireCsrf, requireSession } f
 
 const GameId = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);
 const PutBody = z.object({ revision: z.number().int().min(1).max(1_000_000), record: z.unknown() });
-const ImportBody = z.object({ records: z.array(z.unknown()).min(1).max(500) });
+/** Records per import request; the client batches larger imports (and keeps each batch under the body limit). */
+export const IMPORT_MAX_RECORDS = 100;
+const ImportBody = z.object({ records: z.array(z.unknown()).min(1).max(IMPORT_MAX_RECORDS) });
 
 function summary(row: GameSummaryRow): GameSummaryDto {
   return {
@@ -34,8 +36,12 @@ function summary(row: GameSummaryRow): GameSummaryDto {
 
 export function gameRoutes(ctx: ServerContext): Router {
   const r = Router();
-  // reads and saves keep working after expiry (the history is the customer's); nothing works when suspended
-  const access = requireActiveAccess({ allowExpired: true });
+  // READS (list, restore, replay, export) keep working after expiry – the history is the customer's and is kept for
+  // the renewal. WRITES (save, delete, import) need an active subscription, like recommendations. Nothing works when
+  // suspended. The client keeps an unsaved write in its account-scoped local mirror and replays it after renewal.
+  const read = requireActiveAccess({ allowExpired: true });
+  const write = requireActiveAccess();
+  const access = read;
 
   r.get('/', requireSession, access, async (_req, res) => {
     const a = auth(res);
@@ -65,7 +71,7 @@ export function gameRoutes(ctx: ServerContext): Router {
     res.json({ game: { ...summary(row), record: row.record } });
   });
 
-  r.put('/:id', requireSession, requireCsrf(ctx), access, rateLimited(ctx, (_req, res) => `games:${res.locals.auth!.account.id}`, 600, 60_000), async (req, res) => {
+  r.put('/:id', requireSession, requireCsrf(ctx), write, rateLimited(ctx, (_req, res) => `games:${res.locals.auth!.account.id}`, 600, 60_000), async (req, res) => {
     const a = auth(res);
     const id = GameId.safeParse(req.params['id']);
     const body = PutBody.safeParse(req.body);
@@ -91,7 +97,7 @@ export function gameRoutes(ctx: ServerContext): Router {
     res.status(result.ok ? 200 : 409).json(reply);
   });
 
-  r.delete('/:id', requireSession, requireCsrf(ctx), access, async (req, res) => {
+  r.delete('/:id', requireSession, requireCsrf(ctx), write, async (req, res) => {
     const a = auth(res);
     const id = GameId.safeParse(req.params['id']);
     if (!id.success) throw new HttpError(400, 'INVALID_REQUEST', 'bad game id');
@@ -99,7 +105,7 @@ export function gameRoutes(ctx: ServerContext): Router {
   });
 
   /** Import replay files (the app's own JSON export or ZIP contents, parsed in the browser). Owner = the session. */
-  r.post('/import', requireSession, requireCsrf(ctx), access, rateLimited(ctx, (_req, res) => `import:${res.locals.auth!.account.id}`, 20, 60_000), async (req, res) => {
+  r.post('/import', requireSession, requireCsrf(ctx), write, rateLimited(ctx, (_req, res) => `import:${res.locals.auth!.account.id}`, 20, 60_000), async (req, res) => {
     const a = auth(res);
     const body = ImportBody.safeParse(req.body);
     if (!body.success) throw new HttpError(400, 'INVALID_REQUEST', 'records[] required');

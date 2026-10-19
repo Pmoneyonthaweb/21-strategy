@@ -90,7 +90,9 @@ Secure cookies and owner MFA are therefore always on in production. The static s
 (`server/test/static.test.ts`: source, engine, env and server files are never reachable over HTTP), and the browser
 bundle is audited for engine code at every build.
 
-Deploy. Watch the logs for `migrations applied` and `listening`. `GET /readyz` returns the database and engine status.
+Deploy. Watch the logs for `migrations applied` and `listening`. `GET /healthz` and `GET /readyz` are deliberately
+minimal (`{"ok":true}`; `/readyz` answers 503 when the database is unreachable). Engine pool, budgets, memory and uptime
+are owner-only at `GET /api/admin/diagnostics` (session + MFA), never on the public endpoints.
 
 ## 3. Owner bootstrap (once)
 
@@ -126,6 +128,12 @@ Re-enable** (suspension survives renewals); **Reset password** (shown once, sign
 same panel. *Settings* holds the Instagram contact, the site name, the customer-facing engine names, the address
 retention period and the plan presets.
 
+What an **expired** customer can still do: sign in, see the renewal screen, open History and read / replay / export
+their games. They cannot request recommendations, save, delete or import games until renewed; an unsaved game stays
+in the browser's account-scoped cache and is saved automatically after the renewal. Suspended accounts can do nothing.
+
+Alternative hosting on AWS instead of Render: `docs/hosted/AWS.md` (same server, same Supabase project).
+
 ## 5. Backups and restore
 
 * Supabase (free plan) keeps no automatic backups – take your own: `pg_dump "$DATABASE_URL" --schema=app --schema=auth
@@ -160,11 +168,14 @@ instance (the number that matters), create two to six test customers in the dash
 under test, immediate activation) and run from any machine:
 
 ```bash
-LATENCY_ACCOUNTS="user1:pass1,user2:pass2" npx tsx scripts/hosted/latency.ts --base https://<service>.onrender.com --decks 1 --engine engine_a --think 2500
+LATENCY_ACCOUNTS="user1:pass1,user2:pass2" LATENCY_OWNER="owner:password" LATENCY_OWNER_CODE=123456 \
+  npx tsx scripts/hosted/latency.ts --base https://<service>.onrender.com --decks 1 --engine engine_a --think 2500
 ```
 
 `--think 2500` paces each simulated player like a person (one card every 1.25–3.75 s); `--think 0` is a saturation
-test. The report prints p50 / p95 / p99, errors, and the server's RSS from `/readyz` before and after. Start with the
+test. The report prints p50 / p95 / p99 and errors; the server's memory and pool statistics come from the owner-only
+diagnostics endpoint, so `LATENCY_OWNER` (and a fresh `LATENCY_OWNER_CODE` when MFA is enrolled) are passed through
+the environment – without them the report says the figures were skipped. Start with the
 Starter plan and `ENGINE_WORKERS=1`; move up a plan (and raise `ENGINE_WORKERS`) only when the measured p95 at your
 real number of simultaneous customers is not acceptable or `/readyz` shows timeouts or a growing queue.
 

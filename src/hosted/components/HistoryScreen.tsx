@@ -39,6 +39,29 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** Server-side limits of one import request (shared/api: IMPORT_MAX_RECORDS, IMPORT_MAX_BYTES). */
+const IMPORT_MAX_RECORDS = 100;
+const IMPORT_MAX_BYTES = 1_000_000;
+
+/** Split records into batches that stay under the per-request count and size limits (a single oversized record is sent alone and rejected by the server). */
+export function batchRecords(records: readonly unknown[], maxRecords = IMPORT_MAX_RECORDS, maxBytes = IMPORT_MAX_BYTES): unknown[][] {
+  const batches: unknown[][] = [];
+  let current: unknown[] = [];
+  let size = 0;
+  for (const r of records) {
+    const bytes = JSON.stringify(r).length;
+    if (current.length > 0 && (current.length >= maxRecords || size + bytes > maxBytes)) {
+      batches.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push(r);
+    size += bytes;
+  }
+  if (current.length > 0) batches.push(current);
+  return batches;
+}
+
 export function HistoryScreen({ onBack, readOnly = false }: { onBack: () => void; readOnly?: boolean }) {
   const status = useHostedHistoryStatus();
   const [games, setGames] = useState<readonly GameSummaryDto[] | null>(null);
@@ -146,8 +169,15 @@ export function HistoryScreen({ onBack, readOnly = false }: { onBack: () => void
         else records.push(parsed);
       }
       if (records.length === 0) return setRowError('No replay records found in those files (JSON replay files or the export file).');
-      const r = await api.post<{ imported: number; skipped: number; rejected: string[] }>('/api/games/import', { records: records.slice(0, 500) }, { timeoutMs: 60_000 });
-      setNote(`Imported ${r.imported}, already present ${r.skipped}, unreadable ${r.rejected.length}. Imported games belong to this account.`);
+      // batched: at most IMPORT_MAX_RECORDS records and ~IMPORT_MAX_BYTES per request (the server bounds both)
+      const totals = { imported: 0, skipped: 0, rejected: 0 };
+      for (const batch of batchRecords(records)) {
+        const r = await api.post<{ imported: number; skipped: number; rejected: string[] }>('/api/games/import', { records: batch }, { timeoutMs: 60_000 });
+        totals.imported += r.imported;
+        totals.skipped += r.skipped;
+        totals.rejected += r.rejected.length;
+      }
+      setNote(`Imported ${totals.imported}, already present ${totals.skipped}, unreadable ${totals.rejected}. Imported games belong to this account.`);
       await load();
     } catch (error) {
       setRowError(`Import failed: ${message(error)}`);

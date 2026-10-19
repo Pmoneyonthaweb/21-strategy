@@ -9,7 +9,10 @@
  * under test, immediate activation), then pass their credentials through the environment – never on the command line:
  *   LATENCY_ACCOUNTS="user1:pass1,user2:pass2" npx tsx scripts/hosted/latency.ts --base https://<service>.onrender.com --decks 1 --engine engine_a [--think 2500]
  * `--think` adds a realistic pause (ms) between a player's cards; 0 = saturation (every player sends the next card as
- * soon as the previous answer arrives). The report includes the server's /readyz memory before and after.
+ * soon as the previous answer arrives). Server memory / pool statistics come from the OWNER-ONLY diagnostics endpoint
+ * (/api/admin/diagnostics): pass LATENCY_OWNER="user:password" and, when the owner has MFA, a fresh code in
+ * LATENCY_OWNER_CODE (both through the environment; the public /readyz carries no details). Without them the report
+ * says so and skips the memory figures. Locally the seeded dev owner (no MFA) is used automatically.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
@@ -40,21 +43,40 @@ function startServer(): ChildProcess {
   return spawn(process.execPath, ['--import', 'tsx', path.join('server', 'src', 'index.ts')], { env, stdio: ['ignore', 'inherit', 'inherit'] });
 }
 
-async function readyz(): Promise<Record<string, unknown> | null> {
+async function ready(): Promise<boolean> {
   try {
-    const r = await fetch(`${base}/readyz`);
+    return (await fetch(`${base}/readyz`)).ok;
+  } catch {
+    return false;
+  }
+}
+
+async function waitReady(): Promise<void> {
+  for (let i = 0; i < 600; i++) {
+    if (await ready()) return;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error('server did not become ready');
+}
+
+/** Owner-only diagnostics (memory, pool); null when no owner session is available. */
+async function diagnostics(ownerCookie: string | null): Promise<Record<string, unknown> | null> {
+  if (!ownerCookie) return null;
+  try {
+    const r = await fetch(`${base}/api/admin/diagnostics`, { headers: { cookie: ownerCookie } });
     return r.ok ? ((await r.json()) as Record<string, unknown>) : null;
   } catch {
     return null;
   }
 }
 
-async function waitReady(): Promise<void> {
-  for (let i = 0; i < 600; i++) {
-    if (await readyz()) return;
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error('server did not become ready');
+/** Owner login (optionally with an MFA code) for the diagnostics endpoint; null when not configured or refused. */
+async function ownerSession(username: string, password: string, code: string | null): Promise<string | null> {
+  const r = await fetch(`${base}/api/auth/login`, { method: 'POST', headers: H, body: JSON.stringify({ username, password, code: code || undefined }) });
+  if (!r.ok) return null;
+  const body = (await r.json()) as { ok: boolean };
+  if (!body.ok) return null; // MFA code needed – set LATENCY_OWNER_CODE
+  return r.headers.getSetCookie()[0]!.split(';')[0]!;
 }
 
 interface Client {
@@ -116,23 +138,32 @@ function pct(sorted: number[], p: number): number {
 async function main(): Promise<void> {
   let server: ChildProcess | null = null;
   const clients: Client[] = [];
+  let ownerCookie: string | null = null;
+  let diagnosticsNote = 'owner diagnostics available';
   try {
     if (remoteBase) {
       const accounts = (process.env['LATENCY_ACCOUNTS'] ?? '').split(',').filter(Boolean);
       if (accounts.length === 0) throw new Error('LATENCY_ACCOUNTS="user:pass,user:pass" is required with --base');
-      if (!(await readyz())) throw new Error(`${base}/readyz not reachable`);
+      if (!(await ready())) throw new Error(`${base}/readyz not reachable`);
       for (const a of accounts) {
         const [u, ...rest] = a.split(':');
         clients.push(await login(u!, rest.join(':')));
       }
+      const owner = process.env['LATENCY_OWNER'] ?? '';
+      if (owner) {
+        const [u, ...rest] = owner.split(':');
+        ownerCookie = await ownerSession(u!, rest.join(':'), process.env['LATENCY_OWNER_CODE'] ?? null);
+        if (!ownerCookie) diagnosticsNote = 'owner login refused (wrong password, or MFA code missing / expired – set LATENCY_OWNER_CODE to a fresh code)';
+      } else diagnosticsNote = 'LATENCY_OWNER not set – memory / pool figures skipped';
     } else {
       const players = Number(arg('players', '8'));
       server = startServer();
       await waitReady();
       const owner = await login('owner', 'latency-owner-password-1');
+      ownerCookie = owner.cookie;
       for (let i = 0; i < players; i++) clients.push(await createPlayer(owner, i));
     }
-    const before = await readyz();
+    const before = await diagnostics(ownerCookie);
     // warm-up: a few cards so the models are loaded in every worker
     const warm = createInitialState(rules);
     for (let i = 0; i < 4; i++) await fetch(`${base}/api/engine/recommend`, { method: 'POST', headers: { ...H, cookie: clients[0]!.cookie }, body: JSON.stringify({ engine, requestId: `r_warm${i}`, gameId: 'g_latency0001', revision: 1, card: '7', state: dto(warm) }) }).then((r) => r.text());
@@ -141,7 +172,7 @@ async function main(): Promise<void> {
     const t0 = performance.now();
     await Promise.all(clients.map((c, i) => playDecks(c, 900_000 + i * 100, samples, errors)));
     const wall = (performance.now() - t0) / 1000;
-    const after = await readyz();
+    const after = await diagnostics(ownerCookie);
     const sorted = [...samples].sort((a, b) => a - b);
     const mean = sorted.reduce((a, b) => a + b, 0) / Math.max(1, sorted.length);
     const report = {
@@ -150,7 +181,8 @@ async function main(): Promise<void> {
       players: clients.length,
       decksPerPlayer: decks,
       thinkMs: think,
-      workers: remoteBase ? ((before?.['engines'] as { workers?: number } | undefined)?.workers ?? 'unknown') : workers,
+      workers: remoteBase ? ((before?.['engines'] as { workers?: number } | undefined)?.workers ?? 'unknown (no owner diagnostics)') : workers,
+      diagnostics: diagnosticsNote,
       requests: sorted.length,
       errors: errors.n,
       errorCodes: errors.codes,

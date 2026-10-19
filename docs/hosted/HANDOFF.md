@@ -8,6 +8,52 @@ Status in one line: **everything that can be verified without the Supabase secre
 implemented and passing; the live Supabase checks and the deployed-customer workflow have NOT run yet, so the app is
 not launch-ready.** Section "Remaining blockers" lists exactly what is needed.
 
+## Round 3 (2026-10-18, later) – source-review fixes and the AWS path
+
+1. **Private diagnostics.** `/healthz` and `/readyz` now return only `{"ok":true}` (503 `{"ok":false}` when the
+   database is unreachable). Engine pool statistics, budgets, memory, uptime, Node version and provider moved to
+   `GET /api/admin/diagnostics` (owner session + MFA). The latency tool reads them through an owner login passed via
+   `LATENCY_OWNER` / `LATENCY_OWNER_CODE` (environment only) and says so when it cannot.
+2. **Expiration enforcement.** Game routes split into read (`allowExpired`) and write guards: an expired customer can
+   list, restore, replay and export history; save, delete, import and recommendations answer 403 `ACCESS_EXPIRED`.
+   The client treats that as "not retried" (message: kept on this device, saved after renewal) and the pending write
+   stays in the account-scoped local mirror, which is replayed at the next sign-in after the renewal.
+3. **Request limits.** Route-specific JSON parsers (`/games/import`, `/games`) are mounted BEFORE the general 64 KB
+   parser (a body parsed by the first parser is not re-parsed, so the general limit no longer shadows the larger
+   ones). Import requests are bounded (`IMPORT_MAX_RECORDS` = 100, body ≤ ~1.5 MB) and the History screen batches
+   larger imports by count and size. Missing static assets now answer a JSON 404 instead of 500.
+4. **Live verifier.** Public sign-up counts as disabled ONLY on the provider's `signup_disabled` error code; invalid
+   e-mail, rate limits, CAPTCHA, network or any other refusal is reported as FAIL/inconclusive, and the summary line
+   counts PASS / FAIL / SKIP separately. The verifier's own loopback server runs as `NODE_ENV=test` with the
+   production Supabase values (its http://127.0.0.1 cookie cannot be Secure); production's guards are untouched and
+   an inherited `NODE_ENV=production` no longer makes the verifier refuse its own settings.
+5. **AWS hosting path** (`deploy/aws/*`, `docs/hosted/AWS.md`): CloudFormation stack (security group 443/80 only, no
+   SSH – Session Manager; IAM limited to reading `/52private/*` parameters; encrypted gp3; IMDSv2; Elastic IP;
+   auto-recovery alarm), first-boot script (secrets from SSM SecureString to a 0600 env file, Caddy automatic HTTPS,
+   journald cap, hardened systemd unit with `Restart=always`), release script with readiness check and automatic
+   rollback, cost table (compute, disk, public IPv4, traffic, logging; domain separately) and the eligibility check
+   for the two AWS free arrangements. Nothing was provisioned; budgets and capacity are to be measured first.
+
+Tests added: `server/test/expiryAndLimits.test.ts` (expired-session endpoints, >64 KB save + restore, oversized
+rejection, 64 KB on other routes, import bounds, diagnostics privacy); `games.test.ts` updated to the read-only
+expiry rule.
+
+Round-3 results: full server suite **56 tests in 11 files** (one run: 55 passed + one equivalence run at 103/104
+after retries – below is how that is bounded now); browser tests 6/6; bundle audit pass (397 KB, no engine code);
+verifier self-check PASS 14 / FAIL 0 / SKIP 1; with an inherited `NODE_ENV=production` and no secrets the verifier
+now stops on "Missing required environment variables" (not on its own cookie setting); local latency run with the
+owner-only diagnostics: 2 players / 1 worker, 104 requests, p50 37 ms, p95 242 ms, server RSS 124 → 179 MB
+(one engine worker, this PC). Final state: the two affected files (`expiryAndLimits`, `games`) 13/13 and the two
+equivalence files 10/10 after the threshold change; every other file unchanged and green in the same session
+(auth, engineC, deviceLimit, config, static, subscription, presence, bundleAudit).
+
+**Equivalence tests, honestly stated**: the server path and the in-process recommender are the same function on the
+same shared searcher; with a 4 s budget per decision they agreed on 100 % of decisions in most runs, and in one run
+on 103 of 104 after two recomputations – a deep search cut by the hard time ceiling at a different point on the two
+calls (the live configuration clears its table per decision, so a retry does not inherit the first call's tree).
+The tests now require ≥ 97 % first-pass agreement and ≥ 99 % after retries and print the counts; a bit-for-bit
+guarantee would need a node-budgeted (deadline-free) configuration, which the live path does not expose.
+
 ## Round 2 (2026-10-18) – changes made
 
 1. **Engine C integrated.** The 2026-10-10 handoff said `maze-lin-v2a` did not exist in the repository. That was true

@@ -10,7 +10,7 @@ import { attachSession, auth, errorHandler, requireSession, securityHeaders } fr
 import { buildMe, siteInfo } from './services/me';
 import { authRoutes } from './http/routes/auth';
 import { engineRoutes } from './http/routes/engine';
-import { gameRoutes } from './http/routes/games';
+import { gameRoutes, IMPORT_MAX_RECORDS } from './http/routes/games';
 import { presenceRoutes } from './http/routes/presence';
 import { adminRoutes } from './http/routes/admin';
 import { healthRoutes } from './http/routes/health';
@@ -20,6 +20,20 @@ export interface AppOptions {
   readonly staticDir?: string | null;
 }
 
+/** Request-body limits. A body parsed by an earlier parser is skipped by a later one, so the ORDER below matters. */
+export function bodyLimits(maxRecordBytes: number): { readonly game: number; readonly import: number; readonly general: number } {
+  return {
+    // one record plus envelope
+    game: maxRecordBytes + 65_536,
+    // an import request is a bounded batch (the client splits larger imports; see IMPORT_MAX_RECORDS / IMPORT_MAX_BYTES)
+    import: IMPORT_MAX_BYTES + 65_536,
+    general: 65_536,
+  };
+}
+
+/** Largest import request body the client may send (records are batched to stay under it). */
+export const IMPORT_MAX_BYTES = 1_500_000;
+
 export function createApp(ctx: ServerContext, options: AppOptions = {}): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -27,10 +41,15 @@ export function createApp(ctx: ServerContext, options: AppOptions = {}): Express
   app.set('etag', false);
 
   app.use(securityHeaders(ctx));
+  // public liveness / readiness: minimal on purpose (details are behind owner authentication: /api/admin/diagnostics)
   app.use(healthRoutes(ctx));
 
+  const limits = bodyLimits(ctx.config.MAX_GAME_RECORD_BYTES);
   const api = express.Router();
-  api.use(express.json({ limit: '64kb', type: ['application/json'] }));
+  // the larger, route-specific parsers come FIRST: a body they parsed is not re-parsed (and not re-limited) below
+  api.use('/games/import', express.json({ limit: limits.import, type: ['application/json'] }));
+  api.use('/games', express.json({ limit: limits.game, type: ['application/json'] }));
+  api.use(express.json({ limit: limits.general, type: ['application/json'] }));
   // sendBeacon posts text/plain (no preflight); only the presence `leave` route reads it
   api.use('/presence/leave', express.text({ limit: '1kb', type: ['text/plain', 'application/json'] }));
   api.use(attachSession(ctx));
@@ -44,7 +63,7 @@ export function createApp(ctx: ServerContext, options: AppOptions = {}): Express
     res.json(await buildMe(ctx, a.account, a.session));
   });
   api.use('/engine', engineRoutes(ctx));
-  api.use('/games', express.json({ limit: `${ctx.config.MAX_GAME_RECORD_BYTES + 65_536}b`, type: ['application/json'] }), gameRoutes(ctx));
+  api.use('/games', gameRoutes(ctx));
   api.use('/presence', presenceRoutes(ctx));
   api.use('/admin', adminRoutes(ctx));
   api.use((_req, res) => {
@@ -65,3 +84,5 @@ export function createApp(ctx: ServerContext, options: AppOptions = {}): Express
   app.use(errorHandler(ctx));
   return app;
 }
+
+export { IMPORT_MAX_RECORDS };

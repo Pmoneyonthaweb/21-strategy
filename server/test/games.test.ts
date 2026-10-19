@@ -178,14 +178,18 @@ describe('history API', () => {
     expect(JSON.stringify(exp.body)).not.toMatch(/SECRET REASON|streak-full/);
   });
 
-  it('records remain readable and saveable after expiry, and are kept when access is renewed', async () => {
+  it('after expiry records stay readable and exportable but not writable; after a renewal they are intact and writable again', async () => {
     await h.db.pool.query(`update app.accounts set expires_at = now() - interval '1 minute' where username = 'alice'`);
     expect((await alice.get('/api/games')).status).toBe(200);
+    expect((await alice.get('/api/games/export')).status).toBe(200);
     const save = await alice.put('/api/games/game_rev_00001', { revision: 5, record: researchRecord('game_rev_00001', 21) });
-    expect(save.status).toBe(200);
+    expect(save.status).toBe(403);
+    expect(save.body['code']).toBe('ACCESS_EXPIRED');
+    expect((await alice.del('/api/games/game_rev_00001')).status).toBe(403);
     await h.db.pool.query(`update app.accounts set expires_at = now() + interval '1 day' where username = 'alice'`);
     const list = await alice.get('/api/games');
-    expect((list.body['games'] as { gameId: string; revision: number }[]).find((g) => g.gameId === 'game_rev_00001')!.revision).toBe(5);
+    expect((list.body['games'] as { gameId: string; revision: number }[]).find((g) => g.gameId === 'game_rev_00001')!.revision).toBe(4);
+    expect((await alice.put('/api/games/game_rev_00001', { revision: 5, record: researchRecord('game_rev_00001', 21) })).status).toBe(200);
   });
 
   it('refuses oversized records', async () => {

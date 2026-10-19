@@ -50,6 +50,10 @@ account, never under someone else's.
   http origins; ENGINE_WORKERS semantics ("1", "0", empty = automatic).
 * `server/test/static.test.ts` – only dist/ is served: source, engine, env and server files are unreachable; security
   headers present.
+* `server/test/expiryAndLimits.test.ts` – expired session: reads/export 200, save/delete/import/recommend 403
+  ACCESS_EXPIRED, record intact, saves again after renewal; a >64 KB record is saved and restored, an oversized one
+  refused; non-game routes keep the 64 KB limit; imports bounded by count; `/healthz` + `/readyz` minimal,
+  `/api/admin/diagnostics` needs owner + MFA.
 * `server/test/subscription.test.ts` – idempotent renewals, additive on max(now, expiry), suspension survives renewal,
   pending-hours renewal + activate-now, set-expiration, engine grants, presets never touch accounts, audit, password
   reset shows once + signs out, site config.

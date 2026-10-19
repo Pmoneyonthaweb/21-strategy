@@ -473,10 +473,15 @@ export class HostedHistoryRecorder {
           this.failed = write;
           this.failures++;
           const e = error as ApiError;
-          const permanent = e instanceof ApiError && (e.code === 'ACCESS_DISABLED' || e.code === 'INVALID_REQUEST');
+          // Not retried: suspension, an unusable record, and EXPIRED access (saves need an active subscription; the
+          // write stays in the account's local mirror and is replayed after the renewal).
+          const permanent = e instanceof ApiError && (e.code === 'ACCESS_DISABLED' || e.code === 'INVALID_REQUEST' || e.code === 'ACCESS_EXPIRED');
+          const expired = e instanceof ApiError && e.code === 'ACCESS_EXPIRED';
           this.publish({
             phase: permanent ? 'unavailable' : 'failed',
-            message: `${write.gameId === this.id ? 'Not saved' : 'The previous game was not saved'}: ${e instanceof Error ? e.message : String(error)}${permanent ? '' : ' – retrying…'}`,
+            message: expired
+              ? 'Not saved – your access has expired. The game is kept on this device and will be saved after a renewal.'
+              : `${write.gameId === this.id ? 'Not saved' : 'The previous game was not saved'}: ${e instanceof Error ? e.message : String(error)}${permanent ? '' : ' – retrying…'}`,
           });
           if (!permanent) this.scheduleRetry();
           return;

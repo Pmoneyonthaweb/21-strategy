@@ -59,7 +59,14 @@ async function main(): Promise<void> {
     databaseUrl = dev.databaseUrl;
     stopDev = dev.stop;
   } else {
-    config = loadConfig({ ...process.env, NODE_ENV: process.env['NODE_ENV'] ?? 'development', ENGINE_WORKERS: '0', ADMIN_MFA_REQUIRED: 'true', COOKIE_SECURE: 'false' });
+    // The verifier runs ITS OWN throw-away server on a loopback address over plain HTTP, pointed at the REAL Supabase
+    // project. That local server is not the production deployment, so it runs as NODE_ENV=test with an insecure cookie
+    // for the loopback (a Secure cookie would never be sent over http://127.0.0.1) and MFA required – production's
+    // guards (config.ts) are untouched and still refuse these settings when NODE_ENV=production. The production values
+    // (SUPABASE_*, DATABASE_URL, APP_ORIGIN → identity domain) come from the environment as documented.
+    const { NODE_ENV: _ignored, ...env } = process.env;
+    void _ignored;
+    config = loadConfig({ ...env, NODE_ENV: 'test', ENGINE_WORKERS: '0', ADMIN_MFA_REQUIRED: 'true', COOKIE_SECURE: 'false', DEV_INMEMORY: '' });
     auth = new SupabaseAuthProvider({ url: config.SUPABASE_URL!, anonKey: config.SUPABASE_ANON_KEY!, serviceRoleKey: config.SUPABASE_SERVICE_ROLE_KEY! });
     databaseUrl = config.DATABASE_URL!;
   }
@@ -173,9 +180,14 @@ async function main(): Promise<void> {
     else {
       const anon = createClient(config.SUPABASE_URL!, config.SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
       const r = await anon.auth.signUp({ email: `${U('signup')}@${config.identityDomain}`, password: 'Public-signup-should-fail-1' });
-      const rejected = !!r.error && !/rate limit/i.test(r.error.message);
-      record('public sign-up rejected at the provider (signups disabled)', rejected && !r.data.user, r.error ? r.error.message : 'ACCEPTED – disable "Allow new users to sign up" in Supabase Auth settings');
-      if (r.data.user?.id) await auth.deleteUser(r.data.user.id).catch(() => undefined);
+      // ONLY the provider's own `signup_disabled` error proves that sign-ups are off. An invalid e-mail, a rate limit,
+      // a CAPTCHA failure, a network error or any other refusal says nothing about the setting and is reported as such.
+      const code = r.error?.code ?? null;
+      if (code === 'signup_disabled') record('public sign-up rejected at the provider (signups disabled)', true, 'error code signup_disabled');
+      else if (!r.error && r.data.user) {
+        record('public sign-up rejected at the provider (signups disabled)', false, 'sign-up ACCEPTED – turn off "Allow new users to sign up" in Supabase → Authentication → Settings');
+        await auth.deleteUser(r.data.user.id).catch(() => undefined);
+      } else record('public sign-up rejected at the provider (signups disabled)', false, `inconclusive: ${code ?? 'no code'} – ${r.error?.message ?? 'no user and no error'} (this is not proof that sign-ups are disabled; fix the cause and rerun)`);
     }
 
     // 7. owner MFA: enrol, verify with a computed TOTP code, then login requires the code
@@ -213,10 +225,12 @@ async function main(): Promise<void> {
     if (stopDev) await stopDev();
   }
 
+  const passed = checks.filter((c) => c.status === 'PASS').length;
   const failed = checks.filter((c) => c.status === 'FAIL').length;
+  const skipped = checks.filter((c) => c.status === 'SKIP').length;
   process.stdout.write(`\nLive Supabase verification (${memoryMode ? 'MEMORY self-check' : config.SUPABASE_URL}) – identity domain ${config.identityDomain}\n`);
   for (const c of checks) process.stdout.write(`  ${c.status.padEnd(4)} ${c.name}${c.detail ? ` – ${c.detail}` : ''}\n`);
-  process.stdout.write(`\n${checks.length - failed} passed, ${failed} failed, ${checks.filter((c) => c.status === 'SKIP').length} skipped\n`);
+  process.stdout.write(`\nPASS ${passed}  FAIL ${failed}  SKIP ${skipped}  (of ${checks.length} checks; exit code ${failed > 0 ? 1 : 0})\n`);
   process.exit(failed > 0 ? 1 : 0);
 }
 

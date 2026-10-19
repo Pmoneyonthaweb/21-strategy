@@ -10,6 +10,7 @@ import { createCustomer, resetPassword, validateEngineIds } from '../../services
 import { HttpError, type ServerContext } from '../../services/context';
 import { engineNames, siteInfo } from '../../services/me';
 import { engineAvailability, engineRegistry } from '../../engine/registry';
+import { diagnostics } from './health';
 import type { AccountRow, PresenceStatus } from '../../db/repo';
 import { auth, rateLimited, requireCsrf, requireOwner, requireSession } from '../middleware';
 
@@ -297,6 +298,11 @@ export function adminRoutes(ctx: ServerContext): Router {
   });
 
   // ---- presence / audit / config / presets ---------------------------------------------------------
+  /** Detailed server diagnostics (engine pool, budgets, memory, uptime) – owner + MFA only; never on /readyz. */
+  r.get('/diagnostics', ...guard, async (_req, res) => {
+    res.json({ serverNow: (await ctx.repo.now()).toISOString(), available: engineAvailability(), ...diagnostics(ctx) });
+  });
+
   r.get('/presence', ...guard, async (req, res) => {
     const site = await siteInfo(ctx);
     const plan = typeof req.query['plan'] === 'string' ? req.query['plan'] : undefined;
