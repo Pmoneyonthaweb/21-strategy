@@ -22,13 +22,13 @@ npm run bj:bench -- --games 1000 --start 710000 --shards 6 --chunk 25 --out sim-
 | Step | You enter | The app |
 |---|---|---|
 | New match | — | fresh 52-card shoe, 3,000 chips, rule profile, clock |
-| Your first card, then the dealer's | two ranks (buttons or keys A 2–9 0/T J Q K) | your first card deals four cards (two face down); the dealer's card completes the deal |
-| Bet + your second card | one rank | **BET 200 / 350 / 500** with the expected chips per stake; the recommendation is preselected – entering your second card places that stake and records the card in one step (tap another stake first to change it; ⏎ also confirms without a card). A card entered while the recommendation is still computing is placed as soon as it arrives |
+| Your first card, then the dealer's | two ranks (buttons or keys **1** = A, **2–9**, **0** = any ten-value card) | your first card deals four cards (two face down); the dealer's card completes the deal |
+| Bet + your second card | one rank | shows **BET 200 / 350 / 500** with the expected chips per stake, the recommendation preselected; your next card places that stake and records the card in one step (tap another stake first to change it). A card entered while the recommendation is still computing is placed as soon as it arrives. There is no confirmation key |
 | Dealer check | — | if the dealer shows A or a ten: asks whether the dealer had blackjack (Y/N) |
-| Action | — | **HIT / STAND / DOUBLE / SPLIT**, legal ones only; the recommended one is highlighted (H S D P, ⏎ = recommended) |
+| Action | — | **HIT / STAND / DOUBLE / SPLIT**, legal ones only; the recommended one is highlighted (keys H S D P) |
 | Cards | each card as it appears | hit → recommends again; double → one card and done; split → hand 1 left to right, each hand its own stake |
 | Dealer | hole card, then draws | computes the dealer total, stops at 17 (soft 17 stands); after a full bust **NOT REVEALED** (N) is allowed |
-| Settle | your next first card | wins / losses / pushes / naturals per hand, bankroll reconciled; entering your first card deals the next hand on the same shoe (**NEXT HAND** / ⏎ also works) |
+| Settle | your next first card | wins / losses / pushes / naturals per hand, bankroll reconciled; your next card is the first card of the next hand on the same shoe (no key in between) |
 
 | End | **Last hand** toggle, **Finish match** | end penalty `100 × max(undealt − 20, 0)`, final score, match saved |
 
@@ -51,7 +51,8 @@ New, all under `src/blackjack/`:
 
 | File | What |
 |---|---|
-| `cards.ts` | 13-rank alphabet (10/J/Q/K kept apart for pairs), 10-group numerical view, keyboard map |
+| `cards.ts` | 13-rank alphabet internally (10/J/Q/K apart for pair legality under the same-rank rule), 10-group numerical view, keyboard map. The pad and keyboard enter every ten-value card as one **10** (key 0): it is recorded as whichever of 10/J/Q/K still has unseen copies – every calculation groups them, so nothing changes; a saved match therefore does not record which court card was seen |
+
 | `rules.ts` | `BlackjackRules`, the `ARENA_RULES` profile, `RULE_FIELDS` with observed / tutorial / assumed status, evidence and impact, validation |
 | `hand.ts` | totals (soft / hard), naturals, pairs |
 | `count.ts` | the count state: unseen pool by rank, physical undealt, dealt-unknown; deal vs reveal; invariant |

@@ -291,7 +291,7 @@
 
 /* -- pad (13 ranks) ---------------------------------------------------------- */
 .pad--bj {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .pad--bj .card-btn {
   height: clamp(50px, 7.5dvh, 66px);
@@ -301,8 +301,9 @@
 }
 @media (min-width: 560px) {
   .pad--bj {
-    grid-template-columns: repeat(13, minmax(0, 1fr));
+    grid-template-columns: repeat(10, minmax(0, 1fr));
   }
+
   .pad--bj .card-btn__label {
     font-size: 22px;
   }

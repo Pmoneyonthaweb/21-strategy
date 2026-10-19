@@ -65,27 +65,25 @@ export function sumArray(xs: readonly number[]): number {
 }
 
 /**
- * Keyboard → rank. A = Ace, 2–9, 0 / T = 10, J, Q, K. "1" is deliberately not accepted (typing "10" must not enter
- * an Ace and a 10). Works for upper and lower case.
+ * Keyboard → rank, one key per card: 1 / A = Ace, 2–9, 0 (or T, J, Q, K) = any ten-value card. Every ten-value card
+ * is entered as "10" (see `pickTenRank`); the player never has to tell J, Q and K apart. Upper and lower case alike.
  */
 export function keyToBjRank(key: string): BjRank | null {
   switch (key) {
+    case '1':
     case 'a':
     case 'A':
       return 'A';
     case '0':
     case 't':
     case 'T':
-      return '10';
     case 'j':
     case 'J':
-      return 'J';
     case 'q':
     case 'Q':
-      return 'Q';
     case 'k':
     case 'K':
-      return 'K';
+      return '10';
     case '2':
     case '3':
     case '4':
@@ -100,4 +98,30 @@ export function keyToBjRank(key: string): BjRank | null {
   }
 }
 
-export const KEY_HINT: Readonly<Record<BjRank, string>> = { A: 'A', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '10': '0', J: 'J', Q: 'Q', K: 'K' };
+export const KEY_HINT: Readonly<Record<BjRank, string>> = { A: '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9', '10': '0', J: '0', Q: '0', K: '0' };
+
+/** The ten buttons of the pad: A, 2…9 and one "10" for every ten-value card. */
+export const PAD_RANKS: readonly BjRank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+
+/** How a rank is shown to the player: every ten-value card as "10". */
+export function displayRank(index: BjRankIndex): string {
+  return isTenValueIndex(index) ? '10' : bjRankAt(index);
+}
+
+/**
+ * The rank recorded for a ten-value card entered as "10": the first of 10 / J / Q / K that still has unseen copies
+ * (every calculation groups them, so the choice changes nothing; only pair legality under the same-rank rule could,
+ * and that rule is off by default). With none left it returns the 10 and the reducer refuses the impossible count.
+ */
+export function pickTenRank(unseen: readonly number[]): BjRankIndex {
+  for (let i = 9; i < BJ_RANK_COUNT; i++) if ((unseen[i] ?? 0) > 0) return i;
+  return 9;
+}
+
+/** Unseen ten-value cards, all ranks together (the pad's "10" count). */
+export function unseenTenValue(unseen: readonly number[]): number {
+  let n = 0;
+  for (let i = 9; i < BJ_RANK_COUNT; i++) n += unseen[i] ?? 0;
+  return n;
+}
+

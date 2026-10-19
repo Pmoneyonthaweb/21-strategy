@@ -561,31 +561,32 @@ export function startEvent(rules: BlackjackRules = ARENA_RULES, at: number | nul
   return { type: 'MATCH_START', rules, at };
 }
 
-/** Human-readable one-liner of an event (undo button, replay list). */
-export function describeEvent(e: BjEvent): string {
+/** Human-readable one-liner of an event (undo button, replay list). `label` renders a rank (the UI shows tens as "10"). */
+export function describeEvent(e: BjEvent, label: (rank: BjRankIndex) => string = bjRankAt): string {
   switch (e.type) {
+
     case 'MATCH_START':
       return 'New match';
     case 'UPCARD':
-      return `Dealer shows ${bjRankAt(e.rank)}`;
+      return `Dealer shows ${label(e.rank)}`;
     case 'FIRST_CARD':
-      return `Your first card ${bjRankAt(e.rank)}`;
+      return `Your first card ${label(e.rank)}`;
     case 'BET':
       return `Bet ${e.stake}`;
     case 'SECOND_CARD':
-      return `Your second card ${bjRankAt(e.rank)}`;
+      return `Your second card ${label(e.rank)}`;
     case 'PEEK':
       return e.natural ? 'Dealer has blackjack' : 'Dealer checked: no blackjack';
     case 'ACTION':
       return e.action;
     case 'CARD':
-      return `Card ${bjRankAt(e.rank)}`;
+      return `Card ${label(e.rank)}`;
     case 'HOLE_CARD':
-      return `Dealer hole card ${bjRankAt(e.rank)}`;
+      return `Dealer hole card ${label(e.rank)}`;
     case 'HOLE_NOT_REVEALED':
       return 'Dealer did not reveal';
     case 'DEALER_CARD':
-      return `Dealer draws ${bjRankAt(e.rank)}`;
+      return `Dealer draws ${label(e.rank)}`;
     case 'NEXT_HAND':
       return 'Next hand';
     case 'LAST_HAND':
@@ -595,7 +596,7 @@ export function describeEvent(e: BjEvent): string {
     case 'BURN':
       return `${e.n} card${e.n === 1 ? '' : 's'} burned`;
     case 'SEEN_ELSEWHERE':
-      return `Seen elsewhere: ${bjRankAt(e.rank)}`;
+      return `Seen elsewhere: ${label(e.rank)}`;
   }
 }
 

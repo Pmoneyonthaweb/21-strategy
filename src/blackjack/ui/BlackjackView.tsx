@@ -10,7 +10,7 @@
  * file only shows the answer that belongs to the current position.
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BJ_RANKS, KEY_HINT, bjRankAt, bjRankIndex, keyToBjRank, type BjRank, type BjRankIndex } from '../cards';
+import { BJ_RANKS, KEY_HINT, PAD_RANKS, bjRankIndex, displayRank, keyToBjRank, pickTenRank, unseenTenValue, type BjRank, type BjRankIndex } from '../cards';
 import { poolSize, unseenAces, unseenTens } from '../count';
 import { handTotal } from '../hand';
 import { ARENA_RULES, RULE_FIELDS, normaliseRules, type BlackjackRules, type RuleStatus } from '../rules';
@@ -81,7 +81,7 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
     (rank: BjRank) => {
       const s = snapRef.current.state;
       if (!s) return;
-      const r = bjRankIndex(rank);
+      const r = rank === '10' ? pickTenRank(s.count.unseen) : bjRankIndex(rank);
       if (identify) {
         if (store.dispatch({ type: 'SEEN_ELSEWHERE', rank: r })) setIdentify(false);
         return;
@@ -119,15 +119,11 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
     [identify, store],
   );
 
-  const confirmBet = useCallback(() => {
-    const s = snapRef.current.state;
-    if (!s || s.phase !== 'bet' || selectedStake === null) return;
-    store.dispatch({ type: 'BET', stake: selectedStake });
-  }, [selectedStake, store]);
 
   const act = useCallback((action: Action) => void store.dispatch({ type: 'ACTION', action }), [store]);
 
-  // keyboard: ranks, H/S/D/P, Y/N, Enter = confirm the highlighted choice, Backspace/U = undo, Esc = close
+  // keyboard: ranks (1 = A, 2–9, 0 = any ten), H/S/D/P, Y/N, Backspace/U = undo, Esc = close. No confirmation key:
+  // the next card entered places the shown stake and, after a settled hand, deals the next one.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -159,14 +155,6 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
           e.preventDefault();
           return act(a);
         }
-        if (e.key === 'Enter' && snapRef.current.rec.decision) {
-          e.preventDefault();
-          return act(snapRef.current.rec.decision.best);
-        }
-      }
-      if (s.phase === 'bet' && e.key === 'Enter') {
-        e.preventDefault();
-        return confirmBet();
       }
       if (s.phase === 'peek' && (lower === 'y' || lower === 'n')) {
         e.preventDefault();
@@ -176,14 +164,10 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
         e.preventDefault();
         return void store.dispatch({ type: 'HOLE_NOT_REVEALED' });
       }
-      if (s.phase === 'settled' && e.key === 'Enter' && cannotContinue(s) === null) {
-        e.preventDefault();
-        return void store.dispatch({ type: 'NEXT_HAND' });
-      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [panel, identify, store, enterRank, act, confirmBet]);
+  }, [panel, identify, store, enterRank, act]);
 
   const exportCurrent = () => {
     const doc = store.document();
@@ -239,15 +223,15 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
       {round && <Table round={round} phase={state.phase} />}
 
       <section className={`bj-rec${rec.pending ? ' is-pending' : ''}`} aria-live="polite">
-        <Prompt state={state} rec={rec} expl={expl} identify={identify} selectedStake={selectedStake} queued={queued} onPick={(stake) => setPicked({ sig: rec.signature ?? '', stake })} onConfirmBet={confirmBet} onAct={act} store={store} stop={stop} />
+        <Prompt state={state} rec={rec} expl={expl} identify={identify} selectedStake={selectedStake} queued={queued} onPick={(stake) => setPicked({ sig: rec.signature ?? '', stake })} onAct={act} store={store} stop={stop} />
         {snap.error && <div className="bj-error">{snap.error.message}</div>}
       </section>
 
       {(acceptsRank(state) || identify) && <Pad unseen={state.count.unseen} onRank={enterRank} />}
 
       <section className="bj-controls">
-        <button type="button" className="btn btn--sm" disabled={!store.canUndo()} onClick={() => store.undo()} title={lastEvent ? `Undo: ${describeEvent(lastEvent)}` : ''}>
-          ↶ Undo{lastEvent && snap.events.length > 1 ? <small> {describeEvent(lastEvent)}</small> : null}
+        <button type="button" className="btn btn--sm" disabled={!store.canUndo()} onClick={() => store.undo()} title={lastEvent ? `Undo: ${describeEvent(lastEvent, displayRank)}` : ''}>
+          ↶ Undo{lastEvent && snap.events.length > 1 ? <small> {describeEvent(lastEvent, displayRank)}</small> : null}
         </button>
         <button type="button" className={`btn btn--sm${panel === 'advanced' ? ' is-on' : ''}`} onClick={() => setPanel(panel === 'advanced' ? null : 'advanced')}>
           Advanced
@@ -337,7 +321,7 @@ function Clock({ startedAt, seconds }: { startedAt: number | null; seconds: numb
 // ---------------------------------------------------------------------------------------------------------------
 
 function Card({ rank, hidden }: { rank?: BjRankIndex; hidden?: boolean }) {
-  return <span className={`bj-card${hidden ? ' is-hidden' : ''}`}>{hidden ? '?' : rank !== undefined ? bjRankAt(rank) : ''}</span>;
+  return <span className={`bj-card${hidden ? ' is-hidden' : ''}`}>{hidden ? '?' : rank !== undefined ? displayRank(rank) : ''}</span>;
 }
 
 function totalLabel(cards: readonly BjRankIndex[]): string {
@@ -426,7 +410,7 @@ function explanationFor(rec: RecState): Explanation | null {
   return null;
 }
 
-function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null; identify: boolean; selectedStake: number | null; queued: BjRankIndex | null; onPick: (s: number) => void; onConfirmBet: () => void; onAct: (a: Action) => void; store: ReturnType<typeof blackjackStore>; stop: string | null }) {
+function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null; identify: boolean; selectedStake: number | null; queued: BjRankIndex | null; onPick: (s: number) => void; onAct: (a: Action) => void; store: ReturnType<typeof blackjackStore>; stop: string | null }) {
   const { state: s, rec, expl } = p;
   const r = s.round;
   if (p.identify)
@@ -448,9 +432,9 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
           <Warnings expl={expl} />
           <div className="bj-note">
             {p.queued !== null
-              ? `Second card ${bjRankAt(p.queued)} entered – it goes in with the stake as soon as the recommendation is ready`
+              ? `Second card ${displayRank(p.queued)} entered – it goes in with the stake as soon as the recommendation is ready`
               : p.selectedStake !== null
-                ? `Enter your second card to bet ${f0(p.selectedStake)} · pick another stake first to change it`
+                ? `Your next card places ${f0(p.selectedStake)} · tap another stake first to change it`
                 : 'Waiting for the recommendation – a card entered now is placed as soon as it arrives'}
           </div>
           <div className="bj-stakes" role="radiogroup" aria-label="Stake">
@@ -465,9 +449,6 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
                 </button>
               );
             })}
-            <button type="button" className="btn btn--primary bj-confirm" disabled={p.selectedStake === null} onClick={p.onConfirmBet}>
-              I bet {p.selectedStake !== null ? f0(p.selectedStake) : '…'} ⏎
-            </button>
           </div>
         </div>
       );
@@ -477,7 +458,7 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
       return (
         <div className="bj-main">
           <div className="bj-headline">DEALER BLACKJACK?</div>
-          <div className="bj-reason">The dealer shows {bjRankAt(r!.up!)} and checks the hole card (assumed rule)</div>
+          <div className="bj-reason">The dealer shows {displayRank(r!.up!)} and checks the hole card (assumed rule)</div>
           <div className="bj-actions">
             <button type="button" className="bj-action" onClick={() => p.store.dispatch({ type: 'PEEK', natural: false })}>
               NO <small>N</small>
@@ -499,7 +480,7 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
           <div className="bj-headline">{rec.pending && !expl ? 'CALCULATING…' : expl?.headline ?? (rec.error ? 'ENGINE ERROR' : 'YOUR ACTION?')}</div>
           <div className="bj-reason">
             {r!.hands.length > 1 ? `Hand ${r!.active + 1} of ${r!.hands.length} · ` : ''}
-            {expl?.reason ?? rec.error ?? `${totalLabel(h.cards)} vs ${bjRankAt(r!.up!)}`}
+            {expl?.reason ?? rec.error ?? `${totalLabel(h.cards)} vs ${displayRank(r!.up!)}`}
           </div>
           <Warnings expl={expl} />
           <div className="bj-actions">
@@ -509,7 +490,7 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
               return (
                 <button key={a} type="button" disabled={!ok} className={`bj-action${best === a ? ' is-rec' : ''}`} onClick={() => p.onAct(a)}>
                   {a}
-                  <small>{a[0]}{best === a ? ' · ⏎' : ''}</small>
+                  <small>{a[0]}</small>
                 </button>
               );
             })}
@@ -546,11 +527,8 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
           <div className="bj-reason">
             Chips {f0(s.bankroll)} · {s.count.undealt} cards left{s.count.undealt <= s.rules.lastHandWarningCards ? ' · near the cut – the game may announce the last hand' : ''}
           </div>
-          {p.stop === null && <div className="bj-note">Enter your first card to deal the next hand</div>}
+          {p.stop === null && <div className="bj-note">Your next card deals the next hand</div>}
           <div className="bj-actions">
-            <button type="button" className="bj-action is-rec" disabled={p.stop !== null} onClick={() => p.store.dispatch({ type: 'NEXT_HAND' })} title={p.stop ?? ''}>
-              NEXT HAND <small>⏎</small>
-            </button>
             <button type="button" className="bj-action" onClick={() => p.store.dispatch({ type: 'FINISH' })}>
               FINISH MATCH
             </button>
@@ -606,10 +584,11 @@ function Warnings({ expl }: { expl: Explanation | null }) {
 const Pad = memo(function Pad({ unseen, onRank }: { unseen: readonly number[]; onRank: (r: BjRank) => void }) {
   return (
     <section className="pad pad--bj" aria-label="Card rank">
-      {BJ_RANKS.map((r, i) => {
-        const left = unseen[i] ?? 0;
+      {PAD_RANKS.map((r, i) => {
+        const left = r === '10' ? unseenTenValue(unseen) : (unseen[i] ?? 0);
         return (
-          <button key={r} type="button" className={`card-btn${left === 0 ? ' is-empty' : ''}${i >= 9 ? ' is-ten' : ''}`} aria-label={`${r} – ${left} unseen`} {...press(() => onRank(r))}>
+          <button key={r} type="button" className={`card-btn${left === 0 ? ' is-empty' : ''}${r === '10' ? ' is-ten' : ''}`} aria-label={`${r} – ${left} unseen`} {...press(() => onRank(r))}>
+
             <span className="card-btn__label">{r}</span>
             <span className="card-btn__count">{left}</span>
             <span className="card-btn__hint" aria-hidden="true">
@@ -986,7 +965,7 @@ function ReplaySheet({ doc, onClose }: { doc: { title: string; events: readonly 
           ▶
         </button>
         <small>
-          {step}/{doc.events.length} · {describeEvent(doc.events[step - 1]!)}
+          {step}/{doc.events.length} · {describeEvent(doc.events[step - 1]!, displayRank)}
         </small>
       </div>
       {state && (
@@ -1013,10 +992,10 @@ function ReplaySheet({ doc, onClose }: { doc: { title: string; events: readonly 
                   <tr key={h.index}>
                     <td>#{h.index}</td>
                     <td>
-                      {h.dealer.map(bjRankAt).join(' ')}
+                      {h.dealer.map(displayRank).join(' ')}
                       {h.holeUnknown ? ' ?' : ''}
                     </td>
-                    <td>{h.hands.map((x) => `${x.cards.map(bjRankAt).join(' ')}${x.doubled ? ' ×2' : ''} ${outcomeLabel(x)}`).join(' | ')}</td>
+                    <td>{h.hands.map((x) => `${x.cards.map(displayRank).join(' ')}${x.doubled ? ' ×2' : ''} ${outcomeLabel(x)}`).join(' | ')}</td>
                     <td>{f0(h.stake)}</td>
                     <td>{signed(h.net)}</td>
                     <td>{f0(h.bankrollAfter)}</td>

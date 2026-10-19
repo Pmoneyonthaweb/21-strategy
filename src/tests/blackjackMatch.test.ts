@@ -3,8 +3,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ARENA_RULES, endPenalty, type BlackjackRules } from '../blackjack/rules';
-import { applyEvent, cannotContinue, deadUnknown, legalActions, liveHidden, normaliseMatch, replayEvents, startEvent, type BjEvent, type BjEventInput, type MatchState } from '../blackjack/match';
-import { bjRankIndex, type BjRank } from '../blackjack/cards';
+import { applyEvent, cannotContinue, deadUnknown, describeEvent, legalActions, liveHidden, normaliseMatch, replayEvents, startEvent, type BjEvent, type BjEventInput, type MatchState } from '../blackjack/match';
+import { bjRankIndex, displayRank, keyToBjRank, pickTenRank, unseenTenValue, type BjRank } from '../blackjack/cards';
 import { poolSize, unseenAces, unseenTens } from '../blackjack/count';
 import { requestFor } from '../blackjack/recommend';
 import { evaluateBet } from '../blackjack/engine';
@@ -442,5 +442,37 @@ describe('deal order: your first card first, then the dealer’s (the older orde
   it('burns are allowed only between hands (phase deal or settled)', () => {
     expect(run([E({ type: 'BURN', n: 2 })]).count.undealt).toBe(50);
     expect(() => run([first('8'), E({ type: 'BURN', n: 1 })])).toThrow(/between hands/);
+  });
+});
+
+describe('entry: one key per card, tens as one "10"', () => {
+  it('1 and A enter an Ace; 0, T, J, Q and K all enter a ten-value card; 2–9 themselves', () => {
+    expect(keyToBjRank('1')).toBe('A');
+    expect(keyToBjRank('a')).toBe('A');
+    for (const k of ['0', 't', 'T', 'j', 'J', 'q', 'Q', 'k', 'K']) expect(keyToBjRank(k)).toBe('10');
+    for (const k of ['2', '3', '4', '5', '6', '7', '8', '9']) expect(keyToBjRank(k)).toBe(k);
+    expect(keyToBjRank('x')).toBeNull();
+    expect(keyToBjRank('Enter')).toBeNull();
+  });
+
+  it('a "10" is recorded as the first ten-value rank with unseen copies, and shown as 10', () => {
+    const s = run([]);
+    expect(pickTenRank(s.count.unseen)).toBe(r('10'));
+    expect(unseenTenValue(s.count.unseen)).toBe(16);
+    const fourTens = run([first('10'), up('10'), bet(200), second('10'), peek(false), act('STAND'), hole('10')]);
+    expect(fourTens.count.unseen[r('10')]).toBe(0);
+    expect(pickTenRank(fourTens.count.unseen)).toBe(r('J'));
+    expect(unseenTenValue(fourTens.count.unseen)).toBe(12);
+    expect(displayRank(r('J'))).toBe('10');
+    expect(displayRank(r('K'))).toBe('10');
+    expect(displayRank(r('A'))).toBe('A');
+    expect(describeEvent(E({ type: 'CARD', rank: r('Q') }), displayRank)).toBe('Card 10');
+    expect(describeEvent(E({ type: 'CARD', rank: r('Q') }))).toBe('Card Q');
+  });
+
+  it('a pair of tens entered as 10 / 10 is a splittable pair under the default any-ten rule', () => {
+    const s = run([first('10'), up('6'), bet(200), second('10')]);
+    expect(s.phase).toBe('action');
+    expect(legalActions(s)).toContain('SPLIT');
   });
 });
