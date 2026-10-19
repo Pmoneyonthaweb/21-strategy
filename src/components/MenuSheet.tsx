@@ -6,7 +6,7 @@ import { settingsStore, useSettings } from '../hooks/settingsStore';
 import { presetStore, usePreset } from '../hooks/presetStore';
 import { gameStore } from '../hooks/gameStore';
 
-export type View = 'play' | 'lab' | 'replay' | 'results' | 'history' | 'coach';
+export type View = 'play' | 'lab' | 'replay' | 'results' | 'history' | 'coach' | 'blackjack';
 
 function Toggle({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
@@ -44,7 +44,7 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
 
         <nav className="menu__nav">
           {/* The Simulation Lab is development tooling (V1 research baseline): only behind the developer toggle. */}
-          {(s.debug ? (['play', 'replay', 'history', 'results', 'coach', 'lab'] as const) : (['play', 'replay', 'history', 'results', 'coach'] as const)).map((v) => (
+          {(s.debug ? (['play', 'replay', 'history', 'results', 'coach', 'blackjack', 'lab'] as const) : (['play', 'replay', 'history', 'results', 'coach', 'blackjack'] as const)).map((v) => (
             <button
               key={v}
               type="button"
@@ -54,8 +54,9 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
                 onClose();
               }}
             >
-              {v === 'play' ? 'Play' : v === 'replay' ? 'Replay' : v === 'history' ? 'History' : v === 'results' ? 'Results' : v === 'coach' ? 'Coach' : 'Simulation Lab'}
+              {v === 'play' ? 'Play' : v === 'replay' ? 'Replay' : v === 'history' ? 'History' : v === 'results' ? 'Results' : v === 'coach' ? 'Coach' : v === 'blackjack' ? 'Blackjack Arena' : 'Simulation Lab'}
               {v === 'history' && <small>saved games</small>}
+              {v === 'blackjack' && <small>bet &amp; play advisor</small>}
               {v === 'coach' && <small>what better play was worth</small>}
               {v === 'lab' && <small>developer tooling</small>}
             </button>

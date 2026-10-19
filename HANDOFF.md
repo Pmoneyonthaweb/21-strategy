@@ -1,3 +1,48 @@
+# HANDOFF – Blackjack Arena mode (2026-10-18)
+
+Branch `blackjack-arena` (from `claude/affectionate-lovelace-nph8by`). A separate, manually operated blackjack
+analysis / practice game inside the app: menu → **Blackjack Arena**. Exact expected-value engine on the remaining
+single deck (bet 200 / 350 / 500, HIT / STAND / DOUBLE / SPLIT), event-sourced match with undo, settlement, saved
+matches, import / export, replay, counter reconciliation, editable rule profile with observed / assumed status. The
+four-column game, its engines, store, session and history are unchanged. Full write-up, assumptions, validation,
+benchmark and the how-to-add-a-rule handoff: `docs/blackjack-arena/README.md`.
+
+```
+npm run app                       # the app (menu → Blackjack Arena)
+npm run bj:test                   # 37 engine + reducer + budget tests
+npm run bj:latency                # engine latency on this machine
+npm run bj:bench -- --games 1000 --start 710000 --shards 6 --chunk 25 --out sim-results/blackjack/final-1000.json
+```
+
+## Finishing checklist (what is NOT done yet, in order)
+
+1. **Held-out benchmark – re-run required.** The only 1,000-shoe run was made before a bug fix (an aborted split
+   enumeration corrupted the evaluator's pool; fixed in `engine.ts` with `snapshot()` / `restore()`, regression test
+   `src/tests/blackjackBudget.test.ts`). Its results were discarded. Run, then paste the printed table into
+   `docs/blackjack-arena/README.md` → "Benchmark" and commit the JSON:
+   ```
+   npm run bj:bench -- --games 100 --start 700000 --shards 4 --chunk 25 --out sim-results/blackjack/smoke-100.json
+   npm run bj:bench -- --games 1000 --start 710000 --shards 6 --chunk 25 --out sim-results/blackjack/final-1000.json
+   ```
+   (≈ 30 min with 6 processes; 8 processes crashed on this PC; a run resumes from finished chunk files.)
+2. **Full test suite** – `npx vitest run` was started but never finished in the session (the heavy four-column suites
+   take a long time and were competing with the benchmark). Verified so far: `npm run bj:test` (37 pass),
+   `npx tsc --noEmit -p .` clean, `npx vite build` OK, the existing Triumph game renders and plays. Run the full suite
+   once with nothing else running; the only timing-sensitive files are the four-column latency benchmarks.
+3. **Rules to confirm from a few more recorded matches** (each is one edit in `src/blackjack/rules.ts`): natural
+   payout, dealer check for blackjack, which two-card hands may double, resplit, splitting unlike tens, the cut-card
+   rule (when "last hand" appears), the clock length, what happens to a hand in progress when the clock ends.
+4. **Optional:** match-aware betting once (3) is known – hook described in the docs; faster exact splits on a full
+   deck (flat typed-array transposition table).
+
+Open items: natural payout, dealer check (peek), double rule, resplit, ten splits, cut-card rule, clock length and
+incomplete-hand settlement are unconfirmed (editable under Rules; the engine flags where they change a
+recommendation). Exact joint split enumeration on a nearly full deck exceeds the interactive budget and is replaced by
+a labelled independent-hands approximation. Match-aware betting (lookahead over the rest of the match) is not enabled
+until the cut / clock rules are known.
+
+---
+
 # HANDOFF – game history survives every launch (2026-10-08)
 
 **Bug fixed:** "every time I launch the app, my previous game history disappears". **Cause (evidenced):** history

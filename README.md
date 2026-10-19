@@ -48,6 +48,12 @@ npm install
 npm run app          # http://localhost:5173 – always this address; game history is kept on disk
 ```
 
+> **Blackjack Arena (2026-10-18).** The menu also offers **Blackjack Arena**: a separate, manually operated blackjack
+> analysis / practice mode (single deck, stakes 200 / 350 / 500) with an exact expected-value engine on the remaining
+> deck, guided one-step input, undo, settlement, saved matches and replay. Rule profile with observed / assumed status;
+> see [docs/blackjack-arena/README.md](docs/blackjack-arena/README.md). `npm run bj:test` · `npm run bj:latency` ·
+> `npm run bj:bench`.
+
 Game history is kept in the browser **and** in `~/Library/Application Support/21-strategy/history/` (Windows
 `%APPDATA%\21-strategy\history`), so it survives relaunches, browser restarts and new browser profiles. See
 [docs/history-persistence/README.md](docs/history-persistence/README.md).

@@ -1,0 +1,445 @@
+/* ==========================================================================
+   BLACKJACK ARENA – reuses the app's variables, .pad / .card-btn, .btn, .sheet and .lab__table styles.
+   Mobile-first; the main flow fits a phone in portrait, the panels scroll.
+   ========================================================================== */
+
+.bj {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bj-head h2 {
+  margin: 0;
+}
+
+.bj-start {
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+}
+.bj-start h3 {
+  margin: 0 0 8px;
+}
+.bj-start p {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.bj-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* -- status strip --------------------------------------------------------- */
+.bj-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.bj-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+}
+.bj-stat span {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bj-stat b {
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bj-stat.is-big b {
+  color: var(--accent);
+  font-size: 17px;
+}
+.bj-stat.is-warn b {
+  color: var(--warn);
+}
+@media (max-width: 520px) {
+  .bj-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* -- table ----------------------------------------------------------------- */
+.bj-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #0f1a16, #0b1210);
+}
+.bj-seat {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+.bj-seat.is-active {
+  background: rgba(56, 242, 166, 0.09);
+  outline: 1px solid rgba(56, 242, 166, 0.35);
+}
+.bj-seat.is-done {
+  opacity: 0.7;
+}
+.bj-seat__who {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bj-seat__who small {
+  display: block;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--faint);
+}
+.bj-seat__total {
+  font-weight: 800;
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+.bj-seat__total small {
+  font-weight: 600;
+  color: var(--muted);
+}
+.bj-outcome {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bj-outcome.is-win {
+  color: var(--accent);
+}
+.bj-outcome.is-lose {
+  color: var(--danger);
+}
+.bj-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.bj-card {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 46px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--chip);
+  color: var(--chip-ink);
+  font-weight: 900;
+  font-size: 18px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.bj-card.is-hidden {
+  background: repeating-linear-gradient(135deg, #2a3446 0 6px, #1b2330 6px 12px);
+  color: var(--muted);
+  border: 1px solid var(--line-2);
+}
+.bj-tag {
+  font-size: 11px;
+  color: var(--warn);
+}
+
+/* -- recommendation / prompt --------------------------------------------- */
+.bj-rec {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1.5px solid var(--line-2);
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(56, 242, 166, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--surface-2), var(--surface));
+  min-height: 110px;
+}
+.bj-rec.is-pending .bj-headline {
+  opacity: 0.6;
+}
+.bj-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bj-headline {
+  font-size: clamp(26px, 7vw, 36px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.bj-headline.is-win {
+  color: var(--accent);
+}
+.bj-headline.is-lose {
+  color: var(--danger);
+}
+.bj-reason {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.bj-warnings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--warn);
+}
+.bj-error {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 79, 99, 0.14);
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 13px;
+}
+.bj-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+  margin: 6px 0 0;
+}
+.bj-warn {
+  color: var(--warn);
+}
+.bj-muted {
+  color: var(--faint);
+}
+
+.bj-stakes,
+.bj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.bj-stake,
+.bj-action {
+  flex: 1 1 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-2);
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.bj-stake small,
+.bj-action small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.bj-stake.is-rec,
+.bj-action.is-rec {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-glow), 0 6px 18px var(--accent-glow);
+}
+.bj-stake.is-on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.bj-stake.is-on small {
+  color: var(--accent-ink);
+}
+.bj-stake:disabled,
+.bj-action:disabled {
+  opacity: 0.45;
+}
+.bj-action--bad {
+  border-color: rgba(255, 79, 99, 0.6);
+}
+.bj-confirm {
+  flex: 1 1 100%;
+  height: 52px;
+  font-size: 16px;
+}
+
+/* -- pad (13 ranks) ---------------------------------------------------------- */
+.pad--bj {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.pad--bj .card-btn {
+  height: clamp(50px, 7.5dvh, 66px);
+}
+.pad--bj .card-btn__label {
+  font-size: clamp(20px, 5.4vw, 28px);
+}
+@media (min-width: 560px) {
+  .pad--bj {
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+  }
+  .pad--bj .card-btn__label {
+    font-size: 22px;
+  }
+}
+
+/* -- controls ---------------------------------------------------------------- */
+.bj-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bj-controls .btn small {
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.bj-controls .btn.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.bj-danger {
+  color: var(--danger);
+}
+
+/* -- panels / sheets --------------------------------------------------------- */
+.bj-panel {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+}
+.bj-panel h3,
+.bj-panel h4 {
+  margin: 0 0 6px;
+}
+.bj-panel h4 {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.bj .lab__table tr.is-best td {
+  color: var(--accent);
+  font-weight: 800;
+}
+.bj .lab__table td.is-bad {
+  color: var(--danger);
+  font-weight: 800;
+}
+.bj-assume {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bj-assume small {
+  color: var(--muted);
+}
+.bj-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.bj-badge.is-observed {
+  background: rgba(56, 242, 166, 0.18);
+  color: var(--accent);
+}
+.bj-badge.is-tutorial {
+  background: rgba(105, 180, 255, 0.18);
+  color: var(--info);
+}
+.bj-badge.is-assumed {
+  background: rgba(255, 191, 60, 0.18);
+  color: var(--warn);
+}
+.bj-sheet.is-wide {
+  max-width: 760px;
+}
+.bj-sheet input[type='number'],
+.bj-sheet input[type='text'],
+.bj-sheet select {
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--text);
+  max-width: 100%;
+}
+.bj-sheet input[type='number'] {
+  width: 90px;
+}
+.bj-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+.bj-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.bj-rule__head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.bj-rule small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.bj-inline {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.bj-rowbtns {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.bj-range {
+  flex: 1 1 160px;
+}

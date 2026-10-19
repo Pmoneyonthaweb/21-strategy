@@ -71,3 +71,6 @@ maze/data/profile-v1/
 maze/rust/maze-core/target/
 maze/artifacts/local/
 maze/data/local-*/
+
+# Blackjack Arena benchmark shard outputs (merged into the --out file)
+sim-results/blackjack/*.shard*.json

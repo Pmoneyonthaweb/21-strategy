@@ -18,6 +18,7 @@ import { SimulationLab } from './components/SimulationLab';
 import { ResultsTracker } from './components/ResultsTracker';
 import { HistoryView } from './components/HistoryView';
 import { CoachView } from './components/CoachView';
+import { BlackjackView } from './blackjack/ui/BlackjackView';
 import { SaveStatusChip } from './components/HistoryStorage';
 import { replayDocument, replayFileName } from './replay/exportBundle';
 import { downloadFile } from './lib/download';
@@ -111,6 +112,17 @@ export function App() {
       <div className="page">
         <CoachView onBack={() => setView('play')} />
       </div>
+    );
+  }
+  if (view === 'blackjack') {
+    // A separate game with its own store, rules and engine; the four-column session is untouched while it is open.
+    return (
+      <BlackjackView
+        onBack={() => {
+          setView('play');
+          setMenu(true);
+        }}
+      />
     );
   }
 
