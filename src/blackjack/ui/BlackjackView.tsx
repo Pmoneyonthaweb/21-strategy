@@ -1,8 +1,9 @@
 /**
  * BLACKJACK ARENA – the guided screen. One prompt at a time, one recommendation, big rank buttons.
  *
- *   dealer card → your first card → BET (recommended, confirm or change) → your second card → [dealer check] →
- *   ACTION (recommended, confirm or change) → cards as they come → dealer hole card → dealer draws → settlement →
+ *   your first card → dealer card → BET (recommended; entering your second card places it, or change it first) →
+ *   [dealer check] → ACTION (recommended, confirm or change) → cards as they come → dealer hole card → dealer draws →
+ *   settlement → your first card deals the next hand (no confirmation key between steps) →
  *   next hand (same shoe) … finish match.
  *
  * Model internals stay in the Advanced panel. Nothing here computes probabilities: the store asks the engine and this
@@ -28,7 +29,12 @@ const signed = (x: number) => (x > 0 ? `+${f0(x)}` : x < 0 ? `−${f0(-x)}` : '0
 const f3 = (x: number) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(3);
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
-const CARD_PHASES = new Set<MatchState['phase']>(['upcard', 'first', 'second', 'card', 'hole', 'hole-natural', 'dealer']);
+const CARD_PHASES = new Set<MatchState['phase']>(['deal', 'upcard', 'first', 'second', 'card', 'hole', 'hole-natural', 'dealer']);
+
+/** A rank key or button does something in this state: a card phase, the bet (places the stake) or a settled hand (deals the next). */
+function acceptsRank(s: MatchState): boolean {
+  return CARD_PHASES.has(s.phase) || s.phase === 'bet' || (s.phase === 'settled' && cannotContinue(s) === null);
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // the view
@@ -40,6 +46,8 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
   const [panel, setPanel] = useState<Panel>(null);
   const [identify, setIdentify] = useState(false);
   const [picked, setPicked] = useState<{ sig: string; stake: number } | null>(null);
+  /** Second card entered while the bet recommendation was still being computed: placed as soon as a stake is known. */
+  const [queued, setQueued] = useState<BjRankIndex | null>(null);
   const [replayDoc, setReplayDoc] = useState<{ title: string; events: readonly BjEvent[] } | null>(null);
   const snapRef = useRef(snap);
   snapRef.current = snap;
@@ -58,6 +66,16 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
     if (picked && picked.sig === rec.signature) return picked.stake;
     return rec.bet?.best ?? null;
   }, [state, picked, rec.signature, rec.bet]);
+  const stakeRef = useRef(selectedStake);
+  stakeRef.current = selectedStake;
+
+  useEffect(() => {
+    if (queued === null) return;
+    if (!state || state.phase !== 'bet') return void setQueued(null);
+    if (selectedStake === null) return;
+    setQueued(null);
+    if (store.dispatch({ type: 'BET', stake: selectedStake })) store.dispatch({ type: 'SECOND_CARD', rank: queued });
+  }, [queued, state, selectedStake, store]);
 
   const enterRank = useCallback(
     (rank: BjRank) => {
@@ -69,10 +87,22 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
         return;
       }
       switch (s.phase) {
-        case 'upcard':
-          return void store.dispatch({ type: 'UPCARD', rank: r });
+        case 'deal':
         case 'first':
           return void store.dispatch({ type: 'FIRST_CARD', rank: r });
+        case 'upcard':
+          return void store.dispatch({ type: 'UPCARD', rank: r });
+        case 'bet': {
+          // the card places the stake shown (recommended or picked); before the recommendation is in, it waits
+          const stake = stakeRef.current;
+          if (stake === null) return void setQueued(r);
+          if (store.dispatch({ type: 'BET', stake })) store.dispatch({ type: 'SECOND_CARD', rank: r });
+          return;
+        }
+        case 'settled':
+          if (cannotContinue(s) !== null) return;
+          if (store.dispatch({ type: 'NEXT_HAND' })) store.dispatch({ type: 'FIRST_CARD', rank: r });
+          return;
         case 'second':
           return void store.dispatch({ type: 'SECOND_CARD', rank: r });
         case 'card':
@@ -118,7 +148,7 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
         return store.undo();
       }
       const rank = keyToBjRank(e.key);
-      if (rank && (CARD_PHASES.has(s.phase) || identify)) {
+      if (rank && (acceptsRank(s) || identify)) {
         e.preventDefault();
         return enterRank(rank);
       }
@@ -209,11 +239,11 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
       {round && <Table round={round} phase={state.phase} />}
 
       <section className={`bj-rec${rec.pending ? ' is-pending' : ''}`} aria-live="polite">
-        <Prompt state={state} rec={rec} expl={expl} identify={identify} selectedStake={selectedStake} onPick={(stake) => setPicked({ sig: rec.signature ?? '', stake })} onConfirmBet={confirmBet} onAct={act} store={store} stop={stop} />
+        <Prompt state={state} rec={rec} expl={expl} identify={identify} selectedStake={selectedStake} queued={queued} onPick={(stake) => setPicked({ sig: rec.signature ?? '', stake })} onConfirmBet={confirmBet} onAct={act} store={store} stop={stop} />
         {snap.error && <div className="bj-error">{snap.error.message}</div>}
       </section>
 
-      {(CARD_PHASES.has(state.phase) || identify) && <Pad unseen={state.count.unseen} onRank={enterRank} />}
+      {(acceptsRank(state) || identify) && <Pad unseen={state.count.unseen} onRank={enterRank} />}
 
       <section className="bj-controls">
         <button type="button" className="btn btn--sm" disabled={!store.canUndo()} onClick={() => store.undo()} title={lastEvent ? `Undo: ${describeEvent(lastEvent)}` : ''}>
@@ -337,7 +367,7 @@ function outcomeLabel(h: PlayerHand): string {
 }
 
 export function Table({ round, phase }: { round: Round; phase: MatchState['phase'] }) {
-  const holeHidden = round.dealer.length < 2 && !round.settled;
+  const dealerHidden = round.settled ? 0 : Math.max(0, 2 - round.dealer.length); // hole card, plus the upcard before it is entered
   const dealerCards = round.dealer;
   const showDealerTotal = dealerCards.length >= 2 || round.settled;
   return (
@@ -348,7 +378,9 @@ export function Table({ round, phase }: { round: Round; phase: MatchState['phase
           {dealerCards.map((c, i) => (
             <Card key={i} rank={c} />
           ))}
-          {holeHidden && <Card hidden />}
+          {Array.from({ length: dealerHidden }, (_, i) => (
+            <Card key={`hidden${i}`} hidden />
+          ))}
           {round.holeUnknown && <span className="bj-tag">not revealed</span>}
         </div>
         <span className="bj-seat__total">{showDealerTotal && !round.holeUnknown ? (round.dealerNatural ? 'BLACKJACK' : totalLabel(dealerCards)) : round.dealerChecked === true ? 'no blackjack' : ''}</span>
@@ -365,7 +397,7 @@ export function Table({ round, phase }: { round: Round; phase: MatchState['phase
               {h.cards.map((c, k) => (
                 <Card key={k} rank={c} />
               ))}
-              {phase === 'bet' || phase === 'first' ? <Card hidden /> : null}
+              {phase === 'bet' || phase === 'first' || phase === 'upcard' ? <Card hidden /> : null}
             </div>
             <span className="bj-seat__total">
               {h.natural ? 'BLACKJACK' : totalLabel(h.cards)}
@@ -394,7 +426,7 @@ function explanationFor(rec: RecState): Explanation | null {
   return null;
 }
 
-function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null; identify: boolean; selectedStake: number | null; onPick: (s: number) => void; onConfirmBet: () => void; onAct: (a: Action) => void; store: ReturnType<typeof blackjackStore>; stop: string | null }) {
+function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null; identify: boolean; selectedStake: number | null; queued: BjRankIndex | null; onPick: (s: number) => void; onConfirmBet: () => void; onAct: (a: Action) => void; store: ReturnType<typeof blackjackStore>; stop: string | null }) {
   const { state: s, rec, expl } = p;
   const r = s.round;
   if (p.identify)
@@ -402,8 +434,10 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
       <Ask title="WHICH CARD WAS IT?" sub="Tap the rank of the earlier unknown card you now know · Esc to cancel" />
     );
   switch (s.phase) {
+    case 'deal':
+      return <Ask title="YOUR FIRST CARD?" sub={s.history.length === 0 ? 'Your first card starts the hand (the dealer’s card comes next)' : `Same shoe · ${s.count.undealt} cards left · your first card deals the next hand`} />;
     case 'upcard':
-      return <Ask title="DEALER'S CARD?" sub={s.history.length === 0 ? 'The dealer’s face-up card starts the hand' : `Same shoe · ${s.count.undealt} cards left`} />;
+      return <Ask title="DEALER'S CARD?" sub="The dealer’s face-up card (your second card and the hole card are dealt face down)" />;
     case 'first':
       return <Ask title="YOUR FIRST CARD?" sub="Your face-up card (your second card and the hole card are dealt face down)" />;
     case 'bet':
@@ -412,6 +446,13 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
           <div className="bj-headline">{rec.pending && !expl ? 'CALCULATING…' : expl?.headline ?? (rec.error ? 'ENGINE ERROR' : 'BET?')}</div>
           <div className="bj-reason">{expl?.reason ?? rec.error ?? 'Exact value of every second card and continuation'}</div>
           <Warnings expl={expl} />
+          <div className="bj-note">
+            {p.queued !== null
+              ? `Second card ${bjRankAt(p.queued)} entered – it goes in with the stake as soon as the recommendation is ready`
+              : p.selectedStake !== null
+                ? `Enter your second card to bet ${f0(p.selectedStake)} · pick another stake first to change it`
+                : 'Waiting for the recommendation – a card entered now is placed as soon as it arrives'}
+          </div>
           <div className="bj-stakes" role="radiogroup" aria-label="Stake">
             {s.rules.betOptions.map((stake) => {
               const legal = stake <= s.bankroll;
@@ -505,6 +546,7 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
           <div className="bj-reason">
             Chips {f0(s.bankroll)} · {s.count.undealt} cards left{s.count.undealt <= s.rules.lastHandWarningCards ? ' · near the cut – the game may announce the last hand' : ''}
           </div>
+          {p.stop === null && <div className="bj-note">Enter your first card to deal the next hand</div>}
           <div className="bj-actions">
             <button type="button" className="bj-action is-rec" disabled={p.stop !== null} onClick={() => p.store.dispatch({ type: 'NEXT_HAND' })} title={p.stop ?? ''}>
               NEXT HAND <small>⏎</small>
@@ -798,7 +840,8 @@ function ReconcileSheet({ state, identify, onIdentify, onClose, onBurn }: { stat
   const dAces = diff(aces, unseenAces(state.count));
   const dTens = diff(tens, unseenTens(state.count));
   const dead = deadUnknown(state);
-  const betweenHands = state.phase === 'upcard' || state.phase === 'settled';
+  const betweenHands = state.phase === 'deal' || state.phase === 'settled';
+
   return (
     <Sheet title="Counters & repair" onClose={onClose}>
       <p className="bj-note">The game shows three counters with different meanings: the deck counter drops on every deal, face down included; the ace and ten counters drop when a card&apos;s identity shows. Type what the game displays to check the app against it.</p>

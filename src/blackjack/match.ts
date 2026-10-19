@@ -5,10 +5,15 @@
  * from the event list by `replayEvents`. Undo = drop the last event and replay. A correction therefore never leaves
  * stale derived state behind, and a saved match is just its events plus the rule profile.
  *
- * DEAL vs REVEAL: the first UPCARD of a hand deals the four initial cards (two of them face down: the player's second
- * card and the dealer's hole card – the deck counter drops by four), then UPCARD / FIRST_CARD / SECOND_CARD /
- * HOLE_CARD reveal cards that are already dealt (the pool shrinks, the deck counter does not). CARD and DEALER_CARD
- * are new cards off the shoe (both counters drop). HOLE_NOT_REVEALED leaves one dealt card unknown for good.
+ * DEAL vs REVEAL: the first card entered for a hand (phase `deal`) deals the four initial cards (two of them face
+ * down: the player's second card and the dealer's hole card – the deck counter drops by four), then UPCARD /
+ * FIRST_CARD / SECOND_CARD / HOLE_CARD reveal cards that are already dealt (the pool shrinks, the deck counter does
+ * not). CARD and DEALER_CARD are new cards off the shoe (both counters drop). HOLE_NOT_REVEALED leaves one dealt
+ * card unknown for good.
+ *
+ * ORDER OF THE FIRST TWO CARDS: the player's first card comes first, then the dealer's (FIRST_CARD → UPCARD → bet),
+ * as the table deals. The older order (UPCARD → FIRST_CARD, used by the recorded match and earlier saved matches)
+ * still replays: whichever of the two is entered first deals the hand.
  */
 import { BJ_RANK_COUNT, bjRankAt, groupOf, isTenValueIndex, rankIndexValue, type BjRankIndex } from './cards';
 import { countInvariant, dealHidden, dealVisible, initialCount, revealRank, type CountState } from './count';
@@ -45,8 +50,9 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 export type BjEventInput = DistributiveOmit<BjEvent, 'at'>;
 
 export type Phase =
-  | 'upcard' // waiting for the dealer's visible card
-  | 'first' // waiting for the player's first card
+  | 'deal' // between hands: the first card entered (yours, normally) deals the hand
+  | 'upcard' // your first card is in, waiting for the dealer's visible card
+  | 'first' // older order: the dealer's card is in, waiting for your first card
   | 'bet'
   | 'second'
   | 'peek' // did the dealer have a natural?
@@ -134,7 +140,7 @@ const MIN_BET = (r: BlackjackRules) => Math.min(...r.betOptions);
 export function initialMatch(rules: BlackjackRules, at: number | null): MatchState {
   return {
     rules,
-    phase: 'upcard',
+    phase: 'deal',
     count: initialCount(rules.decks),
     bankroll: rules.startingBankroll,
     committed: 0,
@@ -149,6 +155,29 @@ export function initialMatch(rules: BlackjackRules, at: number | null): MatchSta
 
 function need(cond: boolean, msg: string): void {
   if (!cond) throw new MatchError(msg);
+}
+
+/** The initial deal: four cards leave the shoe face down (two of them are revealed by the next two events). */
+function dealFour(s: MatchState): CountState {
+  need(s.count.undealt >= 4, 'Shoe exhausted: fewer than four cards remain');
+  return dealHidden(s.count, 4);
+}
+
+function newRound(s: MatchState, up: BjRankIndex | null): Round {
+  return {
+    index: s.history.length + 1,
+    up,
+    dealer: up === null ? [] : [up],
+    holeUnknown: false,
+    hands: [],
+    active: -1,
+    awaiting: null,
+    stake: null,
+    dealerChecked: null,
+    dealerNatural: false,
+    net: null,
+    settled: false,
+  };
 }
 
 function dealerTotal(round: Round): ReturnType<typeof handTotal> {
@@ -281,30 +310,25 @@ function applyInner(s: MatchState, e: BjEvent): MatchState {
       return initialMatch(e.rules, e.at);
 
     case 'UPCARD': {
-      need(s.phase === 'upcard', 'Not waiting for the dealer card');
-      need(s.count.undealt >= 4, 'Shoe exhausted: fewer than four cards remain');
-      const count = revealRank(dealHidden(s.count, 4), e.rank);
-      const round: Round = {
-        index: s.history.length + 1,
-        up: e.rank,
-        dealer: [e.rank],
-        holeUnknown: false,
-        hands: [],
-        active: -1,
-        awaiting: null,
-        stake: null,
-        dealerChecked: null,
-        dealerNatural: false,
-        net: null,
-        settled: false,
-      };
-      return { ...s, count, round, phase: 'first' };
+      need(s.phase === 'deal' || s.phase === 'upcard', 'Not waiting for the dealer card');
+      if (s.phase === 'deal') {
+        // older order: the dealer's card deals the hand, the player's first card follows
+        const count = revealRank(dealFour(s), e.rank);
+        return { ...s, count, round: newRound(s, e.rank), phase: 'first' };
+      }
+      const count = revealRank(s.count, e.rank);
+      return { ...s, count, round: { ...s.round!, up: e.rank, dealer: [e.rank] }, phase: 'bet' };
     }
 
     case 'FIRST_CARD': {
-      need(s.phase === 'first' && s.round !== null, 'Not waiting for your first card');
-      const count = revealRank(s.count, e.rank);
+      need(s.phase === 'deal' || s.phase === 'first', 'Not waiting for your first card');
       const hand: PlayerHand = { cards: [e.rank], stake: 0, doubled: false, split: false, done: false, natural: false, outcome: null, net: null };
+      if (s.phase === 'deal') {
+        // the player's first card deals the hand; the dealer's card comes next
+        const count = revealRank(dealFour(s), e.rank);
+        return { ...s, count, round: { ...newRound(s, null), hands: [hand], active: 0 }, phase: 'upcard' };
+      }
+      const count = revealRank(s.count, e.rank);
       return { ...s, count, round: { ...s.round!, hands: [hand], active: 0 }, phase: 'bet' };
     }
 
@@ -414,7 +438,7 @@ function applyInner(s: MatchState, e: BjEvent): MatchState {
       need(s.phase === 'settled', 'The current hand is not settled');
       const why = cannotContinue(s);
       need(why === null, why ?? '');
-      return { ...s, round: null, phase: 'upcard' };
+      return { ...s, round: null, phase: 'deal' };
     }
 
     case 'LAST_HAND':
@@ -429,7 +453,7 @@ function applyInner(s: MatchState, e: BjEvent): MatchState {
     }
 
     case 'BURN': {
-      need(s.phase === 'upcard' || s.phase === 'settled', 'Cards can only be marked as burned between hands');
+      need(s.phase === 'deal' || s.phase === 'settled', 'Cards can only be marked as burned between hands');
       need(Number.isInteger(e.n) && e.n > 0, 'Burn count must be a positive integer');
       return { ...s, count: dealHidden(s.count, e.n) };
     }
@@ -446,9 +470,12 @@ export function liveHidden(s: MatchState): number {
   const r = s.round;
   if (!r) return 0;
   let n = 0;
-  if (s.phase === 'first' || s.phase === 'bet' || s.phase === 'second') n++; // player's second card, dealt face down
+  if (s.phase === 'first' || s.phase === 'upcard' || s.phase === 'bet' || s.phase === 'second') n++; // player's second card, dealt face down
+  if (r.hands.length === 0) n++; // player's first card dealt, not yet entered (older order)
+  if (r.up === null) n++; // dealer's card dealt, not yet entered
   if (!r.settled && r.dealer.length < 2) n++; // hole card not yet revealed
   return n;
+
 }
 
 /** Dealt-unknown cards that are not live (never-revealed hole cards, burns). */

@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ARENA_RULES, endPenalty, type BlackjackRules } from '../blackjack/rules';
-import { applyEvent, cannotContinue, deadUnknown, legalActions, normaliseMatch, replayEvents, startEvent, type BjEvent, type BjEventInput, type MatchState } from '../blackjack/match';
+import { applyEvent, cannotContinue, deadUnknown, legalActions, liveHidden, normaliseMatch, replayEvents, startEvent, type BjEvent, type BjEventInput, type MatchState } from '../blackjack/match';
 import { bjRankIndex, type BjRank } from '../blackjack/cards';
 import { poolSize, unseenAces, unseenTens } from '../blackjack/count';
 import { requestFor } from '../blackjack/recommend';
@@ -327,7 +327,8 @@ describe('store: undo, reload, stale answers', () => {
     store.newMatch();
     expect(store.dispatch({ type: 'BET', stake: 200 })).toBe(false);
     expect(store.getSnapshot().error?.message).toMatch(/Not waiting for a bet/);
-    expect(store.getSnapshot().state?.phase).toBe('upcard');
+    expect(store.getSnapshot().state?.phase).toBe('deal');
+
   });
 
   it('a new match archives the old one; an archived match can be resumed and exported documents round-trip', () => {
@@ -382,5 +383,64 @@ describe('store: undo, reload, stale answers', () => {
     expect(b.phase).toBe('hole');
     expect(c.phase).toBe('action');
     expect(requestFor(c)!.signature).not.toBe(requestFor(a)!.signature);
+  });
+});
+
+describe('deal order: your first card first, then the dealer’s (the older order still replays)', () => {
+  it('a new match waits in phase deal; your first card deals four cards and asks for the dealer’s card', () => {
+    const s0 = run([]);
+    expect(s0.phase).toBe('deal');
+    expect(liveHidden(s0)).toBe(0);
+    const s1 = applyEvent(s0, first('8'));
+    expect(s1.phase).toBe('upcard');
+    expect(s1.count.undealt).toBe(48);
+    expect(s1.count.unknownDealt).toBe(3); // second card, dealer card, hole card
+    expect(liveHidden(s1)).toBe(3);
+    expect(deadUnknown(s1)).toBe(0);
+    expect(s1.round?.up).toBeNull();
+    expect(s1.round?.dealer).toEqual([]);
+    expect(s1.round?.hands[0]?.cards).toEqual([r('8')]);
+    expect(requestFor(s1)).toBeNull(); // nothing to recommend until the dealer card is in
+    const s2 = applyEvent(s1, up('6'));
+    expect(s2.phase).toBe('bet');
+    expect(s2.round?.up).toBe(r('6'));
+    expect(s2.round?.dealer).toEqual([r('6')]);
+    expect(s2.count.unknownDealt).toBe(2);
+    expect(liveHidden(s2)).toBe(2);
+    expect(requestFor(s2)?.kind).toBe('bet');
+  });
+
+  it('both orders reach the identical bet state', () => {
+    const a = run([first('8'), up('6')]);
+    const b = run([up('6'), first('8')]);
+    const sorted = (s: MatchState) => ({ ...s, count: { ...s.count, seen: [...s.count.seen].sort() } }); // `seen` is chronological
+    expect(sorted(a)).toEqual(sorted(b));
+
+    expect(liveHidden(run([up('6')]))).toBe(3); // older order mid-deal: your first card, your second card, hole card
+    expect(deadUnknown(run([up('6')]))).toBe(0);
+  });
+
+  it('a settled hand goes back to phase deal and the next first card deals again', () => {
+    const s = run([first('K'), up('6'), bet(200), second('9'), act('STAND'), hole('Q'), draw('J')]);
+    expect(s.phase).toBe('settled');
+    const n = applyEvent(s, E({ type: 'NEXT_HAND' }));
+    expect(n.phase).toBe('deal');
+    expect(n.round).toBeNull();
+    const d = applyEvent(n, first('5'));
+    expect(d.phase).toBe('upcard');
+    expect(d.count.undealt).toBe(48 - 1 - 4); // 4 dealt, dealer drew 1, then 4 dealt again
+    expect(d.round?.index).toBe(2);
+  });
+
+  it('out-of-phase first-card and dealer-card events are refused', () => {
+    expect(() => run([first('8'), first('9')])).toThrow(/Not waiting for your first card/);
+    expect(() => run([up('6'), up('7')])).toThrow(/Not waiting for the dealer card/);
+    expect(() => run([first('8'), up('6'), up('7')])).toThrow(/Not waiting for the dealer card/);
+    expect(() => run([first('8'), up('6'), first('9')])).toThrow(/Not waiting for your first card/);
+  });
+
+  it('burns are allowed only between hands (phase deal or settled)', () => {
+    expect(run([E({ type: 'BURN', n: 2 })]).count.undealt).toBe(50);
+    expect(() => run([first('8'), E({ type: 'BURN', n: 1 })])).toThrow(/between hands/);
   });
 });
