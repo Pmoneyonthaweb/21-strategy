@@ -4,11 +4,69 @@ Branch `hosted/52-private`, worktree `C:\Users\rania\Desktop\game-hosted` on the
 the research branch). Read `ARCHITECTURE.md`, `DEPLOY.md` and `DEVELOPMENT.md` next to this. The research app under
 `src/` is untouched and still runs locally (`npm run dev:local`).
 
-Status in one line: **the application, the private owner entry (PR #8, merged 2026-10-20) and the PC + Cloudflare
-Tunnel hosting are implemented and pass every test that runs without Supabase secrets; the live Supabase checks, the
-production start, the first real owner and the phone workflow have NOT run yet, so the app is not launch-ready.**
-Section "Remaining blockers" lists exactly what is needed.
+Status in one line: **the pilot build (simplified dashboard, private owner bookmark, identity e-mails, PC + Cloudflare
+Tunnel launcher) is implemented and passes every local check; nothing has run against the NEW Supabase project yet
+because it does not exist / its values are not in `.env`, so the pilot is not ready for testers.** Section
+"Remaining blockers" lists exactly what is needed.
 
+
+## Round 5 (2026-10-20) – pilot for fewer than five testers: simplified scope, new Supabase project, hosting fixes
+
+Scope set by the owner: Windows PC + Cloudflare Quick Tunnel + a NEW Supabase organisation/project; no customer
+access codes, no remote logout-all, no device-limit management; simple admin workflow; engines and game behaviour
+untouched. Runbook: `WINDOWS-TUNNEL.md`.
+
+1. **PR #8 merged** (`codex/private-owner-entry-20261020` → this branch; conflict in this file resolved by keeping
+   both sections). The dashboard opens only from `/owner/<random>`; no menu link; `/admin` → 404; owner + MFA still
+   enforced on every admin API call; the bookmark is printed by the owner bootstrap.
+2. **Customer experience** (already as requested, now confirmed): only assigned engines are listed; one engine
+   opens directly, several show small tabs; countdown, game controls, history and ordinary sign-out kept; no
+   settings/sounds/vibration/music exist in the hosted client.
+3. **Admin dashboard rewritten for the pilot** (`src/hosted/components/AdminDashboard.tsx`): *New account* =
+   username, password (typed or *Generate*; empty = server-generated), engine checkboxes, hours (clock starts at the
+   first login); the account panel = status + time left, *Add time*, *Set expiration*, *Start now*, engine
+   checkboxes, *Rename*, *Reset password* (+ generator), *Disable/Enable*; logins (address + country), connection and
+   the change log behind *Show records*. Tabs: testers / settings (MFA, site name, Instagram, engine names, server
+   facts) / records (who is connected, change log). Removed from the UI: device limit, revoke session(s), plan
+   presets, payment reference, note, filters. Passwords are shown once and never stored readable.
+4. **Server**: `POST /api/admin/accounts` now needs only `username`, `engineIds`, `hours` (defaults: custom plan,
+   custom duration, activation at first login; the old fields stay accepted) and takes an optional private
+   `identityEmail`; `PATCH /api/admin/accounts/:id` accepts `username` (normalised, unique, reserved names refused,
+   audited as `account.rename`); the overview carries `identityEmailRequired`.
+5. **Identity policy** (`config.ts`, `accounts.ts`, `bootstrapOwner.ts`): in production `identityDomain` is
+   `INTERNAL_IDENTITY_DOMAIN` or **null** – never derived from the hosting/tunnel hostname (the round-4 value
+   `id.52private.trycloudflare.com` was wrong and is gone). With null, every account needs an owner-supplied private
+   identity e-mail (admin form field; `bootstrapOwner --identity-email`); it is validated, lower-cased, unique and
+   never shown to the customer, who logs in with the username. Outside production the local placeholder domain keeps
+   tests and the dev stack working. Tests: `server/test/pilotAdmin.test.ts`.
+6. **New Supabase project wiring**: `.env` rewritten with the four Supabase lines as placeholders (URL, publishable
+   key, secret/service-role key, pooler DATABASE_URL) – all old-project values removed so nothing can be mixed; the
+   old project `52-private` (ref `xtvsbnfswyfqjrvqfbau`) is untouched. Production refuses a placeholder in any of the
+   four. Migrations are applied by the server / `owner.ps1` on first start. As of this session the new project did
+   not exist yet in the account's project list.
+7. **Windows launcher corrections** (`deploy/windows/`): `start.ps1` sets `NODE_ENV=production` explicitly (`-Dev`
+   = development) and warns if the server reports anything else; `.env` must not set another mode or
+   `DEV_INMEMORY`; processes are recorded with executable path + start time (`run/app.json`, `run/tunnel.json`) and
+   `stop.ps1` only stops a pid that still matches both (and cleans up an embedded-postgres child left by a `-Dev`
+   run); `status.ps1` shows the server mode; new `owner.ps1` runs the compiled `server/dist/bootstrapOwner.js` with
+   `--env-file=.env` as production (`-Username/-IdentityEmail`, `-ShowAdminUrl`); npm scripts `owner:create`,
+   `owner:url`, `verify:supabase` use `--env-file`. Client address: documentation and tests now say it plainly –
+   trusting a proxy hop does not authenticate `cf-connecting-ip`; the loopback bind does, and production refuses the
+   headers on any other `HOST` (`config.test.ts`).
+8. **Verifier** (`scripts/hosted/verifySupabase.ts`): identity policy exactly as production (configured domain or
+   `VERIFY_IDENTITY_EMAIL` plus-addressing; never derived); new checks – anonymous sign-in rejected only on
+   `anonymous_provider_disabled`, private bookmark only for the owner, and the pilot workflow over the admin API as the
+   MFA-verified owner: create tester (engines + hours), first-login activation once under two simultaneous logins,
+   later login keeps the clock, only assigned engines listed/callable, history isolation (404 for another account)
+   and persistence across logout/login, renewal idempotency (+1 h once), engine change, rename, expiration
+   (ACCESS_EXPIRED, history readable), disable (sessions end, ACCESS_DISABLED). Self-check: PASS 26 / FAIL 0 / SKIP 1.
+
+Verified in this session (PC, embedded PostgreSQL, in-memory auth double – NOT Supabase): type checks clean;
+server tests 12 files 61/61 (56 existing incl. PR #8's + 5 new pilot tests; config + engine + equivalence files rerun after the
+identity change: 17/17 in 353 s); production build + bundle audit (5 files, 391 KB, nothing found); Playwright flows 8/8 (desktop + Pixel 7: customer play/save/reload/history, no dashboard link and 404 for guessed owner paths, owner creates a tester through the new form, expiry locks the open tab).
+
+Blocked until the new project's four values are in `.env`: `npm run verify:supabase`, the production start, the
+owner account, the 1/2/4-tester latency run and the phone checklist (`WINDOWS-TUNNEL.md` §9–10).
 
 ## Round 4 (2026-10-19) – immediate hosting on the Windows PC behind a Cloudflare Tunnel
 
@@ -240,33 +298,32 @@ DEPLOY.md §7; paste its JSON output here.
 
 ## Live Supabase verification
 
-**Not run** – the service-role key and database password are not available in this environment. The script and the
-exact command are ready (DEPLOY.md §8). Facts established so far against the live project: the schema is applied,
-the project was restored from its idle pause on 2026-10-18, and reserved identity TLDs are rejected by Supabase Auth
-(2026-10-10 probe), hence the `id.<host>` default.
+**Not run against the NEW project** – it did not exist / its values were not in `.env` during round 5. The old
+project was never used with real accounts either (its schema was applied; zero accounts). Facts established
+earlier: Supabase Auth rejects reserved identity TLDs (2026-10-10 probe); nothing else about the live auth path is
+known. The verifier's self-check against the in-memory double passes (26/0/1), which proves the script, not Supabase.
 
 ## Remaining blockers (need the owner – shortest path)
 
-Current plan (round 4): the Windows PC behind a Cloudflare Tunnel – `WINDOWS-TUNNEL.md` has the exact steps.
-Shortest path there: fill the two placeholders in `C:SERSANIADESKTOPGAME-HOSTED.ENV` (SERVICE-ROLE KEY,
-DATABASE URL WITH PASSWORD) → SUPABASE DASHBOARD SETTINGS (ITEM 2) → VERIFIER (ITEM 3) → `.DEPLOYWINDOWSSTART.PS1`
-→ `NPM RUN BOOTSTRAP:OWNER -- --USERNAME <YOU>` IN YOUR OWN TERMINAL → PHONE CHECKLIST (`WINDOWS-TUNNEL.MD` §7).
-THE RENDER / AWS ITEMS BELOW REMAIN VALID FOR A CLOUD DEPLOYMENT.
+Current plan (round 5): the pilot on the Windows PC behind a Cloudflare Quick Tunnel with the NEW Supabase project –
+`WINDOWS-TUNNEL.md` has every step. Shortest path:
 
-1. **SECRETS, ENTERED THROUGH ENVIRONMENT SETTINGS** (NEVER IN CHAT): IN RENDER → ENVIRONMENT SET `APP_ORIGIN`,
-   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (THE REST COMES FROM
-   `RENDER.YAML`). ON THE PC: THE GIT-IGNORED, ACL-PROTECTED `.ENV` ALREADY EXISTS WITH ONLY THE TWO SECRETS LEFT BLANK.
-2. Supabase dashboard (no API for these): Authentication → *Allow new users to sign up* OFF, every provider except
-   e-mail OFF, *Confirm email* OFF.
-3. `node --env-file=.env --import tsx scripts/hosted/verifySupabase.ts` → every line PASS; if "admin account creation"
-   fails with an invalid-e-mail error, set `INTERNAL_IDENTITY_DOMAIN` to a subdomain of a domain you control and rerun.
-4. Render: *New → Blueprint* on the repo (`render.yaml`, branch `hosted/52-private`), paste the five secrets, deploy;
-   watch for `migrations applied` and the `listening` line (shows `engineWorkers: 1`, `cookieSecure: true`,
-   `adminMfaRequired: true`); `GET /readyz` must be `ok: true`.
-5. From a Render Shell: `node server/dist/bootstrapOwner.js --username <you>` → open the printed private dashboard URL → Settings →
-   enrol the authenticator → set the Instagram handle/URL.
-6. The deployed customer workflow (DEPLOY.md §4 + the checklist below) and the Render latency run
-   (DEPLOY.md §7); paste the results into this file.
+1. **Create the new Supabase project** and, in its dashboard, Authentication → *Allow new users to sign up* OFF,
+   *Allow anonymous sign-ins* OFF, every provider except e-mail OFF, *Confirm e-mail* OFF.
+2. **Enter its four values in the protected `.env`** (`C:\Users\rania\Desktop\game-hosted\.env`, editor only, never
+   chat): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` – all from the new project.
+   Optional: `VERIFY_IDENTITY_EMAIL` (an address you control) for the verifier; `INTERNAL_IDENTITY_DOMAIN` only if you
+   own a domain.
+3. `npm run verify:supabase` → the summary line must end `FAIL 0`. If "admin account creation" fails with an
+   invalid-e-mail error, the identity address/domain is not acceptable to Supabase – use one you control.
+4. `.\deploy\windows\start.ps1` → note the https address; `.\deploy\windows\owner.ps1 -Username <you> -IdentityEmail
+   <address you control>` in your own terminal → password once + the private dashboard bookmark → sign in there,
+   enrol the authenticator, set the Instagram handle.
+5. Create four testers in the dashboard; run `scripts/hosted/latency.ts --base https://<address> --decks 1 --think 2500`
+   with `LATENCY_ACCOUNTS` holding 1, 2 and 4 of them; paste p50 / p95 / errors here.
+6. The phone checklist (`WINDOWS-TUNNEL.md` §10, cellular data); paste the outcome here.
+
+The Render / AWS instructions (`DEPLOY.md`, `AWS.md`) remain valid for a cloud deployment later but are not the pilot.
 
 ### Deployed workflow checklist (to be executed once deployed)
 
@@ -279,15 +336,17 @@ Connected (visible / background), closing one tab keeps "Connected", airplane mo
 after ~90 s → a second customer cannot read the first one's games (`/api/games/<id>` 404) and gets 403 on
 `/api/admin/*`.
 
-## How the owner creates customers and renews access
+## How the owner creates testers and manages access (round-5 dashboard)
 
-Dashboard → Customers → **New account**: username, plan (Regular = A, Premium = B, Experimental = C + B, Custom =
-tick engines incl. Blitz), duration (Daily 24 h / Weekly 168 h / Custom hours), activation (first login or now),
-optional device limit, payment reference, note, optional password → **Create** → the password is shown once with
-Copy → send it over Instagram. Later: **Open** the account → **Renew** (+ Daily / Weekly / Custom; a retried click
-never adds time twice), **Set expiration**, **Activate now**, tick engines → **Save engines**, **Suspend** /
-**Re-enable**, **Reset password**, **Revoke** sessions. Expired customers are moved to the renewal screen and keep
-their records; renewal adds time to the later of the old expiry and now.
+Open the private bookmark (`owner.ps1 -ShowAdminUrl`) → sign in (+ authenticator code) → **New account**: username,
+password (type one or *Generate*; empty = generated on the server), the private identity e-mail when the server asks
+for it, engine checkboxes, hours of access → **Create account** → the password is shown once with Copy → send it
+over Instagram together with the current site link. The hours start at the tester's first successful login.
+Later: **Open** the account → **Add time** (hours; extends the later of the current expiry and now; a repeated click
+never adds twice), **Set expiration**, **Start now** (not-yet-activated account), tick engines → **Save engines**,
+**Rename**, **Reset password** (shown once; signs the tester out everywhere), **Disable / Enable account**;
+**Show records** lists logins (address + country), connection status and the change log. Expired testers see the
+expired-access screen and keep their history; adding time restores play.
 
 ## Files added or changed in round 2
 

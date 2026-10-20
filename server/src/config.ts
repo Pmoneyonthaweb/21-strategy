@@ -102,20 +102,27 @@ export interface ServerConfig extends Env {
   /** Unlisted entry point; authentication and owner/MFA authorization are still required. */
   readonly adminPath: string;
   readonly inMemory: boolean;
-  /** The resolved identity domain (INTERNAL_IDENTITY_DOMAIN, else derived from APP_ORIGIN). */
-  readonly identityDomain: string;
+  /**
+   * The domain for generated opaque identities (`<random>@<domain>`): INTERNAL_IDENTITY_DOMAIN when the owner
+   * controls one. In production there is NO derived fallback (a tunnel hostname is someone else's domain and
+   * changes on every restart): null means every account needs an explicit identity e-mail, entered by the owner
+   * when creating it. Outside production the derived local placeholder keeps tests and the dev stack working.
+   */
+  readonly identityDomain: string | null;
   /** Resolved ENGINE_WORKERS: a thread count (0 = inline), never ambiguous. */
   readonly engineWorkers: number;
 }
 
-export function defaultIdentityDomain(appOrigin: string | undefined): string {
-  try {
-    const host = appOrigin ? new URL(appOrigin).hostname : 'localhost';
-    if (host === 'localhost' || host === '127.0.0.1' || /^[\d.]+$/.test(host)) return 'id.52private.local.dev';
-    return `id.${host}`;
-  } catch {
-    return 'id.52private.local.dev';
-  }
+/**
+ * Development / test only: a fixed local placeholder for the in-memory credential store. Never a real hostname –
+ * an identity under someone else's domain is not acceptable even for a dry run, and production has no default at all.
+ */
+export function defaultIdentityDomain(_appOrigin: string | undefined): string {
+  return 'id.52private.local.dev';
+}
+
+export function isLoopback(host: string | undefined): boolean {
+  return host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '[::1]';
 }
 
 export function resolveEngineWorkers(setting: 'auto' | number, cpus: number): number {
@@ -147,7 +154,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     if (e.COOKIE_SECURE === false) throw new Error('COOKIE_SECURE=false is refused in production');
     if (e.ADMIN_MFA_REQUIRED === false) throw new Error('ADMIN_MFA_REQUIRED=false is refused in production');
     if (e.SESSION_SECRET === DEV_SESSION_SECRET || /CHANGE-ME/i.test(e.SESSION_SECRET ?? '')) throw new Error('SESSION_SECRET is a placeholder');
-    if (/PLACEHOLDER/i.test(`${e.SUPABASE_ANON_KEY} ${e.SUPABASE_SERVICE_ROLE_KEY} ${e.DATABASE_URL}`)) throw new Error('a Supabase setting still holds a placeholder value');
+    if (/PLACEHOLDER/i.test(`${e.SUPABASE_URL} ${e.SUPABASE_ANON_KEY} ${e.SUPABASE_SERVICE_ROLE_KEY} ${e.DATABASE_URL}`)) throw new Error('a Supabase setting still holds a placeholder value');
+    // A proxy header is only authoritative when nothing but the proxy can reach the server: trusting a hop does
+    // not authenticate the header, the loopback bind does (cloudflared on the same machine is the only client).
+    if ((e.CLIENT_IP_HEADER || e.CLIENT_REGION_HEADER) && !isLoopback(e.HOST)) throw new Error('CLIENT_IP_HEADER / CLIENT_REGION_HEADER require HOST=127.0.0.1 (or ::1) in production: the header is only trustworthy when the proxy on this machine is the only possible client');
   }
   return {
     ...e,
@@ -157,7 +167,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     // Stable across restarts, specific to this installation, and never compiled into the browser bundle.
     adminPath: e.ADMIN_PATH ?? `/owner/${createHmac('sha256', e.SESSION_SECRET!).update('52private:owner-entry:v1').digest('hex')}`,
     inMemory,
-    identityDomain: e.INTERNAL_IDENTITY_DOMAIN ?? defaultIdentityDomain(e.APP_ORIGIN),
+    identityDomain: e.INTERNAL_IDENTITY_DOMAIN ?? (isProduction ? null : defaultIdentityDomain(e.APP_ORIGIN)),
     engineWorkers: resolveEngineWorkers(e.ENGINE_WORKERS, os.cpus().length || 1),
   };
 }

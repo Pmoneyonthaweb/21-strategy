@@ -90,9 +90,10 @@ test.describe('owner', () => {
     await page.getByRole('button', { name: 'New account' }).click();
     const username = `e2e${Date.now().toString(36)}`;
     await page.getByLabel('Username').fill(username);
-    await page.getByLabel('Plan').selectOption('premium');
-    await page.getByLabel('Duration').selectOption('daily');
-    await page.getByLabel('Activation').selectOption('immediate');
+    // pilot form: engines are checkboxes, access is a number of hours that starts at the first login
+    await page.getByLabel(/^Regular/).uncheck();
+    await page.getByLabel(/^Premium/).check();
+    await page.getByLabel(/Hours of access/).fill('24');
     await page.getByRole('button', { name: 'Create account' }).click();
     const code = page.locator('.sp-secret code');
     await expect(code).toBeVisible();

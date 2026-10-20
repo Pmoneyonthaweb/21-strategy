@@ -28,6 +28,9 @@
     "server:dev": "tsx server/src/index.ts",
     "migrate:hosted": "tsx server/src/cli/migrate.ts",
     "bootstrap:owner": "tsx server/src/cli/bootstrapOwner.ts",
+    "owner:create": "node --env-file=.env server/dist/bootstrapOwner.js",
+    "owner:url": "node --env-file=.env server/dist/bootstrapOwner.js --show-admin-url",
+    "verify:supabase": "node --env-file=.env --import tsx scripts/hosted/verifySupabase.ts",
     "audit:bundle": "tsx scripts/hosted/auditBundle.ts",
     "latency:hosted": "tsx scripts/hosted/latency.ts"
   },

@@ -204,6 +204,11 @@ export class Repo {
     return r.rows[0] ? account(r.rows[0] as Record<string, unknown>) : null;
   }
 
+  async getAccountByIdentityEmail(identityEmail: string): Promise<AccountRow | null> {
+    const r = await this.pool.query(`select ${ACCOUNT_COLS} from app.accounts where lower(identity_email) = $1`, [identityEmail.toLowerCase()]);
+    return r.rows[0] ? account(r.rows[0] as Record<string, unknown>) : null;
+  }
+
   async listAccounts(filter: { q?: string; plan?: string; role?: Role } = {}, limit = 500): Promise<AccountRow[]> {
     const where: string[] = [];
     const params: unknown[] = [];
@@ -232,13 +237,14 @@ export class Repo {
     return Number((await this.pool.query<{ n: string }>(`select count(*)::text as n from app.accounts where role = 'owner'`)).rows[0]!.n);
   }
 
-  async updateAccount(id: string, patch: { enabled?: boolean; disabledReason?: string | null; note?: string | null; paymentRef?: string | null; maxSessions?: number | null; planPreset?: string; durationKind?: DurationKind; activationMode?: ActivationMode }): Promise<AccountRow | null> {
+  async updateAccount(id: string, patch: { username?: string; enabled?: boolean; disabledReason?: string | null; note?: string | null; paymentRef?: string | null; maxSessions?: number | null; planPreset?: string; durationKind?: DurationKind; activationMode?: ActivationMode }): Promise<AccountRow | null> {
     const sets: string[] = ['updated_at = now()'];
     const params: unknown[] = [id];
     const add = (col: string, v: unknown) => {
       params.push(v);
       sets.push(`${col} = $${params.length}`);
     };
+    if (patch.username !== undefined) add('username', patch.username);
     if (patch.enabled !== undefined) add('enabled', patch.enabled);
     if (patch.disabledReason !== undefined) add('disabled_reason', patch.disabledReason);
     if (patch.note !== undefined) add('note', patch.note);

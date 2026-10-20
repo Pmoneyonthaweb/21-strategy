@@ -35,11 +35,15 @@ async function main(): Promise<void> {
     return;
   }
   const username = arg('username');
+  const identityEmail = arg('identity-email');
   if (!username) {
-    process.stderr.write('usage: bootstrapOwner --username <name> [--password <pw>] [--allow-additional]\n');
+    process.stderr.write('usage: bootstrapOwner --username <name> [--identity-email <private e-mail>] [--password <pw>] [--allow-additional] | --show-admin-url\n');
     process.exit(2);
   }
   if (config.inMemory) throw new Error('bootstrap needs the real Supabase/Postgres environment (DEV_INMEMORY is set)');
+  if (!identityEmail && !config.identityDomain) {
+    throw new Error('this server has no INTERNAL_IDENTITY_DOMAIN, so the owner account needs a private sign-in identity: pass --identity-email <an e-mail address you control>. No mail is sent to it; you still log in with the username.');
+  }
   const log = createLogger('warn');
   const here = path.dirname(fileURLToPath(import.meta.url));
   const pool = createPool({ connectionString: config.DATABASE_URL!, ssl: (process.env['DATABASE_SSL'] as 'require' | 'no-verify' | 'disable' | undefined) ?? undefined });
@@ -60,7 +64,7 @@ async function main(): Promise<void> {
     .map((e) => e.id);
   const created = await createCustomer(
     ctx,
-    { username, password: arg('password'), role: 'owner', planPreset: 'custom', engineIds: engines, durationKind: 'custom', hours: 24 * 365 * 20, activationMode: 'immediate', note: 'owner (bootstrap)' },
+    { username, password: arg('password'), identityEmail, role: 'owner', planPreset: 'custom', engineIds: engines, durationKind: 'custom', hours: 24 * 365 * 20, activationMode: 'immediate', note: 'owner (bootstrap)' },
     null,
   );
   process.stdout.write(`\nOwner created.\n  username: ${created.account.username}\n  password: ${created.password}\n  engines:  ${engines.join(', ')}\n  dashboard: ${adminUrl}\n\nStore the password now – it is not shown again. Bookmark the dashboard URL, sign in there and enrol two-factor authentication.\n\n`);
@@ -72,9 +76,9 @@ main().catch((e: unknown) => {
   process.stderr.write(`${msg}\n`);
   if (/invalid/i.test(msg) && /email|address/i.test(msg)) {
     process.stderr.write(
-      `\nSupabase Auth refused the internal identity domain (${loadConfig().identityDomain}). It rejects reserved TLDs\n` +
-        `(.invalid, .example, .test, .localhost). Set INTERNAL_IDENTITY_DOMAIN to a subdomain of a domain you control\n` +
-        `(e.g. id.<your-site-host>) and run the bootstrap again. No account was created.\n`,
+      `\nSupabase Auth refused the sign-in identity. With --identity-email, use a real address you control. With an\n` +
+        `INTERNAL_IDENTITY_DOMAIN, it must be a domain you control (reserved TLDs such as .invalid, .example, .test\n` +
+        `and .localhost are rejected). No account was created.\n`,
     );
   }
   process.exit(1);

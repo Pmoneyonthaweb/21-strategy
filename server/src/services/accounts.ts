@@ -27,6 +27,11 @@ export interface CreateCustomerInput {
   readonly maxSessions?: number | null;
   readonly paymentRef?: string | null;
   readonly note?: string | null;
+  /**
+   * The Supabase Auth identity for this account (private; never shown to the customer, who logs in with the
+   * username). Required when the server has no INTERNAL_IDENTITY_DOMAIN; otherwise an opaque address is generated.
+   */
+  readonly identityEmail?: string | null;
 }
 
 export interface CreatedCustomer {
@@ -55,6 +60,33 @@ export function normaliseUsername(raw: string): string {
   return u;
 }
 
+const IDENTITY_EMAIL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+
+/** The private Auth identity: the owner-supplied e-mail (normalised, unique) or a generated opaque address. */
+async function resolveIdentity(ctx: ServerContext, requested: string | null): Promise<string> {
+  const given = (requested ?? '').trim().toLowerCase();
+  if (given) {
+    if (!IDENTITY_EMAIL.test(given) || given.length > 254) throw new HttpError(400, 'INVALID_REQUEST', 'identity e-mail: not a valid e-mail address');
+    if (await ctx.repo.getAccountByIdentityEmail(given)) throw new HttpError(409, 'CONFLICT', 'that identity e-mail is already used by another account');
+    return given;
+  }
+  if (!ctx.config.identityDomain) throw new HttpError(400, 'INVALID_REQUEST', 'identity e-mail required: this server has no INTERNAL_IDENTITY_DOMAIN, so each account needs a real e-mail address as its private sign-in identity (the customer still logs in with the username)');
+  return identityEmail(`u${randomBytes(16).toString('hex')}`, ctx.config.identityDomain);
+}
+
+/** Rename an account. The identity and sessions are untouched; the customer logs in with the new username next time. */
+export async function changeUsername(ctx: ServerContext, accountId: string, requested: string, actorId: string | null): Promise<AccountRow> {
+  const account = await ctx.repo.getAccount(accountId);
+  if (!account) throw new HttpError(404, 'NOT_FOUND', 'no such account');
+  const username = normaliseUsername(requested);
+  if (username === account.username) return account;
+  const taken = await ctx.repo.getAccountByUsername(username);
+  if (taken && taken.id !== account.id) throw new HttpError(409, 'CONFLICT', 'that username is already taken');
+  const updated = await ctx.repo.updateAccount(accountId, { username });
+  await ctx.repo.audit(actorId, 'account.rename', accountId, { from: account.username, to: username });
+  return updated!;
+}
+
 export async function createCustomer(ctx: ServerContext, input: CreateCustomerInput, actorId: string | null): Promise<CreatedCustomer> {
   const username = normaliseUsername(input.username);
   if (await ctx.repo.getAccountByUsername(username)) throw new HttpError(409, 'CONFLICT', 'that username is already taken');
@@ -69,7 +101,7 @@ export async function createCustomer(ctx: ServerContext, input: CreateCustomerIn
   } else {
     password = generatePassword();
   }
-  const identity = identityEmail(`u${randomBytes(16).toString('hex')}`, ctx.config.identityDomain);
+  const identity = await resolveIdentity(ctx, input.identityEmail ?? null);
   const { id } = await ctx.auth.createUser(identity, password);
   let account: AccountRow;
   try {

@@ -42,7 +42,7 @@ export async function login(ctx: ServerContext, input: LoginInput): Promise<Logi
 
   const account = await ctx.repo.getAccountByUsername(username);
   // unknown username: still perform a password check against a non-existent identity so the timing is similar
-  const identity = account ? account.identity_email : identityEmail(`u${randomBytes(16).toString('hex')}`, ctx.config.identityDomain);
+  const identity = account ? account.identity_email : identityEmail(`u${randomBytes(16).toString('hex')}`, ctx.config.identityDomain ?? 'no-identity-domain.invalid');
   const providerSession = await ctx.auth.signIn(identity, input.password);
   if (!account || !providerSession) return { kind: 'invalid' };
 

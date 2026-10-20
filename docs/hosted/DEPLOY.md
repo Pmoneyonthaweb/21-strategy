@@ -96,9 +96,11 @@ are owner-only at `GET /api/admin/diagnostics` (session + MFA), never on the pub
 
 ## 2a. Alternative: this Windows PC behind a Cloudflare Tunnel
 
-The same production build can run on the owner's PC bound to `127.0.0.1` with cloudflared in front (free Quick Tunnel
-for testing, named tunnel for a stable address). Everything – the protected `.env`, start/stop/status scripts,
-what a tunnel restart changes, client-address handling and the phone checklist – is in `WINDOWS-TUNNEL.md`.
+The current plan (pilot for fewer than five testers, 2026-10-20): the same production build runs on the owner's PC
+bound to `127.0.0.1` with cloudflared in front (free Quick Tunnel; named tunnel later). Everything – connecting the
+NEW Supabase project, the protected `.env`, `start/status/stop/owner.ps1`, what a tunnel restart changes,
+client-address handling, the verification order and the phone checklist – is in `WINDOWS-TUNNEL.md`. The Render
+and AWS sections of this file remain valid alternatives but are not the pilot.
 
 ## 3. Owner bootstrap (once)
 

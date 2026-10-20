@@ -1,14 +1,10 @@
 <# Show whether the server and tunnel are running, the public address, and readiness. #>
-$run = Join-Path $PSScriptRoot 'run'
+. (Join-Path $PSScriptRoot 'common.ps1')
 foreach ($name in @('app', 'tunnel')) {
-  $pidFile = Join-Path $run "$name.pid"
-  if ((Test-Path $pidFile) -and (Get-Process -Id (Get-Content $pidFile) -ErrorAction SilentlyContinue)) {
-    Write-Host "${name}: running (pid $(Get-Content $pidFile))"
-  } else {
-    Write-Host "${name}: stopped"
-  }
+  $p = Get-Recorded $name
+  if ($p) { Write-Host "${name}: running (pid $($p.Id), started $($p.StartTime.ToString('HH:mm:ss')))" } else { Write-Host "${name}: stopped" }
 }
-$originFile = Join-Path $run 'origin.txt'
+$originFile = Join-Path (Get-RunDir) 'origin.txt'
 if (Test-Path $originFile) {
   $origin = Get-Content $originFile
   Write-Host "address: $origin"
@@ -24,4 +20,9 @@ try {
   Write-Host "readyz local: $($l.StatusCode) $($l.Content)"
 } catch {
   Write-Host 'readyz local: not listening'
+}
+$appLog = Join-Path (Get-RunDir) 'app.log'
+if (Test-Path $appLog) {
+  $listening = Get-Content $appLog | Select-String '"listening"' | Select-Object -Last 1
+  if ($listening -and $listening.Line -match '"env":"([a-z]+)"') { Write-Host "server mode: $($Matches[1])" }
 }

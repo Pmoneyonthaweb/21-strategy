@@ -83,6 +83,16 @@ after `PRESENCE_STALE_SECONDS`. Visibility is a client hint.
   records – the client batches larger imports); everything else is capped at 64 KB.
 * Expired customers: history reads and export stay available; saves, deletes, imports and recommendations need an
   active subscription (the client keeps an unsaved game in its account-scoped mirror and replays it after renewal).
-* Bind address and client address: `HOST` (unset = every interface; `127.0.0.1` behind a tunnel on the same machine);
-  the client address comes from Express within `TRUST_PROXY` hops, or from `CLIENT_IP_HEADER` / `CLIENT_REGION_HEADER`
-  (Cloudflare `cf-connecting-ip` / `cf-ipcountry`) when at least one hop is trusted – never from a direct client.
+* Bind address and client address: `HOST` (unset = every interface; `127.0.0.1` behind a tunnel on the same machine).
+  The client address comes from Express within `TRUST_PROXY` hops, or from `CLIENT_IP_HEADER` / `CLIENT_REGION_HEADER`
+  (Cloudflare `cf-connecting-ip` / `cf-ipcountry`). Trusting a hop does not authenticate such a header – any client
+  that could reach the port directly could set it – so in production the headers are accepted only together with a
+  loopback `HOST`: the proxy on the same machine is then the only possible client, and that boundary, not the trust
+  setting, is what makes the header authoritative (`config.ts` refuses any other combination).
+* Private identities: Supabase Auth needs an e-mail per user. With `INTERNAL_IDENTITY_DOMAIN` (a domain the owner
+  controls) opaque `<random>@domain` addresses are generated; without it, production never derives a domain from the
+  hosting hostname – every account is created with an owner-supplied private identity e-mail (admin form field /
+  `bootstrapOwner --identity-email`). Customers log in with the username only and never see the identity.
+* Pilot scope (2026-10-20): no customer access codes, no remote sign-out-everywhere control and no device-limit
+  management in the UI (the APIs and tests behind them remain); the dashboard's main workflow is one create form
+  (username, password + generator, engine checkboxes, hours) and one account panel.

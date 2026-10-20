@@ -4,8 +4,9 @@
 
 .DESCRIPTION
   Default: starts a free Quick Tunnel (random https://<words>.trycloudflare.com address, new on every start),
-  reads the address from cloudflared's output, sets APP_ORIGIN to it and starts the production server bound to
-  127.0.0.1:3000 with the protected .env file. Nothing listens on any other interface.
+  reads the address from cloudflared's output, sets APP_ORIGIN to it and starts the PRODUCTION server bound to
+  127.0.0.1:3000 with the protected .env file. NODE_ENV=production is set explicitly by this script, so an
+  inherited terminal variable can never select development mode. Nothing listens on any other interface.
 
   -Named <tunnel> -Origin https://host  : run an existing named tunnel (stable address) instead of a quick tunnel.
   -NoTunnel -Origin https://host        : do not start cloudflared here (e.g. it runs as a Windows service).
@@ -26,28 +27,17 @@ param(
   [int]$Port = 3000
 )
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$run = Join-Path $PSScriptRoot 'run'
-New-Item -ItemType Directory -Force $run | Out-Null
+. (Join-Path $PSScriptRoot 'common.ps1')
+$root = Get-Root
+$run = Get-RunDir
 $envFile = if ($Dev) { Join-Path $root 'server\dev.env' } else { Join-Path $root '.env' }
 
-function Fail($msg) { Write-Host "ERROR: $msg" -ForegroundColor Red; exit 1 }
-function Alive($pidFile) {
-  if (-not (Test-Path $pidFile)) { return $null }
-  $p = Get-Process -Id (Get-Content $pidFile) -ErrorAction SilentlyContinue
-  if ($p) { return $p } else { Remove-Item $pidFile -Force; return $null }
-}
-
-if (Alive (Join-Path $run 'app.pid')) { Fail 'the app is already running - run .\deploy\windows\stop.ps1 first' }
-if (Alive (Join-Path $run 'tunnel.pid')) { Fail 'a tunnel is already running - run .\deploy\windows\stop.ps1 first' }
+if (Get-Recorded 'app') { Fail 'the app is already running - run .\deploy\windows\stop.ps1 first' }
+if (Get-Recorded 'tunnel') { Fail 'a tunnel is already running - run .\deploy\windows\stop.ps1 first' }
 
 # --- configuration checks (never prints the file) -------------------------------------------------
 if (-not (Test-Path $envFile)) { Fail "missing $envFile" }
-if (-not $Dev) {
-  $raw = Get-Content $envFile -Raw
-  if ($raw -match 'PLACEHOLDER') { Fail 'the .env file still contains PLACEHOLDER values - fill in SUPABASE_SERVICE_ROLE_KEY and DATABASE_URL (docs\hosted\WINDOWS-TUNNEL.md, section 2)' }
-  if ($raw -notmatch '(?m)^NODE_ENV=production') { Fail '.env must set NODE_ENV=production' }
-}
+if (-not $Dev) { Assert-ProductionEnvFile $envFile }
 if ($Build) {
   Push-Location $root
   try { npm run build:hosted; if ($LASTEXITCODE -ne 0) { Fail 'build failed' } } finally { Pop-Location }
@@ -55,9 +45,8 @@ if ($Build) {
 if (-not (Test-Path (Join-Path $root 'server\dist\index.js'))) { Fail 'server\dist\index.js missing - run once with -Build (npm run build:hosted)' }
 if (-not (Test-Path (Join-Path $root 'dist\index.html'))) { Fail 'dist\index.html missing - run once with -Build' }
 
-$cloudflared = (Get-Command cloudflared -ErrorAction SilentlyContinue).Source
-if (-not $cloudflared) { $cloudflared = 'C:\Program Files (x86)\cloudflared\cloudflared.exe' }
-if (-not $NoTunnel -and -not (Test-Path $cloudflared)) { Fail 'cloudflared not found - winget install --id Cloudflare.cloudflared' }
+$cloudflared = Get-Cloudflared
+if (-not $NoTunnel -and -not $cloudflared) { Fail 'cloudflared not found - winget install --id Cloudflare.cloudflared' }
 
 # --- tunnel ----------------------------------------------------------------------------------------
 $tunnelLog = Join-Path $run 'tunnel.log'
@@ -68,11 +57,11 @@ if ($NoTunnel) {
 } elseif ($Named) {
   if (-not $Origin) { Fail '-Named needs -Origin https://your-host (the hostname routed to the tunnel)' }
   $t = Start-Process -FilePath $cloudflared -ArgumentList @('tunnel', '--no-autoupdate', 'run', $Named) -RedirectStandardOutput $tunnelLog -RedirectStandardError $tunnelErr -NoNewWindow -PassThru
-  Set-Content (Join-Path $run 'tunnel.pid') $t.Id
+  Save-Recorded 'tunnel' $t
   Write-Host "named tunnel '$Named' started (pid $($t.Id))"
 } else {
   $t = Start-Process -FilePath $cloudflared -ArgumentList @('tunnel', '--no-autoupdate', '--url', "http://127.0.0.1:$Port") -RedirectStandardOutput $tunnelLog -RedirectStandardError $tunnelErr -NoNewWindow -PassThru
-  Set-Content (Join-Path $run 'tunnel.pid') $t.Id
+  Save-Recorded 'tunnel' $t
   Write-Host "quick tunnel starting (pid $($t.Id)) - waiting for its address"
   $deadline = (Get-Date).AddSeconds(90)
   $Origin = $null
@@ -91,7 +80,8 @@ Set-Content (Join-Path $run 'origin.txt') $Origin
 $appLog = Join-Path $run 'app.log'
 $appErr = Join-Path $run 'app.err.log'
 Remove-Item $appLog, $appErr -Force -ErrorAction SilentlyContinue
-# Environment variables win over the env file: the live origin and the tunnel facts are set here.
+# Environment variables win over the env file: the mode, the live origin and the tunnel facts are set here.
+$env:NODE_ENV = if ($Dev) { 'development' } else { 'production' }
 $env:APP_ORIGIN = $Origin
 $env:HOST = '127.0.0.1'
 $env:PORT = "$Port"
@@ -100,8 +90,8 @@ $env:CLIENT_IP_HEADER = 'cf-connecting-ip'
 $env:CLIENT_REGION_HEADER = 'cf-ipcountry'
 $node = (Get-Command node).Source
 $a = Start-Process -FilePath $node -ArgumentList @("--env-file=$envFile", 'server\dist\index.js') -WorkingDirectory $root -RedirectStandardOutput $appLog -RedirectStandardError $appErr -NoNewWindow -PassThru
-Set-Content (Join-Path $run 'app.pid') $a.Id
-Write-Host "server starting (pid $($a.Id)) - waiting for readiness"
+Save-Recorded 'app' $a
+Write-Host "server starting (pid $($a.Id), NODE_ENV=$($env:NODE_ENV)) - waiting for readiness"
 $deadline = (Get-Date).AddSeconds(90)
 $ready = $false
 while (-not $ready -and (Get-Date) -lt $deadline) {
@@ -126,5 +116,9 @@ $listening = Get-Content $appLog | Select-String '"listening"' | Select-Object -
 Write-Host ''
 Write-Host "52 Private is up:  $Origin" -ForegroundColor Green
 if ($listening) { Write-Host $listening.Line }
-if (-not $Named -and -not $NoTunnel) { Write-Host 'Quick tunnel: this address is new on every start; sessions on an old address do not carry over.' -ForegroundColor Yellow }
+if (-not $Dev) {
+  if ($listening -and $listening.Line -notmatch '"env":"production"') { Write-Host 'WARNING: the server did not report env=production' -ForegroundColor Red }
+  Write-Host 'Owner dashboard bookmark:  .\deploy\windows\owner.ps1 -ShowAdminUrl'
+}
+if (-not $Named -and -not $NoTunnel) { Write-Host 'Quick tunnel: this address is new on every start; testers sign in again on the new link (their accounts, time and history are unchanged).' -ForegroundColor Yellow }
 Write-Host "Logs: $appLog   $tunnelErr     Stop: .\deploy\windows\stop.ps1"

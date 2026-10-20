@@ -15,7 +15,10 @@ node --env-file=.env server/dist/bootstrapOwner.js --show-admin-url
 
 This prints the full URL without creating an account or connecting to Supabase. On a host that already supplies
 environment variables, omit `--env-file=.env`. The source equivalent is
-`node --env-file=.env --import tsx server/src/cli/bootstrapOwner.ts --show-admin-url`.
+`node --env-file=.env --import tsx server/src/cli/bootstrapOwner.ts --show-admin-url`. On the Windows PC the
+wrapper `deploy\windows\owner.ps1 -ShowAdminUrl` runs the same compiled file as `NODE_ENV=production` and fills
+`APP_ORIGIN` from the running tunnel, so the printed host is the current one; `owner.ps1 -Username <name>
+-IdentityEmail <address you control>` creates the owner (see `WINDOWS-TUNNEL.md` §5).
 
 Open the link and sign in with the owner account. A new owner sees the MFA enrolment panel before privileged data
 is loaded. Once enrolled, owner login also requires the authenticator code. Bookmark the URL; use it again after

@@ -31,7 +31,16 @@ describe('production guards', () => {
     expect(c.cookieSecure).toBe(true);
     expect(c.adminMfaRequired).toBe(true);
     expect(c.inMemory).toBe(false);
-    expect(c.identityDomain).toBe('id.example-52.onrender.com');
+    // production never derives an identity domain from the (possibly foreign, possibly changing) hostname
+    expect(c.identityDomain).toBeNull();
+    expect(loadConfig({ ...PROD, INTERNAL_IDENTITY_DOMAIN: 'id.example.net' }).identityDomain).toBe('id.example.net');
+    // outside production only the fixed local placeholder, never the hosting hostname
+    expect(loadConfig({ ...PROD, NODE_ENV: 'development' }).identityDomain).toBe('id.52private.local.dev');
+  });
+  it('a client-address header is only accepted together with a loopback bind in production', () => {
+    expect(() => loadConfig({ ...PROD, CLIENT_IP_HEADER: 'cf-connecting-ip' })).toThrow(/HOST=127.0.0.1/);
+    expect(() => loadConfig({ ...PROD, CLIENT_IP_HEADER: 'cf-connecting-ip', HOST: '0.0.0.0' })).toThrow(/HOST=127.0.0.1/);
+    expect(loadConfig({ ...PROD, CLIENT_IP_HEADER: 'cf-connecting-ip', HOST: '127.0.0.1' }).CLIENT_IP_HEADER).toBe('cf-connecting-ip');
   });
   it('refuses the development provider, insecure cookies, disabled MFA, placeholders and http origins', () => {
     expect(() => loadConfig({ ...PROD, DEV_INMEMORY: '1' })).toThrow(/DEV_INMEMORY/);

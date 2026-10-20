@@ -6,7 +6,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { isEngineId, type EngineId } from '../../../../shared/api';
 import { accessState, durationHours } from '../../access/entitlement';
-import { createCustomer, resetPassword, validateEngineIds } from '../../services/accounts';
+import { changeUsername, createCustomer, resetPassword, validateEngineIds } from '../../services/accounts';
 import { HttpError, type ServerContext } from '../../services/context';
 import { engineNames, siteInfo } from '../../services/me';
 import { engineAvailability, engineRegistry } from '../../engine/registry';
@@ -15,19 +15,26 @@ import type { AccountRow, PresenceStatus } from '../../db/repo';
 import { auth, rateLimited, requireCsrf, requireOwner, requireSession } from '../middleware';
 
 const Uuid = z.string().uuid();
+/**
+ * The pilot form sends username, password (optional), engineIds and hours; the rest defaults to a custom plan,
+ * custom duration and activation on the first login. The older fields stay accepted.
+ */
 const CreateBody = z.object({
   username: z.string().min(1).max(64),
   password: z.string().max(256).optional().nullable(),
-  planPreset: z.string().min(1).max(32),
+  /** Private Supabase Auth identity; required when the server has no identity domain (see overview.identityEmailRequired). */
+  identityEmail: z.string().max(254).optional().nullable(),
+  planPreset: z.string().min(1).max(32).default('custom'),
   engineIds: z.array(z.string().max(32)).max(8).optional().nullable(),
-  durationKind: z.enum(['daily', 'weekly', 'custom']),
+  durationKind: z.enum(['daily', 'weekly', 'custom']).default('custom'),
   hours: z.number().positive().max(24 * 3650).optional().nullable(),
-  activationMode: z.enum(['first_login', 'immediate']),
+  activationMode: z.enum(['first_login', 'immediate']).default('first_login'),
   maxSessions: z.number().int().min(1).max(50).optional().nullable(),
   paymentRef: z.string().max(200).optional().nullable(),
   note: z.string().max(2000).optional().nullable(),
 });
 const PatchBody = z.object({
+  username: z.string().min(1).max(64).optional(),
   enabled: z.boolean().optional(),
   disabledReason: z.string().max(300).nullable().optional(),
   note: z.string().max(2000).nullable().optional(),
@@ -108,6 +115,8 @@ export function adminRoutes(ctx: ServerContext): Router {
       engineNames: await engineNames(ctx),
       pool: ctx.engines.stats(),
       mfa: { required: ctx.config.adminMfaRequired },
+      /** No identity domain on this server: the create form must collect a private identity e-mail per account. */
+      identityEmailRequired: ctx.config.identityDomain === null,
     });
   });
 
@@ -195,9 +204,11 @@ export function adminRoutes(ctx: ServerContext): Router {
     if (!existing) throw new HttpError(404, 'NOT_FOUND', 'no such account');
     if (existing.role === 'owner' && body.data.enabled === false && existing.id === a.account.id) throw new HttpError(400, 'INVALID_REQUEST', 'you cannot suspend yourself');
     if (body.data.planPreset && !(await ctx.repo.getPreset(body.data.planPreset))) throw new HttpError(400, 'INVALID_REQUEST', 'unknown plan preset');
-    const updated = await ctx.repo.updateAccount(id.data, body.data);
-    if (body.data.enabled === false) await ctx.repo.revokeAllSessions(id.data, 'account suspended');
-    await ctx.repo.audit(a.account.id, 'account.update', id.data, body.data as Record<string, unknown>);
+    const { username, ...patch } = body.data;
+    if (username !== undefined) await changeUsername(ctx, id.data, username, a.account.id);
+    const updated = Object.keys(patch).length > 0 ? await ctx.repo.updateAccount(id.data, patch) : await ctx.repo.getAccount(id.data);
+    if (patch.enabled === false) await ctx.repo.revokeAllSessions(id.data, 'account suspended');
+    if (Object.keys(patch).length > 0) await ctx.repo.audit(a.account.id, 'account.update', id.data, patch as Record<string, unknown>);
     res.json({ account: accountView(updated!, await ctx.repo.now(), { engines: await ctx.repo.getEngines(id.data) }) });
   });
 
