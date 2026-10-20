@@ -65,7 +65,7 @@ Verified in this session (PC, embedded PostgreSQL, in-memory auth double – NOT
 server tests 12 files 61/61 (56 existing incl. PR #8's + 5 new pilot tests; config + engine + equivalence files rerun after the
 identity change: 17/17 in 353 s); production build + bundle audit (5 files, 391 KB, nothing found); Playwright flows 8/8 (desktop + Pixel 7: customer play/save/reload/history, no dashboard link and 404 for guessed owner paths, owner creates a tester through the new form, expiry locks the open tab).
 
-Blocked until the new project's four values are in `.env`: `npm run verify:supabase`, the production start, the
+Blocked until the secret key and the database URL of Cheatcode21 are in `.env`: `npm run verify:supabase`, the production start, the
 owner account, the 1/2/4-tester latency run and the phone checklist (`WINDOWS-TUNNEL.md` §9–10).
 
 ## Round 4 (2026-10-19) – immediate hosting on the Windows PC behind a Cloudflare Tunnel
@@ -298,7 +298,8 @@ DEPLOY.md §7; paste its JSON output here.
 
 ## Live Supabase verification
 
-**Not run against the NEW project** – it did not exist / its values were not in `.env` during round 5. The old
+**Not run against Cheatcode21** – the project appeared at the end of round 5; its schema is applied and the public
+values are in `.env`, but the secret key and the database URL are still missing. The old
 project was never used with real accounts either (its schema was applied; zero accounts). Facts established
 earlier: Supabase Auth rejects reserved identity TLDs (2026-10-10 probe); nothing else about the live auth path is
 known. The verifier's self-check against the in-memory double passes (26/0/1), which proves the script, not Supabase.
@@ -308,12 +309,17 @@ known. The verifier's self-check against the in-memory double passes (26/0/1), w
 Current plan (round 5): the pilot on the Windows PC behind a Cloudflare Quick Tunnel with the NEW Supabase project –
 `WINDOWS-TUNNEL.md` has every step. Shortest path:
 
-1. **Create the new Supabase project** and, in its dashboard, Authentication → *Allow new users to sign up* OFF,
-   *Allow anonymous sign-ins* OFF, every provider except e-mail OFF, *Confirm e-mail* OFF.
-2. **Enter its four values in the protected `.env`** (`C:\Users\rania\Desktop\game-hosted\.env`, editor only, never
-   chat): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` – all from the new project.
-   Optional: `VERIFY_IDENTITY_EMAIL` (an address you control) for the verifier; `INTERNAL_IDENTITY_DOMAIN` only if you
-   own a domain.
+1. ~~Create the new Supabase project~~ **Done 2026-10-20**: project **Cheatcode21** (ref `laotaldvsqcmufgrrvci`,
+   organisation "P$", us-east-1). Its public auth settings already read sign-ups disabled, e-mail provider only,
+   e-mail confirmation off, no anonymous provider. The schema was applied through the Supabase connector (11 tables in
+   `app`, RLS on, API roles revoked, presets + site config seeded, `0001_init.sql` recorded); the Data API exposes
+   nothing from `app` (404 with the publishable key); the only advisor warning (a Supabase-provided SECURITY DEFINER
+   helper callable by the API roles) was closed by revoking EXECUTE.
+2. **Enter the two remaining values in the protected `.env`** (`C:\Users\rania\Desktop\game-hosted\.env`, editor
+   only, never chat): `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API Keys → secret key) and `DATABASE_URL`
+   (Connect → Session pooler URI with the database password; replace the whole line with the copied URI). `SUPABASE_URL`
+   and `SUPABASE_ANON_KEY` are already in. Optional: `VERIFY_IDENTITY_EMAIL` (an address you control) for the verifier;
+   `INTERNAL_IDENTITY_DOMAIN` only if you own a domain.
 3. `npm run verify:supabase` → the summary line must end `FAIL 0`. If "admin account creation" fails with an
    invalid-e-mail error, the identity address/domain is not acceptable to Supabase – use one you control.
 4. `.\deploy\windows\start.ps1` → note the https address; `.\deploy\windows\owner.ps1 -Username <you> -IdentityEmail

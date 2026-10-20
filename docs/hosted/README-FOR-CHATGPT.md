@@ -15,13 +15,13 @@ repository open. It replaces nothing: the per-round summaries (`SUMMARY-FOR-CHAT
   bust/recovery flags). The production bundle is audited for engine code on every build.
 * **Where.** Private GitHub repo `Pmoneyonthaweb/21-strategy`, branch **`hosted/52-private`** (head `b6d9862`),
   checked out as a git worktree at `C:\Users\rania\Desktop\game-hosted`. The research app lives on other branches
-  and is untouched. Supabase project `52-private` (ref `xtvsbnfswyfqjrvqfbau`, us-east-2, Free plan) already holds
-  the schema with zero accounts.
+  and is untouched. Supabase project **Cheatcode21** (ref `laotaldvsqcmufgrrvci`, us-east-1, Free plan, organisation
+  "P$") holds the schema with zero accounts since 2026-10-20; the earlier project `52-private` is retired.
 * **Status.** Code, tests and docs are complete and pushed. **Current plan (round 5, 2026-10-20): a pilot for fewer
   than five testers on the owner's Windows PC behind a Cloudflare Quick Tunnel with a NEW Supabase project**
   (`docs/hosted/WINDOWS-TUNNEL.md`). Everything that runs without the new project's values passes. **Not ready for
-  testers yet**: the owner has to create the new Supabase project, enter its four values into the protected
-  `.env`, run the live verifier, start the site, create the owner and run the phone checklist. Section 7 lists the
+  testers yet**: the owner has to enter the secret key and database URL of the new project (Cheatcode21, schema
+  applied) into the protected `.env`, run the live verifier, start the site, create the owner and run the phone checklist. Section 7 lists the
   exact remaining steps.
 * **Rules for anyone continuing.** Never ask the owner to paste secrets into chat (they go into environment settings).
   Never advertise engine C as better than B (the research verdict is inconclusive). Never retrain or alter engines.
@@ -169,9 +169,9 @@ Blocked, in every session so far, for lack of secrets: (a) live Supabase authent
 start, (c) the customer workflow on a real device, (d) latency/memory under real use. Until (a)–(c) pass, the app
 is not launch-ready.
 
-**Shortest path (current plan, the PC + tunnel + NEW Supabase project):** create the new project → dashboard:
-sign-ups OFF, anonymous sign-ins OFF, e-mail provider only, confirm e-mail OFF → fill the four `PLACEHOLDER`
-lines in `C:\Users\rania\Desktop\game-hosted\.env` (all from the new project; optionally `VERIFY_IDENTITY_EMAIL`)
+**Shortest path (current plan, the PC + tunnel + Supabase project Cheatcode21, ref `laotaldvsqcmufgrrvci`, schema
+applied and public values in `.env` on 2026-10-20):** fill the two remaining `PLACEHOLDER` lines in
+`C:\Users\rania\Desktop\game-hosted\.env` (secret key, pooler database URL; optionally `VERIFY_IDENTITY_EMAIL`)
 → `npm run verify:supabase` must end `FAIL 0` → `.\deploy\windows\start.ps1` prints the https address →
 `.\deploy\windows\owner.ps1 -Username <you> -IdentityEmail <address you control>` in the owner's own terminal
 (password once + dashboard bookmark) → latency with 1/2/4 testers → phone checklist in `WINDOWS-TUNNEL.md` §10 →

@@ -60,14 +60,15 @@ WHAT WAS VERIFIED (on the PC with an embedded PostgreSQL and an in-memory auth d
   .env as intended.
 
 WHAT IS STILL BLOCKED (needs me)
-Nothing has run against the NEW Supabase project: the live verifier, the production start, the owner account, the
+Nothing has run against Cheatcode21 with real credentials yet: the live verifier, the production start, the owner account, the
 1/2/4-tester latency measurement and the phone checklist.
 
 MY REMAINING STEPS AS WRITTEN BY CLAUDE
-1. Create the new Supabase project; Authentication: sign-ups OFF, anonymous sign-ins OFF, e-mail provider only,
-   confirm e-mail OFF.
-2. Fill the four PLACEHOLDER values in .env from the new project (optionally VERIFY_IDENTITY_EMAIL = an address I
-   control; INTERNAL_IDENTITY_DOMAIN only if I own a domain).
+1. Done: the project is Cheatcode21 (ref laotaldvsqcmufgrrvci, us-east-1); sign-ups are disabled, e-mail provider
+   only, confirmation off; Claude applied the schema through the Supabase connector (11 tables, RLS on, API roles
+   revoked, nothing exposed through the Data API) and wrote the URL and publishable key into .env.
+2. Fill the two remaining PLACEHOLDER values in .env: the secret key and the pooler database URL with the password
+   (optionally VERIFY_IDENTITY_EMAIL = an address I control; INTERNAL_IDENTITY_DOMAIN only if I own a domain).
 3. npm run verify:supabase → must end FAIL 0.
 4. .\deploy\windows\start.ps1 → note the address; .\deploy\windows\owner.ps1 -Username <me> -IdentityEmail <my address>
    in my own terminal → password once + dashboard bookmark; sign in there and enrol the authenticator.

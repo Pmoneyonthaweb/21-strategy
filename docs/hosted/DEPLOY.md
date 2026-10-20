@@ -6,9 +6,9 @@ Nothing engine-related is ever sent to a browser.
 
 ## 0. What you need
 
-* A Supabase project. One was created for this work: **`52-private`**, ref `xtvsbnfswyfqjrvqfbau`, region us-east-2
-  (Ohio), free plan, URL `https://xtvsbnfswyfqjrvqfbau.supabase.co`. The schema below is applied to it already
-  (`app` schema, migration `0001_init.sql`). You can use it or create your own and run the migration.
+* A Supabase project. The current one is **Cheatcode21**, ref `laotaldvsqcmufgrrvci`, region us-east-1, free plan,
+  URL `https://laotaldvsqcmufgrrvci.supabase.co`; the schema below (`app`, migration `0001_init.sql`) was applied to
+  it on 2026-10-20. The earlier project `52-private` (ref `xtvsbnfswyfqjrvqfbau`) is retired.
 * A Render account with this repository connected (private repo `Pmoneyonthaweb/21-strategy`, branch `hosted/52-private`).
 * Your Instagram handle / URL for the contact links.
 
@@ -37,7 +37,7 @@ Nothing engine-related is ever sent to a browser.
    * `SUPABASE_ANON_KEY` – Project Settings → API keys → *anon* (legacy) or *publishable* key
    * `SUPABASE_SERVICE_ROLE_KEY` – Project Settings → API keys → *service_role* (legacy) or *secret* key (server only!)
    * `DATABASE_URL` – Project Settings → Database → Connection string, **Session pooler** (port 5432) or direct,
-     with the database password. Example: `postgresql://postgres.xtvsbnfswyfqjrvqfbau:PASSWORD@aws-0-us-east-2.pooler.supabase.com:5432/postgres`
+     with the database password. Example: `postgresql://postgres.laotaldvsqcmufgrrvci:PASSWORD@aws-1-us-east-1.pooler.supabase.com:5432/postgres`
 
 ### Migrations
 

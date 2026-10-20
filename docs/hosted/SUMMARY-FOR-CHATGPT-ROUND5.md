@@ -68,16 +68,18 @@ wording). Verify everything possible; never ask for secrets in chat.
 
 ## 4. Blocked (needs the owner)
 
-Nothing has run against the NEW Supabase project: the live verifier, the production start, the owner account, the
+Nothing has run against Cheatcode21 with real credentials yet (the schema is applied, the public values are in): the live verifier, the production start, the owner account, the
 1/2/4-tester latency run and the phone checklist. The identity e-mail path has been exercised against the in-memory
 double only; Supabase's own e-mail validation is checked by the verifier's first line.
 
 ## 5. Exact remaining steps
 
-1. Create the new Supabase project. Dashboard → Authentication: sign-ups OFF, anonymous sign-ins OFF, e-mail
-   provider only, confirm e-mail OFF.
-2. Edit `C:\Users\rania\Desktop\game-hosted\.env`: replace the four `PLACEHOLDER` values from the new project
-   (optionally `VERIFY_IDENTITY_EMAIL=<an address you control>`; `INTERNAL_IDENTITY_DOMAIN` only if you own a domain).
+1. Done after the round: the project is **Cheatcode21** (ref `laotaldvsqcmufgrrvci`, org "P$", us-east-1); its auth
+   settings already read sign-ups disabled / e-mail only / confirmation off; the schema was applied through the
+   Supabase connector and the URL + publishable key written into `.env`.
+2. Edit `C:\Users\rania\Desktop\game-hosted\.env`: replace the two remaining `PLACEHOLDER` values (secret key,
+   pooler `DATABASE_URL` with the password – paste the whole copied URI) (optionally `VERIFY_IDENTITY_EMAIL=<an
+   address you control>`; `INTERNAL_IDENTITY_DOMAIN` only if you own a domain).
 3. `npm run verify:supabase` → `FAIL 0`.
 4. `.\deploy\windows\start.ps1` → note the address; `.\deploy\windows\owner.ps1 -Username <you> -IdentityEmail <address you control>`
    in your own terminal → password once + dashboard bookmark; sign in there, enrol the authenticator.

@@ -29,17 +29,18 @@ and awake (current power plan: never sleep on AC).
 
 ## 2. Connect the new Supabase project (one-time, done by you)
 
-1. In the new project's dashboard: **Authentication → Sign In / Providers**: *Allow new users to sign up* OFF,
-   *Allow anonymous sign-ins* OFF, every provider except E-mail OFF, *Confirm e-mail* OFF.
-2. Open `C:\Users\rania\Desktop\game-hosted\.env` in an editor and replace the four `PLACEHOLDER` values, all
-   from the same new project (never mix in the old project's values):
+1. In the Cheatcode21 dashboard, **Authentication → Sign In / Providers**: *Allow new users to sign up* OFF,
+   *Allow anonymous sign-ins* OFF, every provider except E-mail OFF, *Confirm e-mail* OFF. (Its public settings
+   already read exactly that on 2026-10-20; the verifier proves it with the provider's own error codes.)
+2. Open `C:\Users\rania\Desktop\game-hosted\.env` in an editor and replace the two remaining `PLACEHOLDER`
+   values (the URL and the publishable key are already in), both from Cheatcode21 – never from another project:
 
    | line | where in the dashboard |
    |---|---|
-   | `SUPABASE_URL` | Project Settings → Data API → Project URL |
-   | `SUPABASE_ANON_KEY` | Project Settings → API Keys → publishable key (`sb_publishable_…`) or legacy anon key |
+   | `SUPABASE_URL` | already set (`https://laotaldvsqcmufgrrvci.supabase.co`) |
+   | `SUPABASE_ANON_KEY` | already set (the publishable key) |
    | `SUPABASE_SERVICE_ROLE_KEY` | Project Settings → API Keys → secret key (`sb_secret_…`) or legacy service_role key |
-   | `DATABASE_URL` | Connect (top bar) → Session pooler URI, with the database password filled in |
+   | `DATABASE_URL` | Connect (top bar) → Session pooler URI with the database password filled in – replace the whole line with the copied URI |
 
 3. Decide the identity policy (how accounts exist inside Supabase Auth; testers never see this):
    * You own a domain → set `INTERNAL_IDENTITY_DOMAIN=id.yourdomain.com`; opaque identities are generated.
@@ -54,7 +55,11 @@ and awake (current power plan: never sleep on AC).
 5. Database schema: the server applies the version-controlled migrations (`server\dist\migrations`) on its first
    start under an advisory lock; `owner.ps1` does the same. Nothing has to be run by hand.
 
-The old project (`52-private`, ref `xtvsbnfswyfqjrvqfbau`) is left untouched.
+The project is **Cheatcode21** (ref `laotaldvsqcmufgrrvci`, organisation "P$", region us-east-1). On 2026-10-20 the
+schema (`0001_init.sql`: 11 tables in schema `app`, RLS on with no policies, API roles revoked, presets and site
+config seeded, migration recorded) was applied to it through the Supabase connector, and `SUPABASE_URL` and the
+publishable key were written into `.env`; only the secret key and the database URL remain for you. The old project
+(`52-private`, ref `xtvsbnfswyfqjrvqfbau`, organisation AlgoMarket) is left untouched and is no longer used.
 
 ## 3. Start, check, stop
 
