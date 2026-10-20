@@ -37,6 +37,7 @@ export default defineConfig({
       APP_ORIGIN: `http://127.0.0.1:${PORT}`,
       COOKIE_SECURE: 'false',
       ADMIN_MFA_REQUIRED: 'false',
+      ADMIN_PATH: '/owner/0123456789abcdef0123456789abcdef',
       ENGINE_WORKERS: '1',
       LOG_LEVEL: 'warn',
       DEV_PG_PORT: '54395',

@@ -24,7 +24,10 @@ to choose them. Frontend changes need `npx vite build` (or run `npm run dev` on 
 ## Running against the real Supabase project
 
 Copy `.env.example` to `.env`, fill the Supabase values, then `node --env-file=.env --import tsx server/src/index.ts`.
-`npm run bootstrap:owner -- --username <name>` creates the owner (prints the password once).
+`node --env-file=.env --import tsx server/src/cli/bootstrapOwner.ts --username <name>` creates the owner and prints
+the password once, plus the private dashboard bookmark. No Dashboard menu link is shown.
+To recover the URL, replace `--username <name>` with `--show-admin-url`. For the seeded local stack, use
+`--env-file=server/dev.env` instead. See [PRIVATE-ADMIN.md](PRIVATE-ADMIN.md).
 
 ## The research app
 

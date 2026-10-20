@@ -75,8 +75,15 @@ export function createApp(ctx: ServerContext, options: AppOptions = {}): Express
   if (staticDir && existsSync(path.join(staticDir, 'index.html'))) {
     app.use('/assets', express.static(path.join(staticDir, 'assets'), { immutable: true, maxAge: '1y', index: false, fallthrough: false }));
     app.use(express.static(staticDir, { index: false, maxAge: '1h', setHeaders: (res, file) => (file.endsWith('sw.js') ? res.setHeader('Cache-Control', 'no-cache') : undefined) }));
-    app.get(/^(?!\/api\/).*/, (_req, res) => {
+    app.get(/^(?!\/api\/).*/, (req, res) => {
       res.setHeader('Cache-Control', 'no-store');
+      // Only the exact owner bookmark serves the login/app shell. /admin, guesses and suffixes get no alias.
+      // The shell contains no privileged data; /api/admin still independently enforces owner + MFA.
+      if (!['/', '/history', '/privacy', ctx.config.adminPath].includes(req.path)) {
+        res.status(404).type('text/plain').send('Not found');
+        return;
+      }
+      if (req.path === ctx.config.adminPath) res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
       res.sendFile(path.join(staticDir, 'index.html'));
     });
   }

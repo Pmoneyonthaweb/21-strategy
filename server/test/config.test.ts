@@ -13,6 +13,18 @@ const PROD = {
 };
 
 describe('production guards', () => {
+  it('keeps the owner bookmark stable and server-configurable, and rejects public or malformed paths', () => {
+    const original = loadConfig(PROD).adminPath;
+    expect(original).toMatch(/^\/owner\/[a-f0-9]{64}$/);
+    expect(loadConfig(PROD).adminPath).toBe(original);
+    expect(loadConfig({ ...PROD, SESSION_SECRET: `${PROD.SESSION_SECRET}-rotated` }).adminPath).not.toBe(original);
+    const custom = '/owner/0123456789abcdef0123456789abcdef';
+    expect(loadConfig({ ...PROD, ADMIN_PATH: custom }).adminPath).toBe(custom);
+    expect(loadConfig({ ...PROD, ADMIN_PATH: '' }).adminPath).toBe(original);
+    for (const path of ['/admin', '/api/admin', '/', '/owner/short', `${custom}/extra`, `${custom}?token=x`, `https://example.com${custom}`]) {
+      expect(() => loadConfig({ ...PROD, ADMIN_PATH: path })).toThrow(/ADMIN_PATH/);
+    }
+  });
   it('accepts a complete production environment with secure defaults forced on', () => {
     const c = loadConfig(PROD);
     expect(c.isProduction).toBe(true);

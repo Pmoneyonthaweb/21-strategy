@@ -43,7 +43,7 @@ export async function buildMe(ctx: ServerContext, account: AccountRow, session: 
     site: await siteInfo(ctx),
   };
   if (account.role === 'owner') {
-    return { ...me, mfa: { required: ctx.config.adminMfaRequired, enrolled: mfaEnrolled ?? session.aal === 'aal2', verified: session.aal === 'aal2' } };
+    return { ...me, adminPath: ctx.config.adminPath, mfa: { required: ctx.config.adminMfaRequired, enrolled: mfaEnrolled ?? session.aal === 'aal2', verified: session.aal === 'aal2' } };
   }
   return me;
 }

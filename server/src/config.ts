@@ -6,6 +6,7 @@
  * COOKIE_SECURE=false and ADMIN_MFA_REQUIRED=false are REFUSED when NODE_ENV=production, not merely defaulted.
  */
 import os from 'node:os';
+import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 
 const bool = z
@@ -60,6 +61,11 @@ const EnvSchema = z.object({
   SESSION_IDLE_HOURS: int(24 * 7, 1, 24 * 365),
   SESSION_ABSOLUTE_DAYS: int(30, 1, 365),
   ADMIN_MFA_REQUIRED: bool,
+  /** Optional bookmark-only owner route. Never put this in a VITE_* variable. */
+  ADMIN_PATH: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z.string().regex(/^\/owner\/[a-f0-9]{32,64}$/, 'use /owner/ followed by 32–64 random lowercase hex characters').optional(),
+  ),
   /**
    * Engine worker threads: a number ≥ 1 = that many threads; "0" = compute inline on the event loop (no isolation,
    * tiny instances only); unset or "" = automatic (CPUs − 1, between 1 and 4). Resolved into `engineWorkers`.
@@ -93,6 +99,8 @@ export interface ServerConfig extends Env {
   readonly isProduction: boolean;
   readonly cookieSecure: boolean;
   readonly adminMfaRequired: boolean;
+  /** Unlisted entry point; authentication and owner/MFA authorization are still required. */
+  readonly adminPath: string;
   readonly inMemory: boolean;
   /** The resolved identity domain (INTERNAL_IDENTITY_DOMAIN, else derived from APP_ORIGIN). */
   readonly identityDomain: string;
@@ -146,6 +154,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     isProduction,
     cookieSecure: isProduction ? true : (e.COOKIE_SECURE ?? false),
     adminMfaRequired: isProduction ? true : (e.ADMIN_MFA_REQUIRED ?? false),
+    // Stable across restarts, specific to this installation, and never compiled into the browser bundle.
+    adminPath: e.ADMIN_PATH ?? `/owner/${createHmac('sha256', e.SESSION_SECRET!).update('52private:owner-entry:v1').digest('hex')}`,
     inMemory,
     identityDomain: e.INTERNAL_IDENTITY_DOMAIN ?? defaultIdentityDomain(e.APP_ORIGIN),
     engineWorkers: resolveEngineWorkers(e.ENGINE_WORKERS, os.cpus().length || 1),

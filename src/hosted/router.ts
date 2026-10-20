@@ -1,26 +1,28 @@
-/** A path router small enough to read in one breath: '/', '/history', '/admin', '/privacy'. */
+/** Public screens plus an exact owner route supplied only by the signed-in owner's session response. */
 import { useSyncExternalStore } from 'react';
 
-export type Route = 'game' | 'history' | 'admin' | 'privacy';
+export type PublicRoute = 'game' | 'history' | 'privacy';
+export type Route = PublicRoute | 'admin' | 'not_found';
 
 const listeners = new Set<() => void>();
 
-export function routeFromPath(path: string): Route {
-  if (path.startsWith('/history')) return 'history';
-  if (path.startsWith('/admin')) return 'admin';
-  if (path.startsWith('/privacy')) return 'privacy';
-  return 'game';
+export function routeFromPath(path: string, adminPath: string | null = null): Route {
+  if (path === '/') return 'game';
+  if (path === '/history') return 'history';
+  if (path === '/privacy') return 'privacy';
+  if (adminPath && path === adminPath) return 'admin';
+  return 'not_found';
 }
 
-export function pathFor(route: Route): string {
+export function pathFor(route: PublicRoute): string {
   return route === 'game' ? '/' : `/${route}`;
 }
 
-function current(): Route {
-  return routeFromPath(typeof location !== 'undefined' ? location.pathname : '/');
+function current(adminPath: string | null = null): Route {
+  return routeFromPath(typeof location !== 'undefined' ? location.pathname : '/', adminPath);
 }
 
-export function navigate(route: Route): void {
+export function navigate(route: PublicRoute): void {
   if (typeof history === 'undefined') return;
   if (current() !== route) history.pushState(null, '', pathFor(route));
   listeners.forEach((l) => l());
@@ -28,13 +30,13 @@ export function navigate(route: Route): void {
 
 if (typeof window !== 'undefined') window.addEventListener('popstate', () => listeners.forEach((l) => l()));
 
-export function useRoute(): Route {
+export function useRoute(adminPath: string | null = null): Route {
   return useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    current,
+    () => current(adminPath),
     () => 'game' as Route,
   );
 }
