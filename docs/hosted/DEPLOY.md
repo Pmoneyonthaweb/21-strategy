@@ -100,14 +100,20 @@ There is no admin UI for creating the first owner and no default credentials. Fr
 (or locally with the same environment variables in `.env`):
 
 ```bash
-npm run bootstrap:owner -- --username <your-username>
+node server/dist/bootstrapOwner.js --username <your-username>
 ```
 
 It creates the Supabase Auth user and the owner row, grants every available engine, and prints the generated
-password **once**. Then sign in on the site, open *Menu → Dashboard*: with `ADMIN_MFA_REQUIRED=true` the dashboard is
+password **once**, along with the private dashboard URL. Open and bookmark that URL; there is no Dashboard menu
+link and `/admin` returns 404. With `ADMIN_MFA_REQUIRED=true` the dashboard is
 locked until you enrol an authenticator app (*Settings → Two-factor authentication*; confirm your password, add the
 secret to Google Authenticator / 1Password / Authy, enter the code). From then on every owner login asks for a code.
 A second owner needs `--allow-additional`.
+
+For a local `.env`, use `node --env-file=.env server/dist/bootstrapOwner.js --username <your-username>`.
+Recover the existing bookmark without creating an account with
+`node --env-file=.env server/dist/bootstrapOwner.js --show-admin-url` (omit `--env-file=.env` when the environment
+is already set by the host). See [PRIVATE-ADMIN.md](PRIVATE-ADMIN.md) for configuration and rotation.
 
 ## 4. Creating a customer, assigning engines, renewing
 

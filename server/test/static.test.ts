@@ -16,6 +16,7 @@ import { createTestDb, type TestDb } from './testDb';
 let db: TestDb;
 let base: string;
 let close: () => Promise<void>;
+let adminPath: string;
 
 beforeAll(async () => {
   db = await createTestDb();
@@ -26,6 +27,7 @@ beforeAll(async () => {
   // a secret-looking file next to dist must never be served either
   writeFileSync(path.join(dist, '..', 'secret.env'), 'SUPABASE_SERVICE_ROLE_KEY=nope');
   const config = loadConfig({ NODE_ENV: 'test', DEV_INMEMORY: '1', SESSION_SECRET: 'test-secret-test-secret-test-secret-0123456789', ENGINE_WORKERS: '0' });
+  adminPath = config.adminPath;
   const engines = new EnginePool({ workers: 0 });
   const app = createApp({ config, repo: new Repo(db.pool), auth: new MemoryAuthProvider(), engines, limiter: new RateLimiter(), log: silentLogger }, { staticDir: dist });
   const server = await new Promise<import('node:http').Server>((resolve) => {
@@ -41,13 +43,26 @@ beforeAll(async () => {
 afterAll(() => close());
 
 describe('static serving', () => {
-  it('serves the shell and hashed assets, and the shell for unknown app routes', async () => {
+  it('serves the shell and hashed assets for known app routes', async () => {
     expect((await fetch(`${base}/`)).status).toBe(200);
     expect(await (await fetch(`${base}/assets/app.js`)).text()).toBe('console.log(1)');
     const r = await fetch(`${base}/history`);
     expect(r.status).toBe(200);
     expect(await r.text()).toContain('shell');
     expect(r.headers.get('cache-control')).toBe('no-store');
+  });
+  it('serves only the exact private bookmark and never redirects guesses or /admin to it', async () => {
+    const entry = await fetch(`${base}${adminPath}`);
+    expect(entry.status).toBe(200);
+    expect(await entry.text()).not.toContain(adminPath);
+    expect(entry.headers.get('cache-control')).toBe('no-store');
+    expect(entry.headers.get('x-robots-tag')).toContain('noindex');
+    for (const p of ['/admin', '/admin/settings', '/Admin', '/owner/guess', `${adminPath}/`, `${adminPath}/extra`]) {
+      const r = await fetch(`${base}${p}`, { redirect: 'manual' });
+      expect(r.status, p).toBe(404);
+      expect(r.headers.get('location'), p).toBeNull();
+      expect(await r.text(), p).not.toContain(adminPath);
+    }
   });
   it('never exposes server source, engine files, env files or anything outside dist', async () => {
     for (const p of ['/server/src/engine/registry.ts', '/src/strategies/generated/maze-lin-v2a.ts', '/.env', '/secret.env', '/../secret.env', '/assets/../../secret.env', '/package.json', '/server/dist/engineWorker.js']) {

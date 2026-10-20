@@ -44,6 +44,9 @@ describe('login and sessions', () => {
     expect(JSON.stringify(ok.body)).not.toMatch(/@|identity|52private\.invalid/);
     const me2 = await cl.get('/api/me');
     expect(me2.status).toBe(200);
+    expect(me2.body).not.toHaveProperty('adminPath');
+    expect(ok.body['me']).not.toHaveProperty('adminPath');
+    expect(JSON.stringify((await h.client().get('/api/site')).body)).not.toContain(h.ctx.config.adminPath);
     expect(JSON.stringify(me2.body)).not.toMatch(/@|identity_email/);
   });
 
@@ -165,6 +168,8 @@ describe('owner MFA', () => {
     const cl = h.client();
     const first = await cl.login(o.username, o.password);
     expect(first.status).toBe(200);
+    // Needed before MFA enrolment so the private bookmark can show the security setup panel.
+    expect(first.body['me']).toHaveProperty('adminPath', h.ctx.config.adminPath);
     expect((first.body['me'] as { mfa: { required: boolean; enrolled: boolean } }).mfa).toEqual({ required: true, enrolled: false, verified: false });
     const blocked = await cl.get('/api/admin/overview');
     expect(blocked.status).toBe(403);

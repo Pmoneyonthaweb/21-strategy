@@ -27,12 +27,18 @@ function arg(name: string): string | null {
 }
 
 async function main(): Promise<void> {
+  const config = loadConfig();
+  const adminUrl = new URL(config.adminPath, config.APP_ORIGIN ?? `http://localhost:${config.PORT}`).href;
+  // Recover the bookmark locally without creating an account or connecting to the database.
+  if (process.argv.includes('--show-admin-url')) {
+    process.stdout.write(`${adminUrl}\n`);
+    return;
+  }
   const username = arg('username');
   if (!username) {
     process.stderr.write('usage: bootstrapOwner --username <name> [--password <pw>] [--allow-additional]\n');
     process.exit(2);
   }
-  const config = loadConfig();
   if (config.inMemory) throw new Error('bootstrap needs the real Supabase/Postgres environment (DEV_INMEMORY is set)');
   const log = createLogger('warn');
   const here = path.dirname(fileURLToPath(import.meta.url));
@@ -57,7 +63,7 @@ async function main(): Promise<void> {
     { username, password: arg('password'), role: 'owner', planPreset: 'custom', engineIds: engines, durationKind: 'custom', hours: 24 * 365 * 20, activationMode: 'immediate', note: 'owner (bootstrap)' },
     null,
   );
-  process.stdout.write(`\nOwner created.\n  username: ${created.account.username}\n  password: ${created.password}\n  engines:  ${engines.join(', ')}\n\nStore the password now – it is not shown again. Sign in and enrol two-factor authentication (Dashboard → Security).\n\n`);
+  process.stdout.write(`\nOwner created.\n  username: ${created.account.username}\n  password: ${created.password}\n  engines:  ${engines.join(', ')}\n  dashboard: ${adminUrl}\n\nStore the password now – it is not shown again. Bookmark the dashboard URL, sign in there and enrol two-factor authentication.\n\n`);
   await pool.end();
 }
 

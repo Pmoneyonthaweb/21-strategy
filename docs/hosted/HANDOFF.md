@@ -4,9 +4,27 @@ Branch `hosted/52-private`, worktree `C:\Users\rania\Desktop\game-hosted` on the
 the research branch). Read `ARCHITECTURE.md`, `DEPLOY.md` and `DEVELOPMENT.md` next to this. The research app under
 `src/` is untouched and still runs locally (`npm run dev:local`).
 
-Status in one line: **everything that can be verified without the Supabase secrets and a Render deployment is
-implemented and passing; the live Supabase checks and the deployed-customer workflow have NOT run yet, so the app is
-not launch-ready.** Section "Remaining blockers" lists exactly what is needed.
+Status in one line: **the application and private owner entry are implemented; live Supabase authentication,
+the first real owner account, hosting and the deployed-customer workflow remain unverified. The app is not yet
+launch-ready.** The latest hosting preference is the owner's Windows PC + Cloudflare Tunnel + Supabase Free;
+the older Render/AWS instructions below are alternatives, not completed deployments.
+
+## Private owner entry (2026-10-20)
+
+The dashboard now opens only from an exact `/owner/<random>` bookmark, supplied by server configuration.
+There is no Dashboard menu button, and `/admin` and guessed/suffixed owner paths return 404. The real path is
+returned only in the owner's authenticated `/api/me` or successful login response, never public site info or
+customer responses. All admin API owner, enabled-account, MFA and CSRF checks remain in place.
+
+`bootstrapOwner` prints the bookmark when creating the owner. After building, recover it locally with
+`node --env-file=.env server/dist/bootstrapOwner.js --show-admin-url`; this does not create accounts or connect
+to the database. First-time owner MFA enrolment remains available at the bookmarked route.
+
+Verification: frontend and server type checks, frontend/server builds, browser bundle audit, and 10 isolated
+configuration/routing/HTTP access-boundary tests passed. The HTTP tests use a repository double. The full
+PostgreSQL-backed suite and browser flows still need a run on the PC: this verification environment runs as root
+and cannot switch users, while embedded PostgreSQL requires a non-root user. Live Supabase was not accessed.
+See [PRIVATE-ADMIN.md](PRIVATE-ADMIN.md) and [SUMMARY-FOR-CHATGPT-PRIVATE-ADMIN.md](SUMMARY-FOR-CHATGPT-PRIVATE-ADMIN.md).
 
 ## Round 3 (2026-10-18, later) – source-review fixes and the AWS path
 
@@ -202,7 +220,7 @@ the project was restored from its idle pause on 2026-10-18, and reserved identit
 4. Render: *New → Blueprint* on the repo (`render.yaml`, branch `hosted/52-private`), paste the five secrets, deploy;
    watch for `migrations applied` and the `listening` line (shows `engineWorkers: 1`, `cookieSecure: true`,
    `adminMfaRequired: true`); `GET /readyz` must be `ok: true`.
-5. From a Render Shell: `npm run bootstrap:owner -- --username <you>` → sign in → Menu → Dashboard → Settings →
+5. From a Render Shell: `node server/dist/bootstrapOwner.js --username <you>` → open the printed private dashboard URL → Settings →
    enrol the authenticator → set the Instagram handle/URL.
 6. The deployed customer workflow (DEPLOY.md §4 + the checklist below) and the Render latency run
    (DEPLOY.md §7); paste the results into this file.

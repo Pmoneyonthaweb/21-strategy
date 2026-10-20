@@ -45,6 +45,8 @@ export interface MeResponse {
   readonly site: SiteInfo;
   /** Owner only. */
   readonly mfa?: { readonly required: boolean; readonly enrolled: boolean; readonly verified: boolean };
+  /** Owner only, including before MFA enrolment so the bookmarked setup screen remains reachable. */
+  readonly adminPath?: string;
 }
 
 export interface LoginRequest {

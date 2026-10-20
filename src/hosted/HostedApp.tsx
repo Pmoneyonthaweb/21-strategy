@@ -12,7 +12,7 @@ import { ExpiredScreen, PrivacyPage } from './components/StatusScreens';
 import { HistoryScreen } from './components/HistoryScreen';
 import { AdminDashboard } from './components/AdminDashboard';
 
-function MenuSheet({ onClose, isOwner, blitz }: { onClose: () => void; isOwner: boolean; blitz: boolean }) {
+function MenuSheet({ onClose, blitz }: { onClose: () => void; blitz: boolean }) {
   const go = (fn: () => void) => () => {
     fn();
     onClose();
@@ -33,11 +33,6 @@ function MenuSheet({ onClose, isOwner, blitz }: { onClose: () => void; isOwner: 
           <button type="button" onClick={go(() => navigate('history'))}>
             History<small>your saved games</small>
           </button>
-          {isOwner && (
-            <button type="button" onClick={go(() => navigate('admin'))}>
-              Dashboard<small>accounts and connections</small>
-            </button>
-          )}
           <button type="button" onClick={go(() => navigate('privacy'))}>
             Privacy
           </button>
@@ -76,7 +71,7 @@ function MenuSheet({ onClose, isOwner, blitz }: { onClose: () => void; isOwner: 
 
 export function HostedApp() {
   const auth = useAuth();
-  const route = useRoute();
+  const route = useRoute(auth.me?.account.role === 'owner' ? (auth.me.adminPath ?? null) : null);
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {
@@ -117,6 +112,16 @@ export function HostedApp() {
   const status = me.access.status;
   const blitz = hostedStore.getSnapshot().kindInfo.features.wild;
 
+  if (route === 'not_found') {
+    return (
+      <div className="sp-center">
+        <div className="sp-card">
+          <h1>Page not found</h1>
+          <button type="button" className="btn" onClick={() => navigate('game')}>Back to app</button>
+        </div>
+      </div>
+    );
+  }
   if (route === 'admin') {
     if (!isOwner) {
       navigate('game');
@@ -148,7 +153,7 @@ export function HostedApp() {
   return (
     <>
       <GameScreen onMenu={() => setMenu(true)} />
-      {menu && <MenuSheet onClose={() => setMenu(false)} isOwner={isOwner} blitz={blitz} />}
+      {menu && <MenuSheet onClose={() => setMenu(false)} blitz={blitz} />}
     </>
   );
 }

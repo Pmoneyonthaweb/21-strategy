@@ -6,9 +6,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 const OWNER = { username: 'owner', password: 'e2e-owner-password-123' };
 const DEMO = { username: 'demo', password: 'e2e-demo-password-123' };
+// Public fixture for this local test process only, never a deployment bookmark.
+const ADMIN_PATH = '/owner/0123456789abcdef0123456789abcdef';
 
-async function login(page: Page, u: { username: string; password: string }): Promise<void> {
-  await page.goto('/');
+async function login(page: Page, u: { username: string; password: string }, entry = '/'): Promise<void> {
+  await page.goto(entry);
   await page.getByLabel('Username').fill(u.username);
   await page.getByLabel('Password').fill(u.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -25,6 +27,16 @@ async function freshBoard(page: Page): Promise<void> {
 }
 
 test.describe('customer', () => {
+  test('cannot enter the dashboard even with its bookmark and sees no navigation link', async ({ page }) => {
+    await login(page, DEMO);
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.getByRole('button', { name: /Dashboard/ })).toHaveCount(0);
+    expect(await (await page.request.get('/api/me')).json()).not.toHaveProperty('adminPath');
+    expect((await page.request.get('/admin')).status()).toBe(404);
+    await page.goto(ADMIN_PATH);
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    expect((await page.request.get('/api/admin/accounts')).status()).toBe(403);
+  });
   test('logs in, gets a recommendation, sees the countdown, history saves and survives a reload', async ({ page }) => {
     await login(page, DEMO);
     await expect(page.getByRole('timer')).toBeVisible();
@@ -66,9 +78,14 @@ test.describe('customer', () => {
 
 test.describe('owner', () => {
   test('creates a customer in the dashboard, the customer logs in; expiry locks the game', async ({ page, browser }) => {
-    await login(page, OWNER);
+    await login(page, OWNER, ADMIN_PATH);
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+    await page.getByRole('button', { name: '← Play' }).click();
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.getByRole('button', { name: /Dashboard/ }).click();
+    await expect(page.getByRole('button', { name: /Dashboard/ })).toHaveCount(0);
+    await page.goto(ADMIN_PATH);
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
     await page.getByRole('button', { name: 'New account' }).click();
     const username = `e2e${Date.now().toString(36)}`;
