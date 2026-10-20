@@ -99,9 +99,9 @@ export function explainBet(res: BetResult, req: BetRequest): Explanation {
   const up = req.input.dealerUp;
   if (res.pNatural > 0 && res.bestEvenMoney !== res.best) warnings.push(`Assumes a natural pays ${rules.naturalPayout}:1 – under even money the stake would be ${res.bestEvenMoney}`);
   if ((up === GROUP_ACE || up === GROUP_TEN) && res.bestOtherPeek !== null && res.bestOtherPeek !== res.best) warnings.push(`Assumes the dealer ${rules.dealerPeek === 'peek' ? 'checks' : 'does not check'} for blackjack – otherwise the stake would be ${res.bestOtherPeek}`);
-  if (res.budgetHit) warnings.push('A split continuation was approximated (independent hands)');
+  if (res.budgetHit) warnings.push('A pair continuation was approximated (two independent hands)');
   const reason = `${f2(best.unitEv)} per chip staked (${f0(best.ev)} expected) · dealer ${GROUP_VALUE[up] === 1 ? 'A' : GROUP_VALUE[up]} vs your ${GROUP_VALUE[req.input.firstGroup] === 1 ? 'A' : GROUP_VALUE[req.input.firstGroup]}`;
-  return { headline: `BET ${best.stake}`, reason, warnings, quality: res.budgetHit ? 'exact except split (approximate)' : 'exact enumeration' };
+  return { headline: `BET ${best.stake}`, reason, warnings, quality: res.budgetHit ? 'exact except a pair split (approximate)' : 'exact enumeration' };
 }
 
 export function explainDecision(res: DecisionResult, req: DecisionRequest): Explanation {

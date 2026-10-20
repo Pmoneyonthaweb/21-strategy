@@ -11,7 +11,7 @@ use would need the operator's authorisation.
 
 ```
 npm run app                     # http://localhost:5173 → ≡ menu → Blackjack Arena
-npm run bj:test                 # engine + reducer + budget tests (37)
+npm run bj:test                 # engine, reducer, budget, independent cross-checks, property tests (68)
 npm run bj:latency              # engine latency on this machine
 npm run bj:bench -- --games 100 --start 700000 --out sim-results/blackjack/smoke-100.json
 npm run bj:bench -- --games 1000 --start 710000 --shards 6 --chunk 25 --out sim-results/blackjack/final-1000.json
@@ -65,7 +65,7 @@ New, all under `src/blackjack/`:
 | `ui/BlackjackView.tsx`, `ui/blackjack.css` | the guided screen, advanced panel, rules / counters / matches / replay sheets |
 | `fixtures/recordedMatch.ts` | the recorded practice match as events |
 | `scripts/blackjackLatency.ts`, `scripts/blackjackBenchmark.ts` | latency probe; paired benchmark (basic / counter / engine) |
-| `src/tests/blackjackEngine.test.ts`, `blackjackMatch.test.ts`, `blackjackBudget.test.ts` | 37 tests |
+| `src/tests/blackjack*.test.ts` (engine, match, budget, independent, property) | 68 tests |
 
 ## Counting model
 
@@ -126,6 +126,16 @@ bet with first card A vs K including both sensitivity recomputations 219 ms; bet
 second card hits the cap) 886 ms; bet at 26 cards 417 ms. The worker keeps the screen responsive; "CALCULATING…" is
 shown until the answer for the current position arrives, and an answer for an older position is discarded.
 
+**What was tried for speed (2026-10-19).** The nested memo Maps were replaced by flat open-addressing tables on typed
+arrays (kept: simpler memory, same results); this changed nothing measurable, so the Map overhead was never the cost.
+Instrumenting the 8-8 vs 7 enumeration shows where the time goes: ≈ 590,000 player states but ≈ 1.8 M computed dealer
+states – one dealer tree per pool composition the player's draws can reach. A "per-hand" split (hand 2 plays for its
+own total while the shared shoe and common dealer result stay exact, carrying the expected dealer-outcome distribution
+through the memo) was implemented and measured: same +0.2507, same number of player states, MORE dealer trees (busts
+and doubles need the dealer distribution the joint recursion can skip) – 13 s instead of 4.7 s. It was removed. The
+remaining lever is the dealer-tree count itself (a coarser player composition for the dealer's distribution would be
+an approximation, so it is not done); interactive use keeps the budget + labelled approximation.
+
 ## Rules: observed vs assumed
 
 | Rule | Status | Evidence / impact |
@@ -153,7 +163,29 @@ on an unusual total).
 
 ## Validation
 
-`npm run bj:test` – 37 tests: the four reference positions (to 1e-7 / exact fractions), the 72-ordering brute force,
+`npm run bj:test` – 68 tests in five files. Whole project (`npx vitest run`, 2026-10-19, nothing else running):
+54 files, 734 passed, 1 expected fail, 1 skipped – both pre-existing in the four-column suites; 12 min.
+
+*Independent cross-checks* (`blackjackIndependent.test.ts`, added 2026-10-19): a Monte Carlo simulator that shares no
+code with the engine (physical shuffle of the unseen pool, hole card as a physical card, rejection sampling for the
+dealer's check, 200,000 samples per check) reproduces the engine's stand and double values and the dealer outcome
+distribution on FULL-deck positions within 4 standard errors (16 vs 10 without a check; 18 and 11 vs an Ace after the
+check; a never-revealed card from an earlier hand as a second unknown); the closed-form peek adjustment of the draw
+distribution matches the empirical first-draw frequencies; a brute force over every physical ordering of a small pool
+(720 orderings for the round-7 bet state, 7,920 for an 11-card state with a possible natural against a ten) equals the
+engine's bet value to 1e-10, including +0.56527778; and twelve unambiguous single-deck basic-strategy decisions come
+out right on a fresh deck (including the T-2 vs 4 "hit" exception).
+
+*Property tests* (`blackjackProperty.test.ts`): 240 random legal matches across four rule sets (default, no-peek,
+H17 + even money + no DAS + 3 hands, 700-chip bankroll + double 9–11) checked after every event against an independent
+tally of cards dealt and ranks seen, the ledger (chips + chips in play = start + settled nets), and an independent
+settlement function from the cards alone; replaying any prefix reproduces the observed state exactly (undo = replay);
+documents round-trip; impossible ranks are refused in every card phase without touching the state. These found two
+real bugs, both fixed: a split was legal with one card left in the shoe (the second hand had nothing to draw), and a
+two-card dealer 21 revealed AFTER a "no blackjack" check was settled as a natural while the reveal step had already
+decided it was a plain 21.
+
+*Engine and reducer tests* (`blackjackEngine`, `blackjackBudget`, `blackjackMatch`): the four reference positions (to 1e-7 / exact fractions), the 72-ordering brute force,
 peek conditioning (distribution sums, banned rank, exact two-card pool), information-state determinism; the recorded
 match replayed through the reducer (5,900 chips, 6 undealt: one 3, one 4, two J, two K, nets per round, no penalty);
 deal / reveal semantics; never-revealed hole card + later identification; refused impossible counts; repeated ranks;
@@ -182,28 +214,41 @@ Match ending (assumed): after a settled hand with ≤ 12 undealt cards, or out o
 (assumed): 2.0 s per card entered + 1.5 s per decision; no clock in this run (the modelled match takes ≈ 111 s, in
 line with the recorded match that ended with 1:39 of more than 3:00 left). Penalty 100 × max(undealt − 20, 0).
 
-**Status: the held-out benchmark still has to be run with the fixed engine.** A 1,000-shoe run (seeds 710000–710999,
-31 min in 6 processes) was completed on 2026-10-18, but it ran BEFORE the split-budget bug was found (an aborted
-split enumeration left the evaluator's pool corrupted for the fallback and for the rest of that bet – see "Budget and
-approximation"). Its numbers (engine − basic +285 ± 58, engine − counter +138 ± 55, counter − basic +147 ± 27; engine
-bankrupt 1.1 %, p10 1,600) are therefore **not evidence** and the files were discarded. A 16-shoe smoke batch run under
-the same bug showed engine − basic +234 (95 % −246 … +715). The re-run with the fixed engine was started and
-interrupted when the session ended; nothing of it is kept.
-
-To finish (≈ 30 min on this PC, the run resumes from finished 25-shoe chunks if interrupted):
+**Held-out run (2026-10-19, fixed engine)** – 1,000 shoes never used before (seeds 710000–710999, seed base
+2,000,003), `sim-results/blackjack/final-1000.json`, 26 min wall in 6 processes:
 
 ```
-npm run bj:bench -- --games 100 --start 700000 --shards 4 --chunk 25 --out sim-results/blackjack/smoke-100.json
 npm run bj:bench -- --games 1000 --start 710000 --shards 6 --chunk 25 --out sim-results/blackjack/final-1000.json
 ```
 
-Then paste the printed table (mean / median / p10 / p90 / bankrupt / penalty / hands, the paired differences with
-their 95 % intervals and win/loss/tie counts, and the engine latency lines) into this section, and commit the two JSON
-files (the `*.shard*.json` chunk files are git-ignored). Eight processes crashed with a Windows access violation
-(exit 3221225477) on this PC; six were stable apart from one chunk, which the harness retried. Expect the engine to
-have the widest spread: under the linear single-hand objective it bets the maximum whenever the expectation is
-positive, so some matches end under the minimum stake. Nothing in this table is a win probability against an
-opponent, and nothing says anything about cash results (fees and opponent data are absent).
+| policy | mean final score ± 95 % | median | p10 | p90 | bankrupt | mean penalty | hands / match |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| basic (200 flat, basic strategy) | 2,984 ± 41 | 3,000 | 2,200 | 3,800 | 0.0 % | 0 | 7.8 |
+| counter (ace/ten tiers, basic strategy) | 3,131 ± 61 | 3,150 | 1,850 | 4,325 | 0.2 % | 0 | 7.8 |
+| engine (exact EV bet + play) | **3,304 ± 76** | 3,350 | 1,700 | 4,900 | 0.5 % | 1 | 7.8 |
+
+Paired differences on the same shoes (mean, 95 % interval, wins / losses / ties):
+
+| | difference | wins / losses / ties |
+|---|---:|---:|
+| engine − basic | **+321 (+267 … +374)** | 633 / 317 / 50 |
+| engine − counter | **+173 (+124 … +223)** | 586 / 362 / 52 |
+| counter − basic | +147 (+120 … +174) | 580 / 297 / 123 |
+
+Reading: under the linear single-hand objective the engine bets the maximum whenever the expectation is positive, so
+it gains the most on average and has the widest spread (p10 1,700 vs 2,200 for flat betting; 0.5 % of matches end
+under the minimum stake). No clock-out occurred (modelled match ≈ 112 s). Nothing in this table is a win probability
+against an opponent, and nothing says anything about cash results (fees and opponent data are absent).
+
+Engine latency inside the benchmark (6 processes competing for the CPU, interactive budgets): bets n = 7,759, mean
+488 ms, p50 416, p90 1,014, max 3.2 s; decisions n = 10,122, mean 103 ms, p50 5.7, p90 148, max 24 s (one outlier – a
+split enumeration up to the cap plus its fallback while six processes contended; the single-process figures are in
+"Budget and approximation").
+
+History: a first 1,000-shoe run on 2026-10-18 (engine − basic +285 ± 58) was made BEFORE the split-budget bug fix (an
+aborted split enumeration corrupted the pool for the fallback and for the rest of that bet) and was discarded; the
+re-run above is the evidence. Eight processes crash with a Windows access violation (exit 3221225477) on this PC; six
+are stable apart from an occasional chunk, which the harness retries (a run resumes from finished chunk files).
 
 ## Handoff – adding a confirmed rule
 

@@ -196,7 +196,8 @@ export function legalActions(s: MatchState): readonly Action[] {
     const okDas = !h.split || s.rules.doubleAfterSplit;
     const okTotal = s.rules.doubleOn === 'any2' || (!t.soft && (s.rules.doubleOn === '9-11' ? t.total >= 9 && t.total <= 11 : t.total >= 10 && t.total <= 11));
     if (okDas && okTotal) out.push('DOUBLE');
-    if (isPair(h.cards, s.rules.splitTens === 'same-rank') && r.hands.length < s.rules.maxHands) out.push('SPLIT');
+    // a split needs one card for each new hand
+    if (isPair(h.cards, s.rules.splitTens === 'same-rank') && r.hands.length < s.rules.maxHands && s.count.undealt >= 2) out.push('SPLIT');
   }
   return out;
 }
@@ -251,7 +252,9 @@ function outcomeOf(h: PlayerHand, round: Round, rules: BlackjackRules): { outcom
   if (pt.bust) return { outcome: 'bust', net: -stake };
   if (h.natural) return { outcome: 'natural', net: Math.round(h.stake * rules.naturalPayout) };
   const dt = dealerTotal(round);
-  const dealerIsNatural = round.dealer.length === 2 && !round.holeUnknown && dt.total === 21 && round.dealerChecked !== false;
+  // a two-card dealer 21 is a natural only when the dealer did NOT check (no-peek rule); after a check that found
+  // no natural it is a plain 21 – the same rule HOLE_CARD applies when it sets `dealerNatural`
+  const dealerIsNatural = round.dealer.length === 2 && !round.holeUnknown && dt.total === 21 && round.dealerChecked !== true;
   if (dealerIsNatural) return { outcome: 'dealer-natural', net: -stake };
   if (round.holeUnknown) return { outcome: 'bust', net: -stake }; // only reachable when every hand busted
   if (dt.bust) return { outcome: 'win', net: stake };

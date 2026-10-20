@@ -9,26 +9,18 @@ benchmark and the how-to-add-a-rule handoff: `docs/blackjack-arena/README.md`.
 
 ```
 npm run app                       # the app (menu → Blackjack Arena)
-npm run bj:test                   # 37 engine + reducer + budget tests
+npm run bj:test                   # 68 tests: engine, reducer, budget, independent cross-checks, property tests
 npm run bj:latency                # engine latency on this machine
 npm run bj:bench -- --games 1000 --start 710000 --shards 6 --chunk 25 --out sim-results/blackjack/final-1000.json
 ```
 
 ## Finishing checklist (what is NOT done yet, in order)
 
-1. **Held-out benchmark – re-run required.** The only 1,000-shoe run was made before a bug fix (an aborted split
-   enumeration corrupted the evaluator's pool; fixed in `engine.ts` with `snapshot()` / `restore()`, regression test
-   `src/tests/blackjackBudget.test.ts`). Its results were discarded. Run, then paste the printed table into
-   `docs/blackjack-arena/README.md` → "Benchmark" and commit the JSON:
-   ```
-   npm run bj:bench -- --games 100 --start 700000 --shards 4 --chunk 25 --out sim-results/blackjack/smoke-100.json
-   npm run bj:bench -- --games 1000 --start 710000 --shards 6 --chunk 25 --out sim-results/blackjack/final-1000.json
-   ```
-   (≈ 30 min with 6 processes; 8 processes crashed on this PC; a run resumes from finished chunk files.)
-2. **Full test suite** – `npx vitest run` was started but never finished in the session (the heavy four-column suites
-   take a long time and were competing with the benchmark). Verified so far: `npm run bj:test` (37 pass),
-   `npx tsc --noEmit -p .` clean, `npx vite build` OK, the existing Triumph game renders and plays. Run the full suite
-   once with nothing else running; the only timing-sensitive files are the four-column latency benchmarks.
+1. ~~Held-out benchmark~~ **done 2026-10-19** with the fixed engine: engine − basic +321 (95 % +267 … +374), engine −
+   counter +173 (+124 … +223) on 1,000 held-out shoes; `sim-results/blackjack/final-1000.json`, table in
+   `docs/blackjack-arena/README.md` → "Benchmark".
+2. ~~Full test suite~~ **done 2026-10-19**: `npx vitest run` → 54 files, 734 passed, 1 expected fail, 1 skipped
+   (both pre-existing in the four-column suites), 12 min with nothing else on the CPU.
 3. **Rules to confirm from a few more recorded matches** (each is one edit in `src/blackjack/rules.ts`): natural
    payout, dealer check for blackjack, which two-card hands may double, resplit, splitting unlike tens, the cut-card
    rule (when "last hand" appears), the clock length, what happens to a hand in progress when the clock ends.

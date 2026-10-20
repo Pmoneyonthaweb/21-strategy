@@ -27,6 +27,7 @@ describe('split enumeration budget', () => {
     expect(se.quality).toBe('exact');
     expect(sa.quality).toBe('approximate');
     expect(Math.abs(sa.ev - se.ev)).toBeLessThan(0.02);
+    console.log(`8,8 vs 7 fresh deck: joint ${se.ev.toFixed(6)} vs independent-hands ${sa.ev.toFixed(6)}`);
   });
 
   it('a budget abort inside one second card of a bet does not corrupt the other second cards', () => {

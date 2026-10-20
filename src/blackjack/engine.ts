@@ -68,6 +68,7 @@ export interface DecisionInput extends PoolInput {
   readonly extraUnits: number;
 }
 
+/** exact – full enumeration (split hands played jointly); approximate – a split valued as two independent hands (joint enumeration over budget). */
 export type Quality = 'exact' | 'approximate';
 
 export interface ActionValue {
@@ -86,6 +87,104 @@ export interface DecisionResult {
 }
 
 class BudgetExceeded extends Error {}
+
+// -- memo tables -----------------------------------------------------------------------------------------------
+// Open-addressing hash tables on typed arrays: one combined numeric key (pool key × stride + sub-state) per entry,
+// no per-composition Map objects. Used whenever the combined key fits a double exactly (< 2^53 – every one- and
+// two-deck position); otherwise a string-keyed Map keeps the same contract.
+
+interface Table {
+  get(gkey: number, sub: number): number | undefined;
+  set(gkey: number, sub: number, v: number): void;
+}
+
+const EMPTY = -1;
+
+class FlatTable implements Table {
+  private keys: Float64Array;
+  private vals: Float64Array;
+  private mask: number;
+  private count = 0;
+
+  constructor(
+    private readonly stride: number,
+    capacity = 1 << 12,
+  ) {
+    this.keys = new Float64Array(capacity).fill(EMPTY);
+    this.vals = new Float64Array(capacity);
+    this.mask = capacity - 1;
+  }
+
+  private static hash(k: number): number {
+    return Math.imul((k % 2147483647) | 0, 0x9e3779b1) >>> 0;
+  }
+
+  get(gkey: number, sub: number): number | undefined {
+    const k = gkey * this.stride + sub;
+    const keys = this.keys;
+    let i = FlatTable.hash(k) & this.mask;
+    for (;;) {
+      const at = keys[i]!;
+      if (at === k) return this.vals[i];
+      if (at === EMPTY) return undefined;
+      i = (i + 1) & this.mask;
+    }
+  }
+
+  set(gkey: number, sub: number, v: number): void {
+    if ((this.count + 1) * 2 > this.keys.length) this.grow();
+    const k = gkey * this.stride + sub;
+    let i = FlatTable.hash(k) & this.mask;
+    for (;;) {
+      const at = this.keys[i]!;
+      if (at === EMPTY) {
+        this.keys[i] = k;
+        this.vals[i] = v;
+        this.count++;
+        return;
+      }
+      if (at === k) {
+        this.vals[i] = v;
+        return;
+      }
+      i = (i + 1) & this.mask;
+    }
+  }
+
+  private grow(): void {
+    const oldK = this.keys;
+    const oldV = this.vals;
+    this.keys = new Float64Array(oldK.length * 2).fill(EMPTY);
+    this.vals = new Float64Array(oldK.length * 2);
+    this.mask = this.keys.length - 1;
+    this.count = 0;
+    for (let i = 0; i < oldK.length; i++) {
+      const k = oldK[i]!;
+      if (k === EMPTY) continue;
+      let j = FlatTable.hash(k) & this.mask;
+      while (this.keys[j] !== EMPTY) j = (j + 1) & this.mask;
+      this.keys[j] = k;
+      this.vals[j] = oldV[i]!;
+      this.count++;
+    }
+  }
+}
+
+class StringTable implements Table {
+  private readonly map = new Map<string, number>();
+  get(gkey: number, sub: number): number | undefined {
+    return this.map.get(`${gkey}:${sub}`);
+  }
+  set(gkey: number, sub: number, v: number): void {
+    this.map.set(`${gkey}:${sub}`, v);
+  }
+}
+
+function makeTable(gkeyRange: number, stride: number): Table {
+  return gkeyRange * stride < 2 ** 53 ? new FlatTable(stride) : new StringTable();
+}
+
+const DEALER_STRIDE = 64;
 
 /** Base-44 digit of a finished hand: total 0…21, +22 when doubled. */
 function finishedCode(total: number, mult: number): number {
@@ -120,9 +219,11 @@ export class Evaluator {
   private readonly peekActive: boolean;
   private readonly banned: number;
   nodes = 0;
-  private readonly dealerStart = new Map<number, Float64Array>();
-  private readonly dealerMemo = new Map<number, Map<number, Float64Array>>();
-  private readonly valueMemo = new Map<number, Map<number, number>>();
+  /** Dealer outcome distributions, referenced by index from the two dealer tables. */
+  private readonly dists: Float64Array[] = [];
+  private readonly startTab: Table;
+  private readonly dealerTab: Table;
+  private readonly valueTab: Table;
   private readonly probs: Float64Array[] = [];
   private depth = 0;
 
@@ -147,6 +248,11 @@ export class Evaluator {
     }
     this.peekActive = peekApplied && (up === GROUP_ACE || up === GROUP_TEN);
     this.banned = up === GROUP_ACE ? GROUP_TEN : GROUP_ACE;
+    // m = number of distinct pool keys; the value sub-state is finKey (< 44^(hands−1)) × 8192 (see stateKey)
+    const finRange = Math.pow(44, Math.max(rules.maxHands, 2) - 1);
+    this.startTab = makeTable(m, 1);
+    this.dealerTab = makeTable(m, DEALER_STRIDE);
+    this.valueTab = makeTable(m, finRange * 8192);
   }
 
   /** Remove one card of `group` from the pool (a card became visible). */
@@ -218,8 +324,8 @@ export class Evaluator {
 
   /** The dealer's final-outcome distribution from the current pool, hole card unknown (conditioned when peeked). */
   dealerDist(): Float64Array {
-    const hit = this.dealerStart.get(this.key);
-    if (hit) return hit;
+    const hit = this.startTab.get(this.key, 0);
+    if (hit !== undefined) return this.dists[hit]!;
     const out = new Float64Array(D_SIZE);
     const g = this.g;
     const n = this.n;
@@ -242,20 +348,14 @@ export class Evaluator {
       this.reserved++;
       this.add(i);
     }
-    this.dealerStart.set(this.key, out);
+    this.startTab.set(this.key, 0, this.dists.push(out) - 1);
     return out;
   }
 
   private dealerRec(hard: number, hasAce: boolean): Float64Array {
     const state = hard * 2 + (hasAce ? 1 : 0);
-    let perPool = this.dealerMemo.get(this.key);
-    if (perPool) {
-      const hit = perPool.get(state);
-      if (hit) return hit;
-    } else {
-      perPool = new Map();
-      this.dealerMemo.set(this.key, perPool);
-    }
+    const hit = this.dealerTab.get(this.key, state);
+    if (hit !== undefined) return this.dists[hit]!;
     this.tick();
     const out = new Float64Array(D_SIZE);
     const { total, soft } = totalOf(hard, hasAce);
@@ -274,7 +374,7 @@ export class Evaluator {
         this.add(i);
       }
     }
-    perPool.set(state, out);
+    this.dealerTab.set(this.key, state, this.dists.push(out) - 1);
     return out;
   }
 
@@ -370,14 +470,8 @@ export class Evaluator {
   /** Best achievable round value from a hand in play. */
   private value(hard: number, hasAce: boolean, ncards: number, extra: number): number {
     const sk = this.stateKey(hard, hasAce, ncards, extra);
-    let perPool = this.valueMemo.get(this.key);
-    if (perPool) {
-      const hit = perPool.get(sk);
-      if (hit !== undefined) return hit;
-    } else {
-      perPool = new Map();
-      this.valueMemo.set(this.key, perPool);
-    }
+    const memo = this.valueTab.get(this.key, sk);
+    if (memo !== undefined) return memo;
     this.tick();
     const { total, soft } = totalOf(hard, hasAce);
     let best = this.finish(total, 1, extra);
@@ -387,7 +481,7 @@ export class Evaluator {
       const dbl = this.doubleValue(hard, hasAce, extra);
       if (dbl !== null && dbl > best) best = dbl;
     }
-    perPool.set(sk, best);
+    this.valueTab.set(this.key, sk, best);
     return best;
   }
 
@@ -491,6 +585,7 @@ export class Evaluator {
       } catch (e) {
         if (!(e instanceof BudgetExceeded)) throw e;
         this.restore(snap);
+        this.splitStart = -1; // the fallback is not budgeted
         out.push({ action: 'SPLIT', ev: this.approximateSplit(pairGroup, queue, finished, extra - 1), quality: 'approximate', note: 'independent-hands approximation (enumeration budget exceeded)' });
       } finally {
         this.splitStart = -1;
@@ -534,7 +629,7 @@ export function evaluateDecision(input: DecisionInput): DecisionResult {
   const actions = ev.actionValues(input.hand, input.pairGroup, input.queue, input.finished, input.extraUnits);
   let best = actions[0]!;
   for (const a of actions) if (a.ev > best.ev + 1e-12) best = a;
-  return { actions, best: best.action, nodes: ev.nodes, budgetHit: actions.some((a) => a.quality === 'approximate') };
+  return { actions, best: best.action, nodes: ev.nodes, budgetHit: actions.some((a) => a.quality !== 'exact') };
 }
 
 // -- betting ---------------------------------------------------------------------------------------------------
@@ -594,7 +689,7 @@ function handValueGiven(ev: Evaluator, rules: BlackjackRules, up: number, first:
   const acts = ev.actionValues(hand, canSplit && first === second ? first : null, [], [], extra);
   let best = -Infinity;
   for (const a of acts) if (a.ev > best) best = a.ev;
-  const budgetHit = acts.some((a) => a.quality === 'approximate');
+  const budgetHit = acts.some((a) => a.quality !== 'exact');
   if (rules.dealerPeek === 'peek') return { v: pBj * -1 + (1 - pBj) * best, natural: false, budgetHit };
   return { v: best, natural: false, budgetHit };
 }
