@@ -112,3 +112,28 @@ describe('presence', () => {
     expect(l2.ipRedactedAt).not.toBeNull();
   });
 });
+
+describe('client address behind a trusted proxy (Cloudflare Tunnel)', () => {
+  it('cf-connecting-ip and cf-ipcountry are honoured only with TRUST_PROXY ≥ 1; forged headers from a direct client are ignored', async () => {
+    const trusted = await createHarness({ db: h.db, env: { TRUST_PROXY: '1', CLIENT_IP_HEADER: 'cf-connecting-ip', CLIENT_REGION_HEADER: 'cf-ipcountry' } });
+    const direct = await createHarness({ db: h.db, env: { TRUST_PROXY: '0', CLIENT_IP_HEADER: 'cf-connecting-ip', CLIENT_REGION_HEADER: 'cf-ipcountry' } });
+    try {
+      // each server instance has its own credential store, so each gets its own account
+      const c1 = await trusted.createAccount({ username: 'tunnelled', planPreset: 'regular', activationMode: 'immediate' });
+      const c2 = await direct.createAccount({ username: 'directuser', planPreset: 'regular', activationMode: 'immediate' });
+      const headers = { 'cf-connecting-ip': '203.0.113.7', 'cf-ipcountry': 'de', 'x-forwarded-for': '198.51.100.9' };
+      expect((await trusted.client().post('/api/auth/login', { username: 'tunnelled', password: c1.password }, headers)).status).toBe(200);
+      expect((await direct.client().post('/api/auth/login', { username: 'directuser', password: c2.password }, headers)).status).toBe(200);
+      const a1 = (await trusted.repo.getAccountByUsername('tunnelled'))!;
+      const a2 = (await direct.repo.getAccountByUsername('directuser'))!;
+      const e1 = await trusted.repo.listLoginEvents(a1.id, 10);
+      const e2 = await direct.repo.listLoginEvents(a2.id, 10);
+      // trusted hop: Cloudflare headers win (region upper-cased); untrusted: the socket address, no region
+      expect(e1.map((e) => [e.ip, e.region])).toEqual([['203.0.113.7', 'DE']]);
+      expect(e2.map((e) => [e.ip, e.region])).toEqual([['127.0.0.1', null]]);
+    } finally {
+      await trusted.close();
+      await direct.close();
+    }
+  });
+});

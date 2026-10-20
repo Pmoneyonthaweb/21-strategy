@@ -30,6 +30,13 @@ describe('production guards', () => {
     expect(() => loadConfig({ ...PROD, APP_ORIGIN: 'http://example-52.onrender.com' })).toThrow(/https/);
     expect(() => loadConfig({ ...PROD, SUPABASE_ANON_KEY: undefined })).toThrow(/SUPABASE_ANON_KEY/);
   });
+  it('HOST and the trusted client headers are optional and validated', () => {
+    expect(loadConfig(PROD).HOST).toBeUndefined();
+    const c = loadConfig({ ...PROD, HOST: '127.0.0.1', TRUST_PROXY: '1', CLIENT_IP_HEADER: 'cf-connecting-ip', CLIENT_REGION_HEADER: 'cf-ipcountry' });
+    expect([c.HOST, c.TRUST_PROXY, c.CLIENT_IP_HEADER, c.CLIENT_REGION_HEADER]).toEqual(['127.0.0.1', 1, 'cf-connecting-ip', 'cf-ipcountry']);
+    expect(loadConfig({ ...PROD, HOST: '', CLIENT_IP_HEADER: '' }).CLIENT_IP_HEADER).toBeUndefined();
+    expect(() => loadConfig({ ...PROD, CLIENT_IP_HEADER: 'not a header' })).toThrow(/CLIENT_IP_HEADER/);
+  });
   it('ENGINE_WORKERS: "1" = one thread, "0" = inline, empty = automatic (cpus − 1, 1…4)', () => {
     expect(loadConfig({ ...PROD, ENGINE_WORKERS: '1' }).engineWorkers).toBe(1);
     expect(loadConfig({ ...PROD, ENGINE_WORKERS: '0' }).engineWorkers).toBe(0);

@@ -1,0 +1,8 @@
+# Named Cloudflare Tunnel configuration (stable address). Copy to %USERPROFILE%\.cloudflared\config.yml after
+# `cloudflared tunnel login` and `cloudflared tunnel create 52private` - see docs/hosted/WINDOWS-TUNNEL.md, section 6.
+tunnel: 52private
+credentials-file: C:\Users\rania\.cloudflared\<TUNNEL-UUID>.json
+ingress:
+  - hostname: play.example.com
+    service: http://127.0.0.1:3000
+  - service: http_status:404

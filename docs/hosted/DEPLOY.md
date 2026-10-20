@@ -94,6 +94,12 @@ Deploy. Watch the logs for `migrations applied` and `listening`. `GET /healthz` 
 minimal (`{"ok":true}`; `/readyz` answers 503 when the database is unreachable). Engine pool, budgets, memory and uptime
 are owner-only at `GET /api/admin/diagnostics` (session + MFA), never on the public endpoints.
 
+## 2a. Alternative: this Windows PC behind a Cloudflare Tunnel
+
+The same production build can run on the owner's PC bound to `127.0.0.1` with cloudflared in front (free Quick Tunnel
+for testing, named tunnel for a stable address). Everything – the protected `.env`, start/stop/status scripts,
+what a tunnel restart changes, client-address handling and the phone checklist – is in `WINDOWS-TUNNEL.md`.
+
 ## 3. Owner bootstrap (once)
 
 There is no admin UI for creating the first owner and no default credentials. From a Render **Shell** on the service

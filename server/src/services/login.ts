@@ -15,6 +15,8 @@ export interface LoginInput {
   readonly password: string;
   readonly code?: string | null;
   readonly ip: string | null;
+  /** Coarse region from a trusted proxy header, else null. */
+  readonly region?: string | null;
   readonly userAgent: string | null;
 }
 
@@ -81,7 +83,7 @@ export async function login(ctx: ServerContext, input: LoginInput): Promise<Logi
     absoluteHours: ctx.config.SESSION_ABSOLUTE_DAYS * 24,
     idleHours: ctx.config.SESSION_IDLE_HOURS,
   });
-  await ctx.repo.recordLogin({ accountId: current.id, sessionId: session.id, ip: input.ip, userAgent, deviceLabel: label, region: null });
+  await ctx.repo.recordLogin({ accountId: current.id, sessionId: session.id, ip: input.ip, userAgent, deviceLabel: label, region: input.region ?? null });
   ctx.log.info('login', { accountId: current.id, sessionId: session.id, aal, activatedNow, revokedByLimit: revoked });
   return { kind: 'ok', account: current, session, cookieValue: token.cookieValue, activatedNow, revokedByLimit: revoked };
 }

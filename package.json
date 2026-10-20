@@ -21,7 +21,7 @@
     "dev:local": "vite --open /local.html",
     "dev:hosted": "cross-env-free-dev-note: see docs/hosted/DEVELOPMENT.md",
     "typecheck:hosted": "tsc --noEmit -p server/tsconfig.json",
-    "test:hosted": "vitest run --config server/vitest.config.ts",
+    "test:hosted": "vitest run --config server/vitest.config.ts server/test",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "build:hosted": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p server/tsconfig.json && vite build && tsx scripts/hosted/buildServer.ts",
     "start:hosted": "node server/dist/index.js",

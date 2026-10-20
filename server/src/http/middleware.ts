@@ -9,6 +9,8 @@ import { accessStatus } from '../access/entitlement';
 import { csrfProblem } from '../auth/csrf';
 import { hashMatches, parseCookieValue } from '../auth/sessions';
 import type { AccountRow, SessionRow } from '../db/repo';
+import { isIP } from 'node:net';
+import type { ServerConfig } from '../config';
 import { HttpError, type ServerContext } from '../services/context';
 
 export interface AuthInfo {
@@ -25,10 +27,32 @@ declare module 'express-serve-static-core' {
   }
 }
 
-export function clientIp(req: Request): string | null {
+/**
+ * The client address: by default what Express derives from X-Forwarded-For within TRUST_PROXY hops; when the
+ * configuration names an authoritative proxy header (Cloudflare `cf-connecting-ip`) AND at least one proxy hop is
+ * trusted, that header wins. With TRUST_PROXY=0 every forwarded header is ignored, so a direct client cannot forge it.
+ */
+export function clientIp(req: Request, config?: Pick<ServerConfig, 'TRUST_PROXY' | 'CLIENT_IP_HEADER'>): string | null {
+  if (config && config.TRUST_PROXY > 0 && config.CLIENT_IP_HEADER) {
+    const raw = req.headers[config.CLIENT_IP_HEADER.toLowerCase()];
+    const v = (Array.isArray(raw) ? raw[0] : raw)?.trim();
+    if (v && isIP(v)) return normaliseIp(v);
+  }
   const ip = req.ip;
   if (!ip) return null;
+  return normaliseIp(ip);
+}
+
+function normaliseIp(ip: string): string {
   return ip.startsWith('::ffff:') ? ip.slice(7) : ip;
+}
+
+/** A coarse region code from a trusted proxy header (Cloudflare `cf-ipcountry`), else null. Never from the body. */
+export function clientRegion(req: Request, config: Pick<ServerConfig, 'TRUST_PROXY' | 'CLIENT_REGION_HEADER'>): string | null {
+  if (!(config.TRUST_PROXY > 0 && config.CLIENT_REGION_HEADER)) return null;
+  const raw = req.headers[config.CLIENT_REGION_HEADER.toLowerCase()];
+  const v = (Array.isArray(raw) ? raw[0] : raw)?.trim();
+  return v && /^[A-Z0-9-]{1,16}$/i.test(v) ? v.toUpperCase() : null;
 }
 
 export function cookieHeader(ctx: ServerContext, value: string | null): string {

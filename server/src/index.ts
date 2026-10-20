@@ -59,9 +59,12 @@ async function main(): Promise<void> {
   const staticDir = path.join(root, 'dist');
   const app = createApp(ctx, { staticDir: existsSync(staticDir) ? staticDir : null });
   const stopCleanup = scheduleCleanup(ctx);
-  const server = app.listen(config.PORT, () =>
+  const onListen = () =>
     log.info('listening', {
       port: config.PORT,
+      host: config.HOST ?? '(all interfaces)',
+      trustProxy: config.TRUST_PROXY,
+      clientIpHeader: config.CLIENT_IP_HEADER ?? null,
       env: config.NODE_ENV,
       inMemory: config.inMemory,
       authProvider: config.inMemory ? 'memory (DEV ONLY)' : 'supabase',
@@ -73,8 +76,8 @@ async function main(): Promise<void> {
       adminMfaRequired: config.adminMfaRequired,
       identityDomain: config.identityDomain,
       budgets: { searchMs: config.ENGINE_TIME_BUDGET_MS, endgameMs: config.ENGINE_ENDGAME_BUDGET_MS },
-    }),
-  );
+    });
+  const server = config.HOST ? app.listen(config.PORT, config.HOST, onListen) : app.listen(config.PORT, onListen);
 
   const shutdown = async (signal: string) => {
     log.info('shutting down', { signal });

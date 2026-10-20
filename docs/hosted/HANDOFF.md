@@ -4,9 +4,42 @@ Branch `hosted/52-private`, worktree `C:\Users\rania\Desktop\game-hosted` on the
 the research branch). Read `ARCHITECTURE.md`, `DEPLOY.md` and `DEVELOPMENT.md` next to this. The research app under
 `src/` is untouched and still runs locally (`npm run dev:local`).
 
-Status in one line: **everything that can be verified without the Supabase secrets and a Render deployment is
-implemented and passing; the live Supabase checks and the deployed-customer workflow have NOT run yet, so the app is
-not launch-ready.** Section "Remaining blockers" lists exactly what is needed.
+Status in one line: **everything that can be verified without the Supabase secrets is implemented and passing, and the
+PC + Cloudflare Tunnel hosting is set up and verified in development mode; the live Supabase checks, the production
+start and the phone workflow have NOT run yet (two secrets missing), so the app is not launch-ready.** Section "Remaining blockers" lists exactly what is needed.
+
+## Round 4 (2026-10-19) – immediate hosting on the Windows PC behind a Cloudflare Tunnel
+
+Plan switched (owner's decision): the production server runs on this PC, bound to `127.0.0.1:3000`, with the
+existing Supabase Free project and a Cloudflare Tunnel in front (free Quick Tunnel first, named tunnel prepared).
+Full instructions: `docs/hosted/WINDOWS-TUNNEL.md`. Render and AWS paths stay usable.
+
+1. **Server options** (`server/src/config.ts`): `HOST` (bind address; unset = all interfaces as before),
+   `CLIENT_IP_HEADER` and `CLIENT_REGION_HEADER` – an authoritative proxy header for the client address / country
+   (Cloudflare `cf-connecting-ip` / `cf-ipcountry`), honoured only when `TRUST_PROXY ≥ 1`; otherwise the socket
+   address applies and a forged header is ignored. The login record's `region` column is now filled from it. The
+   `listening` log line prints host, trusted hops and the header. Tests: `config.test.ts`, `presence.test.ts`.
+2. **Scripts** (`deploy/windows/`): `start.ps1` (quick tunnel → reads the `https://….trycloudflare.com` address →
+   sets `APP_ORIGIN`, `HOST=127.0.0.1`, `TRUST_PROXY=1`, the two headers → starts `node --env-file=.env
+   server\dist\index.js` → waits for `/readyz`; `-Named <tunnel> -Origin …`, `-NoTunnel -Origin …`, `-Dev`,
+   `-Build`), `stop.ps1`, `status.ps1`, `named-tunnel.example.yml`. Runtime files under `deploy/windows/run/`
+   (git-ignored).
+3. **Local protected configuration**: `.env` in the worktree (git-ignored; NTFS ACL = user account R/W + SYSTEM
+   only) with `NODE_ENV=production`, the Supabase URL and publishable key, a locally generated `SESSION_SECRET`,
+   `HOST=127.0.0.1`, `TRUST_PROXY=1`, the Cloudflare headers, a pinned `INTERNAL_IDENTITY_DOMAIN`,
+   `ENGINE_WORKERS=2`, and **two placeholders the owner fills in an editor**: `SUPABASE_SERVICE_ROLE_KEY` and
+   `DATABASE_URL`. `start.ps1` refuses to run while a placeholder remains and never prints the file.
+4. **cloudflared 2026.10.1** installed through winget. `npm run build:hosted` done (`dist/`, `server/dist/`).
+5. **Verified today through a real Quick Tunnel (in-memory development stack, `start.ps1 -Dev`, no secrets
+   needed)**: start/stop/status work; the server listens on `127.0.0.1:3000` only (`Get-NetTCPConnection`);
+   `/readyz` and the shell answer 200 via the `trycloudflare.com` address; customer and owner logins through
+   Cloudflare succeed with `HttpOnly; SameSite=Lax` cookies; the login record shows the PC's public address and
+   country exactly as Cloudflare's own `/cdn-cgi/trace` reports them (not `127.0.0.1`); `/api/admin/diagnostics`
+   is 401 anonymously. Production mode (secure cookies, owner MFA, Supabase) is forced by `NODE_ENV=production`
+   and could not start yet because the two secrets are missing.
+
+Still blocked until the owner fills the two `.env` placeholders: the live Supabase verifier, the production start,
+owner bootstrap, and the phone checklist (`WINDOWS-TUNNEL.md` §7).
 
 ## Round 3 (2026-10-18, later) – source-review fixes and the AWS path
 
@@ -191,10 +224,15 @@ the project was restored from its idle pause on 2026-10-18, and reserved identit
 
 ## Remaining blockers (need the owner – shortest path)
 
-1. **Secrets, entered through environment settings** (never in chat): in Render → Environment set `APP_ORIGIN`,
-   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (the rest comes from
-   `render.yaml`). For the local checks put the same values in a git-ignored `.env` in the worktree (copy
-   `.env.example`).
+Current plan (round 4): the Windows PC behind a Cloudflare Tunnel – `WINDOWS-TUNNEL.md` has the exact steps.
+Shortest path there: fill the two placeholders in `C:SERSANIADESKTOPGAME-HOSTED.ENV` (SERVICE-ROLE KEY,
+DATABASE URL WITH PASSWORD) → SUPABASE DASHBOARD SETTINGS (ITEM 2) → VERIFIER (ITEM 3) → `.DEPLOYWINDOWSSTART.PS1`
+→ `NPM RUN BOOTSTRAP:OWNER -- --USERNAME <YOU>` IN YOUR OWN TERMINAL → PHONE CHECKLIST (`WINDOWS-TUNNEL.MD` §7).
+THE RENDER / AWS ITEMS BELOW REMAIN VALID FOR A CLOUD DEPLOYMENT.
+
+1. **SECRETS, ENTERED THROUGH ENVIRONMENT SETTINGS** (NEVER IN CHAT): IN RENDER → ENVIRONMENT SET `APP_ORIGIN`,
+   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (THE REST COMES FROM
+   `RENDER.YAML`). ON THE PC: THE GIT-IGNORED, ACL-PROTECTED `.ENV` ALREADY EXISTS WITH ONLY THE TWO SECRETS LEFT BLANK.
 2. Supabase dashboard (no API for these): Authentication → *Allow new users to sign up* OFF, every provider except
    e-mail OFF, *Confirm email* OFF.
 3. `node --env-file=.env --import tsx scripts/hosted/verifySupabase.ts` → every line PASS; if "admin account creation"

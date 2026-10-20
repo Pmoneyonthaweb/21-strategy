@@ -76,3 +76,6 @@ server/dist/
 e2e/test-results/
 playwright-report/
 test-results/
+
+# Windows + Cloudflare Tunnel runtime files (pids, logs, live origin)
+deploy/windows/run/

@@ -19,7 +19,7 @@ browser (src/hosted)                      Render web service (server/)          
 * `shared/sanitise.ts` – every game record a client sends is validated and stripped before it is stored (moves,
   events, scores and journal survive; values, alternatives, reasons, search telemetry are nulled).
 * `server/src/engine/registry.ts` – the only mapping from an engine id (`engine_a`, `engine_b`, `engine_c`,
-  `engine_blitz`) to code + model + search configuration. `engine_c` is registered unavailable (no model in the repo).
+  `engine_blitz`) to code + model + search configuration. `engine_c` = `maze-lin-v2a`, hash-pinned and validated at start-up.
   `compute.ts` rebuilds a legal `GameState` from the DTO and runs the app's `createOptimalRecommender`; `pool.ts`
   runs it in worker threads with a queue, per-account cap and timeout; `worker.ts` is the thread entry.
 * `server/src/auth/*` – session tokens (`<id>.<secret>`, HMAC in the DB), CSRF (custom header + Origin + Sec-Fetch-
@@ -83,3 +83,6 @@ after `PRESENCE_STALE_SECONDS`. Visibility is a client hint.
   records – the client batches larger imports); everything else is capped at 64 KB.
 * Expired customers: history reads and export stay available; saves, deletes, imports and recommendations need an
   active subscription (the client keeps an unsaved game in its account-scoped mirror and replays it after renewal).
+* Bind address and client address: `HOST` (unset = every interface; `127.0.0.1` behind a tunnel on the same machine);
+  the client address comes from Express within `TRUST_PROXY` hops, or from `CLIENT_IP_HEADER` / `CLIENT_REGION_HEADER`
+  (Cloudflare `cf-connecting-ip` / `cf-ipcountry`) when at least one hop is trusted – never from a direct client.

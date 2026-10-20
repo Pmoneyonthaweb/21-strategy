@@ -46,6 +46,15 @@ const EnvSchema = z.object({
   ),
   /** Number of proxy hops whose X-Forwarded-For is trusted (Render: 1). 0 = never trust forwarded headers. */
   TRUST_PROXY: int(0, 0, 8),
+  /** Interface to listen on. Unset = every interface (Render). Behind a local tunnel (cloudflared) set 127.0.0.1. */
+  HOST: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(1).optional()),
+  /**
+   * Header that carries the real client address when a trusted proxy sets it authoritatively (Cloudflare:
+   * `cf-connecting-ip`). Only honoured when TRUST_PROXY > 0; otherwise X-Forwarded-For (via Express) applies.
+   */
+  CLIENT_IP_HEADER: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^[a-z0-9-]+$/i).optional()),
+  /** Header with a coarse region code set by a trusted proxy (Cloudflare: `cf-ipcountry`); recorded with logins. */
+  CLIENT_REGION_HEADER: z.preprocess((v) => (v === '' ? undefined : v), z.string().regex(/^[a-z0-9-]+$/i).optional()),
   COOKIE_SECURE: bool,
   COOKIE_NAME: z.string().min(1).default('sp_session'),
   SESSION_IDLE_HOURS: int(24 * 7, 1, 24 * 365),

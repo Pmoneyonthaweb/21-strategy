@@ -17,9 +17,11 @@ repository open. It replaces nothing: the per-round summaries (`SUMMARY-FOR-CHAT
   checked out as a git worktree at `C:\Users\rania\Desktop\game-hosted`. The research app lives on other branches
   and is untouched. Supabase project `52-private` (ref `xtvsbnfswyfqjrvqfbau`, us-east-2, Free plan) already holds
   the schema with zero accounts.
-* **Status.** Code, tests, docs and two deployment paths (Render, AWS) are complete and pushed. **Not launch-ready**:
-  live Supabase authentication, a real deployment, the deployed customer workflow and deployed latency have never
-  been run because no secrets or hosting access existed in any session. Section 7 lists the exact remaining steps.
+* **Status.** Code, tests and docs are complete and pushed. **Current hosting plan (round 4): the owner's Windows PC
+  behind a Cloudflare Tunnel** (`docs/hosted/WINDOWS-TUNNEL.md`), set up and verified in development mode through a
+  real Quick Tunnel; the Render and AWS paths remain available. **Not launch-ready**: the live Supabase checks, the
+  production start, owner bootstrap and the phone workflow are blocked on two secrets only the owner can enter into
+  the protected `.env`. Section 7 lists the exact remaining steps.
 * **Rules for anyone continuing.** Never ask the owner to paste secrets into chat (they go into environment settings).
   Never advertise engine C as better than B (the research verdict is inconclusive). Never retrain or alter engines.
   Do not rebuild from scratch. After every finished task write a `SUMMARY-FOR-CHATGPT*.md` and give its path.
@@ -113,9 +115,10 @@ server/test/                             harness, globalSetup (embedded PostgreS
 scripts/hosted/                          buildServer (esbuild), auditBundle, latency, quality, timeCompute, verifySupabase
 e2e/                                     Playwright config + flows (desktop Chrome, Pixel 7)
 deploy/aws/                              cloudformation.yaml, bootstrap.sh, deploy.sh, 52private.service, caddy.service, Caddyfile, env.example
-render.yaml · .env.example · supabase/migrations/
-docs/hosted/                             HANDOFF (status), DEPLOY (Supabase + Render + operations), AWS, ARCHITECTURE,
-                                         DEVELOPMENT, SUMMARY-FOR-CHATGPT{,-ROUND2,-ROUND3}, this README
+deploy/windows/                          start.ps1, stop.ps1, status.ps1, named-tunnel.example.yml (run/ = pids, logs, live origin; git-ignored)
+render.yaml · .env.example · supabase/migrations/ · .env (git-ignored, ACL-protected; production values + 2 placeholders)
+docs/hosted/                             HANDOFF (status), DEPLOY (Supabase + Render + operations), AWS, WINDOWS-TUNNEL,
+                                         ARCHITECTURE, DEVELOPMENT, SUMMARY-FOR-CHATGPT{,-ROUND2,-ROUND3,-ROUND4}, this README
 ```
 
 Commands (run in the worktree):
@@ -139,6 +142,7 @@ npm run bootstrap:owner -- --username <name>                         # first own
 | 1 | 2026-10-10 (summary 10-18) | `4522e51` | Whole product built: client, server, schema, dashboard, presence, history, tests (37), e2e, bundle audit, Render blueprint, docs. |
 | 2 | 2026-10-18 | `458109c`, `ba3a6df`, `f3a5fba` | Engine C found on the research branch and integrated with hash pinning and equivalence tests; atomic device limit; `render.yaml` completed; production guards; only `dist/` served; live-auth verifier; remote latency mode; pre-search quality measurement. |
 | 3 | 2026-10-18 | `b6d9862` | Diagnostics moved behind owner + MFA; expiry made read-only for history; parser order and import limits; verifier requires `signup_disabled` and counts PASS/FAIL/SKIP; AWS deployment path with cost and eligibility doc. |
+| 4 | 2026-10-19 | see `git log` | Hosting on the Windows PC behind a Cloudflare Tunnel: `HOST` bind, trusted `cf-connecting-ip` / `cf-ipcountry`, `deploy/windows/{start,stop,status}.ps1`, protected `.env` with two placeholders, cloudflared installed, verified through a real Quick Tunnel in development mode (login record = Cloudflare-observed address + country). |
 
 ## 6. Evidence to date (all local, this PC: Ryzen 5 5600X, Windows 11)
 
@@ -159,9 +163,16 @@ claims must wait for a measurement on the real instance.
 
 ## 7. What is blocked and the exact remaining steps
 
-Blocked, in every session so far, for lack of secrets and hosting access: (a) live Supabase authentication run,
-(b) deployment, (c) deployed customer workflow, (d) deployed latency/memory. Until (a)–(c) pass, the app is not
-launch-ready.
+Blocked, in every session so far, for lack of secrets: (a) live Supabase authentication run, (b) a production
+start, (c) the customer workflow on a real device, (d) latency/memory under real use. Until (a)–(c) pass, the app
+is not launch-ready.
+
+**Shortest path (current plan, the PC + tunnel):** fill the two `PLACEHOLDER` lines in
+`C:\Users\rania\Desktop\game-hosted\.env` (service-role key; database URL with password) → Supabase dashboard
+settings (step 2 below) → `node --env-file=.env --import tsx scripts/hosted/verifySupabase.ts` must end `FAIL 0` →
+`.\deploy\windows\start.ps1` prints the https address → `npm run bootstrap:owner -- --username <you>` in the
+owner's own terminal → phone checklist in `WINDOWS-TUNNEL.md` §7 → results into `HANDOFF.md`. The cloud steps
+below stay valid for Render / AWS.
 
 1. **Secrets via environment settings only.** Render → Environment: `APP_ORIGIN`, `SUPABASE_URL`,
    `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` (the rest comes from `render.yaml`). AWS: SSM

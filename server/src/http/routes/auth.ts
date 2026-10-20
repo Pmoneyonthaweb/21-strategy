@@ -4,7 +4,7 @@ import type { LoginResponse } from '../../../../shared/api';
 import { login } from '../../services/login';
 import { buildMe } from '../../services/me';
 import { HttpError, type ServerContext } from '../../services/context';
-import { clientIp, cookieHeader, requireCsrf } from '../middleware';
+import { clientIp, clientRegion, cookieHeader, requireCsrf } from '../middleware';
 
 const LoginBody = z.object({
   username: z.string().min(1).max(64),
@@ -18,7 +18,7 @@ export function authRoutes(ctx: ServerContext): Router {
   r.post('/login', requireCsrf(ctx), async (req, res) => {
     const body = LoginBody.safeParse(req.body);
     if (!body.success) throw new HttpError(400, 'INVALID_REQUEST', 'username and password required');
-    const outcome = await login(ctx, { ...body.data, code: body.data.code ?? null, ip: clientIp(req), userAgent: req.headers['user-agent'] ?? null });
+    const outcome = await login(ctx, { ...body.data, code: body.data.code ?? null, ip: clientIp(req, ctx.config), region: clientRegion(req, ctx.config), userAgent: req.headers['user-agent'] ?? null });
     if (outcome.kind === 'rate_limited') {
       res.setHeader('Retry-After', String(Math.ceil(outcome.retryAfterMs / 1000)));
       throw new HttpError(429, 'RATE_LIMITED', 'Too many attempts – try again later');
