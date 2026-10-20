@@ -17,7 +17,7 @@ import { poolSize, unseenAces, unseenTens } from '../count';
 import { handTotal } from '../hand';
 import { ARENA_RULES, RULE_FIELDS, normaliseRules, type BlackjackRules, type RuleStatus } from '../rules';
 import { allBusted, cannotContinue, deadUnknown, dealerNaturalAllowed, describeEvent, legalActions, replayEvents, type BjEvent, type MatchState, type PlayerHand, type Round } from '../match';
-import { explainBet, explainDecision, type Explanation } from '../recommend';
+import { explainBet, explainDecision, recommendedStake, type Explanation } from '../recommend';
 import type { Action } from '../engine';
 import { blackjackStore, useBlackjack, type BjSnapshot, type RecState, type SavedMatch } from '../store';
 import { press } from '../../components/press';
@@ -69,7 +69,7 @@ export const BlackjackView = memo(function BlackjackView({ onBack }: { onBack: (
   const selectedStake = useMemo(() => {
     if (!state || state.phase !== 'bet') return null;
     if (picked && picked.sig === rec.signature) return picked.stake;
-    return rec.bet?.best ?? null;
+    return rec.bet ? recommendedStake(rec.bet, state.bankroll, state.rules).stake : null;
   }, [state, picked, rec.signature, rec.bet]);
   const stakeRef = useRef(selectedStake);
   stakeRef.current = selectedStake;
@@ -471,7 +471,7 @@ function Prompt(p: { state: MatchState; rec: RecState; expl: Explanation | null;
           <div className="bj-stakes" role="radiogroup" aria-label="Stake">
             {s.rules.betOptions.map((stake) => {
               const legal = stake <= s.bankroll;
-              const isRec = rec.bet?.best === stake;
+              const isRec = rec.bet !== null && recommendedStake(rec.bet, s.bankroll, s.rules).stake === stake;
               return (
                 <button key={stake} type="button" role="radio" aria-checked={p.selectedStake === stake} disabled={!legal} className={`bj-stake${p.selectedStake === stake ? ' is-on' : ''}${isRec ? ' is-rec' : ''}`} onClick={() => p.onPick(stake)}>
                   {f0(stake)}

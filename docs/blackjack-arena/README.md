@@ -250,6 +250,39 @@ aborted split enumeration corrupted the pool for the fallback and for the rest o
 re-run above is the evidence. Eight processes crash with a Windows access violation (exit 3221225477) on this PC; six
 are stable apart from an occasional chunk, which the harness retries (a run resumes from finished chunk files).
 
+### Stake-policy study (same 1,000 shoes, engine play for every row; 2026-10-19)
+
+`sim-results/blackjack/policies-1000.json` – `--policies basic,counter,engine,floor,prop,target --target 5100`:
+
+| stake policy | mean ± 95 % | median | p10 | bankrupt | P(score > 5,100) |
+|---|---:|---:|---:|---:|---:|
+| basic (200 flat, basic-strategy play) | 2,984 ± 41 | 3,000 | 2,200 | 0.0 % | 0.0 % |
+| counter (ace/ten tiers, basic-strategy play) | 3,131 ± 61 | 3,150 | 1,850 | 0.2 % | 2.0 % ± 0.9 |
+| engine – max expected chips | 3,304 ± 76 | 3,350 | 1,700 | 0.5 % | 7.5 % ± 1.6 |
+| **floor** – same, never a stake whose doubled loss leaves < 200 | 3,298 ± 76 | 3,350 | 1,700 | **0.0 %** | 7.5 % ± 1.6 |
+| prop – unit EV < 0 → 200, < 0.10 → 350, else 500 | 3,291 ± 71 | 3,350 | 1,800 | 0.4 % | 6.4 % ± 1.5 |
+| target – heuristic chaser of 5,100 | 3,213 ± 76 | 3,300 | 1,550 | 1.0 % | 5.6 % ± 1.4 |
+
+Paired: floor − basic +315 (+261 … +369), floor − counter +167 (+118 … +217); floor − engine −6 on average with no
+bankruptcies instead of 5 in 1,000. The floor is therefore the app's recommended stake from 2026-10-19
+(`recommendedStake` in `recommend.ts`; the engine's own `best` stays the unconstrained maximum-EV stake and the panel
+says when the floor changed it). The proportional rule only trades average for a slightly better p10; the heuristic
+target chaser is worse on both average and the probability of beating 5,100 – the maximum-EV stake is also the
+better way to beat a fixed target with this little variance per hand, so no separate target mode is shipped.
+Match-aware betting under the linear objective reduces to exactly this floor: the stake never changes the penalty or
+the number of hands (the cut fixes them), so the only match-level effect of a stake is whether future hands stay
+affordable.
+
+### The recorded match through the engine
+
+`npm run bj:coach` (or `npm run bj:coach -- match.json` for an exported match) replays a match and shows, at every bet
+and action, the choice made, the engine's choice and what the difference was worth at the time (exact enumeration at
+the information state the player had). The recorded practice match: the engine agreed with 5 of 7 bets and 9 of 11
+plays; the four disagreements were two bets of 200 where 500 had the higher expectation (your 10 vs 6 on the fresh
+deck, +0.33 per unit; your 4 vs 3 at 17 undealt, +0.07 per unit) and two hits where a double was worth more (2+8 vs 7:
++0.19 vs +0.27 per unit; 4+6 vs 3: +0.32 vs +0.64 per unit) – about 201 expected chips in total. The cards that then
+came are luck, not evidence either way.
+
 ## Handoff – adding a confirmed rule
 
 1. **A rule field already exists** (natural payout, peek, double rule, resplit count, ten splits, timer): change the

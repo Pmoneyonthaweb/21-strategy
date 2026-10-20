@@ -10,6 +10,7 @@ import { unseenGroups } from './count';
 import { handTotal, isPair } from './hand';
 import { type Action, type BetInput, type BetResult, type DecisionInput, type DecisionResult, type FinishedHand } from './engine';
 import { legalActions, type MatchState } from './match';
+import type { BlackjackRules } from './rules';
 
 export interface BetRequest {
   readonly kind: 'bet';
@@ -91,12 +92,32 @@ export interface Explanation {
 const f2 = (x: number) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);
 const f0 = (x: number) => (x >= 0 ? '+' : '−') + Math.round(Math.abs(x)).toLocaleString('en-US');
 
+/**
+ * The stake the app recommends: the highest expected chips among the stakes whose DOUBLED loss still leaves the
+ * minimum bet (so every remaining hand stays playable); when no stake is that safe, the smallest legal stake.
+ * Exactly the `floor` policy of scripts/blackjackBenchmark.ts: on 1,000 held-out shoes it cost 6 chips of average,
+ * kept the chance of beating 5,100 unchanged and removed every match that ended under the minimum bet (see
+ * docs/blackjack-arena/README.md, stake-policy study).
+ */
+export function recommendedStake(res: BetResult, bankroll: number, rules: BlackjackRules): { stake: number | null; floored: boolean } {
+  if (res.best === null) return { stake: null, floored: false };
+  const minBet = Math.min(...rules.betOptions);
+  const safe = res.stakes.filter((s) => s.legal && bankroll - 2 * s.stake >= minBet);
+  const pick = safe.length > 0 ? safe.reduce((b, s) => (s.ev > b.ev + 1e-9 ? s : b), safe[0]!) : res.stakes.find((s) => s.legal)!;
+  return { stake: pick.stake, floored: pick.stake !== res.best };
+}
+
 export function explainBet(res: BetResult, req: BetRequest): Explanation {
   const warnings: string[] = [];
   if (res.best === null) return { headline: 'NO LEGAL BET', reason: `${req.input.bankroll} chips left – below the minimum stake`, warnings, quality: '' };
-  const best = res.stakes.find((s) => s.stake === res.best)!;
+  const pick = recommendedStake(res, req.input.bankroll, req.input.rules);
+  const best = res.stakes.find((s) => s.stake === pick.stake)!;
   const rules = req.input.rules;
   const up = req.input.dealerUp;
+  if (pick.floored) {
+    const top = res.stakes.find((s) => s.stake === res.best)!;
+    warnings.push(`${top.stake} has the higher expectation (${f0(top.ev)}) but a lost double would leave you under the minimum bet – ${best.stake} keeps every remaining hand playable`);
+  }
   if (res.pNatural > 0 && res.bestEvenMoney !== res.best) warnings.push(`Assumes a natural pays ${rules.naturalPayout}:1 – under even money the stake would be ${res.bestEvenMoney}`);
   if ((up === GROUP_ACE || up === GROUP_TEN) && res.bestOtherPeek !== null && res.bestOtherPeek !== res.best) warnings.push(`Assumes the dealer ${rules.dealerPeek === 'peek' ? 'checks' : 'does not check'} for blackjack – otherwise the stake would be ${res.bestOtherPeek}`);
   if (res.budgetHit) warnings.push('A pair continuation was approximated (two independent hands)');

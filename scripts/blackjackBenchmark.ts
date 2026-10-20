@@ -33,12 +33,12 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createRng, deriveSeed } from '../src/engine/cards';
-import { ARENA_RULES, type BlackjackRules } from '../src/blackjack/rules';
+import { ARENA_RULES, normaliseRules, type BlackjackRules } from '../src/blackjack/rules';
 import { BJ_RANK_COUNT, GROUP_VALUE, groupCounts, groupOf, isTenValueIndex, fullShoe, type BjRankIndex } from '../src/blackjack/cards';
 import { handTotal, isPair } from '../src/blackjack/hand';
 import { applyEvent, cannotContinue, dealerNaturalAllowed, initialMatch, legalActions, type BjEvent, type BjEventInput, type MatchState } from '../src/blackjack/match';
 
-import { evaluateBet, evaluateDecision, type Action } from '../src/blackjack/engine';
+import { evaluateBet, evaluateDecision, type Action, type BetResult } from '../src/blackjack/engine';
 import { BET_BUDGET, DECISION_BUDGET, requestFor } from '../src/blackjack/recommend';
 import { unseenAces, unseenTens, poolSize } from '../src/blackjack/count';
 
@@ -59,8 +59,20 @@ const SHARDS = Number(arg('shards', '1'));
 const QUIET = process.argv.includes('--quiet');
 const SEED_BASE = 2_000_003; // its own stream: never used by the four-column project
 
-const rules: BlackjackRules = ARENA_RULES;
+/** --rules key=value,key=value overrides of the ARENA profile (numbers, booleans and the enum strings), e.g. --rules naturalPayout=1,dealerPeek=none */
+const RULES_ARG = arg('rules', '');
+function parseRules(spec: string): BlackjackRules {
+  const patch: Record<string, unknown> = {};
+  for (const kv of spec.split(',').filter(Boolean)) {
+    const [k, v] = kv.split('=') as [string, string];
+    patch[k] = v === 'true' ? true : v === 'false' ? false : Number.isFinite(Number(v)) && v !== '' ? Number(v) : v;
+  }
+  return normaliseRules({ ...ARENA_RULES, ...patch });
+}
+const rules: BlackjackRules = parseRules(RULES_ARG);
 const MIN_BET = Math.min(...rules.betOptions);
+/** Score to beat for the "P(score > target)" column (the recorded opponent scored 5,100). */
+const TARGET = Number(arg('target', '5100'));
 
 // -- shoe -----------------------------------------------------------------------------------------------------------
 function shoe(seed: number): BjRankIndex[] {
@@ -155,23 +167,90 @@ function timed<T>(bucket: string, f: () => T): T {
   return v;
 }
 
+/**
+ * Engine evaluations are cached per shoe across the engine-based policies (same cards → same position; only the
+ * bankroll differs, and it only matters through the affordable extra units, which are part of the key).
+ */
+const betCache = new Map<string, BetResult>();
+const decisionCache = new Map<string, Action>();
+function clearCaches(): void {
+  betCache.clear();
+  decisionCache.clear();
+}
+
+function engineBet(s: MatchState): BetResult {
+  const req = requestFor(s, { decision: DECISION_BUDGET, bet: BET_BUDGET });
+  if (req?.kind !== 'bet') throw new Error('bet request expected');
+  const { bankroll: _b, ...rest } = req.input;
+  void _b;
+  const key = JSON.stringify(rest) + '|' + rules.betOptions.map((st) => (st <= s.bankroll ? Math.min(Math.floor((s.bankroll - st) / st), 3) : -1)).join(',');
+  let res = betCache.get(key);
+  if (!res) {
+    res = timed('bet', () => evaluateBet(req.input));
+    betCache.set(key, res);
+  }
+  return res;
+}
+
+function engineAct(s: MatchState): Action {
+  const req = requestFor(s, { decision: DECISION_BUDGET, bet: BET_BUDGET });
+  if (req?.kind !== 'decision') throw new Error('decision request expected');
+  let a = decisionCache.get(req.signature);
+  if (a === undefined) {
+    a = timed('decision', () => evaluateDecision(req.input)).best;
+    decisionCache.set(req.signature, a);
+  }
+  return a;
+}
+
+/** Hands the cut rule still allows after this one (≈ 6.5 cards per hand), at least 1. */
+function handsLeft(s: MatchState): number {
+  return Math.max(1, Math.round((s.count.undealt - CUT) / 6.5) + 1);
+}
+
 const POLICY: Record<string, Policy> = {
   basic: { name: 'basic', bet: (s) => rules.betOptions.filter((b) => b <= s.bankroll)[0] ?? MIN_BET, act: basicAct },
   counter: { name: 'counter', bet: counterBet, act: basicAct },
-  engine: {
-    name: 'engine',
+  /** Expected chips of this hand (the app's default). */
+  engine: { name: 'engine', bet: (s) => engineBet(s).best ?? MIN_BET, act: engineAct },
+  /** Same, but never a stake whose doubled loss would leave less than the minimum bet (keeps every future hand playable). */
+  floor: {
+    name: 'floor',
     bet: (s) => {
-      const req = requestFor(s, { decision: DECISION_BUDGET, bet: BET_BUDGET });
-      if (req?.kind !== 'bet') throw new Error('bet request expected');
-      const res = timed('bet', () => evaluateBet(req.input));
-      return res.best ?? MIN_BET;
+      const res = engineBet(s);
+      const ok = res.stakes.filter((x) => x.legal && s.bankroll - 2 * x.stake >= MIN_BET);
+      if (ok.length === 0) return res.stakes.find((x) => x.legal)?.stake ?? MIN_BET;
+      return ok.reduce((b, x) => (x.ev > b.ev + 1e-9 ? x : b), ok[0]!).stake;
     },
-    act: (s) => {
-      const req = requestFor(s, { decision: DECISION_BUDGET, bet: BET_BUDGET });
-      if (req?.kind !== 'decision') throw new Error('decision request expected');
-      const res = timed('decision', () => evaluateDecision(req.input));
-      return res.best;
+    act: engineAct,
+  },
+  /** Stake scaled to the edge: unit EV < 0 → 200, < 0.10 → 350, else 500. */
+  prop: {
+    name: 'prop',
+    bet: (s) => {
+      const u = engineBet(s).unitEv;
+      const want = u < 0 ? 200 : u < 0.1 ? 350 : 500;
+      return rules.betOptions.filter((b) => b <= s.bankroll && b <= want).pop() ?? rules.betOptions.filter((b) => b <= s.bankroll)[0] ?? MIN_BET;
     },
+    act: engineAct,
+  },
+  /**
+   * HEURISTIC target chaser (beat TARGET, not maximise chips): ahead of the target → minimum stake unless the hand is
+   * strongly positive; behind → the smallest stake whose win closes the gap over the hands left, capped by the bankroll.
+   */
+  target: {
+    name: 'target',
+    bet: (s) => {
+      const res = engineBet(s);
+      const legal = rules.betOptions.filter((b) => b <= s.bankroll);
+      if (legal.length === 0) return MIN_BET;
+      const gap = TARGET - s.bankroll;
+      if (gap <= 0) return res.unitEv > 0.25 ? (legal.find((b) => b >= 350) ?? legal[legal.length - 1]!) : legal[0]!;
+      const need = gap / handsLeft(s);
+      if (res.unitEv < -0.1) return legal[0]!;
+      return legal.find((b) => b >= need) ?? legal[legal.length - 1]!;
+    },
+    act: engineAct,
   },
 };
 
@@ -188,6 +267,8 @@ interface GameRecord {
   readonly timeUp: boolean;
   readonly seconds: number;
   readonly incompleteRefund: number;
+  /** Final score above TARGET. */
+  readonly beat: boolean;
 }
 
 function playMatch(seed: number, policy: Policy): GameRecord {
@@ -253,7 +334,7 @@ function playMatch(seed: number, policy: Policy): GameRecord {
   }
   apply(E({ type: 'FINISH' }));
   const end = s.end!;
-  return { seed, policy: policy.name, hands: s.history.length, bankroll: end.bankroll, penalty: end.penalty, score: end.score, undealt: end.undealt, bankrupt: end.bankroll < MIN_BET, timeUp, seconds, incompleteRefund: end.incompleteHandRefund };
+  return { seed, policy: policy.name, hands: s.history.length, bankroll: end.bankroll, penalty: end.penalty, score: end.score, undealt: end.undealt, bankrupt: end.bankroll < MIN_BET, timeUp, seconds, incompleteRefund: end.incompleteHandRefund, beat: end.score > TARGET };
 }
 
 // -- statistics -----------------------------------------------------------------------------------------------------
@@ -269,10 +350,10 @@ function stats(xs: number[]) {
 function report(records: GameRecord[], wall: number, lat: Record<string, number[]>): { lines: string[]; summary: Record<string, unknown>; paired: Record<string, unknown>; latency: Record<string, unknown> } {
   const summary: Record<string, unknown> = {};
   const lines: string[] = [];
-  lines.push(`Blackjack Arena benchmark · ${GAMES} shoes (seeds ${START}…${START + GAMES - 1}, base ${SEED_BASE}) · cut ${CUT} · time model ${SEC_CARD}s/card + ${SEC_DECISION}s/decision${DURATION > 0 ? ` · clock ${DURATION}s` : ' · no clock'} · ${wall.toFixed(0)} s wall${SHARDS > 1 ? ` (${SHARDS} processes)` : ''}`);
+  lines.push(`Blackjack Arena benchmark · ${GAMES} shoes (seeds ${START}…${START + GAMES - 1}, base ${SEED_BASE}) · cut ${CUT} · time model ${SEC_CARD}s/card + ${SEC_DECISION}s/decision${DURATION > 0 ? ` · clock ${DURATION}s` : ' · no clock'}${RULES_ARG ? ` · rules ${RULES_ARG}` : ''} · target ${TARGET} · ${wall.toFixed(0)} s wall${SHARDS > 1 ? ` (${SHARDS} processes)` : ''}`);
   lines.push('');
-  lines.push('| policy | mean score ± 95% | median | p10 | p90 | bankrupt | mean penalty | hands/match | mean seconds | time-up |');
-  lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+  lines.push(`| policy | mean score ± 95% | median | p10 | p90 | bankrupt | P(score > ${TARGET}) | mean penalty | hands/match | mean seconds | time-up |`);
+  lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   const byPolicy: Record<string, GameRecord[]> = {};
   for (const r of records) (byPolicy[r.policy] ??= []).push(r);
   for (const p of POLICIES) {
@@ -283,8 +364,10 @@ function report(records: GameRecord[], wall: number, lat: Record<string, number[
     const secs = stats(rs.map((r) => r.seconds));
     const bankrupt = rs.filter((r) => r.bankrupt).length / rs.length;
     const timeUp = rs.filter((r) => r.timeUp).length / rs.length;
-    summary[p] = { score: sc, penalty: pen, hands, seconds: secs, bankrupt, timeUp };
-    lines.push(`| ${p} | ${sc.mean.toFixed(0)} ± ${(1.96 * sc.se).toFixed(0)} | ${sc.median} | ${sc.p10} | ${sc.p90} | ${(bankrupt * 100).toFixed(1)}% | ${pen.mean.toFixed(0)} | ${hands.mean.toFixed(1)} | ${secs.mean.toFixed(0)} | ${(timeUp * 100).toFixed(1)}% |`);
+    const beat = rs.filter((r) => r.beat).length / rs.length;
+    const beatSe = Math.sqrt((beat * (1 - beat)) / rs.length);
+    summary[p] = { score: sc, penalty: pen, hands, seconds: secs, bankrupt, timeUp, beat, beatSe };
+    lines.push(`| ${p} | ${sc.mean.toFixed(0)} ± ${(1.96 * sc.se).toFixed(0)} | ${sc.median} | ${sc.p10} | ${sc.p90} | ${(bankrupt * 100).toFixed(1)}% | ${(beat * 100).toFixed(1)}% ± ${(196 * beatSe).toFixed(1)} | ${pen.mean.toFixed(0)} | ${hands.mean.toFixed(1)} | ${secs.mean.toFixed(0)} | ${(timeUp * 100).toFixed(1)}% |`);
   }
   lines.push('');
   lines.push('Paired differences (same shoes):');
@@ -344,7 +427,7 @@ async function runShards(): Promise<{ records: GameRecord[]; latencies: Record<s
   let done = chunks.length - pending.length;
   const runOne = (c: (typeof chunks)[number]): Promise<void> =>
     new Promise((resolve) => {
-      const args = [tsxCli, script, '--games', String(c.games), '--start', String(c.start), '--out', c.out, '--shards', '1', '--quiet', '--duration', String(DURATION), '--secondsPerCard', String(SEC_CARD), '--secondsPerDecision', String(SEC_DECISION), '--cut', String(CUT), '--policies', POLICIES.join(',')];
+      const args = [tsxCli, script, '--games', String(c.games), '--start', String(c.start), '--out', c.out, '--shards', '1', '--quiet', '--duration', String(DURATION), '--secondsPerCard', String(SEC_CARD), '--secondsPerDecision', String(SEC_DECISION), '--cut', String(CUT), '--policies', POLICIES.join(','), '--target', String(TARGET), ...(RULES_ARG ? ['--rules', RULES_ARG] : [])];
       const child = spawn(process.execPath, ['--max-old-space-size=3072', ...args], { stdio: ['ignore', 'ignore', 'inherit'] });
       child.on('exit', (code) => {
         results[c.k] = code === 0 ? readShard(c.out, c.games) : null;
@@ -381,6 +464,7 @@ async function main(): Promise<void> {
     records = [];
     for (let i = 0; i < GAMES; i++) {
       const seed = deriveSeed(SEED_BASE, START + i);
+      clearCaches();
       for (const p of POLICIES) records.push(playMatch(seed, POLICY[p]!));
       if (!QUIET && (i + 1) % 25 === 0) process.stderr.write(`  ${i + 1}/${GAMES} games · ${((performance.now() - t0) / 1000).toFixed(0)} s\n`);
     }

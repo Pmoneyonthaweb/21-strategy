@@ -17,9 +17,10 @@
     "tune": "tsx scripts/tune.ts",
     "train": "tsx scripts/train.ts",
     "latency": "tsx scripts/liveLatency.ts --engine optimal --games 30 --ponder",
-    "bj:test": "vitest run src/tests/blackjackEngine.test.ts src/tests/blackjackMatch.test.ts src/tests/blackjackBudget.test.ts src/tests/blackjackIndependent.test.ts src/tests/blackjackProperty.test.ts",
+    "bj:test": "vitest run src/tests/blackjackEngine.test.ts src/tests/blackjackMatch.test.ts src/tests/blackjackBudget.test.ts src/tests/blackjackIndependent.test.ts src/tests/blackjackProperty.test.ts src/tests/blackjackRecommend.test.ts",
     "bj:latency": "tsx scripts/blackjackLatency.ts",
     "bj:bench": "tsx scripts/blackjackBenchmark.ts",
+    "bj:coach": "tsx scripts/blackjackCoach.ts",
     "maze:typecheck": "tsc --noEmit -p maze/tsconfig.json",
     "maze:test": "vitest run --config maze/vitest.config.ts"
   },
