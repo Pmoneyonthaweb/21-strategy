@@ -288,7 +288,8 @@ describe('storage failures are never reported as success', () => {
     await settle(20);
     expect(recorder.getStatus().phase).toBe('unavailable');
     expect(recorder.getStatus().message).toMatch(/unavailable/i);
-    expect(await recorder.list()).toEqual([]);
+    // An unreadable history is an error, never an empty list (an empty list would read as "no games" – the bug).
+    await expect(recorder.list()).rejects.toThrow(/unavailable.*Nothing was deleted/);
   });
 
   it('a queued newer revision always wins over an older one', async () => {

@@ -5,7 +5,7 @@ import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { recommendMove } from '../engine/strategyEngine';
 import { applyCard, createInitialState } from '../engine/gameEngine';
 import { createRng, rankAt, rankIndex, shuffledDeckIndices } from '../engine/cards';
-import { F_BUST, NUM_RANKS, columnToCode } from '../engine/columnTable';
+import { F_BUST, columnToCode, RANK_STRIDE } from '../engine/columnTable';
 import { makeEvalContext, staticEval } from '../engine/boardEvaluator';
 import { compactFromGame, getCompactRules } from '../engine/compactGame';
 import { syntheticState } from './testUtils';
@@ -14,7 +14,7 @@ const ctx = makeEvalContext(STRATEGY_WEIGHTS, GAME_RULES);
 
 function safePlayExists(state: GameState, card: Rank): boolean {
   const T = getCompactRules().table;
-  return state.columns.some((col) => !(T.flags[columnToCode(col) * NUM_RANKS + rankIndex(card)]! & F_BUST));
+  return state.columns.some((col) => !(T.flags[columnToCode(col) * RANK_STRIDE + rankIndex(card)]! & F_BUST));
 }
 
 describe('strategy scenarios (spec §33)', () => {

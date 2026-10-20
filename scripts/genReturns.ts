@@ -27,7 +27,7 @@ import { availableParallelism } from 'node:os';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
-import { F_BUST, NUM_RANKS } from '../src/engine/columnTable';
+import { F_BUST, RANK_STRIDE } from '../src/engine/columnTable';
 import { compactApply, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP } from '../src/engine/compactGame';
 import { EndgameSolver } from '../src/engine/endgameSolver';
 import { extractFeatures, NF } from '../src/engine/features';
@@ -140,7 +140,7 @@ function generate(job: GenJob): GenResult {
           for (let j = 0; j < cnt; j++) {
             const mv = moves[j]!;
             const code = moveHold(mv) === moveTarget(mv) ? 0 : s.cols[moveTarget(mv)]!;
-            if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) moves[usable++] = mv;
+            if (!(T.flags[code * RANK_STRIDE + r]! & F_BUST)) moves[usable++] = mv;
           }
         }
         m = usable > 0 ? moves[Math.floor(rng() * usable)]! : allowBust ? moves[Math.floor(rng() * cnt)]! : choose(s, r);

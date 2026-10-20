@@ -30,10 +30,12 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { GAME_RULES } from '../src/config/gameRules';
 import { compactApply, copyCompact, createCompactState, getCompactRules, moveHold, moveTarget } from '../src/engine/compactGame';
-import { F_BUST, NUM_RANKS } from '../src/engine/columnTable';
+import { F_BUST, RANK_STRIDE } from '../src/engine/columnTable';
 import { OPTIMAL_SIM_SEARCH } from '../src/engine/strategyEngineV2';
 import { RERANK_FEATURE_NAMES, RERANK_NF, rerankFeatures } from '../src/engine/reranker';
 import { arg, gitCommit } from './simulate';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 interface MoveRow { m: number; hold: number; target: number; value: number; scores: boolean; points: number; five: boolean; bust: boolean; cand: boolean; roll?: number[]; mean?: number; se?: number }
 interface PosRow { t: 'pos'; deck: number; card: number; n: number; streak: number; holds: number; holdsUsed: number; busts: number; score: number; cols: number[]; lanes: string[]; left: number[]; r: number; rank: string; depth: number; nodes: number; k: number; gap: number; moves: MoveRow[]; prod: number; best: number; rollBest: number; rollAdv: number; rollAdvSe: number }
@@ -126,10 +128,10 @@ function tieKeyOf(st: typeof s, r: number, m: number): number {
   copyCompact(st, scratch);
   compactApply(scratch, r, moveHold(m), moveTarget(m), cr);
   let safe = 0;
-  for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+  for (let r2 = 0; r2 < NR; r2++) {
     const k = scratch.deck[r2]!;
     if (k === 0) continue;
-    for (let c = 0; c < scratch.cols.length; c++) if (!(cr.table.flags[scratch.cols[c]! * NUM_RANKS + r2]! & F_BUST)) { safe += k; break; }
+    for (let c = 0; c < scratch.cols.length; c++) if (!(cr.table.flags[scratch.cols[c]! * RANK_STRIDE + r2]! & F_BUST)) { safe += k; break; }
   }
   return (moveHold(m) >= 0 ? 0 : 1000) + safe;
 }

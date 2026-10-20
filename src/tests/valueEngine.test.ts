@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_RULES, withRules } from '../config/gameRules';
 import { createRng, rankAt, shuffledDeckIndices } from '../engine/cards';
-import { columnToCode, NUM_RANKS } from '../engine/columnTable';
+import { columnToCode, RANK_STRIDE } from '../engine/columnTable';
 import { compactApply, compactFromGame, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP } from '../engine/compactGame';
 import { extractFeatures, FEATURE_NAMES, NF, NUM_PHASES, phaseOf } from '../engine/features';
 import { applyCard, createInitialState } from '../engine/gameEngine';
@@ -211,6 +211,7 @@ describe('training pipeline (tiny smoke run)', () => {
     const ds = generateDataset({ seed: 78, games: 20, sampleRate: 0.4, rolloutsPerState: 4, epsilon: 0.1, model: null, profile: SCORE_PROFILE, rules });
     expect(ds.rows).toBeGreaterThan(50);
     expect(getCompactRules(rules).streakActive).toBe(true);
-    expect(NUM_RANKS).toBe(10);
+    expect(RANK_STRIDE).toBe(11); // the full alphabet (A..9, T, W); Triumph uses the first 10
+    expect(getCompactRules(GAME_RULES).nr).toBe(10);
   });
 });

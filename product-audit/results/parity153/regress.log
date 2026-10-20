@@ -1,0 +1,2 @@
+bust-final-0153|lastgen-6c036de|optimal6: card 43 (10 left) endgame/plain vs plain exact Δ -423.6 → confirmed: new move worse in expectation (exact, -423.6 points) (1.2 s CPU)
+1 case(s) computed (1.2 s CPU), 0 reused, 0 pending (--max-cases). Store: 1 case(s). Wrote product-audit/results/parity153/regress.json and product-audit/results/parity153/REGRESS-0153.md.

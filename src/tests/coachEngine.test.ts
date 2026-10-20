@@ -15,7 +15,7 @@ import { CHALLENGERS, challengerConfig, challengerInfo } from '../config/challen
 import type { ChallengerId, CoachEngineId, EngineLine } from '../coach/types';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../engine/cards';
 import { solveForesight, unpackForesight } from '../engine/clairvoyant';
-import { F_BUST, NUM_RANKS } from '../engine/columnTable';
+import { F_BUST, RANK_STRIDE } from '../engine/columnTable';
 import { compactApply, createCompactState, getCompactRules, type CompactState } from '../engine/compactGame';
 import { coachEngine, playDeck, playDeckWith, practiceDeck, runPracticeJob } from '../engine/engineLine';
 import { OPTIMAL_SIM_SEARCH, SAFE_STREAK } from '../engine/strategyEngineV2';
@@ -79,7 +79,7 @@ function bruteForce(order: readonly number[]): number {
       if (hold >= 0 && (s.holds <= 0 || s.cols[hold] === 0)) continue;
       for (let target = 0; target < lanes; target++) {
         const code = hold === target ? 0 : s.cols[target]!;
-        if (flags[code * NUM_RANKS + r]! & F_BUST) continue;
+        if (flags[code * RANK_STRIDE + r]! & F_BUST) continue;
         const c = createCompactState(lanes);
         c.cols.set(s.cols);
         c.holds = s.holds;

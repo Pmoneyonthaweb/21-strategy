@@ -21,7 +21,7 @@ import type { Rank } from '../types/game';
 import { GAME_RULES, streakRule } from '../config/gameRules';
 import { rankAt } from '../engine/cards';
 import { evaluateColumn } from '../engine/scoringEngine';
-import { NUM_RANKS } from '../engine/columnTable';
+
 import {
   COL,
   FULL,
@@ -51,6 +51,8 @@ import {
   setupBoard,
   type Board,
 } from '../../scripts/setupStats';
+/** Triumph's rank count (this file is Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const bonusAt = (streak: number) => streakRule(GAME_RULES)({ streak, basePoints: 0, scores: [] });
 
@@ -69,8 +71,8 @@ function clearsWith(lane: readonly Rank[], card: Rank): { clears: boolean; point
  */
 function bruteChain(board: Board, pick: (options: { lane: number; points: number }[], pos: number) => number, horizon = 4) {
   const lanes = board.lanes.map(cards);
-  const deck = new Array<number>(NUM_RANKS).fill(0);
-  for (let r = 0; r < NUM_RANKS; r++) deck[r] = FULL[r]!;
+  const deck = new Array<number>(NR).fill(0);
+  for (let r = 0; r < NR; r++) deck[r] = FULL[r]!;
   for (const l of lanes) for (const c of l) deck[RANK.indexOf(c)]!--;
   let n = deck.reduce((a, b) => a + b, 0);
   const exact = new Array<number>(horizon + 1).fill(0);
@@ -82,7 +84,7 @@ function bruteChain(board: Board, pick: (options: { lane: number; points: number
       exact[horizon]! += w;
       return;
     }
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < NR; r++) {
       if (deck[r]! === 0) continue;
       const pw = (w * deck[r]!) / n;
       const card = rankAt(r);
@@ -121,12 +123,12 @@ function bruteChain(board: Board, pick: (options: { lane: number; points: number
 /** Independent P(next card clears some lane): count the physical cards of the remaining deck through evaluateColumn. */
 function bruteFire(board: Board): number {
   const lanes = board.lanes.map(cards);
-  const deck = new Array<number>(NUM_RANKS).fill(0);
-  for (let r = 0; r < NUM_RANKS; r++) deck[r] = FULL[r]!;
+  const deck = new Array<number>(NR).fill(0);
+  for (let r = 0; r < NR; r++) deck[r] = FULL[r]!;
   for (const l of lanes) for (const c of l) deck[RANK.indexOf(c)]!--;
   let n = 0;
   let fire = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < NR; r++) {
     n += deck[r]!;
     if (lanes.some((l) => l.length > 0 && clearsWith(l, rankAt(r)).clears)) fire += deck[r]!;
   }
@@ -156,7 +158,7 @@ describe('setupStats · part 1 (exact)', () => {
       // independent: actual cards, fresh deck minus the lane
       const laneCards = lane.order.map((r) => rankAt(r));
       let clear = 0;
-      for (let r = 0; r < NUM_RANKS; r++) {
+      for (let r = 0; r < NR; r++) {
         const copies = FULL[r]! - lane.counts[r]!;
         if (copies > 0 && clearsWith(laneCards, rankAt(r)).clears) clear += copies;
       }

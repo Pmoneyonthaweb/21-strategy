@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "name": "maze-lin-v1c",
+  "rulesVersion": "r130489e2",
+  "featureCount": 103,
+  "jsonBytes": 7049,
+  "evaluatorMs": 0,
+  "fallbackOnCorrupt": "fallback"
+ },
+ "play": {
+  "games": 20,
+  "decisions": 1080,
+  "meanScore": 8542.5,
+  "avoidableBusts": 0,
+  "undoChecks": 40,
+  "replayDocuments": 20,
+  "engineErrors": 0,
+  "fallbacks": 0
+ },
+ "latencyMs": {
+  "firstRecommendation": 33.3,
+  "p50": 8.22,
+  "p95": 48.49,
+  "max": 49.99,
+  "budget": 28,
+  "overrunsOver50ms": 0
+ },
+ "failures": [],
+ "machine": "cloud container (Linux, Xeon 2.1 GHz) – not the Windows desktop"
+}

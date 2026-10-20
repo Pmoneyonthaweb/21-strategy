@@ -1,0 +1,238 @@
+[
+  {
+    "name": "optimal",
+    "label": "Optimal · production (optimal-8: never busts when a non-busting action exists – root, tree and exact endgame; 9,000-target endgame)",
+    "policy": "value-search",
+    "model": {
+      "name": "streak-full-v2",
+      "version": 1,
+      "rulesVersion": null,
+      "weightsSha256": "6cad7fd1021ad54d67942e4a42fdde11ba134dca6ab1c529bd241d1c4ecb9c88"
+    },
+    "search": {
+      "depthSchedule": [
+        [
+          10,
+          99
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          52,
+          3
+        ]
+      ],
+      "endgameExactMaxCards": 10,
+      "innerHolds": "FORCED_ONLY",
+      "ttSizeLog2": 17,
+      "rootPruneKeep": 4,
+      "rootPruneMargin": 300,
+      "nodeBudget": 8000,
+      "scoringExtensions": 2,
+      "innerHoldsMaxPly": 1,
+      "tacticalBudgetFactor": 1.75,
+      "relativeValues": true,
+      "pruneDominatedStays": true,
+      "confidence": {
+        "easyGap": 300,
+        "closeGap": 100,
+        "closeBoost": 2
+      },
+      "endgame": {
+        "maxCards": 12,
+        "maxExpanded": 40000,
+        "ponderExpanded": 2000000
+      },
+      "safetyFilter": true,
+      "innerSafeMoves": true,
+      "safetyTieBreak": true,
+      "tieEpsilon": 25,
+      "endgameTarget": {
+        "score": 9000,
+        "bonus": 1500
+      }
+    },
+    "searchSha256": "35c6ae6dc4cbe20f0e43166b203f262bb2ed8b6f551e6e22bb0da33dcb752a1f"
+  },
+  {
+    "name": "optimal@m=maze-lin-v1c",
+    "label": "Optimal · production (optimal-8: never busts when a non-busting action exists – root, tree and exact endgame; 9,000-target endgame) [m=maze-lin-v1c]",
+    "policy": "value-search",
+    "model": {
+      "name": "maze-lin-v1c",
+      "version": 1,
+      "rulesVersion": "r130489e2",
+      "weightsSha256": "e7154130c4523d9064dd45e1b57fd8cc8571b22d120c496f0b413f0b5083206d"
+    },
+    "search": {
+      "depthSchedule": [
+        [
+          10,
+          99
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          52,
+          3
+        ]
+      ],
+      "endgameExactMaxCards": 10,
+      "innerHolds": "FORCED_ONLY",
+      "ttSizeLog2": 17,
+      "rootPruneKeep": 4,
+      "rootPruneMargin": 300,
+      "nodeBudget": 8000,
+      "scoringExtensions": 2,
+      "innerHoldsMaxPly": 1,
+      "tacticalBudgetFactor": 1.75,
+      "relativeValues": true,
+      "pruneDominatedStays": true,
+      "confidence": {
+        "easyGap": 300,
+        "closeGap": 100,
+        "closeBoost": 2
+      },
+      "endgame": {
+        "maxCards": 12,
+        "maxExpanded": 40000,
+        "ponderExpanded": 2000000
+      },
+      "safetyFilter": true,
+      "innerSafeMoves": true,
+      "safetyTieBreak": true,
+      "tieEpsilon": 25,
+      "endgameTarget": {
+        "score": 9000,
+        "bonus": 1500
+      }
+    },
+    "searchSha256": "35c6ae6dc4cbe20f0e43166b203f262bb2ed8b6f551e6e22bb0da33dcb752a1f"
+  },
+  {
+    "name": "optimal6",
+    "label": "optimal6 · production until 2026-09-26 (never busts when a safe move exists)",
+    "policy": "value-search",
+    "model": {
+      "name": "streak-full-v2",
+      "version": 1,
+      "rulesVersion": null,
+      "weightsSha256": "6cad7fd1021ad54d67942e4a42fdde11ba134dca6ab1c529bd241d1c4ecb9c88"
+    },
+    "search": {
+      "depthSchedule": [
+        [
+          10,
+          99
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          52,
+          3
+        ]
+      ],
+      "endgameExactMaxCards": 10,
+      "innerHolds": "FORCED_ONLY",
+      "ttSizeLog2": 17,
+      "rootPruneKeep": 4,
+      "rootPruneMargin": 300,
+      "nodeBudget": 8000,
+      "scoringExtensions": 2,
+      "innerHoldsMaxPly": 1,
+      "tacticalBudgetFactor": 1.75,
+      "relativeValues": true,
+      "pruneDominatedStays": true,
+      "confidence": {
+        "easyGap": 300,
+        "closeGap": 100,
+        "closeBoost": 2
+      },
+      "endgame": {
+        "maxCards": 12,
+        "maxExpanded": 40000,
+        "ponderExpanded": 2000000
+      },
+      "safetyFilter": true,
+      "innerSafeMoves": true,
+      "tieEpsilon": 25,
+      "endgameSafeOnly": false
+    },
+    "searchSha256": "0def6ce4e6e6399e0294f52753d0798d886832ee024a90c435ec36a1bada82ec"
+  },
+  {
+    "name": "optimal7",
+    "label": "optimal7 · frozen baseline (optimal-7: deliberate busts allowed)",
+    "policy": "value-search",
+    "model": {
+      "name": "streak-full-v2",
+      "version": 1,
+      "rulesVersion": null,
+      "weightsSha256": "6cad7fd1021ad54d67942e4a42fdde11ba134dca6ab1c529bd241d1c4ecb9c88"
+    },
+    "search": {
+      "depthSchedule": [
+        [
+          10,
+          99
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          52,
+          3
+        ]
+      ],
+      "endgameExactMaxCards": 10,
+      "innerHolds": "FORCED_ONLY",
+      "ttSizeLog2": 17,
+      "rootPruneKeep": 4,
+      "rootPruneMargin": 300,
+      "nodeBudget": 8000,
+      "scoringExtensions": 2,
+      "innerHoldsMaxPly": 1,
+      "tacticalBudgetFactor": 1.75,
+      "relativeValues": true,
+      "pruneDominatedStays": true,
+      "confidence": {
+        "easyGap": 300,
+        "closeGap": 100,
+        "closeBoost": 2
+      },
+      "endgame": {
+        "maxCards": 12,
+        "maxExpanded": 40000,
+        "ponderExpanded": 2000000
+      },
+      "safetyFilter": false,
+      "innerSafeMoves": false,
+      "safetyTieBreak": false,
+      "tieEpsilon": 25
+    },
+    "searchSha256": "cd6a975a9b2545110391319452261f2c7b350d94b56b196dc17972dc7dbfb7f1"
+  }
+]

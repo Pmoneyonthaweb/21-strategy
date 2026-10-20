@@ -17,20 +17,25 @@
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 import { deriveSeed } from '../src/engine/cards';
 import { generateDataset, mergeDatasets, type Dataset, type GenerationConfig } from '../src/training/rollouts';
 import { fitValueModel } from '../src/training/fit';
 import { NF, NUM_PHASES, FEATURE_NAMES, PHASE_BOUNDS, parseFeatureGroups } from '../src/engine/features';
 import type { ValueModelData } from '../src/engine/valueModel';
 import { profileByName } from '../src/config/strategyProfiles';
-import { GAME_RULES, withRules, type GameRules, type StackingMode, type StreakRuleId } from '../src/config/gameRules';
+import { GAME_RULES, rulesVersion, withRules, type GameRules, type StackingMode, type StreakRuleId } from '../src/config/gameRules';
+import { BLITZ_RULES } from '../src/config/blitzRules';
 import { DECK_SETS } from '../src/training/seeds';
 import { finalizeStats, type SimAccumulator } from '../src/engine/simulator';
 import { formatPaired, formatStats, pairedComparison } from '../src/training/report';
 import { STRATEGY_MODELS } from '../src/strategies/index';
 import { DEFAULT_SIM_SEARCH } from '../src/engine/strategyEngineV2';
 import { arg, gitCommit, runParallel } from './simulate';
+
+const TSX_API = pathToFileURL(createRequire(import.meta.url).resolve('tsx/esm/api')).href;
+const WORKER_BOOT = `import(${JSON.stringify(TSX_API)}).then(({ register }) => { register(); return import(${JSON.stringify(import.meta.url)}); })`;
 
 interface GenJob {
   readonly kind: 'gen';
@@ -48,9 +53,16 @@ interface GenJob {
   readonly profileKey: string;
   readonly streak?: string;
   readonly stacking?: string;
+  readonly rulesId?: string;
 }
 
-function rulesFor(streak?: string, stacking?: string): GameRules {
+function rulesFor(streak?: string, stacking?: string, rulesId?: string): GameRules {
+  // --rules blitz: the 21 Blitz preset (config/blitzRules.ts); streak / stacking overrides are Triumph-only knobs
+  if (rulesId === 'blitz') {
+    if (streak || stacking) throw new Error('--rules blitz cannot be combined with --streak / --stacking');
+    return BLITZ_RULES;
+  }
+  if (rulesId && rulesId !== 'triumph') throw new Error(`Unknown --rules "${rulesId}" (triumph | blitz)`);
   if (!streak && !stacking) return GAME_RULES;
   return withRules({
     ...(streak ? { streakFormula: streak as StreakRuleId } : {}),
@@ -73,7 +85,7 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
     behaviourNodes: job.behaviourNodes,
     disabledGroups: job.disabledGroups,
     profile: profileByName(job.profileKey),
-    rules: rulesFor(job.streak, job.stacking),
+    rules: rulesFor(job.streak, job.stacking, job.rulesId),
   };
   const ds = generateDataset(cfg);
   parentPort.postMessage(ds);
@@ -93,6 +105,7 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
   if (baseName && !base) throw new Error(`Unknown base model "${baseName}"`);
   const streak = arg('streak');
   const stacking = arg('stacking');
+  const rulesId = arg('rules');
   const rp = arg('rollout-policy', 'v1');
   const rolloutPolicy: 'v1' | 'greedy' | 'd1' | 'search' = rp === 'd1' ? 'd1' : rp === 'greedy' ? 'greedy' : rp === 'search' ? 'search' : 'v1';
   const rolloutNodes = Number(arg('rollout-nodes', '400'));
@@ -100,7 +113,7 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
   const behaviourPolicy: 'v1' | 'search' | 'same' = bp === 'search' ? 'search' : bp === 'same' ? 'same' : 'v1';
   const behaviourNodes = Number(arg('behaviour-nodes', '2000'));
   const disabledGroups = parseFeatureGroups(arg('disable'));
-  const rules = rulesFor(streak, stacking);
+  const rules = rulesFor(streak, stacking, rulesId);
   const threads = Number(arg('threads', String(Math.max(1, availableParallelism() - 1))));
   const trainSeed = Number(arg('seed', String(DECK_SETS.TRAIN.seed)));
   const iteration = base ? base.provenance.iteration + 1 : 1;
@@ -133,9 +146,11 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
         profileKey,
         streak,
         stacking,
+        rulesId,
       };
       return new Promise<Dataset>((resolve, reject) => {
-        const w = new Worker(fileURLToPath(import.meta.url), { workerData: job, execArgv: ['--import', 'tsx'] });
+        // same bootstrap as scripts/simulate.ts: the worker registers tsx itself (Node 22 needs this for extensionless imports)
+        const w = new Worker(WORKER_BOOT, { eval: true, workerData: job });
         w.once('message', (ds: Dataset) => resolve(ds));
         w.once('error', reject);
       });
@@ -160,6 +175,7 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
     profileKey,
     featureCount: NF,
     phases: NUM_PHASES,
+    rulesVersion: rulesVersion(rules),
     ...(disabledGroups ? { disabledGroups } : {}),
     weights: Array.from(fit.weights, (w) => Math.round(w * 1e6) / 1e6),
     provenance: {
@@ -171,7 +187,7 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
       iteration,
       streakFormula: rules.streakFormula,
       stackingMode: rules.stacking.mode,
-      notes: `${arg('notes', '') ?? ''} · hold-out R² ${fit.holdoutR2.toFixed(4)} · commit ${gitCommit()}`,
+      notes: `${arg('notes', '') ?? ''}${rulesId ? ` · rules ${rulesId} (${rulesVersion(rules)})` : ''} · hold-out R² ${fit.holdoutR2.toFixed(4)} · commit ${gitCommit()}`,
     },
   };
 
@@ -227,7 +243,7 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
     `// GENERATED by scripts/train.ts – do not edit. ${finalModel.provenance.trainedAt}\nimport type { ValueModelData } from '../../engine/valueModel';\n\nexport const MODEL: ValueModelData = ${JSON.stringify(finalModel, null, 1)};\n`,
   );
   const names = readdirSync(dir)
-    .filter((f) => f.endsWith('.ts') && f !== 'index.ts' && f !== 'perfectModel.ts') // perfectModel.ts exports PERFECT_MODEL, not MODEL
+    .filter((f) => f.endsWith('.ts') && f !== 'index.ts' && f !== 'perfectModel.ts' && f !== 'reranker-v1.ts') // perfectModel.ts / reranker-v1.ts export other things, not MODEL
     .map((f) => f.replace(/\.ts$/, ''))
     .sort();
   writeFileSync(

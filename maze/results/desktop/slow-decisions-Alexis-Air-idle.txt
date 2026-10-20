@@ -1,0 +1,14 @@
+# slowDecisions.ts – Alexis-Air (Apple M1, macOS 27.0.1, Node v26.9.0, on mains power), started 2026-10-08T17:21:37Z, load avg { 2.78 3.73 3.81 } – machine otherwise quiet (no benchmark jobs)
+## npx tsx maze/scripts/slowDecisions.ts --model maze-lin-v2a --games 20 --repeat 3
+maze-lin-v2a repeat 0: 1040 decisions, 0 above 60 ms
+maze-lin-v2a repeat 1: 1040 decisions, 0 above 60 ms
+maze-lin-v2a repeat 2: 1040 decisions, 0 above 60 ms
+## npx tsx maze/scripts/slowDecisions.ts --model maze-lin-v1c --games 20 --repeat 3
+maze-lin-v1c repeat 0: 1032 decisions, 0 above 60 ms
+maze-lin-v1c repeat 1: 1032 decisions, 0 above 60 ms
+maze-lin-v1c repeat 2: 1032 decisions, 0 above 60 ms
+## npx tsx maze/scripts/slowDecisions.ts --model streak-full-v2 --games 20 --repeat 3
+streak-full-v2 repeat 0: 1040 decisions, 0 above 60 ms
+streak-full-v2 repeat 1: 1040 decisions, 0 above 60 ms
+streak-full-v2 repeat 2: 1040 decisions, 0 above 60 ms
+# finished 2026-10-08T17:23:42Z, load avg { 3.26 3.50 3.70 }

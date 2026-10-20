@@ -33,6 +33,8 @@ function eventsText(r: ActionRecord): string {
           return `HOLD C${e.column + 1}`;
         case 'PERFECT_BONUS':
           return `PERFECT +${e.points}`;
+        case 'NO_BUST_BONUS':
+          return `NO BUSTS +${e.points}`;
         case 'GAME_OVER':
           return e.reason === 'DECK_COMPLETE' ? 'deck complete' : 'out of lives';
       }

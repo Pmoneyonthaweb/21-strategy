@@ -18,7 +18,8 @@ import type {
 import { RANKS } from '../types/game';
 import { GAME_RULES, totalDeckSize, type GameRules } from '../config/gameRules';
 import { fullDeckCounts, rankIndex, rankLabel, rankPlural } from './cards';
-import { evaluateColumn, streakAfterHold, updateStreak } from './scoringEngine';
+import { evaluateColumn, evaluatePlacement, streakAfterHold, updateStreak } from './scoringEngine';
+import { getCompactRules, terminalAwards } from './compactGame';
 
 export type GameErrorCode =
   | 'GAME_OVER'
@@ -49,6 +50,7 @@ const EMPTY_TALLY: ScoreTally = {
   threeSevens: 0,
   fiveCards: 0,
   fiveCard21s: 0,
+  wildClears: 0,
   busts: 0,
   holdsUsed: 0,
   streakBonusPoints: 0,
@@ -156,11 +158,19 @@ function commit(prev: GameState, d: Draft, record: Omit<ActionRecord, 'scoreAfte
   } else if (cardsProcessed >= deckSize) {
     gameOver = true;
     gameOverReason = 'DECK_COMPLETE';
-    const clean = d.bustsUsed === 0 && (!rules.perfectBonusRequiresNoHolds || d.holdsUsed === 0);
-    if (clean && !perfectBonusAwarded) {
-      perfectBonusAwarded = true;
-      d.score += rules.perfectDeckBonus;
-      d.events.push({ type: 'PERFECT_BONUS', points: rules.perfectDeckBonus });
+    if (!perfectBonusAwarded) {
+      // Same definition as the compact engines (terminalAwards): Triumph = perfect iff clean; Blitz = no-bust award
+      // iff clean, perfect iff the board is empty. The events split the Blitz total into its two awards.
+      const bz = rules.blitz;
+      const total = terminalAwards(getCompactRules(rules), d.columns.map((c) => c.length), d.bustsUsed, d.holdsUsed);
+      const noBust = bz && d.bustsUsed === 0 ? bz.noBustBonus : 0;
+      const perfect = total - noBust;
+      if (noBust > 0) d.events.push({ type: 'NO_BUST_BONUS', points: noBust });
+      if (perfect > 0) {
+        perfectBonusAwarded = true;
+        d.events.push({ type: 'PERFECT_BONUS', points: perfect });
+      }
+      d.score += total;
     }
   }
   if (gameOver && gameOverReason) d.events.push({ type: 'GAME_OVER', reason: gameOverReason });
@@ -169,8 +179,10 @@ function commit(prev: GameState, d: Draft, record: Omit<ActionRecord, 'scoreAfte
   d.tally.busts = d.bustsUsed;
   d.tally.holdsUsed = d.holdsUsed;
 
+  // Blitz: "perfect" is an empty board at the end, which a bust does not forfeit unless the rules say so.
+  const bustsForbidden = rules.blitz ? rules.blitz.perfectRequiresNoBusts : true;
   const perfectRunStillPossible =
-    d.bustsUsed === 0 && (!rules.perfectBonusRequiresNoHolds || d.holdsUsed === 0) && gameOverReason !== 'OUT_OF_LIVES';
+    (!bustsForbidden || d.bustsUsed === 0) && (!rules.perfectBonusRequiresNoHolds || d.holdsUsed === 0) && gameOverReason !== 'OUT_OF_LIVES';
 
   const fullRecord: ActionRecord = {
     ...record,
@@ -241,8 +253,8 @@ export function applyCard(
 
   // Place the card.
   const target = move.column;
-  const placed: Column = [...d.columns[target]!, card];
-  const ev = evaluateColumn(placed, rules);
+  const ev = evaluatePlacement(d.columns[target]!, card, rules);
+  const placed: Column = [...d.columns[target]!, card]; // for the event log; a wild clear empties the column anyway
   d.remainingDeck[ri] = d.remainingDeck[ri]! - 1;
   d.cardsSeen.push(card);
 
@@ -266,7 +278,8 @@ export function applyCard(
       if (t === 'TWENTY_ONE') d.tally.twentyOnes++;
       else if (t === 'THREE_SEVENS') d.tally.threeSevens++;
       else if (t === 'FIVE_CARD') d.tally.fiveCards++;
-      else d.tally.fiveCard21s++;
+      else if (t === 'FIVE_CARD_21') d.tally.fiveCard21s++;
+      else d.tally.wildClears++;
     }
     d.tally.streakBonusPoints += s.bonus;
     d.events.push({ type: 'SCORE', column: target, scores: ev.scores, points: ev.points, streakBonus: s.bonus, streak: s.streak, cards: placed });
@@ -373,6 +386,6 @@ export function checkInvariants(state: GameState, rules: GameRules = GAME_RULES)
   if (state.currentScore < 0) errors.push('negative score');
   if (state.bustsUsed >= rules.maxLives && !state.gameOver) errors.push('out of lives but game not over');
   if (state.cardsProcessed >= totalDeckSize(rules) && !state.gameOver) errors.push('deck complete but game not over');
-  if (state.perfectRunStillPossible && state.bustsUsed > 0) errors.push('perfect run flagged possible after a bust');
+  if (state.perfectRunStillPossible && state.bustsUsed > 0 && (rules.blitz ? rules.blitz.perfectRequiresNoBusts : true)) errors.push('perfect run flagged possible after a bust');
   return errors;
 }

@@ -55,7 +55,7 @@
  */
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 import type { ForesightBudget, ForesightResult } from '../coach/types';
-import { F_BUST, F_T5, F_T521, NUM_RANKS } from './columnTable';
+import { F_BUST, F_T5, F_T521, RANK_STRIDE } from './columnTable';
 import { compactApply, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 
 export const DEFAULT_FORESIGHT_BUDGET: ForesightBudget = { maxStates: 6_000_000, maxMs: 60_000 };
@@ -326,7 +326,7 @@ export function solveForesight(order: ArrayLike<number>, budget: ForesightBudget
   for (let i = 0; i < cardsKnown; i++) {
     if (states > maxStates || nowMs() - t0 > maxMs) return partial();
     const r = order[i]!;
-    if (!(r >= 0 && r < NUM_RANKS)) throw new Error(`bad rank index ${r} at card ${i}`);
+    if (!(r >= 0 && r < cr.nr)) throw new Error(`bad rank index ${r} at card ${i}`);
     n--;
     next.clear();
     const keys = cur.keys,
@@ -344,7 +344,7 @@ export function solveForesight(order: ArrayLike<number>, budget: ForesightBudget
         const hold = moveHold(m);
         const target = moveTarget(m);
         const laneCode = hold === target ? 0 : st.cols[target]!;
-        if (flagsT[laneCode * NUM_RANKS + r]! & F_BUST) continue; // no deliberate busts
+        if (flagsT[laneCode * RANK_STRIDE + r]! & F_BUST) continue; // no deliberate busts
         const savedHold = hold >= 0 ? st.cols[hold]! : 0;
         const savedTarget = st.cols[target]!;
         const holds = st.holds;

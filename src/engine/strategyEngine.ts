@@ -29,7 +29,7 @@ import type {
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 import { STRATEGY_WEIGHTS, type StrategyWeights } from '../config/strategyWeights';
 import { rankIndex, rankLabel } from './cards';
-import { F_BUST, F_CLEARS, NUM_RANKS } from './columnTable';
+import { F_BUST, F_CLEARS, RANK_STRIDE } from './columnTable';
 import { compactFromGame, enumerateMoves, moveHold, moveTarget, type CompactState } from './compactGame';
 import { makeEvalContext, stuckProbability, TERM, TERM_COUNT, TERM_KEYS, TERM_LABELS, type EvalContext } from './boardEvaluator';
 import { evalMoveInPlace, newMoveEvalInfo, type MoveEvalInfo } from './strategyEngineFast';
@@ -60,6 +60,8 @@ export interface RecommendOptions {
   readonly search?: SearchConfig;
   /** engine 'v2': root values pre-searched in the background for exactly this state and card. */
   readonly precomputed?: PrecomputedSearch | null;
+  /** engine 'v2' (21 Blitz): the observed next card the decision is conditioned on. */
+  readonly knownNext?: Rank | null;
 }
 
 const now: () => number =
@@ -145,7 +147,7 @@ function buildReasons(
   // Could any plain play land safely?
   let safePlayExists = false;
   for (let c = 0; c < s.cols.length; c++) {
-    if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safePlayExists = true;
+    if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safePlayExists = true;
   }
 
   if (o.bust) {
@@ -212,6 +214,7 @@ export function recommendMove(state: GameState, incomingCard: Rank, options: Rec
       engineLabel: options.engineLabel,
       search: options.search,
       precomputed: options.precomputed,
+      knownNext: options.knownNext,
     });
   }
   const t0 = now();

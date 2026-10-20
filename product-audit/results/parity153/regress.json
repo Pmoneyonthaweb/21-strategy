@@ -1,0 +1,210 @@
+{
+ "generatedBy": "product-audit/regressions/investigate.ts",
+ "generatedAt": "2026-10-07T18:38:43.179Z",
+ "rules": "GAME_RULES (Triumph 21, mode bust)",
+ "method": {
+  "exact": "≤ 12 cards after the decision: new EndgameSolver(getCompactRules(GAME_RULES), { memoSizeLog2: 22 }) from src/engine/endgameSolver.ts, method solve(position, card, [newMove, oldMove]) (rootMove evaluates ANY legal Hold/target pair). Options left at their defaults: bustPenalty 0, safeOnly false, targetBonus 0 → value = exact E[future points] (this card + every later reward + the no-bust award) over all uniformly random orders of the remaining cards, with the full move list and expectation-maximising play afterwards; + banked score = exact expected final score. It is the same objective as endgameSolverFor(cr, 20, 0, false, {}) (shared key \"0:open:-\"), but a private instance with a larger memo. NOT createSearchV2(...).solveEndgame: for Latest/Experimental that searcher's solver carries production's objective (+1,500 × P(final ≥ 9,000), safe-only moves).",
+  "rollouts": "otherwise: 300 paired rollouts. Card orders: uniform permutations of the remaining cards (Fisher–Yates, rejection-sampled integers from a SHA-256 counter-mode stream seeded \"regress|<deck>|<card index j>|<rollout i>\"); the SAME orders for both moves. Continuation policy (fixed, both arms): engineSpec(\"optimal@nodes=300+eg=6+egx=inf+egp=0\") = the Latest engine (streak-full-v2 value model, production search and safety rules) with a 300-node budget and its exact endgame for the last 6 cards with an unbounded state budget and no pondering, so every decision is a pure function of the position (no clock, no memo-dependent cut-offs). Reported: mean final score per move, paired mean difference, SD, SE and a 95 % Student-t interval.",
+  "verdict": "confirmed (worse/better) only when the exact difference is ≥ 0.5 points or the 95 % interval excludes 0; otherwise not confirmed. Both moves are evaluated under the SAME continuation (optimal play for exact, the fixed policy for rollouts), not under each engine’s own later play.",
+  "divergence": "first SUBSTANTIVE divergence: the first card whose two moves lead to positions that are not column permutations of each other; earlier move differences that only swap equivalent columns are listed as cosmetic. The old engine’s move is renumbered onto the new engine’s board when the boards are permuted. Columns are numbered 1–4 (raw move target + 1)."
+ },
+ "run": {
+  "set": "final",
+  "cases": 1,
+  "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+  "fromSummary": null,
+  "pairs": [
+   {
+    "newE": "lastgen-6c036de",
+    "oldE": "optimal6"
+   }
+  ],
+  "decks": [
+   "bust-final-0153"
+  ],
+  "replays": "product-audit/results/parity153/replays",
+  "node": "v26.9.0"
+ },
+ "cases": [
+  {
+   "key": "bust-final-0153|lastgen-6c036de|optimal6",
+   "settings": "N=300|policy=optimal@nodes=300+eg=6+egx=inf+egp=0|exact≤12|maxStates=Infinity",
+   "deck": "bust-final-0153",
+   "deckIndex": 153,
+   "pair": {
+    "new": {
+     "engine": "lastgen-6c036de",
+     "tier": null
+    },
+    "old": {
+     "engine": "optimal6",
+     "tier": "Last Gen"
+    }
+   },
+   "recorded": {
+    "newScore": 11400,
+    "oldScore": 10400,
+    "realisedGap": 1000,
+    "summary": null
+   },
+   "integrity": {
+    "ok": true,
+    "problems": [],
+    "newReplay": {
+     "ok": true,
+     "score": 11400
+    },
+    "oldReplay": {
+     "ok": true,
+     "score": 10400
+    }
+   },
+   "divergence": {
+    "index": 42,
+    "cardNumber": 43,
+    "literalFirstIndex": 42,
+    "cosmeticBefore": [],
+    "prefixIdentical": true,
+    "prefixEquivalent": true,
+    "oldColumnsOnNewBoard": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "position": {
+    "columns": [
+     {
+      "col": 1,
+      "cards": [
+       "T",
+       "2"
+      ],
+      "total": 12,
+      "hard": 12,
+      "words": "T 2 = 12"
+     },
+     {
+      "col": 2,
+      "cards": [
+       "8"
+      ],
+      "total": 8,
+      "hard": 8,
+      "words": "8 = 8"
+     },
+     {
+      "col": 3,
+      "cards": [
+       "T"
+      ],
+      "total": 10,
+      "hard": 10,
+      "words": "T = 10"
+     },
+     {
+      "col": 4,
+      "cards": [],
+      "total": 0,
+      "hard": 0,
+      "words": "empty"
+     }
+    ],
+    "holdsLeft": 2,
+    "busts": 0,
+    "livesLeft": 3,
+    "streak": 0,
+    "score": 7050,
+    "card": "3",
+    "cardNumber": 43,
+    "cardsToComeAfter": 9,
+    "cardsLeftIncludingThis": 10,
+    "remainingDeck": "4×1 5×1 6×1 7×3 9×2 T×1"
+   },
+   "moves": {
+    "new": {
+     "code": 1,
+     "hold": -1,
+     "target": 1,
+     "words": "play col 2: total 11 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    },
+    "old": {
+     "code": 2,
+     "recordedCode": 2,
+     "hold": -1,
+     "target": 2,
+     "words": "play col 3: total 13 (2 cards)",
+     "bust": false,
+     "scores": false,
+     "isHold": false,
+     "points": 0,
+     "gameOver": false
+    }
+   },
+   "classification": {
+    "window": "endgame",
+    "windowWords": "endgame window – both engines decide with the exact solver (when the solve finishes within its budget)",
+    "holdKind": "plain vs plain",
+    "bustKind": "neither move busts",
+    "newEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "oldEndgame": {
+     "windowCards": 12,
+     "objective": "E[final score], full move list; budget 40,000 states/decision + 2,000,000 pondered"
+    },
+    "objectiveNote": "Both engines run the same exact-endgame objective here; a divergence means at least one solve did not finish within its budget (search fallback)."
+   },
+   "evaluation": {
+    "method": "exact",
+    "api": "new EndgameSolver(getCompactRules(GAME_RULES), { memoSizeLog2: 22 }).solve(position, card, [newMove, oldMove]) + banked score",
+    "expectedFinalNew": 10352.76455026455,
+    "expectedFinalOld": 10776.35582010582,
+    "diff": -423.59126984127033,
+    "statesExpanded": 401708,
+    "solveMs": 1012.954167
+   },
+   "ownObjectives": [
+    {
+     "role": "new",
+     "engine": "lastgen-6c036de",
+     "solverOptions": {
+      "bustPenalty": 0,
+      "safeOnly": false
+     },
+     "complete": true,
+     "valueNewMove": 10352.76455026455,
+     "valueOldMove": 10776.35582010582,
+     "ownMoveMargin": -423.59126984127033,
+     "reading": "lastgen-6c036de's own objective prefers the OTHER move by 423.6 – its in-game solve most likely did not finish (budget) and the search decided"
+    },
+    {
+     "role": "old",
+     "engine": "optimal6",
+     "solverOptions": {
+      "bustPenalty": 0,
+      "safeOnly": false
+     },
+     "complete": true,
+     "valueNewMove": 10352.76455026455,
+     "valueOldMove": 10776.35582010582,
+     "ownMoveMargin": 423.59126984127033,
+     "reading": "optimal6's own objective prefers the move it played by 423.6 (objective units) – explained by its objective"
+    }
+   ],
+   "verdict": "confirmed: new move worse in expectation (exact, -423.6 points)",
+   "note": "Realised gap on this deck +1000; expected gap of the first divergent decision -423.6. The rest of the realised gap is mostly the luck of the card sequence after the divergence (plus later decisions, which differ once the boards differ); one deck is not evidence.",
+   "cost": {
+    "cpuMs": 1167.781,
+    "wallMs": 1101.362458
+   }
+  }
+ ]
+}

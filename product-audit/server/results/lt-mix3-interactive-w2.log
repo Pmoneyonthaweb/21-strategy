@@ -1,0 +1,5 @@
+[loadtest] 1 user(s): 52 decisions in 109.0 s, p95 158.615 ms, errors 0, timeouts 0, peak RSS 309.031 MB, contaminated 0, cache-diverged 0
+[loadtest] 5 user(s): 263 decisions in 118.1 s, p95 102.854 ms, errors 0, timeouts 0, peak RSS 352.313 MB, contaminated 0, cache-diverged 1
+[loadtest] 10 user(s): 525 decisions in 123.9 s, p95 891.628 ms, errors 0, timeouts 0, peak RSS 351 MB, contaminated 0, cache-diverged 2
+[loadtest] 25 user(s): 1010 decisions in 122.5 s, p95 84.763 ms, errors 0, timeouts 22, peak RSS 347.688 MB, contaminated 0, cache-diverged 1 · STOP: error rate 2.05 % > 1 %
+loadtest lt-mix3-interactive-w2 (interactive, 2 workers): levels 1,5,10,25 · SATURATED at 25 users (error rate 2.05 % > 1 %) · last level: 8.246 decisions/s, latency p50 18.009 p95 84.763 p99 7701.459 max 9819.462 ms, errors 2.00 %, server RSS peak 347.688 MB · isolation: 0 contaminated, 0/52 cache-diverged | 0 contaminated, 1/252 cache-diverged | 0 contaminated, 2/504 cache-diverged | 0 contaminated, 1/145 cache-diverged → /Users/alexirafael/21-strategy/product-audit/server/results/lt-mix3-interactive-w2.json

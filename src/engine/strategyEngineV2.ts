@@ -18,7 +18,7 @@
  */
 import type { StrategyProfile } from '../config/strategyProfiles';
 import { rulesVersion } from '../config/gameRules';
-import { F_BUST, NUM_RANKS } from './columnTable';
+import { F_BUST, RANK_STRIDE } from './columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from './compactGame';
 import { TranspositionTable } from './transpositionTable';
 import { LEAF, modelFuture, modelFutureAndHazard, stateValue, type ValueModel } from './valueModel';
@@ -550,6 +550,29 @@ export const RESEARCH_DEEP_PONDER_SEARCH: SearchConfig = {
   endgame: undefined,
 };
 
+/**
+ * One budget shared by every search and exact solve of a bounded side computation (see `SearchV2.rootValuesBounded`):
+ * an absolute `performance.now()` deadline, the search nodes still allowed and the solver states still allowed. Debited
+ * in place. The caps are integer limits on what is USED (nodes and states never exceed them: bounded mode refuses the
+ * node / state that would go over); the deadline is cooperative – checked every 32 search nodes and every 8 expanded
+ * solver states – not a hard real-time guarantee. `exhausted` names the FIRST limit that stopped further work and
+ * `completed` says whether a value vector exists; both can be true at once (a depth completed, the next one was stopped).
+ */
+export interface SharedSearchBudget {
+  readonly deadlineMs: number;
+  nodesLeft: number;
+  statesLeft: number;
+  nodesUsed: number;
+  statesUsed: number;
+  exhausted: 'deadline' | 'nodes' | 'states' | null;
+  /** True once a call produced values (an exact solve or at least one completed search depth). */
+  completed: boolean;
+}
+
+export function createSharedBudget(deadlineMs: number, nodes: number, states: number): SharedSearchBudget {
+  return { deadlineMs, nodesLeft: nodes, statesLeft: states, nodesUsed: 0, statesUsed: 0, exhausted: null, completed: false };
+}
+
 export interface SearchTelemetry {
   depth: number;
   exact: boolean;
@@ -565,6 +588,13 @@ export interface SearchTelemetry {
   extensions: number;
   /** The position was classified as tactical and got the larger budget. */
   tactical: boolean;
+  /**
+   * What ended the deepening before the deepest possible depth: the wall clock, the node budget (an aborted
+   * iteration, or the predictive cut-off that refuses to start an iteration the budget cannot hold), or null when the
+   * search finished on its own (full depth, or the root-confidence easy stop). Values at the completed depth stay valid
+   * whatever stopped the next one.
+   */
+  stoppedBy?: 'deadline' | 'nodes' | null;
 }
 
 export interface SearchResultV2 {
@@ -581,7 +611,12 @@ const ABORT: unique symbol = Symbol('search-abort');
  */
 export const SEARCH_COUNTERS = { fallbacks: 0 };
 const MAX_PLY = 64;
-const POW17: number[] = Array.from({ length: NUM_RANKS }, (_, i) => 17 ** i);
+/**
+ * Base-17 packing of the deck counts of ranks 0 … 9 ONLY (every Triumph rank has ≤ 16 copies). Ranks ≥ 10 (the wild
+ * Jack of an 11-rank preset) are folded into k2 instead – k1 has no headroom, and the Triumph keys must stay byte-identical.
+ */
+const POW17_RANKS = 10;
+const POW17: number[] = Array.from({ length: POW17_RANKS }, (_, i) => 17 ** i);
 /**
  * Cost multiplier per extra chance layer (ranks × replies, minus memo hits).
  * Measured ≈ 8–12× live; being conservative avoids starting a layer that will
@@ -596,6 +631,8 @@ export class SearchV2 {
   private readonly tt: TranspositionTable;
   private readonly moveBufs: Int32Array[] = Array.from({ length: MAX_PLY }, () => new Int32Array(64));
   private readonly codeIndex: Int32Array;
+  /** Ranks packed into k1's base-17 deck key: min(nr, 10). */
+  private readonly keyRanks: number;
   private readonly work: CompactState;
   private readonly rootMoves = new Int32Array(64);
   private readonly holdPolicy: 0 | 1 | 2 | 3;
@@ -658,6 +695,14 @@ export class SearchV2 {
   }
   private readonly safetyLeaf: boolean;
   private lastRootCards = -1;
+  /**
+   * KNOWN NEXT CARD (21 Blitz: the player may look at the next card). Rank index of the card that will follow the one
+   * being decided, or −1. Consumed ONLY at the root's own chance node (ply 1): that node branches deterministically on
+   * this rank instead of averaging over the deck, and is never read from or written to the transposition table (every
+   * deeper node is an ordinary chance node over the then-remaining deck, so its cached values stay valid). It never
+   * enters a key: it is set for the duration of one `search` call and reset to −1 after it.
+   */
+  private known = -1;
   private readonly endgameSolver: EndgameSolver | null;
   private readonly ponderState: CompactState;
   /** Root-confidence telemetry (lifetime of this searcher): decisions stopped early / given the close-decision boost. */
@@ -669,6 +714,8 @@ export class SearchV2 {
   readonly endgameStats = { decisions: 0, solved: 0, expanded: 0, ms: 0 };
   private deadline = Infinity;
   private nodeLimit = Infinity;
+  /** Bounded mode (rootValuesBounded): the node budget is a hard cap – no tactical, late-game or close-decision boost. */
+  private strictNodes = false;
   private nodes = 0;
   private chanceNodes = 0;
   private decisionNodes = 0;
@@ -756,6 +803,22 @@ export class SearchV2 {
     for (const code of cr.table.reachable) this.codeIndex[code] = k++;
     for (let c = 0; c < 1024; c++) if (cr.table.valid[c] && this.codeIndex[c]! < 0) this.codeIndex[c] = k++;
     this.work = createCompactState(cr.rules.columnCount);
+    // Transposition-key budget (one-time): k1 = deckKey · 2048 + misc with deckKey base-17 over ranks 0 … 9, so every one of
+    // those ranks needs < 17 copies and the largest packed k1 must stay below 2^53; ranks ≥ 10 are folded into k2 (see chance).
+    const comp = cr.rules.deckComposition;
+    this.keyRanks = Math.min(cr.nr, POW17_RANKS);
+    let maxDeckKey = 0;
+    for (let r = 0; r < this.keyRanks; r++) {
+      if (!(comp[r]! < 17)) throw new Error(`SearchV2: rank ${r} has ${comp[r]} copies; the base-17 transposition key supports at most 16`);
+      maxDeckKey += comp[r]! * POW17[r]!;
+    }
+    const maxK1 = maxDeckKey * 2048 + 2047;
+    if (!(maxK1 < 2 ** 53)) throw new Error(`SearchV2: the packed transposition key k1 (max ${maxK1}) exceeds 2^53 for this deck composition`);
+    let maxK2 = (512 ** 4 - 1) * 64 + 63;
+    if (!vm.profile.linear) maxK2 = maxK2 * 512 + 511;
+    if (this.persistent) maxK2 = maxK2 * 2 + 1;
+    for (let r = POW17_RANKS; r < cr.nr; r++) maxK2 = maxK2 * (comp[r]! + 1) + comp[r]!;
+    if (!(maxK2 < 2 ** 53)) throw new Error(`SearchV2: the packed transposition key k2 (max ${maxK2}) exceeds 2^53 for this deck composition / profile`);
   }
 
   get profile(): StrategyProfile {
@@ -793,8 +856,21 @@ export class SearchV2 {
       return stateValue(this.vm, s, this.cr, false);
     }
     if (depth > 0) this.chanceNodes++;
+    if (ply === 1 && this.known >= 0 && depth > 0) {
+      // the next card is KNOWN: no averaging, no transposition-table traffic for this node (see `known`)
+      const k = this.known;
+      const c = s.deck[k]!;
+      const n = s.n;
+      s.deck[k] = c - 1;
+      s.n = n - 1;
+      const v = this.maxNode(s, k, depth, ply, ext);
+      s.deck[k] = c;
+      s.n = n;
+      return v;
+    }
+    const nr = this.cr.nr;
     let deckKey = 0;
-    for (let r = 0; r < NUM_RANKS; r++) deckKey += s.deck[r]! * POW17[r]!;
+    for (let r = 0; r < this.keyRanks; r++) deckKey += s.deck[r]! * POW17[r]!;
     // a leaf's value does not depend on the extensions still available on the line that reached it
     const misc = ((depth === 0 ? 0 : Math.min(ext, 3)) << 9) | ((s.holdsUsed > 0 ? 1 : 0) << 8) | (s.holds << 6) | (s.busts << 4) | Math.min(depth, 15);
     const k1 = deckKey * 2048 + misc;
@@ -803,6 +879,8 @@ export class SearchV2 {
     // persistent table: whether this node's reply ply searches every STAY is part of its identity (k2 has the
     // headroom: boardKey < 512^4 ≈ 7·10^10; k1 is within 2.3× of 2^53 and cannot take another bit)
     if (this.persistent) k2 = k2 * 2 + (depth > 0 && ply <= this.cfg.innerHoldsMaxPly ? 1 : 0);
+    // ranks beyond the base-17 key (only an 11-rank preset has any): mixed-radix fold into k2, radix = copies + 1
+    for (let r = POW17_RANKS; r < nr; r++) k2 = k2 * (this.cr.rules.deckComposition[r]! + 1) + s.deck[r]!;
     const cached = this.tt.get(k1, k2);
     if (cached === cached) return cached; // not NaN
     if (depth === 0) {
@@ -824,7 +902,7 @@ export class SearchV2 {
 
     let sum = 0;
     const n = s.n;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < nr; r++) {
       const c = s.deck[r]!;
       if (c === 0) continue;
       s.deck[r] = c - 1;
@@ -841,8 +919,15 @@ export class SearchV2 {
 
   private maxNode(s: CompactState, r: number, depth: number, ply: number, ext: number): number {
     this.decisionNodes++;
-    // A decision node can cost ~50 leaf evaluations (~0.1 ms), so check the clock often.
-    if ((++this.nodes & 31) === 0 && (this.nodes > this.nodeLimit || now() > this.deadline)) throw ABORT;
+    if (this.strictNodes) {
+      // BOUNDED MODE: the node budget is an integer cap on nodes USED – refused before the node that would exceed it
+      // is counted (no 32-node granularity); the clock stays cooperative (checked every 32 nodes).
+      if (this.nodes >= this.nodeLimit) throw ABORT;
+      if ((++this.nodes & 31) === 0 && now() > this.deadline) throw ABORT;
+    } else if ((++this.nodes & 31) === 0 && (this.nodes > this.nodeLimit || now() > this.deadline)) {
+      // A decision node can cost ~50 leaf evaluations (~0.1 ms), so check the clock often.
+      throw ABORT;
+    }
     const buf = this.moveBufs[ply]!;
     // Strategic STAY: shallow reply plies consider every Hold, deeper ones only forced Holds.
     const holdPolicy = ply <= this.cfg.innerHoldsMaxPly ? this.allHolds : this.holdPolicy;
@@ -893,10 +978,22 @@ export class SearchV2 {
    * Search the root moves for card `r` (already removed from `root.deck`).
    * `deadlineMs` = absolute performance.now() deadline (Infinity = node budget only).
    */
-  search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs): SearchResultV2 {
+  search(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget = this.cfg.nodeBudget, deadlineCeilingMs = deadlineMs, known = -1, strictNodes = false): SearchResultV2 {
+    if (known >= 0 && !(root.deck[known]! > 0)) throw new Error(`search: the known next card (rank ${known}) is not in the remaining deck`);
+    this.known = known;
+    this.strictNodes = strictNodes;
+    try {
+      return this.searchInner(root, r, moves, deadlineMs, nodeBudget, deadlineCeilingMs);
+    } finally {
+      this.known = -1;
+      this.strictNodes = false;
+    }
+  }
+
+  private searchInner(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, nodeBudget: number, deadlineCeilingMs: number): SearchResultV2 {
     // late-game deepening (simulation: a node budget; the live path scales its time budget instead)
     const lb = this.cfg.lateBoost;
-    if (lb && root.n + 1 <= lb.cards && Number.isFinite(nodeBudget)) nodeBudget *= lb.factor;
+    if (lb && root.n + 1 <= lb.cards && Number.isFinite(nodeBudget) && !this.strictNodes) nodeBudget *= lb.factor;
     // the chain policy is process-wide state: every search sets it to its OWN configuration before evaluating
     CHAIN_POLICY.choice = this.chainChoice;
     const t0 = now();
@@ -910,7 +1007,7 @@ export class SearchV2 {
     this.extensions = 0;
     this.deadline = deadlineMs;
     const tactical = this.cfg.tacticalBudgetFactor !== 1 && this.isTactical(root);
-    this.nodeLimit = tactical ? nodeBudget * this.cfg.tacticalBudgetFactor : nodeBudget;
+    this.nodeLimit = tactical && !this.strictNodes ? nodeBudget * this.cfg.tacticalBudgetFactor : nodeBudget;
     const maxDepthCfg = this.maxDepthFor(root.n);
     const fullDepth = root.n; // chance layers to the end of the deck
     const maxDepth = Math.min(maxDepthCfg >= 60 ? fullDepth : maxDepthCfg, fullDepth);
@@ -930,10 +1027,12 @@ export class SearchV2 {
     const conf = this.cfg.confidence;
     let lastIterMoves = moves.length;
     let boosted = false;
+    let stoppedBy: 'deadline' | 'nodes' | null = null;
     for (const depth of order) {
       const iterStart = now();
       if (iterStart > this.deadline) {
         timedOut = true;
+        stoppedBy = 'deadline';
         break;
       }
       const nodesSoFar = this.nodes;
@@ -975,21 +1074,24 @@ export class SearchV2 {
             this.deadline = deadlineCeilingMs;
           } else {
             timedOut = true;
+            stoppedBy = 'deadline';
             break;
           }
         }
         if (nodesSoFar + lastIterNodes * growth > this.nodeLimit) {
-          // A genuinely close decision gets one larger budget (the wall-clock deadline still rules).
-          if (conf && !boosted && gap <= conf.closeGap && conf.closeBoost > 1) {
+          // A genuinely close decision gets one larger budget (the wall-clock deadline still rules) – never in bounded mode.
+          if (conf && !boosted && !this.strictNodes && gap <= conf.closeGap && conf.closeBoost > 1) {
             boosted = true;
             this.closeBoosts++;
             this.nodeLimit *= conf.closeBoost;
             if (nodesSoFar + lastIterNodes * growth > this.nodeLimit) {
               timedOut = true;
+              stoppedBy = 'nodes';
               break;
             }
           } else {
             timedOut = true;
+            stoppedBy = 'nodes';
             break;
           }
         }
@@ -1015,6 +1117,8 @@ export class SearchV2 {
       } catch (e) {
         if (e === ABORT) {
           timedOut = true;
+          // the abort site tests the node limit first, so a node count at / over the limit is what stopped it
+          stoppedBy = (this.strictNodes ? this.nodes >= this.nodeLimit : this.nodes > this.nodeLimit) ? 'nodes' : 'deadline';
           break;
         }
         throw e;
@@ -1043,6 +1147,7 @@ export class SearchV2 {
         timedOut,
         extensions: this.extensions,
         tactical,
+        stoppedBy,
       },
     };
   }
@@ -1066,11 +1171,11 @@ export class SearchV2 {
     if (C.armedLanes >= 2) return true;
     // Lock danger: a meaningful chance that the next card has no safe column.
     let stuck = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < this.cr.nr; r++) {
       const k = s.deck[r]!;
       if (k === 0) continue;
       let safe = false;
-      for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe = true;
+      for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safe = true;
       if (!safe) stuck += k;
     }
     return s.n > 0 && stuck / s.n >= 0.15;
@@ -1098,14 +1203,14 @@ export class SearchV2 {
     for (let i = 0; i < k; i++) {
       const m = out[i]!;
       const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-      if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) safe++;
+      if (!(T.flags[code * RANK_STRIDE + r]! & F_BUST)) safe++;
     }
     if (safe === 0 || safe === k) return k; // every move busts (locally unavoidable) – or none does
     let j = 0;
     for (let i = 0; i < k; i++) {
       const m = out[i]!;
       const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-      if (!(T.flags[code * NUM_RANKS + r]! & F_BUST)) out[j++] = m;
+      if (!(T.flags[code * RANK_STRIDE + r]! & F_BUST)) out[j++] = m;
     }
     return j;
   }
@@ -1176,11 +1281,11 @@ export class SearchV2 {
     copyCompact(s, w);
     compactApply(w, r, hold, target, this.cr);
     let safeCards = 0;
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+    for (let r2 = 0; r2 < this.cr.nr; r2++) {
       const k = w.deck[r2]!;
       if (k === 0) continue;
       for (let c = 0; c < w.cols.length; c++) {
-        if (!(T.flags[w.cols[c]! * NUM_RANKS + r2]! & F_BUST)) {
+        if (!(T.flags[w.cols[c]! * RANK_STRIDE + r2]! & F_BUST)) {
           safeCards += k;
           break;
         }
@@ -1190,25 +1295,97 @@ export class SearchV2 {
   }
 
   /** Deterministic best move for simulations (node budget, no clock). Ties keep enumeration order. */
-  chooseForSimulation(s: CompactState, r: number): number {
+  chooseForSimulation(s: CompactState, r: number, known = -1): number {
     this.lastRolloutTieBreak = null; // a single-move root never reaches pickBest
     const k = this.rootMoveList(s, r, this.rootMoves);
     if (k === 1) return this.ponder(s, r, this.rootMoves[0]!);
     const moves = this.rootMoves.subarray(0, k);
-    const exact = this.solveEndgame(s, r, moves, Infinity);
+    const exact = this.solveEndgame(s, r, moves, Infinity, undefined, known);
     if (exact) return this.ponder(s, r, moves[this.pickBest(s, r, moves, exact)]!);
-    return this.ponder(s, r, this.chooseBySearch(s, r, moves, k));
+    return this.ponder(s, r, this.chooseBySearch(s, r, moves, k, known));
+  }
+
+  /**
+   * Root values (expected FINAL score per move) for a simulation decision: the exact solver inside its range, else the
+   * budgeted search; `known` = the rank of the next card when it has been seen (−1 otherwise). Null when even depth 1
+   * did not complete.
+   */
+  rootValuesForSimulation(s: CompactState, r: number, moves: ArrayLike<number>, known = -1, nodeBudget = this.cfg.nodeBudget): Float64Array | null {
+    const exact = this.solveEndgame(s, r, moves, Infinity, undefined, known);
+    if (exact) return exact;
+    const res = this.search(s, r, moves, Infinity, nodeBudget, Infinity, known);
+    return res.telemetry.depth >= 1 ? res.values : null;
+  }
+
+  /**
+   * BOUNDED root values for an input-path side computation (the 21 Blitz undo-recovery planner): the same procedure as
+   * `rootValuesForSimulation` (the exact solver inside its window, else the budgeted search) under ONE shared budget –
+   * a wall-clock deadline that both the solver and the search check, a hard cap on search nodes (no tactical, late-game
+   * or close-decision boost) and a cap on newly expanded solver states. The budget object is debited in place, so
+   * several calls (alternatives, nested searches) share it. Returns null when the computation could not finish inside
+   * what is left, and never leaves the searcher or the solver in a different state than an ordinary call would.
+   *
+   * Overshoot is bounded by the engines' own check granularity: the search tests its limits every 32 decision nodes,
+   * the solver after every expanded state with ≥ 4 cards left (subtrees below that always complete, ≈ 1–2 ms).
+   */
+  rootValuesBounded(s: CompactState, r: number, moves: ArrayLike<number>, known: number, budget: SharedSearchBudget): Float64Array | null {
+    const hit = (limit: 'deadline' | 'nodes' | 'states') => {
+      if (budget.exhausted === null) budget.exhausted = limit; // the FIRST limit that stopped a computation
+    };
+    if (now() > budget.deadlineMs) {
+      hit('deadline');
+      return null;
+    }
+    const eg = this.cfg.endgame;
+    if (eg && this.endgameSolver && s.n + 1 <= eg.maxCards) {
+      if (budget.statesLeft > 0) {
+        this.endgameStats.decisions++;
+        // strict: the state cap is exact (no small-subtree exemption) and the solver reports what stopped it
+        const res = this.endgameSolver.solve(s, r, moves, budget.deadlineMs, budget.statesLeft, known, true);
+        this.endgameStats.expanded += res.telemetry.expanded;
+        this.endgameStats.ms += res.telemetry.timeMs;
+        budget.statesLeft -= res.telemetry.expanded;
+        budget.statesUsed += res.telemetry.expanded;
+        if (res.telemetry.complete) {
+          this.endgameStats.solved++;
+          budget.completed = true;
+          const out = res.values;
+          for (let i = 0; i < out.length; i++) out[i]! += s.score;
+          return out;
+        }
+        hit(res.telemetry.stoppedBy ?? 'states');
+      } else hit('states');
+      // the solve did not finish: the ordinary search takes what is left of the budget (as the live path does)
+    }
+    if (now() > budget.deadlineMs) {
+      hit('deadline');
+      return null;
+    }
+    if (budget.nodesLeft <= 0) {
+      hit('nodes');
+      return null;
+    }
+    const res = this.search(s, r, moves, budget.deadlineMs, Math.floor(budget.nodesLeft), budget.deadlineMs, known, true);
+    budget.nodesLeft -= res.telemetry.nodes;
+    budget.nodesUsed += res.telemetry.nodes;
+    // a limit that ended the deepening is recorded even when a completed depth supplies valid values
+    if (res.telemetry.stoppedBy) hit(res.telemetry.stoppedBy);
+    if (res.telemetry.depth >= 1) {
+      budget.completed = true;
+      return res.values;
+    }
+    return null; // depth 0: the stop (if any) is already recorded from the search's own report – never guessed here
   }
 
   /**
    * Exact values (expected FINAL score per move) from the endgame solver, or null when the position is
    * outside its range / the objective is not linear / the solve did not finish within its budget.
    */
-  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, maxExpanded = this.cfg.endgame?.maxExpanded ?? Infinity): Float64Array | null {
+  solveEndgame(s: CompactState, r: number, moves: ArrayLike<number>, deadlineMs: number, maxExpanded = this.cfg.endgame?.maxExpanded ?? Infinity, known = -1): Float64Array | null {
     const eg = this.cfg.endgame;
     if (!eg || !this.endgameSolver || s.n + 1 > eg.maxCards) return null;
     this.endgameStats.decisions++;
-    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, maxExpanded);
+    const res = this.endgameSolver.solve(s, r, moves, deadlineMs, maxExpanded, known);
     this.endgameStats.expanded += res.telemetry.expanded;
     this.endgameStats.ms += res.telemetry.timeMs;
     if (!res.telemetry.complete) return null;
@@ -1253,7 +1430,7 @@ export class SearchV2 {
   private positionHash(s: CompactState, r: number): number {
     let h = (0x811c9dc5 ^ r) >>> 0;
     for (let c = 0; c < s.cols.length; c++) h = Math.imul(h ^ s.cols[c]!, 0x01000193) >>> 0;
-    for (let i = 0; i < NUM_RANKS; i++) h = Math.imul(h ^ s.deck[i]!, 0x01000193) >>> 0;
+    for (let i = 0; i < this.cr.nr; i++) h = Math.imul(h ^ s.deck[i]!, 0x01000193) >>> 0;
     h = Math.imul(h ^ (s.streak * 31 + s.holds * 7 + s.busts), 0x01000193) >>> 0;
     h ^= h >>> 15;
     h = Math.imul(h, 0x2c1b3c6d) >>> 0;
@@ -1261,14 +1438,14 @@ export class SearchV2 {
     return (h >>> 0) / 4294967296;
   }
 
-  private chooseBySearch(s: CompactState, r: number, moves: Int32Array, k: number): number {
+  private chooseBySearch(s: CompactState, r: number, moves: Int32Array, k: number, known = -1): number {
     const pm = this.cfg.ponderModel;
     const missed = pm !== undefined && pm.missRate > 0 && this.positionHash(s, r) < pm.missRate;
     // search() multiplies the budget by cfg.tacticalBudgetFactor in tactical positions itself – apply the
     // synchronous factor only where the configuration does not already do so
     const syncFactor = missed && this.cfg.tacticalBudgetFactor === 1 && this.isTactical(s) ? pm!.syncTacticalFactor : 1;
     const budget = missed ? pm!.syncNodeBudget * syncFactor : this.cfg.nodeBudget;
-    const res = this.search(s, r, moves, Infinity, budget);
+    const res = this.search(s, r, moves, Infinity, budget, Infinity, known);
     if (res.telemetry.depth === 0) {
       SEARCH_COUNTERS.fallbacks++;
       // Budget too small even for depth 1: fall back to the one-ply value greedy.
@@ -1333,7 +1510,7 @@ export class SearchV2 {
   /** True when the card busts in every column (used by callers for telemetry / reasons). */
   allPlaysBust(s: CompactState, r: number): boolean {
     const T = this.cr.table;
-    for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) return false;
+    for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) return false;
     return true;
   }
 }

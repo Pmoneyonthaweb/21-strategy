@@ -1,12 +1,17 @@
 import { RANKS, type Rank, type RankIndex } from '../types/game';
 import { GAME_RULES, type GameRules } from '../config/gameRules';
 
-/** Blackjack value with Aces counted as 1 (the "hard" value). */
-export const RANK_VALUES: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/**
+ * Blackjack value with Aces counted as 1 (the "hard" value). W (the wild black Jack) is 0: a wild never stays in a
+ * column, so its value is never summed – the wild semantics come with the Blitz preset, not with this table.
+ */
+export const RANK_VALUES: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
 
 export const ACE: RankIndex = 0;
 export const SEVEN: RankIndex = 6;
 export const TEN: RankIndex = 9;
+/** The wild black Jack (only present in presets with an 11-entry deckComposition). */
+export const WILD: RankIndex = 10;
 
 const RANK_TO_INDEX: Readonly<Record<Rank, RankIndex>> = {
   A: 0,
@@ -19,6 +24,7 @@ const RANK_TO_INDEX: Readonly<Record<Rank, RankIndex>> = {
   '8': 7,
   '9': 8,
   T: 9,
+  W: 10,
 };
 
 export function rankIndex(rank: Rank): RankIndex {
@@ -35,15 +41,18 @@ export function rankValue(rank: Rank): number {
   return RANK_VALUES[RANK_TO_INDEX[rank]]!;
 }
 
-/** Display label: T is shown as "10". */
+/** Display label: T is shown as "10", W as "WILD J". */
 export function rankLabel(rank: Rank): string {
-  return rank === 'T' ? '10' : rank;
+  if (rank === 'T') return '10';
+  if (rank === 'W') return 'WILD J';
+  return rank;
 }
 
 /** Plural label used in error messages, e.g. "7s", "Aces", "10-value cards". */
 export function rankPlural(rank: Rank): string {
   if (rank === 'A') return 'ACES';
   if (rank === 'T') return '10-VALUE CARDS';
+  if (rank === 'W') return 'WILD JACKS';
   return `${rank}s`;
 }
 
@@ -56,6 +65,18 @@ export function isRank(value: unknown): value is Rank {
  * A = Ace, 2-9, 0 / T = ten-value card.
  * "1" is deliberately NOT Ace: someone typing "10" for a ten must not enter two cards.
  */
+/**
+ * Keyboard → rank. `blitz`: the 21 Blitz keys as well – B = the wild black Jack (W), J = a RED Jack (an ordinary
+ * ten-value card, T). A generic "J" is never accepted for a wild: the colour decides the type, so it must be typed.
+ */
+export function keyToRankFor(key: string, blitz: boolean): Rank | null {
+  if (blitz) {
+    if (key === 'b' || key === 'B') return 'W';
+    if (key === 'j' || key === 'J') return 'T';
+  }
+  return keyToRank(key);
+}
+
 export function keyToRank(key: string): Rank | null {
   switch (key) {
     case 'a':
@@ -138,9 +159,12 @@ export function shuffledDeck(rng: () => number, rules: GameRules = GAME_RULES): 
 const SUITS = ['♠', '♥', '♦', '♣'] as const;
 const TEN_FACES = ['10', 'J', 'Q', 'K'] as const;
 
-/** Cosmetic face for practice mode (suits never matter to the strategy). */
-export function cosmeticFace(rank: Rank, rng: () => number): { face: string; suit: string; red: boolean } {
-  const suit = SUITS[Math.floor(rng() * 4)]!;
+/** Cosmetic face for practice mode (suits never matter to the strategy). A wild is always a black Jack. */
+export function cosmeticFace(rank: Rank, rng: () => number, blitz = false): { face: string; suit: string; red: boolean } {
+  if (rank === 'W') return { face: 'J', suit: rng() < 0.5 ? '♠' : '♣', red: false };
+  let suit = SUITS[Math.floor(rng() * 4)]!;
   const face = rank === 'T' ? TEN_FACES[Math.floor(rng() * 4)]! : rank;
+  // 21 Blitz: an ordinary ten-value Jack is RED (the black Jacks are the wilds) – two red Jacks among 14 ten-value cards
+  if (blitz && face === 'J') suit = rng() < 0.5 ? '♥' : '♦';
   return { face, suit, red: suit === '♥' || suit === '♦' };
 }

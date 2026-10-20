@@ -1,0 +1,98 @@
+{
+ "src/engine/strategyEngineV2.ts": {
+  "HEAD_a15df05": "bebc582d3bf9bf18dc25e94b43d006fe083e0eb6378c112d2c9e35554c846a32",
+  "lastgen_6c036de": "c2e619e4995d0833131b0c03887999bd0a6dbe4fa7c90068b30c78f7f7f2687c"
+ },
+ "src/engine/endgameSolver.ts": {
+  "HEAD_a15df05": "51fb573e970f6a1fdb0617a0bfcd6f32f4fcf21cb8525dbba49ebc064bd4c717",
+  "lastgen_6c036de": "ecb8308dfc3e81699f6ea7311bbb27cd59bbe368bfd8c93be59e358dba295afb"
+ },
+ "src/engine/features.ts": {
+  "HEAD_a15df05": "fce27017bfe52fdcd6eec99f04ea2ed378e5d55872eccb63371e4daf74648200",
+  "lastgen_6c036de": "01315a62eabae7c092d562652089ef4b23cd011fde037c3e901df765397d860d"
+ },
+ "src/engine/valueModel.ts": {
+  "HEAD_a15df05": "c90b0975def834ca96eac02cd1e0daa463f70b7bba442202d9a6f92a24a43f76",
+  "lastgen_6c036de": "96cc4ced70f4e32b6c54d58503ad93748c964469a78ca65f800b4a7b4a67dd39"
+ },
+ "src/engine/compactGame.ts": {
+  "HEAD_a15df05": "2bfc408237d5b59815250d60dc27b893e3cc50ccf2dd4d9bcc55b34756ba7afb",
+  "lastgen_6c036de": "be767124775c33c805f4196edac5f632d618be20df089ceaff03cf9627baea4c"
+ },
+ "src/engine/columnTable.ts": {
+  "HEAD_a15df05": "c9f3ff1e478bf7083af296ad6aeb66762b5262386b4fdccf5c6d318e4bb8408d",
+  "lastgen_6c036de": "0e373bb0d72741dcaeb0170952855773b2ac2809d4db51872b4c80598879286e"
+ },
+ "src/engine/simulator.ts": {
+  "HEAD_a15df05": "0aa1687149fbd58dd95c1a392a0613823152d59007dc75d80b415737eb6b8858",
+  "lastgen_6c036de": "b66fb0c9ccb0ce4a073271892516a90e22f097680b6d85e6c8643545789b424e"
+ },
+ "src/engine/gameEngine.ts": {
+  "HEAD_a15df05": "9dc93804ac2a9b5110d28a2923328d35358075db921c7b02de889bebaed0fef0",
+  "lastgen_6c036de": "9f00db7ffeab0ef3b1a8d12f65f1a1c026bfe25f9f1fe266ea533887e7c97ab8"
+ },
+ "src/engine/scoringEngine.ts": {
+  "HEAD_a15df05": "d11a94fd765b9972cbdb6ced26b3ce7bd230e38faa1582203004f4a6476eddb9",
+  "lastgen_6c036de": "ac3a32493c0c7a986632b8058690871228aecd070099d1528fe194f817092b33"
+ },
+ "src/engine/handEvaluator.ts": {
+  "HEAD_a15df05": "50775b21ed07b5e9adb38d871e3839b8f89d0b46e03dcd0d1d1c8ac8e66ac9f8",
+  "lastgen_6c036de": "50775b21ed07b5e9adb38d871e3839b8f89d0b46e03dcd0d1d1c8ac8e66ac9f8"
+ },
+ "src/engine/cards.ts": {
+  "HEAD_a15df05": "fd89493d35229ca3d38d340a1ecc2ed31cdfddccdc9512504bcf6da8137502a5",
+  "lastgen_6c036de": "8f758c391aa102eba80d791ba1268a18f01a1387000cc24aa12518138749ac94"
+ },
+ "src/engine/blitzPlanning.ts": {
+  "HEAD_a15df05": "fe5a2a4db4a64d9d0e6fcd6c4d0308539f3cfd9150ee0aa4e3dd620953a27367",
+  "lastgen_6c036de": null
+ },
+ "src/engine/wildScoring.ts": {
+  "HEAD_a15df05": "9d583bc163475d1330c9f13afc362a21d3adf82ace3500aec1ca9b7d76078dc0",
+  "lastgen_6c036de": null
+ },
+ "src/config/gameRules.ts": {
+  "HEAD_a15df05": "6abadd6948961dbae0a4c0ff5980b5ddeb119856ed02e036df3a8137b0cbb84c",
+  "lastgen_6c036de": "4ee01c4531618114bbf645817345bf35fe20a345c9ea16264ac0aff268cf7268"
+ },
+ "src/config/blitzRules.ts": {
+  "HEAD_a15df05": "c3481e1a5736df66fff81ad04e57483a9a248b3060221d0f62eb3547221e571b",
+  "lastgen_6c036de": null
+ },
+ "src/config/blitzEngine.ts": {
+  "HEAD_a15df05": "aa616c16c1943a07d2088b5f19d24e95e12fecb60667c938eacd270fcdd84381",
+  "lastgen_6c036de": null
+ },
+ "src/config/optimalEngine.ts": {
+  "HEAD_a15df05": "f8bfb9d56f61a278027e035d102de2aedb4d4a09c2c444ab251e3087c8403c94",
+  "lastgen_6c036de": "3b435cf7efa37d6ccc986a8f8f67212d8c05c625d66af95d50d624b4a0699486"
+ },
+ "src/config/mazeEngine.ts": {
+  "HEAD_a15df05": "78d4b5bc65991ce6f6ff89b3c8e018541e0d9fcf5dd3f1eacb6a727d31722f9b",
+  "lastgen_6c036de": null
+ },
+ "src/strategies/generated/streak-full-v2.ts": {
+  "HEAD_a15df05": "59ddfa02d401aea46806f486c577179a0ed883e4267a7a8dca144b9be4ffca1d",
+  "lastgen_6c036de": "59ddfa02d401aea46806f486c577179a0ed883e4267a7a8dca144b9be4ffca1d"
+ },
+ "src/strategies/generated/maze-lin-v1c.ts": {
+  "HEAD_a15df05": "9c3cfc932472a8b2ce5b3c8032b13457d8adf7324ea603a27ee5f1397061a50a",
+  "lastgen_6c036de": null
+ },
+ "scripts/engines.ts": {
+  "HEAD_a15df05": "192fa5d871cee3bd0cf5c8b27dff66802fab896d8a874135269c258ed126b82a",
+  "lastgen_6c036de": "70c28498b2ff1b8cf2736e22cfafb0e1c871ce200567153cde42d6aeb59b62bf"
+ },
+ "scripts/pairedBenchmark.ts": {
+  "HEAD_a15df05": "1bf5506f24611805cae4f920846a7bfeea9ece56f2fd5d20d283b7785254d931",
+  "lastgen_6c036de": "99acb162430a64559988ccb9d27f0d14971c1fa740f8927c399bf27dc6268687"
+ },
+ "scripts/simulate.ts": {
+  "HEAD_a15df05": "44941c5a9bb016e15a16cd42e433a39d5b079338eb88dd516979448fd547ed68",
+  "lastgen_6c036de": "44941c5a9bb016e15a16cd42e433a39d5b079338eb88dd516979448fd547ed68"
+ },
+ "package-lock.json": {
+  "HEAD_a15df05": "d1198ea57f11921020ee47e3b3184f95c046ff8845f0f093948731af7424aa7c",
+  "lastgen_6c036de": "d1198ea57f11921020ee47e3b3184f95c046ff8845f0f093948731af7424aa7c"
+ }
+}

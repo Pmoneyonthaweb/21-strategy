@@ -1,0 +1,51 @@
+{
+ "schema": "maze-datasets/1",
+ "note": "Committed in git (persistent). Each unit = <unit>.jsonl.gz + <unit>.done.json (sha256 of the shard, config hash). Splits by source game: val when game % 10 == 7.",
+ "datasets": {
+  "gen-v2": {
+   "config": "maze/config/gen-v2.json",
+   "model": "streak-full-v2",
+   "units": 56,
+   "samples": 1322,
+   "valSamples": 132,
+   "sourceGames": 168,
+   "labels": {
+    "rollout": 1251,
+    "search": 388,
+    "exact": 71
+   },
+   "shardsSha256": "ed9190c93697f2fc14da2859d43db33868e9bbba1cd458748d4fe9f59d2df4f8",
+   "teacher": "\u03c0_c = 800-node search with streak-full-v2, full rollouts, K 12"
+  },
+  "gen-v3": {
+   "config": "maze/config/gen-v3.json",
+   "model": "streak-full-v2",
+   "units": 400,
+   "samples": 7389,
+   "valSamples": 747,
+   "sourceGames": 1197,
+   "labels": {
+    "trunc": 6627,
+    "search": 6627,
+    "exact": 762
+   },
+   "shardsSha256": "ab1d4c38bd7f74f4d8bbc21b5941eac605594e2e63b46c976477b9f19e963410",
+   "teacher": "\u03c0_c = 800-node search with streak-full-v2, truncated h 6 + tail streak-full-v2, K 24"
+  },
+  "gen-v4": {
+   "config": "maze/config/gen-v4.json",
+   "model": "maze-lin-v1c",
+   "units": 600,
+   "samples": 11170,
+   "valSamples": 1142,
+   "sourceGames": 1799,
+   "labels": {
+    "trunc-cv": 9987,
+    "search": 9987,
+    "exact": 1183
+   },
+   "shardsSha256": "883001a0c835cc95bc327fdb76689f3dc4990204bf636a47b95344f5350c2402",
+   "teacher": "\u03c0_c = 800-node search with maze-lin-v1c, truncated h 6 + tail maze-lin-v1c, luck control variate, K 16"
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "generatedAt": "2026-10-08T01:23:23.233Z",
+ "dir": "product-audit/replays/final/bust",
+ "deckFile": "product-audit/decks/bust-final-1000.json",
+ "rules": "GAME_RULES (Triumph 21)",
+ "summary": {
+  "optimal.jsonl": {
+   "engine": "optimal",
+   "games": 1000,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "endMismatch": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 315,
+   "problems": []
+  },
+  "optimal6.jsonl": {
+   "engine": "optimal6",
+   "games": 1000,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "endMismatch": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 320,
+   "problems": []
+  },
+  "optimal_m=maze-lin-v1c.jsonl": {
+   "engine": "optimal@m=maze-lin-v1c",
+   "games": 1000,
+   "scoreMismatch": 0,
+   "deckMismatch": 0,
+   "illegal": 0,
+   "endMismatch": 0,
+   "avoidableBusts": 0,
+   "locallyForcedBusts": 297,
+   "problems": []
+  }
+ }
+}

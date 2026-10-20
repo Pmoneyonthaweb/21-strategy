@@ -22,7 +22,8 @@ import { buildZip } from './zip';
 import type { ZipEntry } from './zip';
 
 /** Bump when the LAYOUT of the bundle changes (file names, csv columns), not when a record changes. */
-export const EXPORT_SCHEMA_VERSION = 1;
+/** v2: bundles may contain replay schema v2 records (21 Blitz preset); the manifest shape is unchanged. */
+export const EXPORT_SCHEMA_VERSION = 2;
 
 export interface BundleOmission {
   readonly gameId: string | null;

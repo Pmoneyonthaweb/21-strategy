@@ -3,19 +3,25 @@
  * ten-value rank "T". Everything else in the app builds on these types.
  */
 
-export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T'] as const;
+/**
+ * The full rank alphabet of every preset. W = the wild black Jack, only present in presets whose deckComposition has
+ * 11 entries (it never appears in Triumph, whose composition has 10). A rules object's rank count is
+ * `deckComposition.length`; everything that iterates ranks loops to that count, never to RANKS.length.
+ */
+export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'W'] as const;
 export type Rank = (typeof RANKS)[number];
 
-/** Index of a rank inside RANKS / deck-count arrays: A=0, 2=1 … 9=8, T=9. */
+/** Index of a rank inside RANKS / deck-count arrays: A=0, 2=1 … 9=8, T=9, W=10. */
 export type RankIndex = number;
 
-/** Remaining copies per rank, indexed by RankIndex (length 10). */
+/** Remaining copies per rank, indexed by RankIndex. Length = the rules' rank count (deckComposition.length; 10 for Triumph). */
 export type DeckCounts = readonly number[];
 
 /** A column holds the ACTUAL cards in play order. Totals are always derived. */
 export type Column = readonly Rank[];
 
-export type ScoreType = 'TWENTY_ONE' | 'THREE_SEVENS' | 'FIVE_CARD' | 'FIVE_CARD_21';
+/** 'WILD' = a 21 Blitz wild (black Jack) clear; never produced under Triumph rules. */
+export type ScoreType = 'TWENTY_ONE' | 'THREE_SEVENS' | 'FIVE_CARD' | 'FIVE_CARD_21' | 'WILD';
 
 export type GameOverReason = 'DECK_COMPLETE' | 'OUT_OF_LIVES';
 
@@ -68,6 +74,8 @@ export type GameEvent =
   | { readonly type: 'BUST'; readonly column: number; readonly cards: Column; readonly livesRemaining: number }
   | { readonly type: 'HOLD'; readonly column: number; readonly cleared: Column }
   | { readonly type: 'PERFECT_BONUS'; readonly points: number }
+  /** Blitz: the terminal no-bust award (the Triumph preset never emits it). */
+  | { readonly type: 'NO_BUST_BONUS'; readonly points: number }
   | { readonly type: 'GAME_OVER'; readonly reason: GameOverReason };
 
 /** Per-game counters of what happened (derived only in the single transition function). */
@@ -76,6 +84,8 @@ export interface ScoreTally {
   readonly threeSevens: number;
   readonly fiveCards: number;
   readonly fiveCard21s: number;
+  /** Blitz wild (black Jack) clears; always 0 under the Triumph preset. */
+  readonly wildClears: number;
   readonly busts: number;
   readonly holdsUsed: number;
   readonly streakBonusPoints: number;
@@ -234,4 +244,11 @@ export interface Recommendation {
    * Absent / null: the recommended move does not bust.
    */
   readonly bustClass?: 'locally_forced_bust' | 'safety_override' | null;
+  /** 21 Blitz: the next card this recommendation was conditioned on (the player looked at it), else null / absent. */
+  readonly knownNext?: Rank | null;
+}
+
+/** Per-decision context the UI / session passes to a Recommender (21 Blitz: the observed next card). */
+export interface RecommendContext {
+  readonly knownNext?: Rank | null;
 }

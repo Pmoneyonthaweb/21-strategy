@@ -1,0 +1,114 @@
+[
+  {
+    "name": "optimal",
+    "label": "Optimal · shipped engine (optimal-6 again since 2026-09-27: p4 search, exact endgame from 12 cards, never busts when a safe move exists)",
+    "policy": "value-search",
+    "model": {
+      "name": "streak-full-v2",
+      "version": 1,
+      "rulesVersion": null,
+      "weightsSha256": "6cad7fd1021ad54d67942e4a42fdde11ba134dca6ab1c529bd241d1c4ecb9c88"
+    },
+    "search": {
+      "depthSchedule": [
+        [
+          10,
+          99
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          52,
+          3
+        ]
+      ],
+      "endgameExactMaxCards": 10,
+      "innerHolds": "FORCED_ONLY",
+      "ttSizeLog2": 17,
+      "rootPruneKeep": 4,
+      "rootPruneMargin": 300,
+      "nodeBudget": 8000,
+      "scoringExtensions": 2,
+      "innerHoldsMaxPly": 1,
+      "tacticalBudgetFactor": 1.75,
+      "relativeValues": true,
+      "pruneDominatedStays": true,
+      "confidence": {
+        "easyGap": 300,
+        "closeGap": 100,
+        "closeBoost": 2
+      },
+      "endgame": {
+        "maxCards": 12,
+        "maxExpanded": 40000,
+        "ponderExpanded": 2000000
+      },
+      "safetyFilter": true,
+      "innerSafeMoves": true,
+      "tieEpsilon": 25
+    },
+    "searchSha256": "d1bbf358b8295c246e008882d27a3d9027da9462cbbe20a747a5a459cab7ba31"
+  },
+  {
+    "name": "optimal6",
+    "label": "optimal6 · = production again since 2026-09-27 (never busts when a safe move exists)",
+    "policy": "value-search",
+    "model": {
+      "name": "streak-full-v2",
+      "version": 1,
+      "rulesVersion": null,
+      "weightsSha256": "6cad7fd1021ad54d67942e4a42fdde11ba134dca6ab1c529bd241d1c4ecb9c88"
+    },
+    "search": {
+      "depthSchedule": [
+        [
+          10,
+          99
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          52,
+          3
+        ]
+      ],
+      "endgameExactMaxCards": 10,
+      "innerHolds": "FORCED_ONLY",
+      "ttSizeLog2": 17,
+      "rootPruneKeep": 4,
+      "rootPruneMargin": 300,
+      "nodeBudget": 8000,
+      "scoringExtensions": 2,
+      "innerHoldsMaxPly": 1,
+      "tacticalBudgetFactor": 1.75,
+      "relativeValues": true,
+      "pruneDominatedStays": true,
+      "confidence": {
+        "easyGap": 300,
+        "closeGap": 100,
+        "closeBoost": 2
+      },
+      "endgame": {
+        "maxCards": 12,
+        "maxExpanded": 40000,
+        "ponderExpanded": 2000000
+      },
+      "safetyFilter": true,
+      "innerSafeMoves": true,
+      "tieEpsilon": 25
+    },
+    "searchSha256": "d1bbf358b8295c246e008882d27a3d9027da9462cbbe20a747a5a459cab7ba31"
+  }
+]

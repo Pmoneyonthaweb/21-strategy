@@ -1,0 +1,111 @@
+hidden-info: 300 pairs (10 per cut and engine, cuts 10,25,40,44,48,50), 8 anchors, 608 fresh-worker games on 7 threads
+  50/608 (62 s)
+  100/608 (141 s)
+  150/608 (196 s)
+  200/608 (262 s)
+  250/608 (301 s)
+  300/608 (375 s)
+  350/608 (456 s)
+  400/608 (492 s)
+  450/608 (516 s)
+  500/608 (541 s)
+  550/608 (567 s)
+  600/608 (593 s)
+{
+ "byEngine": {
+  "bust/optimal": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 58,
+   "identicalWholeGame": 2,
+   "divergedAtLastSharedCard": 0
+  },
+  "bust/optimal@m=maze-lin-v1c": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 55,
+   "identicalWholeGame": 5,
+   "divergedAtLastSharedCard": 0
+  },
+  "bust/optimal6": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 58,
+   "identicalWholeGame": 2,
+   "divergedAtLastSharedCard": 0
+  },
+  "undo/none": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 55,
+   "identicalWholeGame": 5,
+   "divergedAtLastSharedCard": 0
+  },
+  "undo/always": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 47,
+   "identicalWholeGame": 2,
+   "divergedAtLastSharedCard": 11
+  }
+ },
+ "anchors": [
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "smokeDeck": 0,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "smokeDeck": 4,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "smokeDeck": 0,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "smokeDeck": 4,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "smokeDeck": 0,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "smokeDeck": 4,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "smokeDeck": 0,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "smokeDeck": 4,
+   "reproduced": true,
+   "error": null
+  }
+ ]
+}
+saved product-audit/hidden-info/results.json in 605 s

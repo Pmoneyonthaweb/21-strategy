@@ -14,7 +14,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { rankAt, rankLabel } from '../src/engine/cards';
-import { F_BUST, NUM_RANKS } from '../src/engine/columnTable';
+import { F_BUST, RANK_STRIDE } from '../src/engine/columnTable';
 import { compactApply, copyCompact, createCompactState, enumerateMoves, moveHold, moveTarget, STEP, type CompactState } from '../src/engine/compactGame';
 import { EndgameSolver } from '../src/engine/endgameSolver';
 import { resetCompactForNewGame } from '../src/engine/simulator';
@@ -44,7 +44,7 @@ const exact = new EndgameSolver(cr, { memoSizeLog2: 21, bustPenalty: penalty });
 
 const colText = (code: number) => (code === 0 ? '–' : `${T.soft[code] ? 's' : ''}${T.total[code]}${T.count[code]! > 1 ? `/${T.count[code]}c` : ''}`);
 const moveText = (m: number) => (moveHold(m) >= 0 ? `STAY C${moveHold(m) + 1}→C${moveTarget(m) + 1}` : `C${moveTarget(m) + 1}`);
-const busts = (s: CompactState, r: number, m: number) => (T.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * NUM_RANKS + r]! & F_BUST) !== 0;
+const busts = (s: CompactState, r: number, m: number) => (T.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * RANK_STRIDE + r]! & F_BUST) !== 0;
 
 interface Step { i: number; r: number; before: CompactState; move: number; bust: boolean; scored: boolean; points: number }
 function play(name: string, ranks: number[]): { steps: Step[]; score: number; busts: number } {

@@ -1,0 +1,195 @@
+{
+  "generatedAt": "2026-10-07T17:19:27.618Z",
+  "tool": "product-audit/server/footprint.ts",
+  "label": "VALIDATION ONLY - concurrent benchmark load",
+  "truncated": "every game cut after 16 cards – VALIDATION ONLY (the endgame memo and the ponder are not exercised)",
+  "machine": {
+    "cpu": "Apple M1",
+    "cores": 8,
+    "memoryGB": 8,
+    "freeMemoryGB": 0.104,
+    "loadavg1_5_15": [
+      20.242,
+      23.654,
+      22.113
+    ],
+    "node": "v26.9.0",
+    "platform": "darwin-arm64",
+    "commit": "85c682a"
+  },
+  "scriptStartMs": 248.337,
+  "engines": [
+    "optimal",
+    "optimal@m=maze-lin-v1c",
+    "optimal6",
+    "blitz"
+  ],
+  "memory": {
+    "note": "rss = whole process; heapUsed = JS heap; external/arrayBuffers = typed arrays (endgame memos: 32 MiB each, preallocated)",
+    "afterImport": {
+      "atMs": 383.454,
+      "importMs": 134.146,
+      "rssMB": 74.891,
+      "heapTotalMB": 19.141,
+      "heapUsedMB": 13.968,
+      "externalMB": 4.087,
+      "arrayBuffersMB": 1.612,
+      "maxRssMB": 74.906
+    },
+    "afterEachLoad": [
+      {
+        "name": "optimal",
+        "ms": 27.006,
+        "memAfter": {
+          "rssMB": 106.531,
+          "heapTotalMB": 20.141,
+          "heapUsedMB": 11.519,
+          "externalMB": 39.293,
+          "arrayBuffersMB": 36.817,
+          "maxRssMB": 106.547
+        }
+      },
+      {
+        "name": "optimal@m=maze-lin-v1c",
+        "ms": 0.692,
+        "memAfter": {
+          "rssMB": 106.594,
+          "heapTotalMB": 20.141,
+          "heapUsedMB": 11.464,
+          "externalMB": 42.818,
+          "arrayBuffersMB": 40.342,
+          "maxRssMB": 106.594
+        }
+      },
+      {
+        "name": "optimal6",
+        "ms": 9.164,
+        "memAfter": {
+          "rssMB": 136.797,
+          "heapTotalMB": 20.141,
+          "heapUsedMB": 12.42,
+          "externalMB": 78.347,
+          "arrayBuffersMB": 75.872,
+          "maxRssMB": 136.797
+        }
+      },
+      {
+        "name": "blitz",
+        "ms": 16.888,
+        "memAfter": {
+          "rssMB": 169.016,
+          "heapTotalMB": 20.391,
+          "heapUsedMB": 12.287,
+          "externalMB": 113.959,
+          "arrayBuffersMB": 111.484,
+          "maxRssMB": 169.016
+        }
+      }
+    ],
+    "afterAllLoaded": {
+      "rssMB": 169.016,
+      "heapTotalMB": 20.391,
+      "heapUsedMB": 12.314,
+      "externalMB": 113.959,
+      "arrayBuffersMB": 111.484,
+      "maxRssMB": 169.016
+    },
+    "afterGames": [
+      {
+        "engine": "optimal",
+        "deck": "bust-smoke-0000",
+        "score": 800,
+        "cards": 16,
+        "wallMs": 588.129,
+        "memAfter": {
+          "rssMB": 186.078,
+          "heapTotalMB": 30.641,
+          "heapUsedMB": 13.836,
+          "externalMB": 113.959,
+          "arrayBuffersMB": 111.484,
+          "maxRssMB": 186.078
+        }
+      },
+      {
+        "engine": "optimal@m=maze-lin-v1c",
+        "deck": "bust-smoke-0000",
+        "score": 2050,
+        "cards": 16,
+        "wallMs": 452.367,
+        "memAfter": {
+          "rssMB": 189.641,
+          "heapTotalMB": 30.641,
+          "heapUsedMB": 18.908,
+          "externalMB": 113.959,
+          "arrayBuffersMB": 111.484,
+          "maxRssMB": 189.641
+        }
+      },
+      {
+        "engine": "optimal6",
+        "deck": "bust-smoke-0000",
+        "score": 800,
+        "cards": 16,
+        "wallMs": 495.816,
+        "memAfter": {
+          "rssMB": 193.188,
+          "heapTotalMB": 30.641,
+          "heapUsedMB": 19.295,
+          "externalMB": 113.959,
+          "arrayBuffersMB": 111.484,
+          "maxRssMB": 193.188
+        }
+      },
+      {
+        "engine": "blitz",
+        "deck": "undo-smoke-0000",
+        "score": 2550,
+        "cards": 16,
+        "wallMs": 656.512,
+        "memAfter": {
+          "rssMB": 197.531,
+          "heapTotalMB": 30.891,
+          "heapUsedMB": 13.728,
+          "externalMB": 113.96,
+          "arrayBuffersMB": 111.485,
+          "maxRssMB": 197.531
+        }
+      }
+    ],
+    "final": {
+      "rssMB": 197.531,
+      "heapTotalMB": 30.891,
+      "heapUsedMB": 13.73,
+      "externalMB": 113.96,
+      "arrayBuffersMB": 111.485,
+      "maxRssMB": 197.531
+    },
+    "peakRssMB": 197.531,
+    "loadDeltaRssMB": 94.125,
+    "gamesDeltaRssMB": 28.515
+  },
+  "endgameSolvers": [
+    {
+      "sharedBy": [
+        "optimal",
+        "optimal@m=maze-lin-v1c"
+      ],
+      "memoBytes": 33554432,
+      "memoFilled": 0
+    },
+    {
+      "sharedBy": [
+        "optimal6"
+      ],
+      "memoBytes": 33554432,
+      "memoFilled": 0
+    },
+    {
+      "sharedBy": [
+        "blitz"
+      ],
+      "memoBytes": 33554432,
+      "memoFilled": 0
+    }
+  ]
+}

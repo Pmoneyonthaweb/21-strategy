@@ -18,7 +18,7 @@ import { OPTIMAL_ENGINE, optimalModel } from '../config/optimalEngine';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { makeEvalContext } from '../engine/boardEvaluator';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../engine/cards';
-import { columnToCode, F_BUST, NUM_RANKS } from '../engine/columnTable';
+import { columnToCode, F_BUST, RANK_STRIDE } from '../engine/columnTable';
 import { compactApply, compactFromGame, copyCompact, createCompactState, encodeMove, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactRules, type CompactState } from '../engine/compactGame';
 import { EndgameSolver } from '../engine/endgameSolver';
 import { makeChooser, resetCompactForNewGame, simulateGame } from '../engine/simulator';
@@ -28,10 +28,12 @@ import { recommendMoveV2 } from '../engine/strategyEngineV2Live';
 import { loadValueModel } from '../engine/valueModel';
 import { applyCard, createInitialState } from '../engine/gameEngine';
 import type { Rank } from '../types/game';
+/** Triumph's rank count (the tests/scripts in this file are Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const cr = getCompactRules(GAME_RULES);
 const T = cr.table;
-const TEN = NUM_RANKS - 1;
+const TEN = 9; // rank identity of the ten-value card (cards.TEN)
 
 /** Independent brute force: expected FUTURE utility (points, + bonus if the final score reaches the target). */
 function brute(s: CompactState, cr: CompactRules, safeOnly: boolean, target: number, bonus: number): number {
@@ -39,7 +41,7 @@ function brute(s: CompactState, cr: CompactRules, safeOnly: boolean, target: num
   const n = s.n;
   let sum = 0;
   const buf = new Int32Array(64);
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < NR; r++) {
     const c = s.deck[r]!;
     if (c === 0) continue;
     s.deck[r] = c - 1;
@@ -78,7 +80,7 @@ function randomPosition(rng: () => number, k: number): { s: CompactState; r: num
   const s = createCompactState(4);
   for (let c = 0; c < 4; c++) s.cols[c] = codes[Math.floor(rng() * codes.length)]!;
   const pool: number[] = [];
-  for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < GAME_RULES.deckComposition[r]!; i++) pool.push(r);
+  for (let r = 0; r < NR; r++) for (let i = 0; i < GAME_RULES.deckComposition[r]!; i++) pool.push(r);
   for (let i = 0; i < k; i++) {
     const j = Math.floor(rng() * pool.length);
     s.deck[pool[j]!]!++;
@@ -90,7 +92,7 @@ function randomPosition(rng: () => number, k: number): { s: CompactState; r: num
   s.streak = Math.floor(rng() * 4);
   s.score = 7000 + Math.floor(rng() * 40) * 50;
   let r = 0;
-  do r = Math.floor(rng() * NUM_RANKS);
+  do r = Math.floor(rng() * NR);
   while (s.deck[r] === 0);
   s.deck[r]!--;
   s.n = k - 1;
@@ -124,7 +126,7 @@ describe('exact endgame solver: safe-only and target-aware modes = brute force',
           const ref = moveValue(s, r, moves[i]!, cr, safeOnly, 9000, bonus).v;
           if (Math.abs(res.values[i]! - ref) > 1e-6) throw new Error(`${name}: cols=${Array.from(s.cols)} deck=${Array.from(s.deck)} r=${r} move=${moves[i]} solver ${res.values[i]} vs brute ${ref}`);
         }
-        if (Array.from(moves).some((m) => T.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * NUM_RANKS + r]! & F_BUST)) bustRoots++;
+        if (Array.from(moves).some((m) => T.flags[(moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!) * RANK_STRIDE + r]! & F_BUST)) bustRoots++;
       }
       expect(bustRoots).toBeGreaterThan(5); // the sample really contains positions where a bust is on offer
     }, 240_000);
@@ -173,7 +175,7 @@ describe('streak planner: the [5,6] / [2,2,3,4] flexible-finisher case', () => {
   });
 
   it('for EVERY following rank: C1 first ≥ C2 first over the two cards (2,700 vs 1,500 on a non-ten, 2,900 each on a ten)', () => {
-    for (let r2 = 0; r2 < NUM_RANKS; r2++) {
+    for (let r2 = 0; r2 < NR; r2++) {
       const total = (first: number): number => {
         const s = make();
         let pts = compactApply(s, TEN, -1, first, cr);
@@ -286,16 +288,16 @@ describe('thirteen tens: no bust-free line exists', () => {
     const order = new Uint8Array(52);
     let i = 0;
     for (let k = 0; k < 13; k++) order[i++] = TEN;
-    for (let r = 0; r < NUM_RANKS - 1; r++) for (let k = 0; k < 4; k++) order[i++] = r;
+    for (let r = 0; r < NR - 1; r++) for (let k = 0; k < 4; k++) order[i++] = r;
     for (let k = 0; k < 3; k++) order[i++] = TEN;
     const bustsAt: number[] = [];
     const g = simulateGame(order, (s, r) => {
       const m = choose(s, r);
       const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-      if (T.flags[code * NUM_RANKS + r]! & F_BUST) {
+      if (T.flags[code * RANK_STRIDE + r]! & F_BUST) {
         // locally forced: no STAY left and every lane busts on this card
         expect(s.holds).toBe(0);
-        for (let c = 0; c < 4; c++) expect(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST).toBeTruthy();
+        for (let c = 0; c < 4; c++) expect(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST).toBeTruthy();
         bustsAt.push(52 - s.n);
       }
       return m;
@@ -334,10 +336,10 @@ describe('one safety policy on every path', () => {
         const m = choose(s, r);
         decisions++;
         const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-        if (T.flags[code * NUM_RANKS + r]! & F_BUST) {
+        if (T.flags[code * RANK_STRIDE + r]! & F_BUST) {
           // a bust is only allowed when no plain play is safe and no STAY is left
           let safe = s.holds > 0;
-          for (let c = 0; c < 4; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe = true;
+          for (let c = 0; c < 4; c++) if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safe = true;
           if (safe) avoidable++;
         }
         return m;
@@ -357,7 +359,7 @@ describe('one safety policy on every path', () => {
       state = res.state;
     }
     const s = compactFromGame(state, null, GAME_RULES);
-    const bustingLane = [0, 1, 2, 3].find((c) => T.flags[s.cols[c]! * NUM_RANKS + TEN]! & F_BUST);
+    const bustingLane = [0, 1, 2, 3].find((c) => T.flags[s.cols[c]! * RANK_STRIDE + TEN]! & F_BUST);
     if (bustingLane === undefined) return; // board shape differs – nothing to attack
     // a forged pre-search that lists EVERY move (incl. the bust) and values the bust highest
     const all: number[] = [];
@@ -377,9 +379,9 @@ describe('one safety policy on every path', () => {
       s.holdsUsed = 2;
       const m = search.chooseForSimulation(s, r);
       const code = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-      const busts = (T.flags[code * NUM_RANKS + r]! & F_BUST) !== 0;
+      const busts = (T.flags[code * RANK_STRIDE + r]! & F_BUST) !== 0;
       let safeExists = false;
-      for (let c = 0; c < 4; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safeExists = true;
+      for (let c = 0; c < 4; c++) if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safeExists = true;
       if (safeExists) expect(busts).toBe(false);
     }
   });

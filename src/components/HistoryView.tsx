@@ -13,7 +13,7 @@
  *    exclusion is written next to the numbers.
  *  - Loading is idempotent (React 19 StrictMode runs effects twice) and nothing downloads on mount.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ActionRecord } from '../types/game';
 import { gameStore, useHistoryStatus } from '../hooks/gameStore';
 import { buildExportBundle, replayDocument, replayFileName } from '../replay/exportBundle';
@@ -21,6 +21,9 @@ import type { BundleOmission } from '../replay/exportBundle';
 import { downloadFile } from '../lib/download';
 import type { ReplayOutcome, ReplayRecord, ReplaySource } from '../replay/schema';
 import { ReplayView } from './ReplayView';
+import { HistoryStoragePanel } from './HistoryStorage';
+import { diskMirror } from '../replay/historySync';
+import { normaliseReplay } from '../replay/schema';
 
 const f0 = (x: number) => Math.round(x).toLocaleString('en-US');
 const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
@@ -69,7 +72,9 @@ function whenLabel(rec: ReplayRecord): string {
 }
 
 function engineLabel(rec: ReplayRecord): string | null {
-  return rec.environment.engineLabel ?? rec.environment.engineId;
+  const engine = rec.environment.engineLabel ?? rec.environment.engineId;
+  // v2 records say which game they belong to; v1 records are all Triumph
+  return rec.environment.preset === 'blitz' ? `21 Blitz · ${engine ?? 'engine unknown'}` : engine;
 }
 
 function message(error: unknown): string {
@@ -122,26 +127,47 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
   const [zipError, setZipError] = useState<string | null>(null);
   const [omitted, setOmitted] = useState<readonly BundleOmission[]>([]);
 
+  const [fromDisk, setFromDisk] = useState(false);
+  const [reload, setReload] = useState(0);
+  const load = useCallback(() => setReload((n) => n + 1), []);
+
   // Read-only and idempotent: StrictMode's second run simply reads the same list again, and `alive`
-  // makes sure the mount that is still on screen is the one that sets the state.
+  // makes sure the mount that is still on screen is the one that sets the state. A failed read is NOT an empty
+  // history: the list stays unknown (null), the error is shown, and nothing is written.
   useEffect(() => {
     let alive = true;
     gameStore.history.list().then(
       (list) => {
         if (!alive) return;
         setRecords(list);
+        setFromDisk(false);
         setLoadError(null);
       },
       (error: unknown) => {
         if (!alive) return;
-        setRecords([]);
-        setLoadError(`History could not be read: ${message(error)}`);
+        setRecords(null);
+        setLoadError(`History could not be read from this browser: ${message(error)}`);
       },
     );
     return () => {
       alive = false;
     };
-  }, []);
+  }, [reload]);
+
+  /** Read-only view of the disk copy when the browser's database cannot be read. */
+  const showDiskCopy = async () => {
+    const disk = diskMirror();
+    if (!disk) return;
+    try {
+      const listing = await disk.list();
+      const recs = listing.records.map((r) => normaliseReplay(r)).filter((r): r is ReplayRecord => r !== null);
+      recs.sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
+      setRecords(recs);
+      setFromDisk(true);
+    } catch (error) {
+      setLoadError(`The disk copy could not be read either: ${message(error)}. Nothing was deleted.`);
+    }
+  };
 
   const activeId = gameStore.history.activeId();
   const storageBroken = status.phase === 'failed' || status.phase === 'unavailable';
@@ -211,7 +237,9 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
         <h2>History</h2>
         <span className="lab__sub">
           {records === null
-            ? 'Reading saved games…'
+            ? loadError
+              ? 'History could not be read – nothing was deleted'
+              : 'Reading saved games…'
             : `${all.length} ${plural(all.length, 'game', 'games')} saved · every game is kept here automatically`}
         </span>
         <button type="button" className="btn btn--sm btn--primary" disabled={zipping || all.length === 0} onClick={() => void downloadAll()}>
@@ -264,8 +292,33 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
         </section>
       )}
 
-      {loadError && <p className="lab__error">{loadError}</p>}
+      {loadError && (
+        <section className="lab__card">
+          <p className="lab__error">{loadError}</p>
+          <p className="lab__hint">Your saved games were not deleted. Retry, or look at the copy kept on disk.</p>
+          <div className="lab__actions">
+            <button
+              type="button"
+              className="btn btn--sm btn--primary"
+              onClick={() => {
+                gameStore.history.reconnect();
+                load();
+              }}
+            >
+              Retry
+            </button>
+            {diskMirror() && (
+              <button type="button" className="btn btn--sm" onClick={() => void showDiskCopy()}>
+                Show the disk copy
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+      {fromDisk && <p className="lab__hint">Showing the copy kept on disk (read-only) because this browser&rsquo;s database could not be read.</p>}
       {rowError && <p className="lab__error">{rowError}</p>}
+
+      <HistoryStoragePanel total={all.length} zipping={zipping} onBackup={() => void downloadAll()} onImported={load} />
 
       <section className="lab__card">
         <h3>Completed games</h3>
@@ -339,7 +392,7 @@ export function HistoryView({ onBack }: { onBack: () => void }) {
       <section className="lab__card">
         <h3>Saved games</h3>
         {records === null ? (
-          <p className="lab__hint">Loading saved games…</p>
+          <p className="lab__hint">{loadError ? 'Not available – see the message above.' : 'Loading saved games…'}</p>
         ) : shown.length === 0 ? (
           <p className="lab__hint">
             {all.length > 0

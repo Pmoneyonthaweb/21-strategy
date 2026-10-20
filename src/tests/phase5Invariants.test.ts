@@ -15,7 +15,7 @@ import { GAME_RULES, rulesVersion, withRules } from '../config/gameRules';
 import { STRATEGY_WEIGHTS } from '../config/strategyWeights';
 import { makeEvalContext } from '../engine/boardEvaluator';
 import { createRng, rankAt, shuffledDeckIndices } from '../engine/cards';
-import { F_BUST, NUM_RANKS } from '../engine/columnTable';
+import { F_BUST, RANK_STRIDE } from '../engine/columnTable';
 import {
   STEP,
   compactApply,
@@ -37,6 +37,8 @@ import { loadValueModel, modelFuture, type ValueModelData } from '../engine/valu
 import { canonicalLanes, NET_INPUT_LAYOUT, NET_INPUTS, type NetModelData } from '../engine/valueNet';
 import { STRATEGY_MODELS } from '../strategies/index';
 import { holdPlay, play } from './testUtils';
+/** Triumph's rank count (this file is Triumph-only); RANK_STRIDE is the table stride. */
+const NR = GAME_RULES.deckComposition.length;
 
 const cr = getCompactRules(GAME_RULES);
 const T = cr.table;
@@ -59,7 +61,7 @@ function randomSafeMove(s: CompactState, r: number, rng: () => number): number {
   for (let i = 0; i < k; i++) {
     const m = MOVES[i]!;
     const lane = moveHold(m) === moveTarget(m) ? 0 : s.cols[moveTarget(m)]!;
-    if (T.flags[lane * NUM_RANKS + r]! & F_BUST) continue;
+    if (T.flags[lane * RANK_STRIDE + r]! & F_BUST) continue;
     safe.push(m);
     if (moveHold(m) < 0) safePlays.push(m);
   }
@@ -157,7 +159,7 @@ describe('no future-card leakage', () => {
       // the state holds rank COUNTS only – nothing in it has an order
       expect(Object.keys(state).sort()).toEqual(STATE_KEYS);
       expect(state.deck).toBeInstanceOf(Int32Array);
-      expect(state.deck.length).toBe(NUM_RANKS);
+      expect(state.deck.length).toBe(RANK_STRIDE); // allocated to the full alphabet; entries ≥ NR stay 0
       expect(state.cols).toBeInstanceOf(Int32Array);
       expect(state.cols.length).toBe(GAME_RULES.columnCount);
       expect(state.deck.reduce((a, b) => a + b, 0)).toBe(state.n);
@@ -440,7 +442,7 @@ describe('exact endgame inside the search', () => {
       const s = createCompactState(4);
       for (let c = 0; c < 4; c++) s.cols[c] = codes[Math.floor(rng() * codes.length)]!;
       const pool: number[] = [];
-      for (let r = 0; r < NUM_RANKS; r++) for (let i = 0; i < GAME_RULES.deckComposition[r]!; i++) pool.push(r);
+      for (let r = 0; r < NR; r++) for (let i = 0; i < GAME_RULES.deckComposition[r]!; i++) pool.push(r);
       for (let i = 0; i < 6; i++) s.deck[pool.splice(Math.floor(rng() * pool.length), 1)[0]!]!++;
       s.holds = Math.floor(rng() * (GAME_RULES.maxHolds + 1));
       s.holdsUsed = GAME_RULES.maxHolds - s.holds;
@@ -448,7 +450,7 @@ describe('exact endgame inside the search', () => {
       s.streak = Math.floor(rng() * 4);
       s.score = Math.floor(rng() * 20) * 400;
       let r = 0;
-      do r = Math.floor(rng() * NUM_RANKS);
+      do r = Math.floor(rng() * NR);
       while (s.deck[r] === 0);
       s.deck[r]!--;
       s.n = 5;

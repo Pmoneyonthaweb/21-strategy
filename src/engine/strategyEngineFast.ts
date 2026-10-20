@@ -14,7 +14,7 @@
  */
 
 import { bustCost, hasSafeAlternative, staticEval, TERM, type EvalContext } from './boardEvaluator';
-import { F_BUST, NUM_RANKS } from './columnTable';
+import { F_BUST, RANK_STRIDE } from './columnTable';
 import { STEP, compactApply, enumerateMoves, moveHold, moveTarget, type CompactState } from './compactGame';
 
 /** Snapshot of STEP taken by evalMoveInPlace (read by the facade). */
@@ -76,7 +76,7 @@ export function evalMoveInPlace(
   // Choosing a bust while a safe play or a Hold exists is "deliberate".
   const deliberate =
     hold !== target &&
-    (ctx.cr.table.flags[savedTargetCol * NUM_RANKS + r]! & F_BUST) !== 0 &&
+    (ctx.cr.table.flags[savedTargetCol * RANK_STRIDE + r]! & F_BUST) !== 0 &&
     hasSafeAlternative(s.cols, r, s.holds, ctx);
 
   const gained = compactApply(s, r, hold, target, ctx.cr);

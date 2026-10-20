@@ -1,0 +1,10 @@
+# undoRepeatProbe.ts – Alexis-MacBook-Air.local (Apple M1, macOS 27.0.1, Node v26.9.0), 2026-10-07 ~16:25 UTC, commit 85c682a + harness fix
+# command: for m in maze-lin-v2a maze-lin-v1c streak-full-v2; do node --import tsx maze/scripts/undoRepeatProbe.ts --model $m --games 20 --repeat 8; done
+maze-lin-v2a: 40 undo-check positions · live 28 ms: 1 positions gave a different move on re-search (1/320 repeat calls) · node budget: 0 mismatches
+  game 18 card 30: {"type":"PLAY","column":0}@d3/28ms {"type":"PLAY","column":0}@d3/31ms {"type":"PLAY","column":0}@d3/29ms {"type":"PLAY","column":0}@d3/39ms {"type":"PLAY","column":0}@d3/35ms {"type":"PLAY","column":1}@d2/8ms {"type":"PLAY","column":0}@d3/21ms {"type":"PLAY","column":0}@d3/29ms {"type":"PLAY","column":0}@d3/35ms
+exit 0
+maze-lin-v1c: 40 undo-check positions · live 28 ms: 0 positions gave a different move on re-search (0/320 repeat calls) · node budget: 0 mismatches
+exit 0
+streak-full-v2: 40 undo-check positions · live 28 ms: 1 positions gave a different move on re-search (1/320 repeat calls) · node budget: 0 mismatches
+  game 17 card 5: {"type":"PLAY","column":3}@d2/35ms {"type":"PLAY","column":3}@d2/29ms {"type":"PLAY","column":3}@d2/33ms {"type":"PLAY","column":3}@d2/22ms {"type":"PLAY","column":3}@d2/22ms {"type":"PLAY","column":3}@d2/18ms {"type":"PLAY","column":2}@d1/49ms {"type":"PLAY","column":3}@d2/17ms {"type":"PLAY","column":3}@d2/29ms
+exit 0

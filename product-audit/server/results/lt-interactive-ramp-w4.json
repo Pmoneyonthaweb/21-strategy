@@ -1,0 +1,5670 @@
+{
+  "generatedAt": "2026-10-07T19:50:46.489Z",
+  "tool": "product-audit/server/loadtest.ts",
+  "label": null,
+  "truncated": null,
+  "machine": {
+    "atStart": {
+      "cpu": "Apple M1",
+      "cores": 8,
+      "memoryGB": 8,
+      "freeMemoryGB": 0.393,
+      "loadavg1_5_15": [
+        3.213,
+        2.525,
+        2.93
+      ],
+      "node": "v26.9.0",
+      "platform": "darwin-arm64",
+      "commit": "5376bd5"
+    },
+    "atEnd": {
+      "cpu": "Apple M1",
+      "cores": 8,
+      "memoryGB": 8,
+      "freeMemoryGB": 0.094,
+      "loadavg1_5_15": [
+        5.637,
+        2.892,
+        2.8
+      ],
+      "node": "v26.9.0",
+      "platform": "darwin-arm64",
+      "commit": "5376bd5"
+    }
+  },
+  "config": {
+    "levels": [
+      10,
+      25
+    ],
+    "cadence": "interactive",
+    "thinkMs": 2000,
+    "thinkLabel": "ASSUMED from the repo's Blitz time model 2.0 s/card (src/config/blitzEngine.ts BLITZ_TIME_MODEL.secondsPerCard), not measured human speed",
+    "mix": [
+      {
+        "mode": "bust",
+        "engine": "optimal",
+        "weight": 0.4
+      },
+      {
+        "mode": "bust",
+        "engine": "optimal@m=maze-lin-v1c",
+        "weight": 0.3
+      },
+      {
+        "mode": "undo",
+        "engine": "blitz",
+        "weight": 0.3
+      }
+    ],
+    "gamesPerUser": 1,
+    "workers": 4,
+    "timeoutMs": 10000,
+    "undoPoints": [
+      6,
+      18,
+      30
+    ],
+    "rampMs": 110000,
+    "blitzAudit": true,
+    "serverArgs": [],
+    "decks": {
+      "bust": "bust-smoke-25",
+      "undo": "undo-smoke-25"
+    },
+    "stopRule": {
+      "p95Ms": 10000,
+      "errorRate": 0.01,
+      "rssFraction": 0.75
+    }
+  },
+  "saturatedAt": null,
+  "levels": [
+    {
+      "users": 10,
+      "cadence": "interactive",
+      "workers": 4,
+      "wallS": 202.197,
+      "games": 10,
+      "gamesAbandoned": [],
+      "decksReused": false,
+      "serverReady": {
+        "url": "http://127.0.0.1:62941",
+        "workers": 4,
+        "dispatch": "shared",
+        "preload": [
+          "optimal",
+          "optimal@m=maze-lin-v1c",
+          "optimal6",
+          "blitz"
+        ],
+        "startupMs": 212.841,
+        "workerLoadMs": [
+          35.381,
+          51.625,
+          49.331,
+          47.879
+        ],
+        "rssMB": 526.313
+      },
+      "tierProbes": [
+        {
+          "tier": "lastgen",
+          "engine": "optimal",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "tier": "latest",
+          "engine": "optimal@m=maze-lin-v1c",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "tier": "",
+          "engine": "blitz",
+          "status": 403,
+          "pass": true
+        }
+      ],
+      "requests": 546,
+      "decisions": 527,
+      "throughputDecisionsPerS": 2.606,
+      "errors": 0,
+      "timeouts": 0,
+      "errorRate": 0,
+      "cardLatency": {
+        "n": 527,
+        "latencyMs": {
+          "n": 527,
+          "mean": 50.45,
+          "p50": 11.262,
+          "p95": 69.377,
+          "p99": 1797.284,
+          "max": 2594.395,
+          "min": 0.861,
+          "sum": 26586.988
+        },
+        "queueMs": {
+          "n": 527,
+          "mean": 0.183,
+          "p50": 0.188,
+          "p95": 0.28,
+          "p99": 0.572,
+          "max": 0.945,
+          "min": 0.044,
+          "sum": 96.583
+        },
+        "computeMs": {
+          "n": 527,
+          "mean": 47.432,
+          "p50": 8.422,
+          "p95": 65.606,
+          "p99": 1792.589,
+          "max": 2591.816,
+          "min": 0.011,
+          "sum": 24996.718
+        },
+        "ponderMs": {
+          "n": 527,
+          "mean": 28.825,
+          "p50": 0,
+          "p95": 0.018,
+          "p99": 1738.332,
+          "max": 2530.797,
+          "min": 0,
+          "sum": 15190.714
+        }
+      },
+      "byMode": {
+        "bust": {
+          "n": 364,
+          "latencyMs": {
+            "n": 364,
+            "mean": 60.902,
+            "p50": 9.068,
+            "p95": 64.257,
+            "p99": 2267.835,
+            "max": 2594.395,
+            "min": 0.889,
+            "sum": 22168.485
+          },
+          "queueMs": {
+            "n": 364,
+            "mean": 0.181,
+            "p50": 0.184,
+            "p95": 0.271,
+            "p99": 0.636,
+            "max": 0.945,
+            "min": 0.045,
+            "sum": 65.824
+          },
+          "computeMs": {
+            "n": 364,
+            "mean": 57.935,
+            "p50": 6.629,
+            "p95": 60.964,
+            "p99": 2264.74,
+            "max": 2591.816,
+            "min": 0.011,
+            "sum": 21088.493
+          },
+          "ponderMs": {
+            "n": 364,
+            "mean": 41.733,
+            "p50": 0,
+            "p95": 0.039,
+            "p99": 2189.741,
+            "max": 2530.797,
+            "min": 0,
+            "sum": 15190.714
+          }
+        },
+        "undo": {
+          "n": 163,
+          "latencyMs": {
+            "n": 163,
+            "mean": 27.107,
+            "p50": 18.563,
+            "p95": 72.113,
+            "p99": 95.163,
+            "max": 110.001,
+            "min": 0.861,
+            "sum": 4418.503
+          },
+          "queueMs": {
+            "n": 163,
+            "mean": 0.189,
+            "p50": 0.199,
+            "p95": 0.289,
+            "p99": 0.335,
+            "max": 0.352,
+            "min": 0.044,
+            "sum": 30.759
+          },
+          "computeMs": {
+            "n": 163,
+            "mean": 23.977,
+            "p50": 14.998,
+            "p95": 68.873,
+            "p99": 92.335,
+            "max": 107.42,
+            "min": 0.022,
+            "sum": 3908.225
+          },
+          "ponderMs": {
+            "n": 163,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "min": 0,
+            "sum": 0
+          }
+        }
+      },
+      "byEngine": {
+        "optimal@m=maze-lin-v1c": {
+          "n": 156,
+          "latencyMs": {
+            "n": 156,
+            "mean": 87.347,
+            "p50": 15.78,
+            "p95": 73.48,
+            "p99": 2374.618,
+            "max": 2594.395,
+            "min": 0.933,
+            "sum": 13626.156
+          },
+          "queueMs": {
+            "n": 156,
+            "mean": 0.196,
+            "p50": 0.19,
+            "p95": 0.276,
+            "p99": 0.71,
+            "max": 0.75,
+            "min": 0.052,
+            "sum": 30.591
+          },
+          "computeMs": {
+            "n": 156,
+            "mean": 84.131,
+            "p50": 12.524,
+            "p95": 70.215,
+            "p99": 2372.046,
+            "max": 2591.816,
+            "min": 0.027,
+            "sum": 13124.459
+          },
+          "ponderMs": {
+            "n": 156,
+            "mean": 63.61,
+            "p50": 0,
+            "p95": 0.086,
+            "p99": 2305.988,
+            "max": 2530.797,
+            "min": 0,
+            "sum": 9923.166
+          }
+        },
+        "blitz": {
+          "n": 163,
+          "latencyMs": {
+            "n": 163,
+            "mean": 27.107,
+            "p50": 18.563,
+            "p95": 72.113,
+            "p99": 95.163,
+            "max": 110.001,
+            "min": 0.861,
+            "sum": 4418.503
+          },
+          "queueMs": {
+            "n": 163,
+            "mean": 0.189,
+            "p50": 0.199,
+            "p95": 0.289,
+            "p99": 0.335,
+            "max": 0.352,
+            "min": 0.044,
+            "sum": 30.759
+          },
+          "computeMs": {
+            "n": 163,
+            "mean": 23.977,
+            "p50": 14.998,
+            "p95": 68.873,
+            "p99": 92.335,
+            "max": 107.42,
+            "min": 0.022,
+            "sum": 3908.225
+          },
+          "ponderMs": {
+            "n": 163,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "min": 0,
+            "sum": 0
+          }
+        },
+        "optimal": {
+          "n": 208,
+          "latencyMs": {
+            "n": 208,
+            "mean": 41.069,
+            "p50": 7.061,
+            "p95": 58.624,
+            "p99": 356.664,
+            "max": 2406.71,
+            "min": 0.889,
+            "sum": 8542.329
+          },
+          "queueMs": {
+            "n": 208,
+            "mean": 0.169,
+            "p50": 0.176,
+            "p95": 0.262,
+            "p99": 0.546,
+            "max": 0.945,
+            "min": 0.045,
+            "sum": 35.233
+          },
+          "computeMs": {
+            "n": 208,
+            "mean": 38.289,
+            "p50": 4.491,
+            "p95": 55.449,
+            "p99": 354.031,
+            "max": 2404.137,
+            "min": 0.011,
+            "sum": 7964.034
+          },
+          "ponderMs": {
+            "n": 208,
+            "mean": 25.325,
+            "p50": 0,
+            "p95": 0.019,
+            "p99": 332.091,
+            "max": 2366.01,
+            "min": 0,
+            "sum": 5267.548
+          }
+        }
+      },
+      "undo": {
+        "pressed": 9,
+        "accepted": 7,
+        "refused409": 2,
+        "latencyMs": {
+          "n": 9,
+          "mean": 2.305,
+          "p50": 2.402,
+          "p95": 3.14,
+          "p99": 3.229,
+          "max": 3.251,
+          "min": 0.735,
+          "sum": 20.744
+        }
+      },
+      "fallbacks": {
+        "fallbackError": 0,
+        "fallbackTimeout": 0,
+        "fallbackLateDiscarded": 0,
+        "tierRejects": 3,
+        "workerCrashes": 0,
+        "requests": {
+          "session:403": 3,
+          "session:201": 10,
+          "card:200": 527,
+          "undo:200": 7,
+          "undo:409": 2
+        }
+      },
+      "serverRss": {
+        "peakMB": 543.359,
+        "samples": [
+          {
+            "t": 0.002,
+            "rssMB": 527.313,
+            "heapUsedMB": 13.274,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 1.008,
+            "rssMB": 527.391,
+            "heapUsedMB": 13.438,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 2.012,
+            "rssMB": 527.406,
+            "heapUsedMB": 13.795,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 3.016,
+            "rssMB": 535.469,
+            "heapUsedMB": 13.652,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 4.02,
+            "rssMB": 535.469,
+            "heapUsedMB": 13.752,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 5.024,
+            "rssMB": 535.594,
+            "heapUsedMB": 13.746,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 6.029,
+            "rssMB": 535.594,
+            "heapUsedMB": 13.761,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 7.035,
+            "rssMB": 536.406,
+            "heapUsedMB": 13.829,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 8.039,
+            "rssMB": 536.406,
+            "heapUsedMB": 13.85,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 9.045,
+            "rssMB": 537.531,
+            "heapUsedMB": 13.906,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 10.05,
+            "rssMB": 537.531,
+            "heapUsedMB": 13.922,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 11.055,
+            "rssMB": 538.219,
+            "heapUsedMB": 14.034,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 12.06,
+            "rssMB": 538.219,
+            "heapUsedMB": 14.047,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 13.063,
+            "rssMB": 543.109,
+            "heapUsedMB": 14.133,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 14.069,
+            "rssMB": 543.109,
+            "heapUsedMB": 14.149,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 15.072,
+            "rssMB": 543.281,
+            "heapUsedMB": 14.361,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 16.078,
+            "rssMB": 543.297,
+            "heapUsedMB": 14.251,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 17.083,
+            "rssMB": 543.297,
+            "heapUsedMB": 14.29,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 18.088,
+            "rssMB": 543.297,
+            "heapUsedMB": 14.33,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 19.094,
+            "rssMB": 543.328,
+            "heapUsedMB": 14.384,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 20.099,
+            "rssMB": 543.359,
+            "heapUsedMB": 14.423,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 21.103,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.46,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 22.107,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.545,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 23.11,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.583,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 24.116,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.64,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 25.12,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.68,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 26.125,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.745,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 27.128,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.781,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 28.132,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.838,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 29.136,
+            "rssMB": 530.547,
+            "heapUsedMB": 14.896,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 30.139,
+            "rssMB": 511.172,
+            "heapUsedMB": 14.947,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 31.144,
+            "rssMB": 507.969,
+            "heapUsedMB": 15.005,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 32.15,
+            "rssMB": 467.531,
+            "heapUsedMB": 15.046,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 33.155,
+            "rssMB": 467.563,
+            "heapUsedMB": 15.156,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 34.159,
+            "rssMB": 294.047,
+            "heapUsedMB": 15.193,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 35.164,
+            "rssMB": 188.422,
+            "heapUsedMB": 15.278,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 36.169,
+            "rssMB": 188.422,
+            "heapUsedMB": 15.324,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 37.173,
+            "rssMB": 188.422,
+            "heapUsedMB": 15.41,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 38.177,
+            "rssMB": 187.797,
+            "heapUsedMB": 15.447,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 39.18,
+            "rssMB": 173.672,
+            "heapUsedMB": 15.53,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 40.185,
+            "rssMB": 173.688,
+            "heapUsedMB": 15.572,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 41.188,
+            "rssMB": 173.688,
+            "heapUsedMB": 15.654,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 42.193,
+            "rssMB": 173.688,
+            "heapUsedMB": 15.69,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 43.195,
+            "rssMB": 173.703,
+            "heapUsedMB": 15.767,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 44.2,
+            "rssMB": 173.719,
+            "heapUsedMB": 15.874,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 45.205,
+            "rssMB": 173.719,
+            "heapUsedMB": 15.931,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 46.21,
+            "rssMB": 170.219,
+            "heapUsedMB": 16.002,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 47.217,
+            "rssMB": 170.219,
+            "heapUsedMB": 16.064,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 48.222,
+            "rssMB": 170.234,
+            "heapUsedMB": 16.171,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 49.226,
+            "rssMB": 170.234,
+            "heapUsedMB": 16.228,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 50.232,
+            "rssMB": 170.234,
+            "heapUsedMB": 16.31,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 51.236,
+            "rssMB": 170.234,
+            "heapUsedMB": 16.368,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 52.241,
+            "rssMB": 170.234,
+            "heapUsedMB": 16.443,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 53.246,
+            "rssMB": 170.25,
+            "heapUsedMB": 16.501,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 54.249,
+            "rssMB": 170.344,
+            "heapUsedMB": 16.585,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 55.253,
+            "rssMB": 170.406,
+            "heapUsedMB": 16.684,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 56.258,
+            "rssMB": 170.484,
+            "heapUsedMB": 16.763,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 57.262,
+            "rssMB": 174.047,
+            "heapUsedMB": 16.855,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 58.266,
+            "rssMB": 174.063,
+            "heapUsedMB": 16.961,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 59.271,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.038,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 60.274,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.118,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 61.278,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.202,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 62.282,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.282,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 63.288,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.352,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 64.292,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.431,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 65.296,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.509,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 66.298,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.629,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 67.303,
+            "rssMB": 174.063,
+            "heapUsedMB": 17.707,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 68.304,
+            "rssMB": 174.219,
+            "heapUsedMB": 17.797,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 69.307,
+            "rssMB": 174.359,
+            "heapUsedMB": 17.895,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 70.311,
+            "rssMB": 174.359,
+            "heapUsedMB": 17.978,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 71.313,
+            "rssMB": 174.484,
+            "heapUsedMB": 18.09,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 72.319,
+            "rssMB": 174.547,
+            "heapUsedMB": 18.163,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 73.323,
+            "rssMB": 174.656,
+            "heapUsedMB": 18.263,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 74.328,
+            "rssMB": 174.75,
+            "heapUsedMB": 18.348,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 75.332,
+            "rssMB": 174.844,
+            "heapUsedMB": 18.45,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 76.336,
+            "rssMB": 174.922,
+            "heapUsedMB": 18.532,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 77.34,
+            "rssMB": 175.078,
+            "heapUsedMB": 18.677,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 78.346,
+            "rssMB": 175.172,
+            "heapUsedMB": 18.765,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 79.349,
+            "rssMB": 195.781,
+            "heapUsedMB": 18.877,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 80.351,
+            "rssMB": 201.031,
+            "heapUsedMB": 18.951,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 81.354,
+            "rssMB": 201.234,
+            "heapUsedMB": 19.052,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 82.357,
+            "rssMB": 201.344,
+            "heapUsedMB": 19.156,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 83.36,
+            "rssMB": 201.422,
+            "heapUsedMB": 19.247,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 84.361,
+            "rssMB": 201.609,
+            "heapUsedMB": 19.368,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 85.366,
+            "rssMB": 201.672,
+            "heapUsedMB": 19.445,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 86.371,
+            "rssMB": 201.797,
+            "heapUsedMB": 19.566,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 87.376,
+            "rssMB": 201.875,
+            "heapUsedMB": 19.645,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 88.379,
+            "rssMB": 202.313,
+            "heapUsedMB": 19.821,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 89.382,
+            "rssMB": 202.328,
+            "heapUsedMB": 19.901,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 90.384,
+            "rssMB": 202.328,
+            "heapUsedMB": 20.048,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 91.389,
+            "rssMB": 202.422,
+            "heapUsedMB": 20.118,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 92.394,
+            "rssMB": 203.016,
+            "heapUsedMB": 14.131,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 93.399,
+            "rssMB": 203.031,
+            "heapUsedMB": 14.22,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 94.403,
+            "rssMB": 196.984,
+            "heapUsedMB": 14.342,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 95.408,
+            "rssMB": 196.984,
+            "heapUsedMB": 14.444,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 96.412,
+            "rssMB": 197.078,
+            "heapUsedMB": 14.567,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 97.418,
+            "rssMB": 197.578,
+            "heapUsedMB": 14.118,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 98.422,
+            "rssMB": 199.5,
+            "heapUsedMB": 14.244,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 99.426,
+            "rssMB": 199.5,
+            "heapUsedMB": 14.382,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 100.43,
+            "rssMB": 192.953,
+            "heapUsedMB": 14.498,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 101.434,
+            "rssMB": 193.078,
+            "heapUsedMB": 14.622,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 102.437,
+            "rssMB": 193.219,
+            "heapUsedMB": 14.752,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 103.442,
+            "rssMB": 194.984,
+            "heapUsedMB": 14.002,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 104.445,
+            "rssMB": 226.344,
+            "heapUsedMB": 14.125,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 105.448,
+            "rssMB": 227.828,
+            "heapUsedMB": 14.263,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 106.453,
+            "rssMB": 227.922,
+            "heapUsedMB": 14.369,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 107.456,
+            "rssMB": 229.031,
+            "heapUsedMB": 14.514,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 108.461,
+            "rssMB": 229.125,
+            "heapUsedMB": 14.592,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 109.466,
+            "rssMB": 225.297,
+            "heapUsedMB": 14.005,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 110.471,
+            "rssMB": 225.359,
+            "heapUsedMB": 14.081,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 111.474,
+            "rssMB": 225.438,
+            "heapUsedMB": 14.231,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 112.479,
+            "rssMB": 225.438,
+            "heapUsedMB": 14.31,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 113.484,
+            "rssMB": 225.672,
+            "heapUsedMB": 14.452,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 114.487,
+            "rssMB": 225.75,
+            "heapUsedMB": 14.53,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 115.491,
+            "rssMB": 226.188,
+            "heapUsedMB": 14.673,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 116.497,
+            "rssMB": 226.328,
+            "heapUsedMB": 14.043,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 117.5,
+            "rssMB": 225.453,
+            "heapUsedMB": 14.195,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 118.504,
+            "rssMB": 225.563,
+            "heapUsedMB": 14.271,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 119.507,
+            "rssMB": 225.594,
+            "heapUsedMB": 14.414,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 120.512,
+            "rssMB": 225.594,
+            "heapUsedMB": 14.497,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 121.513,
+            "rssMB": 255.125,
+            "heapUsedMB": 14.643,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 122.518,
+            "rssMB": 255.125,
+            "heapUsedMB": 14.721,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 123.521,
+            "rssMB": 255.469,
+            "heapUsedMB": 14.148,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 124.524,
+            "rssMB": 262.313,
+            "heapUsedMB": 14.229,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 125.526,
+            "rssMB": 262.391,
+            "heapUsedMB": 14.365,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 126.529,
+            "rssMB": 262.578,
+            "heapUsedMB": 14.453,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 127.533,
+            "rssMB": 262.75,
+            "heapUsedMB": 14.599,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 128.536,
+            "rssMB": 262.828,
+            "heapUsedMB": 14.891,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 129.539,
+            "rssMB": 262.984,
+            "heapUsedMB": 14.123,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 130.543,
+            "rssMB": 262.984,
+            "heapUsedMB": 14.202,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 131.544,
+            "rssMB": 262.984,
+            "heapUsedMB": 14.31,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 132.547,
+            "rssMB": 262.984,
+            "heapUsedMB": 14.398,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 133.55,
+            "rssMB": 259.75,
+            "heapUsedMB": 14.497,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 134.552,
+            "rssMB": 260.031,
+            "heapUsedMB": 14.598,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 135.556,
+            "rssMB": 260.125,
+            "heapUsedMB": 14.697,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 136.559,
+            "rssMB": 260.234,
+            "heapUsedMB": 14.798,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 137.562,
+            "rssMB": 260.234,
+            "heapUsedMB": 14.154,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 138.566,
+            "rssMB": 260.234,
+            "heapUsedMB": 14.252,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 139.57,
+            "rssMB": 260.234,
+            "heapUsedMB": 14.329,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 140.574,
+            "rssMB": 260.234,
+            "heapUsedMB": 14.43,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 141.577,
+            "rssMB": 260.25,
+            "heapUsedMB": 14.506,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 142.582,
+            "rssMB": 260.25,
+            "heapUsedMB": 14.609,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 143.586,
+            "rssMB": 260.25,
+            "heapUsedMB": 14.686,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 144.589,
+            "rssMB": 260.25,
+            "heapUsedMB": 14.784,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 145.592,
+            "rssMB": 260.688,
+            "heapUsedMB": 14.853,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 146.596,
+            "rssMB": 269.078,
+            "heapUsedMB": 14.225,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 147.598,
+            "rssMB": 268,
+            "heapUsedMB": 14.29,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 148.603,
+            "rssMB": 268.031,
+            "heapUsedMB": 14.366,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 149.606,
+            "rssMB": 268.359,
+            "heapUsedMB": 14.432,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 150.608,
+            "rssMB": 268.5,
+            "heapUsedMB": 14.508,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 151.612,
+            "rssMB": 268.531,
+            "heapUsedMB": 14.542,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 152.613,
+            "rssMB": 268.672,
+            "heapUsedMB": 14.629,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 153.617,
+            "rssMB": 268.734,
+            "heapUsedMB": 14.668,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 154.619,
+            "rssMB": 268.844,
+            "heapUsedMB": 14.765,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 155.621,
+            "rssMB": 268.875,
+            "heapUsedMB": 14.799,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 156.624,
+            "rssMB": 269.109,
+            "heapUsedMB": 14.171,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 157.626,
+            "rssMB": 269.125,
+            "heapUsedMB": 14.193,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 158.628,
+            "rssMB": 268.438,
+            "heapUsedMB": 14.304,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 159.633,
+            "rssMB": 268.453,
+            "heapUsedMB": 14.316,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 160.634,
+            "rssMB": 268.719,
+            "heapUsedMB": 14.416,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 161.638,
+            "rssMB": 268.719,
+            "heapUsedMB": 14.428,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 162.639,
+            "rssMB": 268.734,
+            "heapUsedMB": 14.528,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 163.644,
+            "rssMB": 268.734,
+            "heapUsedMB": 14.541,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 164.647,
+            "rssMB": 268.734,
+            "heapUsedMB": 14.633,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 165.652,
+            "rssMB": 268.734,
+            "heapUsedMB": 14.655,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 166.655,
+            "rssMB": 268.734,
+            "heapUsedMB": 14.732,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 167.658,
+            "rssMB": 269.063,
+            "heapUsedMB": 14.76,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 168.661,
+            "rssMB": 273.094,
+            "heapUsedMB": 14.837,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 169.666,
+            "rssMB": 273.125,
+            "heapUsedMB": 14.861,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 170.67,
+            "rssMB": 273.234,
+            "heapUsedMB": 14.207,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 171.672,
+            "rssMB": 273.266,
+            "heapUsedMB": 14.236,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 172.675,
+            "rssMB": 273.344,
+            "heapUsedMB": 14.313,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 173.68,
+            "rssMB": 273.359,
+            "heapUsedMB": 14.337,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 174.691,
+            "rssMB": 273.422,
+            "heapUsedMB": 14.422,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 175.694,
+            "rssMB": 273.438,
+            "heapUsedMB": 14.458,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 176.698,
+            "rssMB": 273.453,
+            "heapUsedMB": 14.517,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 177.702,
+            "rssMB": 273.453,
+            "heapUsedMB": 14.551,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 178.704,
+            "rssMB": 274.953,
+            "heapUsedMB": 14.609,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 179.708,
+            "rssMB": 274.969,
+            "heapUsedMB": 14.644,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 180.713,
+            "rssMB": 275.031,
+            "heapUsedMB": 14.699,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 181.717,
+            "rssMB": 275.078,
+            "heapUsedMB": 14.738,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 182.722,
+            "rssMB": 275.125,
+            "heapUsedMB": 14.771,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 183.726,
+            "rssMB": 275.172,
+            "heapUsedMB": 14.811,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 184.731,
+            "rssMB": 275.203,
+            "heapUsedMB": 14.844,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 185.735,
+            "rssMB": 275.234,
+            "heapUsedMB": 14.878,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 186.739,
+            "rssMB": 272.734,
+            "heapUsedMB": 14.912,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 187.744,
+            "rssMB": 272.734,
+            "heapUsedMB": 14.228,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 188.748,
+            "rssMB": 272.734,
+            "heapUsedMB": 14.264,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 189.752,
+            "rssMB": 272.734,
+            "heapUsedMB": 14.298,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 190.756,
+            "rssMB": 272.734,
+            "heapUsedMB": 14.332,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 191.761,
+            "rssMB": 272.734,
+            "heapUsedMB": 14.366,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 192.766,
+            "rssMB": 272.734,
+            "heapUsedMB": 14.399,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 193.77,
+            "rssMB": 272.75,
+            "heapUsedMB": 14.433,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 194.774,
+            "rssMB": 272.516,
+            "heapUsedMB": 14.466,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 195.777,
+            "rssMB": 272.516,
+            "heapUsedMB": 14.507,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 196.781,
+            "rssMB": 272.516,
+            "heapUsedMB": 14.541,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 197.785,
+            "rssMB": 272.516,
+            "heapUsedMB": 14.553,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 198.79,
+            "rssMB": 272.516,
+            "heapUsedMB": 14.587,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 199.792,
+            "rssMB": 272.516,
+            "heapUsedMB": 14.599,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 200.797,
+            "rssMB": 272.516,
+            "heapUsedMB": 14.633,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 201.801,
+            "rssMB": 272.516,
+            "heapUsedMB": 14.645,
+            "queue": 0,
+            "inFlight": 0
+          }
+        ]
+      },
+      "serverMetrics": {
+        "t": 1791402849637.9834,
+        "rssMB": 271.828,
+        "heapUsedMB": 14.679,
+        "maxRssMB": 543.359,
+        "queue": 0,
+        "inFlight": 0,
+        "totalMemMB": 8192,
+        "uptimeS": 202.961,
+        "config": {
+          "host": "127.0.0.1",
+          "workers": 4,
+          "dispatch": "shared",
+          "fallbackMs": 2000,
+          "fallbackBasis": "compute",
+          "blitzAudit": true,
+          "preload": [
+            "optimal",
+            "optimal@m=maze-lin-v1c",
+            "optimal6",
+            "blitz"
+          ]
+        },
+        "memory": {
+          "process": {
+            "rssMB": 271.828,
+            "heapTotalMB": 16.641,
+            "heapUsedMB": 14.679,
+            "externalMB": 4.582,
+            "arrayBuffersMB": 0.373,
+            "maxRssMB": 543.359
+          },
+          "note": "rss covers the whole process incl. every worker thread; heap* is the main thread isolate; per-worker heaps below",
+          "freeMemMB": 213,
+          "loadavg": [
+            1.875,
+            2.163,
+            2.685
+          ]
+        },
+        "workers": [
+          {
+            "idx": 0,
+            "ready": true,
+            "busy": false,
+            "jobsDone": 472,
+            "busyMs": 24387.948,
+            "heapUsedMB": 12.6,
+            "loadMs": 35.381
+          },
+          {
+            "idx": 1,
+            "ready": true,
+            "busy": false,
+            "jobsDone": 54,
+            "busyMs": 558.245,
+            "heapUsedMB": 12.9,
+            "loadMs": 51.625
+          },
+          {
+            "idx": 2,
+            "ready": true,
+            "busy": false,
+            "jobsDone": 1,
+            "busyMs": 50.52,
+            "heapUsedMB": 11.1,
+            "loadMs": 49.331
+          },
+          {
+            "idx": 3,
+            "ready": true,
+            "busy": false,
+            "jobsDone": 0,
+            "busyMs": 0,
+            "heapUsedMB": 11.4,
+            "loadMs": 47.879
+          }
+        ],
+        "queueMax": 1,
+        "sessions": {
+          "total": 10,
+          "active": 0
+        },
+        "counters": {
+          "fallbackError": 0,
+          "fallbackTimeout": 0,
+          "fallbackLateDiscarded": 0,
+          "tierRejects": 3,
+          "workerCrashes": 0,
+          "requests": {
+            "session:403": 3,
+            "session:201": 10,
+            "card:200": 527,
+            "undo:200": 7,
+            "undo:409": 2
+          }
+        },
+        "latency": {
+          "card": {
+            "n": 527,
+            "totalMs": {
+              "n": 527,
+              "mean": 48.323,
+              "p50": 9.092,
+              "p95": 66.653,
+              "p99": 1793.645,
+              "max": 2592.598,
+              "min": 0.281,
+              "sum": 25465.981
+            },
+            "queueMs": {
+              "n": 527,
+              "mean": 0.183,
+              "p50": 0.188,
+              "p95": 0.28,
+              "p99": 0.573,
+              "max": 0.945,
+              "min": 0.044,
+              "sum": 96.577
+            },
+            "computeMs": {
+              "n": 527,
+              "mean": 47.432,
+              "p50": 8.422,
+              "p95": 65.606,
+              "p99": 1792.589,
+              "max": 2591.816,
+              "min": 0.011,
+              "sum": 24996.713
+            },
+            "cpuMs": {
+              "n": 527,
+              "mean": 47.412,
+              "p50": 8.419,
+              "p95": 65.613,
+              "p99": 1791.235,
+              "max": 2591.215,
+              "min": 0.019,
+              "sum": 24986.038
+            },
+            "ponderMs": {
+              "n": 527,
+              "mean": 28.825,
+              "p50": 0,
+              "p95": 0.018,
+              "p99": 1738.333,
+              "max": 2530.797,
+              "min": 0,
+              "sum": 15190.717
+            }
+          },
+          "cardByMode": {
+            "bust": {
+              "n": 364,
+              "totalMs": {
+                "n": 364,
+                "mean": 58.823,
+                "p50": 7.534,
+                "p95": 62.005,
+                "p99": 2265.687,
+                "max": 2592.598,
+                "min": 0.281,
+                "sum": 21411.535
+              },
+              "queueMs": {
+                "n": 364,
+                "mean": 0.181,
+                "p50": 0.184,
+                "p95": 0.271,
+                "p99": 0.636,
+                "max": 0.945,
+                "min": 0.045,
+                "sum": 65.823
+              },
+              "computeMs": {
+                "n": 364,
+                "mean": 57.935,
+                "p50": 6.629,
+                "p95": 60.964,
+                "p99": 2264.74,
+                "max": 2591.816,
+                "min": 0.011,
+                "sum": 21088.49
+              },
+              "cpuMs": {
+                "n": 364,
+                "mean": 57.918,
+                "p50": 6.607,
+                "p95": 60.982,
+                "p99": 2264.21,
+                "max": 2591.215,
+                "min": 0.019,
+                "sum": 21082.009
+              },
+              "ponderMs": {
+                "n": 364,
+                "mean": 41.733,
+                "p50": 0,
+                "p95": 0.039,
+                "p99": 2189.741,
+                "max": 2530.797,
+                "min": 0,
+                "sum": 15190.717
+              }
+            },
+            "undo": {
+              "n": 163,
+              "totalMs": {
+                "n": 163,
+                "mean": 24.874,
+                "p50": 16.037,
+                "p95": 69.405,
+                "p99": 93.255,
+                "max": 108.299,
+                "min": 0.304,
+                "sum": 4054.446
+              },
+              "queueMs": {
+                "n": 163,
+                "mean": 0.189,
+                "p50": 0.199,
+                "p95": 0.289,
+                "p99": 0.336,
+                "max": 0.352,
+                "min": 0.044,
+                "sum": 30.753
+              },
+              "computeMs": {
+                "n": 163,
+                "mean": 23.977,
+                "p50": 14.998,
+                "p95": 68.873,
+                "p99": 92.335,
+                "max": 107.42,
+                "min": 0.022,
+                "sum": 3908.224
+              },
+              "cpuMs": {
+                "n": 163,
+                "mean": 23.951,
+                "p50": 14.986,
+                "p95": 68.406,
+                "p99": 92.282,
+                "max": 106.325,
+                "min": 0.034,
+                "sum": 3904.029
+              },
+              "ponderMs": {
+                "n": 163,
+                "mean": 0,
+                "p50": 0,
+                "p95": 0,
+                "p99": 0,
+                "max": 0,
+                "min": 0,
+                "sum": 0
+              }
+            }
+          },
+          "cardBySessionEngine": {
+            "optimal@m=maze-lin-v1c": {
+              "n": 156,
+              "totalMs": {
+                "n": 156,
+                "mean": 85.085,
+                "p50": 13.477,
+                "p95": 71.132,
+                "p99": 2372.84,
+                "max": 2592.598,
+                "min": 0.281,
+                "sum": 13273.314
+              },
+              "queueMs": {
+                "n": 156,
+                "mean": 0.196,
+                "p50": 0.19,
+                "p95": 0.276,
+                "p99": 0.71,
+                "max": 0.75,
+                "min": 0.052,
+                "sum": 30.588
+              },
+              "computeMs": {
+                "n": 156,
+                "mean": 84.131,
+                "p50": 12.524,
+                "p95": 70.216,
+                "p99": 2372.046,
+                "max": 2591.816,
+                "min": 0.027,
+                "sum": 13124.453
+              },
+              "cpuMs": {
+                "n": 156,
+                "mean": 84.104,
+                "p50": 12.526,
+                "p95": 70.215,
+                "p99": 2371.309,
+                "max": 2591.215,
+                "min": 0.037,
+                "sum": 13120.192
+              },
+              "ponderMs": {
+                "n": 156,
+                "mean": 63.61,
+                "p50": 0,
+                "p95": 0.086,
+                "p99": 2305.987,
+                "max": 2530.797,
+                "min": 0,
+                "sum": 9923.166
+              }
+            },
+            "blitz": {
+              "n": 163,
+              "totalMs": {
+                "n": 163,
+                "mean": 24.874,
+                "p50": 16.037,
+                "p95": 69.405,
+                "p99": 93.255,
+                "max": 108.299,
+                "min": 0.304,
+                "sum": 4054.446
+              },
+              "queueMs": {
+                "n": 163,
+                "mean": 0.189,
+                "p50": 0.199,
+                "p95": 0.289,
+                "p99": 0.336,
+                "max": 0.352,
+                "min": 0.044,
+                "sum": 30.753
+              },
+              "computeMs": {
+                "n": 163,
+                "mean": 23.977,
+                "p50": 14.998,
+                "p95": 68.873,
+                "p99": 92.335,
+                "max": 107.42,
+                "min": 0.022,
+                "sum": 3908.224
+              },
+              "cpuMs": {
+                "n": 163,
+                "mean": 23.951,
+                "p50": 14.986,
+                "p95": 68.406,
+                "p99": 92.282,
+                "max": 106.325,
+                "min": 0.034,
+                "sum": 3904.029
+              },
+              "ponderMs": {
+                "n": 163,
+                "mean": 0,
+                "p50": 0,
+                "p95": 0,
+                "p99": 0,
+                "max": 0,
+                "min": 0,
+                "sum": 0
+              }
+            },
+            "optimal": {
+              "n": 208,
+              "totalMs": {
+                "n": 208,
+                "mean": 39.126,
+                "p50": 5.168,
+                "p95": 56.416,
+                "p99": 354.891,
+                "max": 2404.932,
+                "min": 0.282,
+                "sum": 8138.22
+              },
+              "queueMs": {
+                "n": 208,
+                "mean": 0.169,
+                "p50": 0.176,
+                "p95": 0.262,
+                "p99": 0.546,
+                "max": 0.945,
+                "min": 0.045,
+                "sum": 35.235
+              },
+              "computeMs": {
+                "n": 208,
+                "mean": 38.289,
+                "p50": 4.491,
+                "p95": 55.45,
+                "p99": 354.031,
+                "max": 2404.137,
+                "min": 0.011,
+                "sum": 7964.037
+              },
+              "cpuMs": {
+                "n": 208,
+                "mean": 38.278,
+                "p50": 4.512,
+                "p95": 55.452,
+                "p99": 353.959,
+                "max": 2403.523,
+                "min": 0.019,
+                "sum": 7961.817
+              },
+              "ponderMs": {
+                "n": 208,
+                "mean": 25.325,
+                "p50": 0,
+                "p95": 0.018,
+                "p99": 332.092,
+                "max": 2366.01,
+                "min": 0,
+                "sum": 5267.55
+              }
+            }
+          },
+          "cardByAnsweredEngine": {
+            "optimal@m=maze-lin-v1c": {
+              "n": 156,
+              "totalMs": {
+                "n": 156,
+                "mean": 85.085,
+                "p50": 13.477,
+                "p95": 71.132,
+                "p99": 2372.84,
+                "max": 2592.598,
+                "min": 0.281,
+                "sum": 13273.314
+              },
+              "queueMs": {
+                "n": 156,
+                "mean": 0.196,
+                "p50": 0.19,
+                "p95": 0.276,
+                "p99": 0.71,
+                "max": 0.75,
+                "min": 0.052,
+                "sum": 30.588
+              },
+              "computeMs": {
+                "n": 156,
+                "mean": 84.131,
+                "p50": 12.524,
+                "p95": 70.216,
+                "p99": 2372.046,
+                "max": 2591.816,
+                "min": 0.027,
+                "sum": 13124.453
+              },
+              "cpuMs": {
+                "n": 156,
+                "mean": 84.104,
+                "p50": 12.526,
+                "p95": 70.215,
+                "p99": 2371.309,
+                "max": 2591.215,
+                "min": 0.037,
+                "sum": 13120.192
+              },
+              "ponderMs": {
+                "n": 156,
+                "mean": 63.61,
+                "p50": 0,
+                "p95": 0.086,
+                "p99": 2305.987,
+                "max": 2530.797,
+                "min": 0,
+                "sum": 9923.166
+              }
+            },
+            "blitz": {
+              "n": 163,
+              "totalMs": {
+                "n": 163,
+                "mean": 24.874,
+                "p50": 16.037,
+                "p95": 69.405,
+                "p99": 93.255,
+                "max": 108.299,
+                "min": 0.304,
+                "sum": 4054.446
+              },
+              "queueMs": {
+                "n": 163,
+                "mean": 0.189,
+                "p50": 0.199,
+                "p95": 0.289,
+                "p99": 0.336,
+                "max": 0.352,
+                "min": 0.044,
+                "sum": 30.753
+              },
+              "computeMs": {
+                "n": 163,
+                "mean": 23.977,
+                "p50": 14.998,
+                "p95": 68.873,
+                "p99": 92.335,
+                "max": 107.42,
+                "min": 0.022,
+                "sum": 3908.224
+              },
+              "cpuMs": {
+                "n": 163,
+                "mean": 23.951,
+                "p50": 14.986,
+                "p95": 68.406,
+                "p99": 92.282,
+                "max": 106.325,
+                "min": 0.034,
+                "sum": 3904.029
+              },
+              "ponderMs": {
+                "n": 163,
+                "mean": 0,
+                "p50": 0,
+                "p95": 0,
+                "p99": 0,
+                "max": 0,
+                "min": 0,
+                "sum": 0
+              }
+            },
+            "optimal": {
+              "n": 208,
+              "totalMs": {
+                "n": 208,
+                "mean": 39.126,
+                "p50": 5.168,
+                "p95": 56.416,
+                "p99": 354.891,
+                "max": 2404.932,
+                "min": 0.282,
+                "sum": 8138.22
+              },
+              "queueMs": {
+                "n": 208,
+                "mean": 0.169,
+                "p50": 0.176,
+                "p95": 0.262,
+                "p99": 0.546,
+                "max": 0.945,
+                "min": 0.045,
+                "sum": 35.235
+              },
+              "computeMs": {
+                "n": 208,
+                "mean": 38.289,
+                "p50": 4.491,
+                "p95": 55.45,
+                "p99": 354.031,
+                "max": 2404.137,
+                "min": 0.011,
+                "sum": 7964.037
+              },
+              "cpuMs": {
+                "n": 208,
+                "mean": 38.278,
+                "p50": 4.512,
+                "p95": 55.452,
+                "p99": 353.959,
+                "max": 2403.523,
+                "min": 0.019,
+                "sum": 7961.817
+              },
+              "ponderMs": {
+                "n": 208,
+                "mean": 25.325,
+                "p50": 0,
+                "p95": 0.018,
+                "p99": 332.092,
+                "max": 2366.01,
+                "min": 0,
+                "sum": 5267.55
+              }
+            }
+          },
+          "undo": {
+            "n": 9,
+            "totalMs": {
+              "n": 9,
+              "mean": 0.418,
+              "p50": 0.456,
+              "p95": 0.662,
+              "p99": 0.724,
+              "max": 0.74,
+              "min": 0.102,
+              "sum": 3.758
+            },
+            "queueMs": {
+              "n": 9,
+              "mean": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "max": 0,
+              "min": 0,
+              "sum": 0
+            },
+            "computeMs": {
+              "n": 9,
+              "mean": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "max": 0,
+              "min": 0,
+              "sum": 0
+            },
+            "cpuMs": {
+              "n": 9,
+              "mean": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "max": 0,
+              "min": 0,
+              "sum": 0
+            },
+            "ponderMs": {
+              "n": 9,
+              "mean": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "max": 0,
+              "min": 0,
+              "sum": 0
+            }
+          }
+        }
+      },
+      "isolation": {
+        "contamination": {
+          "sessionsChecked": 10,
+          "sessionsContaminated": 0,
+          "abandonedSessions": 0,
+          "problems": []
+        },
+        "cacheDecisionDifferences": {
+          "sessions": 10,
+          "sessionsDiverged": 0,
+          "decisionsCompared": 527,
+          "decisionsDiffering": 0,
+          "shareOfDecisions": 0,
+          "referenceDeterministic": true,
+          "note": "differences here come from searcher caches (endgame memo contents / eviction epochs, shared by every session on a worker and by Latest+Experimental), not from game state – (a) checks the game state",
+          "rows": [
+            {
+              "sessionId": "db3ed29d-a5b2-4529-8aa8-9cdea634418f",
+              "user": 0,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0000",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 8800,
+              "finalScoreReference": 8800,
+              "referenceError": null,
+              "referenceMs": 3405.436
+            },
+            {
+              "sessionId": "71799b33-eca1-4510-8d26-aee09ee1f8ad",
+              "user": 1,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0000",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 55,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 10200,
+              "finalScoreReference": 10200,
+              "referenceError": null,
+              "referenceMs": 772.875
+            },
+            {
+              "sessionId": "b637e3cf-c67e-4e73-8f98-f69fe6102d0c",
+              "user": 2,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0001",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 54,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9350,
+              "finalScoreReference": 9350,
+              "referenceError": null,
+              "referenceMs": 658.745
+            },
+            {
+              "sessionId": "224ff1fa-73b2-432c-b690-3489057f8f97",
+              "user": 3,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0002",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 54,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9100,
+              "finalScoreReference": 9100,
+              "referenceError": null,
+              "referenceMs": 646.131
+            },
+            {
+              "sessionId": "03bac194-50a5-40cc-b208-c4305eeaee83",
+              "user": 4,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0001",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 8900,
+              "finalScoreReference": 8900,
+              "referenceError": null,
+              "referenceMs": 2759.651
+            },
+            {
+              "sessionId": "dac5d1ce-e642-49dd-b02c-92c3a318b458",
+              "user": 5,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0002",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9650,
+              "finalScoreReference": 9650,
+              "referenceError": null,
+              "referenceMs": 602.539
+            },
+            {
+              "sessionId": "41fc8a83-e260-4dce-a43a-77c18a53ff0b",
+              "user": 6,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0003",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 10150,
+              "finalScoreReference": 10150,
+              "referenceError": null,
+              "referenceMs": 5645.705
+            },
+            {
+              "sessionId": "c1772541-52d4-4a67-8977-1049bdc9bab2",
+              "user": 7,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0004",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 6200,
+              "finalScoreReference": 6200,
+              "referenceError": null,
+              "referenceMs": 403.674
+            },
+            {
+              "sessionId": "aa76fec3-10ca-4075-84f9-22efb0870ed8",
+              "user": 8,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0005",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 11750,
+              "finalScoreReference": 11750,
+              "referenceError": null,
+              "referenceMs": 5445.593
+            },
+            {
+              "sessionId": "9936afaa-8162-4ac6-927f-267416e15c14",
+              "user": 9,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0006",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 6500,
+              "finalScoreReference": 6500,
+              "referenceError": null,
+              "referenceMs": 681.964
+            }
+          ]
+        }
+      },
+      "stop": {
+        "saturated": false,
+        "reasons": [],
+        "thresholds": {
+          "p95Ms": 10000,
+          "errorRate": 0.01,
+          "rssMB": 6144
+        }
+      }
+    },
+    {
+      "users": 25,
+      "cadence": "interactive",
+      "workers": 4,
+      "wallS": 208.41,
+      "games": 25,
+      "gamesAbandoned": [],
+      "decksReused": false,
+      "serverReady": {
+        "url": "http://127.0.0.1:62968",
+        "workers": 4,
+        "dispatch": "shared",
+        "preload": [
+          "optimal",
+          "optimal@m=maze-lin-v1c",
+          "optimal6",
+          "blitz"
+        ],
+        "startupMs": 225.958,
+        "workerLoadMs": [
+          31.041,
+          59.114,
+          49.439,
+          50.857
+        ],
+        "rssMB": 526.563
+      },
+      "tierProbes": [
+        {
+          "tier": "lastgen",
+          "engine": "optimal",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "tier": "latest",
+          "engine": "optimal@m=maze-lin-v1c",
+          "status": 403,
+          "pass": true
+        },
+        {
+          "tier": "",
+          "engine": "blitz",
+          "status": 403,
+          "pass": true
+        }
+      ],
+      "requests": 1322,
+      "decisions": 1278,
+      "throughputDecisionsPerS": 6.132,
+      "errors": 0,
+      "timeouts": 0,
+      "errorRate": 0,
+      "cardLatency": {
+        "n": 1278,
+        "latencyMs": {
+          "n": 1278,
+          "mean": 49.585,
+          "p50": 9.515,
+          "p95": 66.317,
+          "p99": 1936.933,
+          "max": 2593.184,
+          "min": 0.5,
+          "sum": 63369.307
+        },
+        "queueMs": {
+          "n": 1278,
+          "mean": 0.131,
+          "p50": 0.109,
+          "p95": 0.249,
+          "p99": 0.325,
+          "max": 5.058,
+          "min": 0.018,
+          "sum": 166.883
+        },
+        "computeMs": {
+          "n": 1278,
+          "mean": 47.552,
+          "p50": 7.623,
+          "p95": 64.027,
+          "p99": 1934.655,
+          "max": 2591.85,
+          "min": 0.009,
+          "sum": 60771.222
+        },
+        "ponderMs": {
+          "n": 1278,
+          "mean": 31.128,
+          "p50": 0,
+          "p95": 0.017,
+          "p99": 1929.571,
+          "max": 2542.91,
+          "min": 0,
+          "sum": 39781.806
+        }
+      },
+      "byMode": {
+        "undo": {
+          "n": 342,
+          "latencyMs": {
+            "n": 342,
+            "mean": 23.635,
+            "p50": 13.862,
+            "p95": 67.304,
+            "p99": 90.658,
+            "max": 98.607,
+            "min": 0.614,
+            "sum": 8083.026
+          },
+          "queueMs": {
+            "n": 342,
+            "mean": 0.133,
+            "p50": 0.111,
+            "p95": 0.271,
+            "p99": 0.311,
+            "max": 0.756,
+            "min": 0.031,
+            "sum": 45.438
+          },
+          "computeMs": {
+            "n": 342,
+            "mean": 21.61,
+            "p50": 11.803,
+            "p95": 65.532,
+            "p99": 88.47,
+            "max": 96.146,
+            "min": 0.012,
+            "sum": 7390.621
+          },
+          "ponderMs": {
+            "n": 342,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "min": 0,
+            "sum": 0
+          }
+        },
+        "bust": {
+          "n": 936,
+          "latencyMs": {
+            "n": 936,
+            "mean": 59.067,
+            "p50": 8.589,
+            "p95": 65.175,
+            "p99": 2207.815,
+            "max": 2593.184,
+            "min": 0.5,
+            "sum": 55286.281
+          },
+          "queueMs": {
+            "n": 936,
+            "mean": 0.13,
+            "p50": 0.107,
+            "p95": 0.242,
+            "p99": 0.35,
+            "max": 5.058,
+            "min": 0.018,
+            "sum": 121.445
+          },
+          "computeMs": {
+            "n": 936,
+            "mean": 57.031,
+            "p50": 6.573,
+            "p95": 63.123,
+            "p99": 2206.103,
+            "max": 2591.85,
+            "min": 0.009,
+            "sum": 53380.601
+          },
+          "ponderMs": {
+            "n": 936,
+            "mean": 42.502,
+            "p50": 0,
+            "p95": 0.033,
+            "p99": 2169.918,
+            "max": 2542.91,
+            "min": 0,
+            "sum": 39781.806
+          }
+        }
+      },
+      "byEngine": {
+        "blitz": {
+          "n": 342,
+          "latencyMs": {
+            "n": 342,
+            "mean": 23.635,
+            "p50": 13.862,
+            "p95": 67.304,
+            "p99": 90.658,
+            "max": 98.607,
+            "min": 0.614,
+            "sum": 8083.026
+          },
+          "queueMs": {
+            "n": 342,
+            "mean": 0.133,
+            "p50": 0.111,
+            "p95": 0.271,
+            "p99": 0.311,
+            "max": 0.756,
+            "min": 0.031,
+            "sum": 45.438
+          },
+          "computeMs": {
+            "n": 342,
+            "mean": 21.61,
+            "p50": 11.803,
+            "p95": 65.532,
+            "p99": 88.47,
+            "max": 96.146,
+            "min": 0.012,
+            "sum": 7390.621
+          },
+          "ponderMs": {
+            "n": 342,
+            "mean": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0,
+            "max": 0,
+            "min": 0,
+            "sum": 0
+          }
+        },
+        "optimal@m=maze-lin-v1c": {
+          "n": 416,
+          "latencyMs": {
+            "n": 416,
+            "mean": 66.302,
+            "p50": 8.875,
+            "p95": 68.175,
+            "p99": 2249.785,
+            "max": 2593.184,
+            "min": 0.817,
+            "sum": 27581.432
+          },
+          "queueMs": {
+            "n": 416,
+            "mean": 0.13,
+            "p50": 0.112,
+            "p95": 0.249,
+            "p99": 0.407,
+            "max": 0.559,
+            "min": 0.018,
+            "sum": 53.997
+          },
+          "computeMs": {
+            "n": 416,
+            "mean": 64.249,
+            "p50": 6.996,
+            "p95": 66.089,
+            "p99": 2248.119,
+            "max": 2591.85,
+            "min": 0.01,
+            "sum": 26727.629
+          },
+          "ponderMs": {
+            "n": 416,
+            "mean": 48.796,
+            "p50": 0,
+            "p95": 0.356,
+            "p99": 2202.458,
+            "max": 2542.91,
+            "min": 0,
+            "sum": 20299.11
+          }
+        },
+        "optimal": {
+          "n": 520,
+          "latencyMs": {
+            "n": 520,
+            "mean": 53.279,
+            "p50": 8.306,
+            "p95": 63.223,
+            "p99": 2120.687,
+            "max": 2514.033,
+            "min": 0.5,
+            "sum": 27704.85
+          },
+          "queueMs": {
+            "n": 520,
+            "mean": 0.13,
+            "p50": 0.105,
+            "p95": 0.238,
+            "p99": 0.301,
+            "max": 5.058,
+            "min": 0.024,
+            "sum": 67.448
+          },
+          "computeMs": {
+            "n": 520,
+            "mean": 51.256,
+            "p50": 6.532,
+            "p95": 60.612,
+            "p99": 2118.173,
+            "max": 2511.579,
+            "min": 0.009,
+            "sum": 26652.972
+          },
+          "ponderMs": {
+            "n": 520,
+            "mean": 37.467,
+            "p50": 0,
+            "p95": 0.024,
+            "p99": 2107.663,
+            "max": 2473.633,
+            "min": 0,
+            "sum": 19482.696
+          }
+        }
+      },
+      "undo": {
+        "pressed": 19,
+        "accepted": 14,
+        "refused409": 5,
+        "latencyMs": {
+          "n": 19,
+          "mean": 1.674,
+          "p50": 1.267,
+          "p95": 3.046,
+          "p99": 3.752,
+          "max": 3.928,
+          "min": 0.596,
+          "sum": 31.813
+        }
+      },
+      "fallbacks": {
+        "fallbackError": 0,
+        "fallbackTimeout": 0,
+        "fallbackLateDiscarded": 0,
+        "tierRejects": 3,
+        "workerCrashes": 0,
+        "requests": {
+          "session:403": 3,
+          "session:201": 25,
+          "card:200": 1278,
+          "undo:200": 14,
+          "undo:409": 5
+        }
+      },
+      "serverRss": {
+        "peakMB": 547.953,
+        "samples": [
+          {
+            "t": 0.001,
+            "rssMB": 527.578,
+            "heapUsedMB": 13.28,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 1.006,
+            "rssMB": 527.672,
+            "heapUsedMB": 13.451,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 2.011,
+            "rssMB": 527.703,
+            "heapUsedMB": 13.699,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 3.016,
+            "rssMB": 533.313,
+            "heapUsedMB": 13.667,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 4.021,
+            "rssMB": 533.328,
+            "heapUsedMB": 13.851,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 5.024,
+            "rssMB": 536.938,
+            "heapUsedMB": 13.843,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 6.028,
+            "rssMB": 536.938,
+            "heapUsedMB": 13.858,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 7.032,
+            "rssMB": 543.094,
+            "heapUsedMB": 13.928,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 8.038,
+            "rssMB": 543.109,
+            "heapUsedMB": 13.955,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 9.043,
+            "rssMB": 545.109,
+            "heapUsedMB": 14.107,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 10.047,
+            "rssMB": 545.109,
+            "heapUsedMB": 14.123,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 11.053,
+            "rssMB": 545.25,
+            "heapUsedMB": 14.221,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 12.057,
+            "rssMB": 545.25,
+            "heapUsedMB": 14.238,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 13.061,
+            "rssMB": 544.359,
+            "heapUsedMB": 14.32,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 14.065,
+            "rssMB": 544.375,
+            "heapUsedMB": 14.399,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 15.069,
+            "rssMB": 544.391,
+            "heapUsedMB": 14.488,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 16.073,
+            "rssMB": 544.391,
+            "heapUsedMB": 14.526,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 17.075,
+            "rssMB": 544.469,
+            "heapUsedMB": 14.616,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 18.079,
+            "rssMB": 544.469,
+            "heapUsedMB": 14.699,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 19.081,
+            "rssMB": 544.469,
+            "heapUsedMB": 14.787,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 20.086,
+            "rssMB": 544.469,
+            "heapUsedMB": 14.847,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 21.09,
+            "rssMB": 544.5,
+            "heapUsedMB": 14.929,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 22.094,
+            "rssMB": 544.531,
+            "heapUsedMB": 15.047,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 23.097,
+            "rssMB": 544.547,
+            "heapUsedMB": 15.136,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 24.102,
+            "rssMB": 547.938,
+            "heapUsedMB": 15.23,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 25.106,
+            "rssMB": 547.953,
+            "heapUsedMB": 15.322,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 26.107,
+            "rssMB": 547.953,
+            "heapUsedMB": 15.416,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 27.11,
+            "rssMB": 547.953,
+            "heapUsedMB": 15.516,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 28.115,
+            "rssMB": 547.953,
+            "heapUsedMB": 15.621,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 29.12,
+            "rssMB": 547.953,
+            "heapUsedMB": 15.707,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 30.121,
+            "rssMB": 515.094,
+            "heapUsedMB": 15.823,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 31.126,
+            "rssMB": 512.563,
+            "heapUsedMB": 15.975,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 32.128,
+            "rssMB": 512.563,
+            "heapUsedMB": 16.066,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 33.132,
+            "rssMB": 517.797,
+            "heapUsedMB": 16.178,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 34.137,
+            "rssMB": 517.797,
+            "heapUsedMB": 16.261,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 35.142,
+            "rssMB": 518.797,
+            "heapUsedMB": 16.399,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 36.145,
+            "rssMB": 518.797,
+            "heapUsedMB": 16.524,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 37.15,
+            "rssMB": 518.797,
+            "heapUsedMB": 16.648,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 38.154,
+            "rssMB": 518.797,
+            "heapUsedMB": 16.75,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 39.157,
+            "rssMB": 518.797,
+            "heapUsedMB": 16.902,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 40.16,
+            "rssMB": 518.813,
+            "heapUsedMB": 17.047,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 41.164,
+            "rssMB": 518.813,
+            "heapUsedMB": 17.16,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 42.168,
+            "rssMB": 518.813,
+            "heapUsedMB": 17.282,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 43.173,
+            "rssMB": 518.813,
+            "heapUsedMB": 17.404,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 44.178,
+            "rssMB": 518.813,
+            "heapUsedMB": 17.576,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 45.181,
+            "rssMB": 522.438,
+            "heapUsedMB": 17.708,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 46.183,
+            "rssMB": 522.938,
+            "heapUsedMB": 17.853,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 47.187,
+            "rssMB": 522.938,
+            "heapUsedMB": 17.976,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 48.191,
+            "rssMB": 523.094,
+            "heapUsedMB": 18.135,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 49.195,
+            "rssMB": 523.266,
+            "heapUsedMB": 18.296,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 50.198,
+            "rssMB": 523,
+            "heapUsedMB": 18.432,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 51.203,
+            "rssMB": 523.578,
+            "heapUsedMB": 18.579,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 52.203,
+            "rssMB": 523.734,
+            "heapUsedMB": 18.728,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 53.208,
+            "rssMB": 523.766,
+            "heapUsedMB": 18.925,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 54.209,
+            "rssMB": 523.766,
+            "heapUsedMB": 19.057,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 55.213,
+            "rssMB": 527.313,
+            "heapUsedMB": 19.24,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 56.218,
+            "rssMB": 527.313,
+            "heapUsedMB": 19.356,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 57.221,
+            "rssMB": 528.063,
+            "heapUsedMB": 19.585,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 58.224,
+            "rssMB": 528.063,
+            "heapUsedMB": 19.696,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 59.225,
+            "rssMB": 528.063,
+            "heapUsedMB": 19.923,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 60.229,
+            "rssMB": 528.063,
+            "heapUsedMB": 20.023,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 61.231,
+            "rssMB": 528.391,
+            "heapUsedMB": 14.055,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 62.235,
+            "rssMB": 528.391,
+            "heapUsedMB": 14.203,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 63.238,
+            "rssMB": 520.063,
+            "heapUsedMB": 14.413,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 64.244,
+            "rssMB": 520.063,
+            "heapUsedMB": 14.558,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 65.247,
+            "rssMB": 520.313,
+            "heapUsedMB": 14.232,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 66.252,
+            "rssMB": 520.5,
+            "heapUsedMB": 14.413,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 67.255,
+            "rssMB": 520.703,
+            "heapUsedMB": 14.621,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 68.259,
+            "rssMB": 520.828,
+            "heapUsedMB": 14.785,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 69.262,
+            "rssMB": 520.828,
+            "heapUsedMB": 14.258,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 70.266,
+            "rssMB": 520.828,
+            "heapUsedMB": 14.423,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 71.268,
+            "rssMB": 520.859,
+            "heapUsedMB": 14.677,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 72.274,
+            "rssMB": 520.859,
+            "heapUsedMB": 14.119,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 73.274,
+            "rssMB": 520.875,
+            "heapUsedMB": 14.339,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 74.276,
+            "rssMB": 520.875,
+            "heapUsedMB": 14.518,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 75.278,
+            "rssMB": 519.891,
+            "heapUsedMB": 14.77,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 76.282,
+            "rssMB": 520.141,
+            "heapUsedMB": 14.25,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 77.287,
+            "rssMB": 520.203,
+            "heapUsedMB": 14.465,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 78.291,
+            "rssMB": 520.203,
+            "heapUsedMB": 14.658,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 79.294,
+            "rssMB": 520.266,
+            "heapUsedMB": 14.215,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 80.297,
+            "rssMB": 520.406,
+            "heapUsedMB": 14.426,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 81.3,
+            "rssMB": 520.438,
+            "heapUsedMB": 14.684,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 82.303,
+            "rssMB": 520.5,
+            "heapUsedMB": 14.958,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 83.304,
+            "rssMB": 520.688,
+            "heapUsedMB": 14.573,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 84.306,
+            "rssMB": 531.25,
+            "heapUsedMB": 14.814,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 85.309,
+            "rssMB": 531.375,
+            "heapUsedMB": 15.016,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 86.312,
+            "rssMB": 521.422,
+            "heapUsedMB": 14.575,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 87.316,
+            "rssMB": 496.109,
+            "heapUsedMB": 14.792,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 88.317,
+            "rssMB": 490.188,
+            "heapUsedMB": 15.068,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 89.318,
+            "rssMB": 490.438,
+            "heapUsedMB": 14.59,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 90.323,
+            "rssMB": 471.234,
+            "heapUsedMB": 14.835,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 91.325,
+            "rssMB": 471.375,
+            "heapUsedMB": 15.059,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 92.327,
+            "rssMB": 471.75,
+            "heapUsedMB": 14.628,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 93.33,
+            "rssMB": 477.594,
+            "heapUsedMB": 14.877,
+            "queue": 0,
+            "inFlight": 3
+          },
+          {
+            "t": 94.333,
+            "rssMB": 483.641,
+            "heapUsedMB": 15.143,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 95.336,
+            "rssMB": 483.922,
+            "heapUsedMB": 14.648,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 96.339,
+            "rssMB": 475.969,
+            "heapUsedMB": 14.915,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 97.343,
+            "rssMB": 476.219,
+            "heapUsedMB": 15.186,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 98.345,
+            "rssMB": 476.719,
+            "heapUsedMB": 14.74,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 99.348,
+            "rssMB": 476.406,
+            "heapUsedMB": 14.986,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 100.351,
+            "rssMB": 457.297,
+            "heapUsedMB": 15.243,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 101.354,
+            "rssMB": 457.891,
+            "heapUsedMB": 14.809,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 102.356,
+            "rssMB": 458.031,
+            "heapUsedMB": 15.052,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 103.357,
+            "rssMB": 457.844,
+            "heapUsedMB": 14.498,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 104.36,
+            "rssMB": 458.188,
+            "heapUsedMB": 14.766,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 105.363,
+            "rssMB": 458.469,
+            "heapUsedMB": 15.04,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 106.366,
+            "rssMB": 460.922,
+            "heapUsedMB": 14.611,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 107.368,
+            "rssMB": 461.078,
+            "heapUsedMB": 14.881,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 108.371,
+            "rssMB": 461.219,
+            "heapUsedMB": 14.45,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 109.374,
+            "rssMB": 461.453,
+            "heapUsedMB": 14.712,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 110.377,
+            "rssMB": 461.594,
+            "heapUsedMB": 14.989,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 111.379,
+            "rssMB": 461.984,
+            "heapUsedMB": 14.557,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 112.381,
+            "rssMB": 464.125,
+            "heapUsedMB": 14.824,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 113.385,
+            "rssMB": 453,
+            "heapUsedMB": 15.066,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 114.388,
+            "rssMB": 429.859,
+            "heapUsedMB": 14.606,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 115.391,
+            "rssMB": 384.688,
+            "heapUsedMB": 14.861,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 116.394,
+            "rssMB": 384.766,
+            "heapUsedMB": 15.129,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 117.397,
+            "rssMB": 342.938,
+            "heapUsedMB": 14.653,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 118.399,
+            "rssMB": 331.125,
+            "heapUsedMB": 14.901,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 119.402,
+            "rssMB": 331.531,
+            "heapUsedMB": 15.17,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 120.404,
+            "rssMB": 331.531,
+            "heapUsedMB": 14.672,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 121.407,
+            "rssMB": 331.547,
+            "heapUsedMB": 14.933,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 122.408,
+            "rssMB": 331.547,
+            "heapUsedMB": 15.156,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 123.412,
+            "rssMB": 331.75,
+            "heapUsedMB": 14.717,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 124.415,
+            "rssMB": 331.75,
+            "heapUsedMB": 14.92,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 125.418,
+            "rssMB": 331.781,
+            "heapUsedMB": 15.186,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 126.422,
+            "rssMB": 331.781,
+            "heapUsedMB": 14.667,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 127.425,
+            "rssMB": 331.953,
+            "heapUsedMB": 14.928,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 128.43,
+            "rssMB": 331.969,
+            "heapUsedMB": 15.111,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 129.434,
+            "rssMB": 331.984,
+            "heapUsedMB": 14.672,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 130.437,
+            "rssMB": 332.031,
+            "heapUsedMB": 14.853,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 131.442,
+            "rssMB": 332.031,
+            "heapUsedMB": 15.121,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 132.443,
+            "rssMB": 332.547,
+            "heapUsedMB": 15.293,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 133.444,
+            "rssMB": 332.547,
+            "heapUsedMB": 14.807,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 134.448,
+            "rssMB": 332.547,
+            "heapUsedMB": 14.979,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 135.455,
+            "rssMB": 330.797,
+            "heapUsedMB": 15.225,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 136.458,
+            "rssMB": 332.047,
+            "heapUsedMB": 14.656,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 137.461,
+            "rssMB": 346.625,
+            "heapUsedMB": 14.872,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 138.464,
+            "rssMB": 342.766,
+            "heapUsedMB": 14.989,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 139.467,
+            "rssMB": 346.188,
+            "heapUsedMB": 15.216,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 140.47,
+            "rssMB": 346.484,
+            "heapUsedMB": 14.623,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 141.472,
+            "rssMB": 347.094,
+            "heapUsedMB": 14.847,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 142.475,
+            "rssMB": 348.469,
+            "heapUsedMB": 14.955,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 143.479,
+            "rssMB": 379.766,
+            "heapUsedMB": 15.19,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 144.482,
+            "rssMB": 379.922,
+            "heapUsedMB": 15.309,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 145.485,
+            "rssMB": 380.297,
+            "heapUsedMB": 14.776,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 146.487,
+            "rssMB": 380.422,
+            "heapUsedMB": 14.907,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 147.49,
+            "rssMB": 380.641,
+            "heapUsedMB": 15.089,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 148.493,
+            "rssMB": 380.797,
+            "heapUsedMB": 15.229,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 149.496,
+            "rssMB": 381.016,
+            "heapUsedMB": 14.698,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 150.499,
+            "rssMB": 381.156,
+            "heapUsedMB": 14.838,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 151.503,
+            "rssMB": 381.172,
+            "heapUsedMB": 15.021,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 152.506,
+            "rssMB": 381.172,
+            "heapUsedMB": 15.162,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 153.507,
+            "rssMB": 381.172,
+            "heapUsedMB": 15.337,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 154.51,
+            "rssMB": 381.391,
+            "heapUsedMB": 14.757,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 155.513,
+            "rssMB": 381.5,
+            "heapUsedMB": 14.929,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 156.515,
+            "rssMB": 381.5,
+            "heapUsedMB": 15.068,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 157.518,
+            "rssMB": 381.516,
+            "heapUsedMB": 15.242,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 158.52,
+            "rssMB": 381.563,
+            "heapUsedMB": 15.374,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 159.523,
+            "rssMB": 378.891,
+            "heapUsedMB": 14.825,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 160.528,
+            "rssMB": 379.047,
+            "heapUsedMB": 14.954,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 161.53,
+            "rssMB": 379.203,
+            "heapUsedMB": 15.113,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 162.533,
+            "rssMB": 379.406,
+            "heapUsedMB": 15.223,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 163.536,
+            "rssMB": 380.672,
+            "heapUsedMB": 15.383,
+            "queue": 0,
+            "inFlight": 2
+          },
+          {
+            "t": 164.541,
+            "rssMB": 380.859,
+            "heapUsedMB": 14.74,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 165.545,
+            "rssMB": 380.969,
+            "heapUsedMB": 14.9,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 166.548,
+            "rssMB": 381.031,
+            "heapUsedMB": 14.989,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 167.552,
+            "rssMB": 381.094,
+            "heapUsedMB": 15.142,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 168.555,
+            "rssMB": 381.094,
+            "heapUsedMB": 15.197,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 169.559,
+            "rssMB": 381.109,
+            "heapUsedMB": 15.357,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 170.563,
+            "rssMB": 381.141,
+            "heapUsedMB": 14.695,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 171.566,
+            "rssMB": 380.297,
+            "heapUsedMB": 14.823,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 172.571,
+            "rssMB": 380.391,
+            "heapUsedMB": 14.889,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 173.574,
+            "rssMB": 380.5,
+            "heapUsedMB": 15.008,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 174.578,
+            "rssMB": 380.594,
+            "heapUsedMB": 15.085,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 175.581,
+            "rssMB": 380.75,
+            "heapUsedMB": 15.22,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 176.583,
+            "rssMB": 380.984,
+            "heapUsedMB": 15.363,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 177.584,
+            "rssMB": 381.094,
+            "heapUsedMB": 15.459,
+            "queue": 0,
+            "inFlight": 1
+          },
+          {
+            "t": 178.587,
+            "rssMB": 381.094,
+            "heapUsedMB": 14.826,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 179.592,
+            "rssMB": 381.109,
+            "heapUsedMB": 14.922,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 180.595,
+            "rssMB": 381.109,
+            "heapUsedMB": 15.019,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 181.599,
+            "rssMB": 381.109,
+            "heapUsedMB": 15.116,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 182.604,
+            "rssMB": 381.109,
+            "heapUsedMB": 15.213,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 183.608,
+            "rssMB": 381.109,
+            "heapUsedMB": 15.29,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 184.612,
+            "rssMB": 380.109,
+            "heapUsedMB": 15.38,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 185.617,
+            "rssMB": 380.109,
+            "heapUsedMB": 15.46,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 186.621,
+            "rssMB": 380.125,
+            "heapUsedMB": 14.81,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 187.624,
+            "rssMB": 380.125,
+            "heapUsedMB": 14.865,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 188.629,
+            "rssMB": 380.125,
+            "heapUsedMB": 14.94,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 189.633,
+            "rssMB": 380.125,
+            "heapUsedMB": 14.995,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 190.638,
+            "rssMB": 380.125,
+            "heapUsedMB": 15.07,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 191.643,
+            "rssMB": 380.125,
+            "heapUsedMB": 15.104,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 192.646,
+            "rssMB": 378.375,
+            "heapUsedMB": 15.182,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 193.651,
+            "rssMB": 378.375,
+            "heapUsedMB": 15.194,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 194.655,
+            "rssMB": 378.375,
+            "heapUsedMB": 15.269,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 195.66,
+            "rssMB": 378.375,
+            "heapUsedMB": 15.281,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 196.665,
+            "rssMB": 378.391,
+            "heapUsedMB": 15.358,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 197.67,
+            "rssMB": 378.391,
+            "heapUsedMB": 15.369,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 198.674,
+            "rssMB": 378.391,
+            "heapUsedMB": 15.426,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 199.678,
+            "rssMB": 378.391,
+            "heapUsedMB": 15.438,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 200.683,
+            "rssMB": 377.391,
+            "heapUsedMB": 15.494,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 201.687,
+            "rssMB": 377.391,
+            "heapUsedMB": 15.506,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 202.691,
+            "rssMB": 377.422,
+            "heapUsedMB": 14.828,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 203.695,
+            "rssMB": 377.422,
+            "heapUsedMB": 14.839,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 204.698,
+            "rssMB": 377.422,
+            "heapUsedMB": 14.874,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 205.702,
+            "rssMB": 377.422,
+            "heapUsedMB": 14.886,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 206.707,
+            "rssMB": 377.422,
+            "heapUsedMB": 14.919,
+            "queue": 0,
+            "inFlight": 0
+          },
+          {
+            "t": 207.712,
+            "rssMB": 377.422,
+            "heapUsedMB": 14.931,
+            "queue": 0,
+            "inFlight": 0
+          }
+        ]
+      },
+      "serverMetrics": {
+        "t": 1791403072778.6707,
+        "rssMB": 377.422,
+        "heapUsedMB": 14.967,
+        "maxRssMB": 548.734,
+        "queue": 0,
+        "inFlight": 0,
+        "totalMemMB": 8192,
+        "uptimeS": 208.858,
+        "config": {
+          "host": "127.0.0.1",
+          "workers": 4,
+          "dispatch": "shared",
+          "fallbackMs": 2000,
+          "fallbackBasis": "compute",
+          "blitzAudit": true,
+          "preload": [
+            "optimal",
+            "optimal@m=maze-lin-v1c",
+            "optimal6",
+            "blitz"
+          ]
+        },
+        "memory": {
+          "process": {
+            "rssMB": 377.422,
+            "heapTotalMB": 15.891,
+            "heapUsedMB": 14.967,
+            "externalMB": 4.582,
+            "arrayBuffersMB": 0.373,
+            "maxRssMB": 548.734
+          },
+          "note": "rss covers the whole process incl. every worker thread; heap* is the main thread isolate; per-worker heaps below",
+          "freeMemMB": 277,
+          "loadavg": [
+            2.079,
+            2.134,
+            2.545
+          ]
+        },
+        "workers": [
+          {
+            "idx": 0,
+            "ready": true,
+            "busy": false,
+            "jobsDone": 912,
+            "busyMs": 45516.776,
+            "heapUsedMB": 14.2,
+            "loadMs": 31.041
+          },
+          {
+            "idx": 1,
+            "ready": true,
+            "busy": false,
+            "jobsDone": 315,
+            "busyMs": 14564.564,
+            "heapUsedMB": 12.2,
+            "loadMs": 59.114
+          },
+          {
+            "idx": 2,
+            "ready": true,
+            "busy": false,
+            "jobsDone": 48,
+            "busyMs": 597.614,
+            "heapUsedMB": 12.9,
+            "loadMs": 49.439
+          },
+          {
+            "idx": 3,
+            "ready": true,
+            "busy": false,
+            "jobsDone": 3,
+            "busyMs": 92.256,
+            "heapUsedMB": 11.9,
+            "loadMs": 50.857
+          }
+        ],
+        "queueMax": 1,
+        "sessions": {
+          "total": 25,
+          "active": 0
+        },
+        "counters": {
+          "fallbackError": 0,
+          "fallbackTimeout": 0,
+          "fallbackLateDiscarded": 0,
+          "tierRejects": 3,
+          "workerCrashes": 0,
+          "requests": {
+            "session:403": 3,
+            "session:201": 25,
+            "card:200": 1278,
+            "undo:200": 14,
+            "undo:409": 5
+          }
+        },
+        "latency": {
+          "card": {
+            "n": 1278,
+            "totalMs": {
+              "n": 1278,
+              "mean": 48.17,
+              "p50": 8.066,
+              "p95": 64.745,
+              "p99": 1935.312,
+              "max": 2592.33,
+              "min": 0.161,
+              "sum": 61560.64
+            },
+            "queueMs": {
+              "n": 1278,
+              "mean": 0.131,
+              "p50": 0.109,
+              "p95": 0.249,
+              "p99": 0.325,
+              "max": 5.058,
+              "min": 0.018,
+              "sum": 166.876
+            },
+            "computeMs": {
+              "n": 1278,
+              "mean": 47.552,
+              "p50": 7.623,
+              "p95": 64.028,
+              "p99": 1934.655,
+              "max": 2591.85,
+              "min": 0.009,
+              "sum": 60771.21
+            },
+            "cpuMs": {
+              "n": 1278,
+              "mean": 47.524,
+              "p50": 7.626,
+              "p95": 63.976,
+              "p99": 1933.819,
+              "max": 2590.45,
+              "min": 0.016,
+              "sum": 60736.036
+            },
+            "ponderMs": {
+              "n": 1278,
+              "mean": 31.128,
+              "p50": 0,
+              "p95": 0.017,
+              "p99": 1929.572,
+              "max": 2542.91,
+              "min": 0,
+              "sum": 39781.807
+            }
+          },
+          "cardByMode": {
+            "undo": {
+              "n": 342,
+              "totalMs": {
+                "n": 342,
+                "mean": 22.232,
+                "p50": 12.534,
+                "p95": 66.09,
+                "p99": 89.196,
+                "max": 96.745,
+                "min": 0.184,
+                "sum": 7603.362
+              },
+              "queueMs": {
+                "n": 342,
+                "mean": 0.133,
+                "p50": 0.111,
+                "p95": 0.27,
+                "p99": 0.311,
+                "max": 0.756,
+                "min": 0.031,
+                "sum": 45.437
+              },
+              "computeMs": {
+                "n": 342,
+                "mean": 21.61,
+                "p50": 11.803,
+                "p95": 65.532,
+                "p99": 88.47,
+                "max": 96.146,
+                "min": 0.012,
+                "sum": 7390.62
+              },
+              "cpuMs": {
+                "n": 342,
+                "mean": 21.597,
+                "p50": 11.785,
+                "p95": 65.498,
+                "p99": 88.456,
+                "max": 95.979,
+                "min": 0.02,
+                "sum": 7386.241
+              },
+              "ponderMs": {
+                "n": 342,
+                "mean": 0,
+                "p50": 0,
+                "p95": 0,
+                "p99": 0,
+                "max": 0,
+                "min": 0,
+                "sum": 0
+              }
+            },
+            "bust": {
+              "n": 936,
+              "totalMs": {
+                "n": 936,
+                "mean": 57.647,
+                "p50": 7.131,
+                "p95": 63.819,
+                "p99": 2206.672,
+                "max": 2592.33,
+                "min": 0.161,
+                "sum": 53957.278
+              },
+              "queueMs": {
+                "n": 936,
+                "mean": 0.13,
+                "p50": 0.107,
+                "p95": 0.242,
+                "p99": 0.35,
+                "max": 5.058,
+                "min": 0.018,
+                "sum": 121.439
+              },
+              "computeMs": {
+                "n": 936,
+                "mean": 57.031,
+                "p50": 6.573,
+                "p95": 63.123,
+                "p99": 2206.103,
+                "max": 2591.85,
+                "min": 0.009,
+                "sum": 53380.59
+              },
+              "cpuMs": {
+                "n": 936,
+                "mean": 56.998,
+                "p50": 6.58,
+                "p95": 63.082,
+                "p99": 2204.788,
+                "max": 2590.45,
+                "min": 0.016,
+                "sum": 53349.795
+              },
+              "ponderMs": {
+                "n": 936,
+                "mean": 42.502,
+                "p50": 0,
+                "p95": 0.033,
+                "p99": 2169.918,
+                "max": 2542.91,
+                "min": 0,
+                "sum": 39781.807
+              }
+            }
+          },
+          "cardBySessionEngine": {
+            "blitz": {
+              "n": 342,
+              "totalMs": {
+                "n": 342,
+                "mean": 22.232,
+                "p50": 12.534,
+                "p95": 66.09,
+                "p99": 89.196,
+                "max": 96.745,
+                "min": 0.184,
+                "sum": 7603.362
+              },
+              "queueMs": {
+                "n": 342,
+                "mean": 0.133,
+                "p50": 0.111,
+                "p95": 0.27,
+                "p99": 0.311,
+                "max": 0.756,
+                "min": 0.031,
+                "sum": 45.437
+              },
+              "computeMs": {
+                "n": 342,
+                "mean": 21.61,
+                "p50": 11.803,
+                "p95": 65.532,
+                "p99": 88.47,
+                "max": 96.146,
+                "min": 0.012,
+                "sum": 7390.62
+              },
+              "cpuMs": {
+                "n": 342,
+                "mean": 21.597,
+                "p50": 11.785,
+                "p95": 65.498,
+                "p99": 88.456,
+                "max": 95.979,
+                "min": 0.02,
+                "sum": 7386.241
+              },
+              "ponderMs": {
+                "n": 342,
+                "mean": 0,
+                "p50": 0,
+                "p95": 0,
+                "p99": 0,
+                "max": 0,
+                "min": 0,
+                "sum": 0
+              }
+            },
+            "optimal@m=maze-lin-v1c": {
+              "n": 416,
+              "totalMs": {
+                "n": 416,
+                "mean": 64.875,
+                "p50": 7.664,
+                "p95": 66.709,
+                "p99": 2248.586,
+                "max": 2592.33,
+                "min": 0.208,
+                "sum": 26988.064
+              },
+              "queueMs": {
+                "n": 416,
+                "mean": 0.13,
+                "p50": 0.111,
+                "p95": 0.249,
+                "p99": 0.407,
+                "max": 0.559,
+                "min": 0.018,
+                "sum": 54.001
+              },
+              "computeMs": {
+                "n": 416,
+                "mean": 64.249,
+                "p50": 6.996,
+                "p95": 66.089,
+                "p99": 2248.119,
+                "max": 2591.85,
+                "min": 0.01,
+                "sum": 26727.622
+              },
+              "cpuMs": {
+                "n": 416,
+                "mean": 64.208,
+                "p50": 6.987,
+                "p95": 66.033,
+                "p99": 2247.124,
+                "max": 2590.45,
+                "min": 0.017,
+                "sum": 26710.437
+              },
+              "ponderMs": {
+                "n": 416,
+                "mean": 48.796,
+                "p50": 0,
+                "p95": 0.356,
+                "p99": 2202.458,
+                "max": 2542.91,
+                "min": 0,
+                "sum": 20299.11
+              }
+            },
+            "optimal": {
+              "n": 520,
+              "totalMs": {
+                "n": 520,
+                "mean": 51.864,
+                "p50": 6.993,
+                "p95": 61.361,
+                "p99": 2118.972,
+                "max": 2512.197,
+                "min": 0.161,
+                "sum": 26969.214
+              },
+              "queueMs": {
+                "n": 520,
+                "mean": 0.13,
+                "p50": 0.105,
+                "p95": 0.238,
+                "p99": 0.301,
+                "max": 5.058,
+                "min": 0.024,
+                "sum": 67.438
+              },
+              "computeMs": {
+                "n": 520,
+                "mean": 51.256,
+                "p50": 6.532,
+                "p95": 60.611,
+                "p99": 2118.173,
+                "max": 2511.579,
+                "min": 0.009,
+                "sum": 26652.968
+              },
+              "cpuMs": {
+                "n": 520,
+                "mean": 51.23,
+                "p50": 6.544,
+                "p95": 60.545,
+                "p99": 2117.461,
+                "max": 2507.241,
+                "min": 0.016,
+                "sum": 26639.358
+              },
+              "ponderMs": {
+                "n": 520,
+                "mean": 37.467,
+                "p50": 0,
+                "p95": 0.025,
+                "p99": 2107.663,
+                "max": 2473.633,
+                "min": 0,
+                "sum": 19482.697
+              }
+            }
+          },
+          "cardByAnsweredEngine": {
+            "blitz": {
+              "n": 342,
+              "totalMs": {
+                "n": 342,
+                "mean": 22.232,
+                "p50": 12.534,
+                "p95": 66.09,
+                "p99": 89.196,
+                "max": 96.745,
+                "min": 0.184,
+                "sum": 7603.362
+              },
+              "queueMs": {
+                "n": 342,
+                "mean": 0.133,
+                "p50": 0.111,
+                "p95": 0.27,
+                "p99": 0.311,
+                "max": 0.756,
+                "min": 0.031,
+                "sum": 45.437
+              },
+              "computeMs": {
+                "n": 342,
+                "mean": 21.61,
+                "p50": 11.803,
+                "p95": 65.532,
+                "p99": 88.47,
+                "max": 96.146,
+                "min": 0.012,
+                "sum": 7390.62
+              },
+              "cpuMs": {
+                "n": 342,
+                "mean": 21.597,
+                "p50": 11.785,
+                "p95": 65.498,
+                "p99": 88.456,
+                "max": 95.979,
+                "min": 0.02,
+                "sum": 7386.241
+              },
+              "ponderMs": {
+                "n": 342,
+                "mean": 0,
+                "p50": 0,
+                "p95": 0,
+                "p99": 0,
+                "max": 0,
+                "min": 0,
+                "sum": 0
+              }
+            },
+            "optimal@m=maze-lin-v1c": {
+              "n": 416,
+              "totalMs": {
+                "n": 416,
+                "mean": 64.875,
+                "p50": 7.664,
+                "p95": 66.709,
+                "p99": 2248.586,
+                "max": 2592.33,
+                "min": 0.208,
+                "sum": 26988.064
+              },
+              "queueMs": {
+                "n": 416,
+                "mean": 0.13,
+                "p50": 0.111,
+                "p95": 0.249,
+                "p99": 0.407,
+                "max": 0.559,
+                "min": 0.018,
+                "sum": 54.001
+              },
+              "computeMs": {
+                "n": 416,
+                "mean": 64.249,
+                "p50": 6.996,
+                "p95": 66.089,
+                "p99": 2248.119,
+                "max": 2591.85,
+                "min": 0.01,
+                "sum": 26727.622
+              },
+              "cpuMs": {
+                "n": 416,
+                "mean": 64.208,
+                "p50": 6.987,
+                "p95": 66.033,
+                "p99": 2247.124,
+                "max": 2590.45,
+                "min": 0.017,
+                "sum": 26710.437
+              },
+              "ponderMs": {
+                "n": 416,
+                "mean": 48.796,
+                "p50": 0,
+                "p95": 0.356,
+                "p99": 2202.458,
+                "max": 2542.91,
+                "min": 0,
+                "sum": 20299.11
+              }
+            },
+            "optimal": {
+              "n": 520,
+              "totalMs": {
+                "n": 520,
+                "mean": 51.864,
+                "p50": 6.993,
+                "p95": 61.361,
+                "p99": 2118.972,
+                "max": 2512.197,
+                "min": 0.161,
+                "sum": 26969.214
+              },
+              "queueMs": {
+                "n": 520,
+                "mean": 0.13,
+                "p50": 0.105,
+                "p95": 0.238,
+                "p99": 0.301,
+                "max": 5.058,
+                "min": 0.024,
+                "sum": 67.438
+              },
+              "computeMs": {
+                "n": 520,
+                "mean": 51.256,
+                "p50": 6.532,
+                "p95": 60.611,
+                "p99": 2118.173,
+                "max": 2511.579,
+                "min": 0.009,
+                "sum": 26652.968
+              },
+              "cpuMs": {
+                "n": 520,
+                "mean": 51.23,
+                "p50": 6.544,
+                "p95": 60.545,
+                "p99": 2117.461,
+                "max": 2507.241,
+                "min": 0.016,
+                "sum": 26639.358
+              },
+              "ponderMs": {
+                "n": 520,
+                "mean": 37.467,
+                "p50": 0,
+                "p95": 0.025,
+                "p99": 2107.663,
+                "max": 2473.633,
+                "min": 0,
+                "sum": 19482.697
+              }
+            }
+          },
+          "undo": {
+            "n": 19,
+            "totalMs": {
+              "n": 19,
+              "mean": 0.325,
+              "p50": 0.212,
+              "p95": 0.714,
+              "p99": 0.829,
+              "max": 0.858,
+              "min": 0.081,
+              "sum": 6.183
+            },
+            "queueMs": {
+              "n": 19,
+              "mean": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "max": 0,
+              "min": 0,
+              "sum": 0
+            },
+            "computeMs": {
+              "n": 19,
+              "mean": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "max": 0,
+              "min": 0,
+              "sum": 0
+            },
+            "cpuMs": {
+              "n": 19,
+              "mean": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "max": 0,
+              "min": 0,
+              "sum": 0
+            },
+            "ponderMs": {
+              "n": 19,
+              "mean": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "max": 0,
+              "min": 0,
+              "sum": 0
+            }
+          }
+        }
+      },
+      "isolation": {
+        "contamination": {
+          "sessionsChecked": 25,
+          "sessionsContaminated": 0,
+          "abandonedSessions": 0,
+          "problems": []
+        },
+        "cacheDecisionDifferences": {
+          "sessions": 25,
+          "sessionsDiverged": 3,
+          "decisionsCompared": 1250,
+          "decisionsDiffering": 3,
+          "shareOfDecisions": 0.002,
+          "referenceDeterministic": true,
+          "note": "differences here come from searcher caches (endgame memo contents / eviction epochs, shared by every session on a worker and by Latest+Experimental), not from game state – (a) checks the game state",
+          "rows": [
+            {
+              "sessionId": "03f683cc-d0e3-40a7-b829-a6fb43a4d04f",
+              "user": 0,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0000",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 55,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 10200,
+              "finalScoreReference": 10200,
+              "referenceError": null,
+              "referenceMs": 748.597
+            },
+            {
+              "sessionId": "7bb3c342-0da6-42b6-bdc9-318906a3072f",
+              "user": 1,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0000",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 8800,
+              "finalScoreReference": 8800,
+              "referenceError": null,
+              "referenceMs": 3417.518
+            },
+            {
+              "sessionId": "b324b3cb-9d5c-40f2-abd9-904d6b950d9c",
+              "user": 2,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0001",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 54,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9350,
+              "finalScoreReference": 9350,
+              "referenceError": null,
+              "referenceMs": 661.824
+            },
+            {
+              "sessionId": "56ab6e5e-2a8c-4544-8aea-11de7ab72e54",
+              "user": 3,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0001",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 41,
+              "firstDiff": 40,
+              "what": "move 1 vs reference 3 at card 3",
+              "historyEqual": false,
+              "finalScoreServer": 9900,
+              "finalScoreReference": 8900,
+              "referenceError": null,
+              "referenceMs": 2711.843
+            },
+            {
+              "sessionId": "caf53c9d-fcf7-4460-9299-27dd530ee5c0",
+              "user": 4,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0002",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 54,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9100,
+              "finalScoreReference": 9100,
+              "referenceError": null,
+              "referenceMs": 675.638
+            },
+            {
+              "sessionId": "c0cffa63-21dc-4b35-ab99-ec6f698c107a",
+              "user": 5,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0002",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9650,
+              "finalScoreReference": 9650,
+              "referenceError": null,
+              "referenceMs": 644.794
+            },
+            {
+              "sessionId": "2d8f5d60-0865-48ca-aab3-c28caadcc562",
+              "user": 6,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0003",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 10150,
+              "finalScoreReference": 10150,
+              "referenceError": null,
+              "referenceMs": 5688.949
+            },
+            {
+              "sessionId": "a8b424f6-1801-48d4-829e-f433e3901097",
+              "user": 7,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0004",
+              "workersUsed": [
+                1,
+                0
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 7350,
+              "finalScoreReference": 7350,
+              "referenceError": null,
+              "referenceMs": 703.348
+            },
+            {
+              "sessionId": "72c0f8dc-6ad9-48ad-ae4b-460724ba9579",
+              "user": 8,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0005",
+              "workersUsed": [
+                0,
+                2,
+                1
+              ],
+              "decisionsCompared": 44,
+              "firstDiff": 43,
+              "what": "move 0 vs reference 1 at card 9",
+              "historyEqual": false,
+              "finalScoreServer": 11150,
+              "finalScoreReference": 11750,
+              "referenceError": null,
+              "referenceMs": 5479.054
+            },
+            {
+              "sessionId": "44964ea2-8852-4dac-a591-3e8695f3f6d8",
+              "user": 9,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0006",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 6800,
+              "finalScoreReference": 6800,
+              "referenceError": null,
+              "referenceMs": 471.111
+            },
+            {
+              "sessionId": "06265dc6-25b5-4809-bf6b-8b4b151bb611",
+              "user": 10,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0003",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 55,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 7300,
+              "finalScoreReference": 7300,
+              "referenceError": null,
+              "referenceMs": 740.514
+            },
+            {
+              "sessionId": "fc365f63-a2d2-4e78-bde3-71a59639c9ab",
+              "user": 11,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0004",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 54,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9950,
+              "finalScoreReference": 9950,
+              "referenceError": null,
+              "referenceMs": 663.838
+            },
+            {
+              "sessionId": "8aea0601-9759-48bc-a40d-bfa5a9d2a53f",
+              "user": 12,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0007",
+              "workersUsed": [
+                1,
+                0,
+                3,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 8500,
+              "finalScoreReference": 8500,
+              "referenceError": null,
+              "referenceMs": 5245.858
+            },
+            {
+              "sessionId": "2a2bf292-d34e-4c7d-9a0a-4921af150dae",
+              "user": 13,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0008",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 43,
+              "firstDiff": 42,
+              "what": "move 1 vs reference 0 at card 3",
+              "historyEqual": false,
+              "finalScoreServer": 9800,
+              "finalScoreReference": 9800,
+              "referenceError": null,
+              "referenceMs": 6056.527
+            },
+            {
+              "sessionId": "371677b2-2595-4b22-9448-e0f57c1ff372",
+              "user": 14,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0009",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9400,
+              "finalScoreReference": 9400,
+              "referenceError": null,
+              "referenceMs": 573.206
+            },
+            {
+              "sessionId": "ac912f76-bc4b-4f5c-898a-240113d0388d",
+              "user": 15,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0010",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 7750,
+              "finalScoreReference": 7750,
+              "referenceError": null,
+              "referenceMs": 650.583
+            },
+            {
+              "sessionId": "4fbb3fad-dc5c-4591-a57b-d04013135d84",
+              "user": 16,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0005",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 53,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 8800,
+              "finalScoreReference": 8800,
+              "referenceError": null,
+              "referenceMs": 827.195
+            },
+            {
+              "sessionId": "44897fbf-8e3c-4ab8-a72e-25e569e66d41",
+              "user": 17,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0011",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9150,
+              "finalScoreReference": 9150,
+              "referenceError": null,
+              "referenceMs": 4353.8
+            },
+            {
+              "sessionId": "b8608b86-39dc-4a37-9f5f-c2dbac91c376",
+              "user": 18,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0012",
+              "workersUsed": [
+                1,
+                0,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9300,
+              "finalScoreReference": 9300,
+              "referenceError": null,
+              "referenceMs": 2898.718
+            },
+            {
+              "sessionId": "4e35be0b-1bd2-4afe-9b33-686c57c7fcb3",
+              "user": 19,
+              "mode": "bust",
+              "engine": "optimal@m=maze-lin-v1c",
+              "deck": "bust-smoke-0013",
+              "workersUsed": [
+                2,
+                1,
+                0
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9600,
+              "finalScoreReference": 9600,
+              "referenceError": null,
+              "referenceMs": 3335.637
+            },
+            {
+              "sessionId": "9d6b3826-2fdc-42ac-8e54-c8e8dcecd181",
+              "user": 20,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0014",
+              "workersUsed": [
+                0,
+                2,
+                1
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 6900,
+              "finalScoreReference": 6900,
+              "referenceError": null,
+              "referenceMs": 964.474
+            },
+            {
+              "sessionId": "61af740e-64c0-4889-9dd5-a305ed2882b5",
+              "user": 21,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0015",
+              "workersUsed": [
+                0,
+                1,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 6950,
+              "finalScoreReference": 6950,
+              "referenceError": null,
+              "referenceMs": 1901.75
+            },
+            {
+              "sessionId": "2dabeec3-e4c7-4573-b96f-c73122208016",
+              "user": 22,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0016",
+              "workersUsed": [
+                1,
+                0,
+                3,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 7000,
+              "finalScoreReference": 7000,
+              "referenceError": null,
+              "referenceMs": 3418.957
+            },
+            {
+              "sessionId": "db6ffe95-c8fe-4afc-a48b-f0c98efb2ccc",
+              "user": 23,
+              "mode": "undo",
+              "engine": "blitz",
+              "deck": "undo-smoke-0006",
+              "workersUsed": [
+                0,
+                1
+              ],
+              "decisionsCompared": 17,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 0,
+              "finalScoreReference": 0,
+              "referenceError": null,
+              "referenceMs": 403.269
+            },
+            {
+              "sessionId": "0031e59b-cafc-4ba0-bd82-55d7f0d2ae77",
+              "user": 24,
+              "mode": "bust",
+              "engine": "optimal",
+              "deck": "bust-smoke-0017",
+              "workersUsed": [
+                1,
+                0,
+                2
+              ],
+              "decisionsCompared": 52,
+              "firstDiff": null,
+              "what": null,
+              "historyEqual": true,
+              "finalScoreServer": 9200,
+              "finalScoreReference": 9200,
+              "referenceError": null,
+              "referenceMs": 534.337
+            }
+          ]
+        }
+      },
+      "stop": {
+        "saturated": false,
+        "reasons": [],
+        "thresholds": {
+          "p95Ms": 10000,
+          "errorRate": 0.01,
+          "rssMB": 6144
+        }
+      }
+    }
+  ]
+}

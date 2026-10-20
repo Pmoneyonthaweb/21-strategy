@@ -248,8 +248,8 @@ describe('replay export bundle', () => {
       games: { gameId: string; revision: number; fileName: string; outcome: string; source: string; finalScore: number; savedAt: string | null }[];
       omitted: unknown[];
     };
-    expect(manifest.exportSchemaVersion).toBe(1);
-    expect(manifest.replaySchemaVersion).toBe(1);
+    expect(manifest.exportSchemaVersion).toBe(2);
+    expect(manifest.replaySchemaVersion).toBe(2);
     expect(manifest.createdAt).toBe('2026-09-24T03:20:00.000Z');
     expect(manifest.appVersion).toBe('1.0.0');
     expect(manifest.gameCount).toBe(3);

@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "types": ["node", "vite/client"] },
+  "include": ["scripts/**/*.ts", "stress/**/*.ts", "../src/**/*.ts"]
+}

@@ -8,11 +8,13 @@ import type { CandidateEvaluation, CardMove, ChainInfo, GameState, MoveOutcome, 
 import { GAME_RULES, streakLabel, type GameRules } from '../config/gameRules';
 import { computeChainStats } from './chainReadiness';
 import { rankAt, rankIndex, rankLabel } from './cards';
-import { F_BUST, F_CLEARS, NUM_RANKS } from './columnTable';
-import { compactApply, compactFromGame, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
+import { F_BUST, F_CLEARS, RANK_STRIDE } from './columnTable';
+import { compactApply, compactFromGame, encodeMove, getCompactRules, moveHold, moveTarget, STEP, type CompactState } from './compactGame';
+import { planUndoRecovery, type UndoRecoveryPlan } from './blitzPlanning';
+import { BLITZ_RECOVERY_BUDGET, type BlitzRecoveryBudget } from '../config/blitzEngine';
 import { perfectProbability } from './perfectModel';
 import { scoreTypeLabel } from './scoringEngine';
-import { createSearchV2, DEFAULT_LIVE_SEARCH, type SearchConfig, type SearchV2 } from './strategyEngineV2';
+import { createSearchV2, createSharedBudget, DEFAULT_LIVE_SEARCH, type SearchConfig, type SearchV2 } from './strategyEngineV2';
 import { loadValueModel, valueAfterMove, type ValueModel, type ValueModelData } from './valueModel';
 
 const now: () => number =
@@ -70,11 +72,11 @@ function chainInfoOf(s: CompactState, cr: ReturnType<typeof getCompactRules>): C
   const C = computeChainStats(s.cols, s.deck, s.n, s.streak, cr, 3);
   const T = cr.table;
   let stuck = 0;
-  for (let r = 0; r < NUM_RANKS; r++) {
+  for (let r = 0; r < cr.nr; r++) {
     const k = s.deck[r]!;
     if (k === 0) continue;
     let safe = false;
-    for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safe = true;
+    for (let c = 0; c < s.cols.length && !safe; c++) if (s.cols[c] === 0 || !(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safe = true;
     if (!safe) stuck += k;
   }
   return {
@@ -123,6 +125,75 @@ function immediateOutcome(s: CompactState, r: number, m: number, cr: ReturnType<
   s.streak = streak;
   s.score = score;
   return imm;
+}
+
+/** What one live recovery evaluation cost and whether a limit stopped it (filled into `options.telemetry`). */
+export interface RecoveryTelemetry {
+  ms: number;
+  nodesUsed: number;
+  statesUsed: number;
+  /** The first limit that stopped a computation (an exact solve may still be followed by a bounded search), or null. */
+  exhausted: 'deadline' | 'nodes' | 'states' | null;
+  /** True when the alternatives were valued (a null plan then means: no alternative beats accepting the bust). */
+  completed: boolean;
+  /** True when a recovery was offered (a plan was returned). `completed`, `exhausted` and `offered` can all hold at once. */
+  offered: boolean;
+  /** Number of alternatives the previous card could be re-placed with (0 = nothing to evaluate). */
+  alternatives: number;
+}
+
+export function emptyRecoveryTelemetry(): RecoveryTelemetry {
+  return { ms: 0, nodesUsed: 0, statesUsed: 0, exhausted: null, completed: false, offered: false, alternatives: 0 };
+}
+
+/**
+ * 21 Blitz UNDO RECOVERY on real game states: when every placement of `card` busts, is undoing the previous card
+ * (`prevCard`, placed with `prevMove` on `prevState`) and putting it elsewhere – knowing `card` follows – worth more
+ * than accepting the bust (`acceptValue` = the expected final score of the best busting move now)? `costPoints` is the
+ * time price of undo + re-place. The caller checks that the previous placement is still undoable in the client
+ * (latest action, no clear / bust / game end since). Returns null when nothing beats accepting the bust.
+ *
+ * BOUNDED (2026-10-12): the whole evaluation – every alternative, the exact solve inside the endgame window and the
+ * search it falls back to – shares one budget (`options.budget`, default BLITZ_RECOVERY_BUDGET: 50 ms, 8,000 nodes,
+ * 40,000 solver states). When the budget runs out first, the answer is null: no offer, and the caller keeps the legal
+ * base recommendation it already has. The searcher is the live one (same memo and table as the recommendation).
+ */
+export function planUndoRecoveryLive(
+  prevState: GameState,
+  prevCard: Rank,
+  prevMove: CardMove,
+  card: Rank,
+  acceptValue: number,
+  costPoints: number,
+  options: Pick<RecommendV2Options, 'model' | 'rules' | 'search'> & { readonly budget?: BlitzRecoveryBudget; readonly telemetry?: RecoveryTelemetry },
+): (UndoRecoveryPlan & { readonly replace: CardMove }) | null {
+  const t0 = now();
+  const rules = options.rules ?? GAME_RULES;
+  const cfg = options.search ?? DEFAULT_LIVE_SEARCH;
+  const b = options.budget ?? BLITZ_RECOVERY_BUDGET;
+  const budget = createSharedBudget(t0 + b.deadlineMs, b.nodes, b.states);
+  const { search } = searcherFor(options.model, rules, cfg);
+  const prev = compactFromGame(prevState, prevCard, rules);
+  const prevCode = prevMove.type === 'HOLD_AND_PLAY' ? encodeMove(prevMove.holdColumn, prevMove.column) : encodeMove(-1, prevMove.column);
+  let plan: UndoRecoveryPlan | null = null;
+  let alternatives = 0;
+  try {
+    const buf = new Int32Array(64);
+    alternatives = search.rootMoveList(prev, rankIndex(prevCard), buf) - 1; // minus the move actually played
+    plan = planUndoRecovery(search, prev, rankIndex(prevCard), prevCode, rankIndex(card), acceptValue, costPoints, budget);
+  } finally {
+    const t = options.telemetry;
+    if (t) {
+      t.ms = now() - t0;
+      t.nodesUsed = budget.nodesUsed;
+      t.statesUsed = budget.statesUsed;
+      t.exhausted = budget.exhausted;
+      t.completed = budget.completed;
+      t.offered = plan !== null;
+      t.alternatives = Math.max(0, alternatives);
+    }
+  }
+  return plan ? { ...plan, replace: toCardMove(plan.replaceMove) } : null;
 }
 
 /**
@@ -174,6 +245,12 @@ export interface RecommendV2Options {
   readonly engineLabel?: string;
   /** Background pre-search of this exact decision (see PrecomputedSearch); used instead of searching now. */
   readonly precomputed?: PrecomputedSearch | null;
+  /**
+   * 21 Blitz: the NEXT card when the player has looked at it. The root decision is then conditioned on it (the exact
+   * solver and the search branch deterministically on that rank after the incoming card); a background pre-search –
+   * computed without that knowledge – is ignored. Null / absent = the next card is unknown.
+   */
+  readonly knownNext?: Rank | null;
 }
 
 function usablePrecomputed(p: PrecomputedSearch | null | undefined, moves: Int32Array): p is PrecomputedSearch {
@@ -197,6 +274,9 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   if (state.gameOver) throw new Error('Game is over');
 
   const s = compactFromGame(state, incomingCard, rules);
+  // known next card: must still be in the deck once the incoming card is removed (a second copy when it is the same rank)
+  const known = options.knownNext ? rankIndex(options.knownNext) : -1;
+  if (known >= 0 && !(s.deck[known]! > 0)) throw new Error(`The next card cannot be a ${rankLabel(options.knownNext!)}: none remain in the deck`);
   const buf = new Int32Array(64);
   // the search's own root enumeration: without the provably dominated STAYs, and – safety-first – without the
   // immediately busting moves whenever a non-busting play or STAY-then-play exists
@@ -230,10 +310,11 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     // everything the solver did stays memoised for the next card.
     const eg = cfg.endgame;
     const expandedBefore = search.endgameStats.expanded;
-    const pre = options.precomputed;
+    // a pre-search never knows the next card: with one known, the decision is searched now, conditioned on it
+    const pre = known >= 0 ? null : options.precomputed;
     // the worker already solved this decision exactly (phase 13): no solve on the input path at all
     const preExact = usablePrecomputed(pre, moves) && pre.exact === true && eg !== undefined && s.n + 1 <= eg.maxCards;
-    const egValues = !preExact && eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE) : null;
+    const egValues = !preExact && eg && s.n + 1 <= eg.maxCards ? search.solveEndgame(s, r, moves, t0 + budget * ENDGAME_BUDGET_SHARE, undefined, known) : null;
     if (preExact) {
       values = Float64Array.from(pre!.values);
       depth = s.n + 1;
@@ -248,17 +329,16 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
       endgameExact = true;
       telemetry = { ...telemetry, nodes: search.endgameStats.expanded - expandedBefore, timeMs: now() - t0, tactical: true };
       source = 'endgame';
-    } else if (usablePrecomputed(options.precomputed, moves)) {
+    } else if (usablePrecomputed(pre, moves)) {
       // BACKGROUND PONDERING: this exact decision (state + card) was already searched while the previous
       // card was being placed – with a larger budget than the input path could ever afford. No waiting.
-      const pre = options.precomputed;
       values = Float64Array.from(pre.values);
       depth = pre.depth;
       telemetry = { ...telemetry, nodes: pre.nodes, timeMs: pre.timeMs };
       source = 'ponder';
     } else {
       // a close decision in a quiet position may use the time up to the same hard ceiling a tactical one gets
-      const res = search.search(s, r, moves, t0 + budget, Infinity, t0 + baseBudget * cfg.tacticalBudgetFactor);
+      const res = search.search(s, r, moves, t0 + budget, Infinity, t0 + baseBudget * cfg.tacticalBudgetFactor, known);
       telemetry = res.telemetry;
       if (res.telemetry.depth >= 1) {
         values = res.values;
@@ -315,7 +395,7 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
   // Reasons.
   const T = cr.table;
   let safePlayExists = false;
-  for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * NUM_RANKS + r]! & F_BUST)) safePlayExists = true;
+  for (let c = 0; c < s.cols.length; c++) if (!(T.flags[s.cols[c]! * RANK_STRIDE + r]! & F_BUST)) safePlayExists = true;
   const reasons: string[] = [];
   if (bestImm.bust) {
     // A configuration without the safety rule (research engines, the frozen optimal-7) can bust DELIBERATELY while a
@@ -358,9 +438,10 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     reasons.push(
       `${ch.armedLanes} armed lane${ch.armedLanes === 1 ? '' : 's'} · ${ch.scoringOuts} of ${ch.cardsRemaining} cards score next (${pc(ch.pScoreNext)}) · 2-card chain ${pc(ch.pChain2)} · 3-card chain ${pc(ch.pChain3)}`,
     );
-    if (ch.pNoSafeColumn >= 0.02) reasons.push(`Perfect-run risk: ${(ch.pNoSafeColumn * 100).toFixed(1)}% the next card has no safe column`);
-    // calibrated P(the deck is finished with the Perfect bonus) after this move – information only
-    if (state.perfectRunStillPossible && !bestImm.bust) {
+    if (ch.pNoSafeColumn >= 0.02) reasons.push(`${rules.blitz ? 'Bust risk' : 'Perfect-run risk'}: ${(ch.pNoSafeColumn * 100).toFixed(1)}% the next card has no safe column`);
+    // calibrated P(the deck is finished with the Perfect bonus) after this move – information only. Triumph only: the
+    // calibration is Triumph's, and the Blitz "perfect" (an empty board) is a different event.
+    if (!rules.blitz && state.perfectRunStillPossible && !bestImm.bust) {
       const afterBest = compactFromGame(state, incomingCard, rules);
       compactApply(afterBest, r, moveHold(moves[bestI]!), moveTarget(moves[bestI]!), cr);
       const pPerfect = perfectProbability(afterBest, cr);
@@ -436,6 +517,7 @@ export function recommendMoveV2(state: GameState, incomingCard: Rank, options: R
     decisionMs: now() - t0,
     fellBack: k > 1 && depth === 0,
     endgame,
+    knownNext: options.knownNext ?? null,
     search: {
       engineLabel: options.engineLabel ?? `${options.model.name} · ${vm.profile.label}`,
       depth,

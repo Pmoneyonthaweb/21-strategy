@@ -1,0 +1,40 @@
+Wed Oct  7 21:23:30 EDT 2026
+Python 3.9.6
+test_hard_total (test_rules_ref.TestAce) ... ok
+test_soft_21_clears_triumph (test_rules_ref.TestAce) ... ok
+test_soft_total (test_rules_ref.TestAce) ... ok
+test_no_bust_award_without_perfect (test_rules_ref.TestBlitzWildAndTerminal) ... ok
+test_perfect_and_no_bust (test_rules_ref.TestBlitzWildAndTerminal) ... ok
+test_perfect_with_a_bust (test_rules_ref.TestBlitzWildAndTerminal) ... ok
+test_wild_on_empty_column (test_rules_ref.TestBlitzWildAndTerminal) ... ok
+test_wild_on_loaded_columns (test_rules_ref.TestBlitzWildAndTerminal) ... ok
+test_hold_legality (test_rules_ref.TestBustsAndEnd) ... ok
+test_move_codes (test_rules_ref.TestBustsAndEnd) ... ok
+test_third_bust_ends_game (test_rules_ref.TestBustsAndEnd) ... ok
+test_777_blitz (test_rules_ref.TestHands) ... ok
+test_777_triumph (test_rules_ref.TestHands) ... ok
+test_fifth_card_busting_is_a_bust (test_rules_ref.TestHands) ... ok
+test_five_card_21_blitz (test_rules_ref.TestHands) ... ok
+test_five_card_21_triumph (test_rules_ref.TestHands) ... ok
+test_five_card_plain (test_rules_ref.TestHands) ... ok
+test_five_card_soft_ace_21 (test_rules_ref.TestHands) ... ok
+test_recorded_game (test_rules_ref.TestHuman11000) ... ok
+test_blitz_streak_table (test_rules_ref.TestStreak) ... ok
+test_bust_resets (test_rules_ref.TestStreak) ... ok
+test_four_consecutive_clears_triumph (test_rules_ref.TestStreak) ... ok
+test_hold_does_not_reset (test_rules_ref.TestStreak) ... ok
+test_non_scoring_card_resets (test_rules_ref.TestStreak) ... ok
+test_clock_exhausted (test_rules_ref.TestTimeAward) ... ok
+test_completed_deck (test_rules_ref.TestTimeAward) ... ok
+test_completed_with_one_undo (test_rules_ref.TestTimeAward) ... ok
+test_early_end_scaled_by_deck_progress (test_rules_ref.TestTimeAward) ... ok
+test_deck_compositions (test_rules_ref.TestTranscription) ... ok
+test_rules_version_blitz (test_rules_ref.TestTranscription) ... ok
+test_rules_version_triumph (test_rules_ref.TestTranscription) ... ok
+test_no_perfect_after_a_bust (test_rules_ref.TestTriumphTerminal) ... ok
+test_perfect_with_cards_left (test_rules_ref.TestTriumphTerminal) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.004s
+
+OK

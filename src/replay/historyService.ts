@@ -15,10 +15,13 @@
  *  - Simulations never reach this file: it is wired into the app store only, not into the engine.
  */
 import type { CardMove, GameState, Rank, Recommendation } from '../types/game';
-import { GAME_RULES } from '../config/gameRules';
+import { GAME_RULES, type GameRules } from '../config/gameRules';
+import type { PresetId } from '../config/presets';
 import { buildRecord, decisionFrom, holdDecision, journalEntry, withCorrection } from './recorder';
 import { isEmptyGame, isFinal, outcomeOf, type JournalEntry, type ReplayDecision, type ReplayOutcome, type ReplayRecord, type ReplaySource } from './schema';
 import { createMemoryReplayDb, openIndexedDbReplays, type ReplayDb } from './replayDb';
+import { deleteFromDisk, diskMirror, mirrorToDisk } from './historySync';
+import { importRecords, type ImportReport } from './importBackup';
 
 /** Where the id of the game in progress lives, so a refresh keeps writing the same record. */
 export const ACTIVE_KEY = 'twentyone.recording.v1';
@@ -44,6 +47,12 @@ export interface HistoryDeps {
   /** Runs the serialise + write step; default: requestIdleCallback / setTimeout. */
   readonly schedule?: (run: () => void) => void;
   readonly storage?: Storage2 | null;
+  /** The rules the recorded games are scored with (default: the Triumph rules). One recorder per game preset. */
+  readonly rules?: GameRules;
+  /** localStorage key of the "game being recorded" marker (default ACTIVE_KEY – Triumph's historical key). Each preset needs its own. */
+  readonly activeKey?: string;
+  /** The engine preset recording (its engine id goes into every record's environment). */
+  readonly presetId?: PresetId;
 }
 
 interface ActiveMeta {
@@ -82,7 +91,11 @@ export class HistoryRecorder {
   private readonly newId: () => string;
   private readonly schedule: (run: () => void) => void;
   private readonly storage: Storage2 | null;
-  private readonly dbPromise: Promise<ReplayDb>;
+  readonly rules: GameRules;
+  private readonly activeKey: string;
+  private readonly presetId: PresetId | undefined;
+  private dbPromise: Promise<ReplayDb>;
+  private readonly openDb: () => Promise<ReplayDb>;
   private db: ReplayDb | null = null;
   private dbError: string | null = null;
 
@@ -117,12 +130,27 @@ export class HistoryRecorder {
     this.newId = deps.newId ?? defaultId;
     this.schedule = deps.schedule ?? defaultSchedule;
     this.storage = deps.storage === undefined ? defaultStorage() : deps.storage;
-    this.dbPromise = (deps.openDb ??
+    this.rules = deps.rules ?? GAME_RULES;
+    this.activeKey = deps.activeKey ?? ACTIVE_KEY;
+    this.presetId = deps.presetId;
+    this.openDb =
+      deps.openDb ??
       (() =>
         openIndexedDbReplays({
           onCorrupt: (gameId, reason) => console.warn('[21] a saved game could not be read and was left untouched', gameId, reason),
-        })))();
-    this.dbPromise.then(
+        }));
+    this.dbPromise = this.connect();
+  }
+
+  /** Open the database; a failure is shown (phase 'unavailable') and can be retried with reconnect(). */
+  private connect(): Promise<ReplayDb> {
+    let promise: Promise<ReplayDb>;
+    try {
+      promise = this.openDb();
+    } catch (error) {
+      promise = Promise.reject(error instanceof Error ? error : new Error(String(error))); // never crash the app's start
+    }
+    promise.then(
       (db) => {
         this.db = db;
       },
@@ -131,6 +159,17 @@ export class HistoryRecorder {
         this.publish({ phase: 'unavailable', message: `History storage is unavailable: ${this.dbError}` });
       },
     );
+    return promise;
+  }
+
+  /** Try to open the database again after it failed (History's Retry). Nothing stored is touched. */
+  reconnect(): void {
+    if (!this.dbError) return;
+    this.dbError = null;
+    this.db = null;
+    this.publish({ phase: 'idle', message: null });
+    this.dbPromise = this.connect();
+    this.dbPromise.then(() => this.retry(), () => undefined);
   }
 
   // ---- subscription ---------------------------------------------------------
@@ -223,7 +262,7 @@ export class HistoryRecorder {
   noteCard(game: GameState, rec: Recommendation | null, card: Rank): void {
     this.ensureStarted(game);
     const index = game.actionHistory.length - 1;
-    this.decisions[index] = rec ? decisionFrom(index, rec, game, GAME_RULES) : null;
+    this.decisions[index] = rec ? decisionFrom(index, rec, game, this.rules) : null;
     this.appendJournal({ type: 'CARD', at: this.now(), moveIndex: index, card, move: rec ? rec.move : null });
     this.save();
   }
@@ -240,7 +279,7 @@ export class HistoryRecorder {
   noteCorrection(game: GameState, applied: CardMove): void {
     this.ensureStarted(game);
     const index = game.actionHistory.length - 1;
-    this.decisions[index] = withCorrection(this.decisions[index] ?? null, applied, game, GAME_RULES);
+    this.decisions[index] = withCorrection(this.decisions[index] ?? null, applied, game, this.rules);
     this.corrections++;
     const cardEntry = [...this.journal].reverse().find((e) => e.type === 'CARD' && e.moveIndex === index) ?? null;
     this.appendJournal({
@@ -271,6 +310,35 @@ export class HistoryRecorder {
     // An undo can un-end a finished game: the record goes back to IN_PROGRESS unless the state says otherwise.
     if (this.outcomeOverride && !game.gameOver) this.outcomeOverride = null;
     this.appendJournal({ type: 'UNDO', at: this.now(), moveIndex: game.actionHistory.length });
+    this.save();
+  }
+
+  /**
+   * 21 Blitz: the player used the GAME's Undo (the latest placement taken back). The board goes back one step like an
+   * app undo, but the journal says what it was – the two are different things in the real game.
+   */
+  noteGameUndo(game: GameState): void {
+    this.game = game;
+    if (!this.id) return;
+    if (isEmptyGame(game)) {
+      const id = this.id;
+      this.pending.delete(id);
+      if (this.failed?.gameId === id) this.failed = null;
+      void this.dropRecord(id);
+      this.resetForNewGame(this.source);
+      return;
+    }
+    this.decisions.length = Math.min(this.decisions.length, game.actionHistory.length);
+    if (this.outcomeOverride && !game.gameOver) this.outcomeOverride = null;
+    this.appendJournal({ type: 'GAME_UNDO', at: this.now(), moveIndex: game.actionHistory.length, note: "the player used the game's Undo" });
+    this.save();
+  }
+
+  /** 21 Blitz: the player looked at the next card (`card`), or cleared that observation (null). */
+  noteObservedNext(game: GameState, card: Rank | null): void {
+    this.ensureStarted(game);
+    if (!this.id) return;
+    this.appendJournal({ type: 'OBSERVED_NEXT', at: this.now(), moveIndex: game.actionHistory.length, card, note: card ? 'the player looked at the next card' : 'next-card observation cleared' });
     this.save();
   }
 
@@ -336,6 +404,8 @@ export class HistoryRecorder {
       provenance: 'app · live play',
       corrections: this.corrections,
       engineErrors: this.engineErrors,
+      rules: this.rules,
+      presetId: this.presetId,
     });
     this.lastBuilt = record;
     return record;
@@ -416,6 +486,8 @@ export class HistoryRecorder {
           // Re-checked after every await: the delete may have landed while this write was in flight.
           if (this.removed.has(record.gameId)) continue;
           await db.put(record);
+          // Committed in the browser: now the durable disk copy (off this path, latest revision wins).
+          mirrorToDisk(record);
           if (this.removed.has(record.gameId)) {
             await db.delete(record.gameId).catch(() => undefined);
             continue;
@@ -441,6 +513,10 @@ export class HistoryRecorder {
 
   /** Try the failed write again (the UI offers this next to Download replay). */
   retry(): void {
+    if (this.dbError) {
+      this.reconnect();
+      return;
+    }
     if (this.state.phase !== 'failed' && this.state.phase !== 'unavailable') return;
     if (this.failed) this.pending.set(this.failed.gameId, this.failed);
     this.saveNow();
@@ -449,10 +525,31 @@ export class HistoryRecorder {
 
   // ---- reading --------------------------------------------------------------
 
+  /**
+   * Every saved game. REJECTS when the database cannot be read – an unreadable history must never be shown (or
+   * treated) as an empty one.
+   */
   async list(): Promise<readonly ReplayRecord[]> {
+    return (await this.requireDb()).list();
+  }
+
+  private async requireDb(): Promise<ReplayDb> {
     const db = this.db ?? (await this.dbPromise.catch(() => null));
-    if (!db) return [];
-    return db.list();
+    if (!db) throw new Error(`History storage is unavailable${this.dbError ? `: ${this.dbError}` : ''}. Nothing was deleted.`);
+    return db;
+  }
+
+  /** Restore games from a backup (validated, deduplicated by gameId, never older over newer, never the game on screen). */
+  async importBackup(candidates: readonly unknown[]): Promise<ImportReport & { diskCopies: number }> {
+    const report = await importRecords(await this.requireDb(), candidates, this.id);
+    let diskCopies = 0;
+    const disk = diskMirror();
+    for (const rec of report.written) {
+      if (!disk) break;
+      // an explicit import also brings back a game that was deleted earlier
+      if ((await disk.put(rec, { restore: true }).catch(() => null)) === 'written') diskCopies++;
+    }
+    return { ...report, diskCopies };
   }
 
   async remove(gameId: string): Promise<void> {
@@ -464,8 +561,9 @@ export class HistoryRecorder {
     this.pending.delete(gameId);
     if (this.failed?.gameId === gameId) this.failed = null;
     const db = this.db ?? (await this.dbPromise.catch(() => null));
-    if (!db) return;
+    if (!db) throw new Error('History storage is unavailable – nothing was deleted.');
     await db.delete(gameId);
+    await deleteFromDisk(gameId);
   }
 
   /** Remove a record we ourselves decided is not a game (an undo back to an empty board). Never throws. */
@@ -474,6 +572,7 @@ export class HistoryRecorder {
     const db = this.db ?? (await this.dbPromise.catch(() => null));
     if (!db) return;
     await db.delete(gameId).catch(() => undefined);
+    await deleteFromDisk(gameId).catch(() => undefined);
   }
 
   /** The id of the game being recorded right now (so the History list can label it "in progress"). */
@@ -485,7 +584,7 @@ export class HistoryRecorder {
 
   private readActive(): ActiveMeta | null {
     try {
-      const raw = this.storage?.getItem(ACTIVE_KEY) ?? null;
+      const raw = this.storage?.getItem(this.activeKey) ?? null;
       if (!raw) return null;
       const meta = JSON.parse(raw) as Partial<ActiveMeta>;
       if (typeof meta.id !== 'string' || !meta.id) return null;
@@ -498,7 +597,7 @@ export class HistoryRecorder {
   private writeActive(): void {
     if (!this.id) return;
     try {
-      this.storage?.setItem(ACTIVE_KEY, JSON.stringify({ id: this.id, startedAt: this.startedAt, source: this.source } satisfies ActiveMeta));
+      this.storage?.setItem(this.activeKey, JSON.stringify({ id: this.id, startedAt: this.startedAt, source: this.source } satisfies ActiveMeta));
     } catch {
       /* the recording still works in memory; the id simply will not survive a reload */
     }
@@ -506,7 +605,7 @@ export class HistoryRecorder {
 
   private clearActive(): void {
     try {
-      this.storage?.removeItem(ACTIVE_KEY);
+      this.storage?.removeItem(this.activeKey);
     } catch {
       /* ignore */
     }

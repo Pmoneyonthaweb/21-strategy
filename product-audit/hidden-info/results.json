@@ -1,0 +1,4976 @@
+{
+ "generatedAt": "2026-10-07T18:49:39.838Z",
+ "cuts": [
+  10,
+  25,
+  40,
+  44,
+  48,
+  50
+ ],
+ "pairsPerCut": 10,
+ "skippedBaseDecks": [
+  "bust k=50 base 9",
+  "undo k=50 base 5",
+  "undo k=50 base 6",
+  "undo k=50 base 7"
+ ],
+ "byEngine": {
+  "bust/optimal": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 58,
+   "identicalWholeGame": 2,
+   "divergedAtLastSharedCard": 0
+  },
+  "bust/optimal@m=maze-lin-v1c": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 55,
+   "identicalWholeGame": 5,
+   "divergedAtLastSharedCard": 0
+  },
+  "bust/optimal6": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 58,
+   "identicalWholeGame": 2,
+   "divergedAtLastSharedCard": 0
+  },
+  "undo/none": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 55,
+   "identicalWholeGame": 5,
+   "divergedAtLastSharedCard": 0
+  },
+  "undo/always": {
+   "pairs": 60,
+   "violations": 0,
+   "divergedAfterPrefix": 47,
+   "identicalWholeGame": 2,
+   "divergedAtLastSharedCard": 11
+  }
+ },
+ "anchors": [
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "smokeDeck": 0,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "smokeDeck": 4,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "smokeDeck": 0,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "smokeDeck": 4,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "smokeDeck": 0,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "smokeDeck": 4,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "smokeDeck": 0,
+   "reproduced": true,
+   "error": null
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "smokeDeck": 4,
+   "reproduced": true,
+   "error": null
+  }
+ ],
+ "pairs": [
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 0,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1773,
+    3849
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 0,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1953,
+    5040
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 0,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1935,
+    12513
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 1,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    13890,
+    1669
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 1,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9260,
+    4072
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 1,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    20510,
+    2570
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 2,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3925,
+    3244
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 2,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10752,
+    3037
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 2,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    14090,
+    6867
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 3,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10348,
+    14145
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 3,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10560,
+    14243
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 3,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17693,
+    19106
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 4,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6988,
+    6472
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 4,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    7108,
+    4830
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 4,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9391,
+    13152
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 5,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4282,
+    3578
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 5,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    7833,
+    3778
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 5,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    8516,
+    8870
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 6,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9369,
+    17367
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 6,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    11918,
+    17185
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 6,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17720,
+    27421
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 7,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1607,
+    2966
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 7,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1836,
+    3053
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 7,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1719,
+    4975
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 8,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    8340,
+    4201
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 8,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5346,
+    12464
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 8,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    24845,
+    5000
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 10,
+   "pair": 9,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    920,
+    4747
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 10,
+   "pair": 9,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    986,
+    5766
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 10,
+   "pair": 9,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    887,
+    16794
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 0,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9083,
+    12418
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 0,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10583,
+    18486
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 0,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    18482,
+    24926
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 1,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9868,
+    22263
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 1,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9837,
+    17008
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 1,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    18030,
+    30410
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 2,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6087,
+    6860
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 2,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6266,
+    7490
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 2,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    18420,
+    11960
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 3,
+   "firstDivergence": 28,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    7240,
+    3119
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 3,
+   "firstDivergence": 28,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    13326,
+    5146
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 3,
+   "firstDivergence": 28,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    20365,
+    12926
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 4,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5085,
+    2615
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 4,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3851,
+    2921
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 4,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17399,
+    3097
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 5,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4591,
+    21173
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 5,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    8132,
+    13856
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 5,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    8984,
+    28781
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 6,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2968,
+    3963
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 6,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3260,
+    3538
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 6,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4553,
+    7288
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 7,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    12298,
+    17933
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 7,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6914,
+    16030
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 7,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    23336,
+    23649
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 8,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    8067,
+    2826
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 8,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    27166,
+    5038
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 8,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    11302,
+    3941
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 25,
+   "pair": 9,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3232,
+    11476
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 25,
+   "pair": 9,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3215,
+    13922
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 25,
+   "pair": 9,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4853,
+    18795
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 0,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1866,
+    1856
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 0,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1951,
+    1956
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 0,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1712,
+    1733
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 1,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10289,
+    10414
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 1,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5645,
+    5574
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 1,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    23383,
+    14850
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 2,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1975,
+    2358
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 2,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2571,
+    2434
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 2,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2717,
+    2655
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 3,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3358,
+    3410
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 3,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3306,
+    3258
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 3,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    8692,
+    8709
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 4,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4562,
+    4600
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 4,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    20490,
+    20640
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 4,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5475,
+    5500
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 5,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4406,
+    4382
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 5,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5046,
+    4946
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 5,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9094,
+    9044
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 6,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    7644,
+    7554
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 6,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    13202,
+    15371
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 6,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    12292,
+    10689
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 7,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    16546,
+    10643
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 7,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2684,
+    2503
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 7,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    30384,
+    19052
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 8,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2453,
+    2419
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 8,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3561,
+    3577
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 8,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4457,
+    4552
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 40,
+   "pair": 9,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6887,
+    6901
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 40,
+   "pair": 9,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    14332,
+    11158
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 40,
+   "pair": 9,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    18068,
+    13656
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 0,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4809,
+    4957
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 0,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4363,
+    4395
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 0,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17695,
+    18012
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 1,
+   "firstDivergence": 47,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6877,
+    6848
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 1,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9854,
+    9840
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 1,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    13106,
+    13219
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 2,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4718,
+    4967
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 2,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    7558,
+    7614
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 2,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10273,
+    10235
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 3,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6199,
+    6200
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 3,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    978,
+    1104
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 3,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17063,
+    17022
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 4,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    7079,
+    7051
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 4,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    7020,
+    7011
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 4,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    8653,
+    8680
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 5,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2545,
+    2495
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 5,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2486,
+    2435
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 5,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6532,
+    6636
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 6,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3634,
+    3639
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 6,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3766,
+    3719
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 6,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6379,
+    6401
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 7,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1864,
+    1889
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 7,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2301,
+    2263
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 7,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3214,
+    3179
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 8,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4296,
+    4163
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 8,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4706,
+    4690
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 8,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    18537,
+    18367
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 44,
+   "pair": 9,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5551,
+    5551
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 44,
+   "pair": 9,
+   "firstDivergence": 47,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4228,
+    4182
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 44,
+   "pair": 9,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10786,
+    11206
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 0,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4056,
+    4054
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 0,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2733,
+    2853
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 0,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2703,
+    2716
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 1,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1243,
+    1228
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 1,
+   "firstDivergence": 49,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1821,
+    1901
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 1,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1514,
+    1526
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 2,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    22485,
+    22779
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 2,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    23148,
+    23092
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 2,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    29329,
+    29219
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 3,
+   "firstDivergence": 51,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1998,
+    1901
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 3,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2540,
+    2552
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 3,
+   "firstDivergence": 51,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2230,
+    2247
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 4,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4262,
+    4531
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 4,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3234,
+    3248
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 4,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5522,
+    5487
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 5,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10128,
+    10211
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 5,
+   "firstDivergence": 49,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17056,
+    17383
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 5,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    21775,
+    22044
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 6,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3620,
+    3763
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 6,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    4637,
+    4622
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 6,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5543,
+    5656
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 7,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1958,
+    2047
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 7,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5446,
+    5440
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 7,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1855,
+    1896
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 8,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17701,
+    17666
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 8,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17627,
+    17725
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 8,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    27391,
+    27253
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 48,
+   "pair": 9,
+   "firstDivergence": 49,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    6121,
+    6399
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 48,
+   "pair": 9,
+   "firstDivergence": 49,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    8864,
+    8863
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 48,
+   "pair": 9,
+   "firstDivergence": 49,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    14064,
+    14022
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 0,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1971,
+    1970
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 0,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1853,
+    1997
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 0,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3190,
+    3173
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 1,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9070,
+    9079
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 1,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    11129,
+    11142
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 1,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    21914,
+    22254
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 2,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9591,
+    9608
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 2,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9707,
+    9624
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 2,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    14104,
+    14168
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 3,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5078,
+    5121
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 3,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3898,
+    3982
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 3,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    24987,
+    24986
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 4,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    9812,
+    9792
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 4,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    3114,
+    3121
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 4,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    19731,
+    19791
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 5,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2027,
+    1626
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 5,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1525,
+    1616
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 5,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    5785,
+    5886
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 6,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    15318,
+    12201
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 6,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10285,
+    9862
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 6,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    23195,
+    23217
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 7,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10391,
+    10158
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 7,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    10767,
+    10777
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 7,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    17976,
+    18518
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 8,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    27159,
+    27280
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 8,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    12941,
+    13584
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 8,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    40131,
+    40337
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal",
+   "k": 50,
+   "pair": 9,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2066,
+    2080
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal@m=maze-lin-v1c",
+   "k": 50,
+   "pair": 9,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    1668,
+    1711
+   ]
+  },
+  {
+   "mode": "bust",
+   "engine": "optimal6",
+   "k": 50,
+   "pair": 9,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": null,
+   "ms": [
+    2980,
+    2917
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 0,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2221,
+    2100
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 0,
+   "firstDivergence": 9,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3422,
+    3402
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 1,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3205,
+    2550
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 1,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5023,
+    3982
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 2,
+   "firstDivergence": 16,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2286,
+    1819
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 2,
+   "firstDivergence": 9,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3860,
+    2979
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 3,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2026,
+    3183
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 3,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3840,
+    3860
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 4,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2503,
+    2358
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 4,
+   "firstDivergence": 9,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3965,
+    4078
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 5,
+   "firstDivergence": 11,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2488,
+    3201
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 5,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5868,
+    4167
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 6,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2558,
+    2346
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 6,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4488,
+    4383
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 7,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2726,
+    2002
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 7,
+   "firstDivergence": 9,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3983,
+    4000
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 8,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2359,
+    2726
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 8,
+   "firstDivergence": 9,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4749,
+    3592
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 10,
+   "pair": 9,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 9,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2570,
+    2176
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 10,
+   "pair": 9,
+   "firstDivergence": 10,
+   "mustMatchThroughIndex": 8,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4451,
+    3524
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 0,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2455,
+    2424
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 0,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4091,
+    3838
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 1,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    1561,
+    2078
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 1,
+   "firstDivergence": 24,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3012,
+    3496
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 2,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3310,
+    3317
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 2,
+   "firstDivergence": 26,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5046,
+    4545
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 3,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2330,
+    1827
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 3,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4284,
+    4366
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 4,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2673,
+    2651
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 4,
+   "firstDivergence": 28,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4243,
+    5366
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 5,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2175,
+    2583
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 5,
+   "firstDivergence": 27,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    2805,
+    2949
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 6,
+   "firstDivergence": 27,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2476,
+    3132
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 6,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4415,
+    4589
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 7,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2637,
+    2596
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 7,
+   "firstDivergence": 27,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    4592,
+    3913
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 8,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2818,
+    3117
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 8,
+   "firstDivergence": 24,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4305,
+    4701
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 25,
+   "pair": 9,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 24,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2250,
+    1997
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 25,
+   "pair": 9,
+   "firstDivergence": 25,
+   "mustMatchThroughIndex": 23,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4461,
+    4568
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 0,
+   "firstDivergence": 42,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2726,
+    2386
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 0,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5626,
+    5620
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 1,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2051,
+    1900
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 1,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3267,
+    3900
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 2,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    null,
+    null
+   ],
+   "ms": [
+    916,
+    912
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 2,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3357,
+    2814
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 3,
+   "firstDivergence": 42,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3055,
+    2957
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 3,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4932,
+    4588
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 4,
+   "firstDivergence": 42,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2565,
+    2838
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 4,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4770,
+    5208
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 5,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2528,
+    2539
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 5,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3366,
+    3551
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 6,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2412,
+    2458
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 6,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3288,
+    3579
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 7,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2732,
+    2755
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 7,
+   "firstDivergence": 39,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5251,
+    5146
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 8,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3723,
+    3755
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 8,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5951,
+    5788
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 40,
+   "pair": 9,
+   "firstDivergence": 40,
+   "mustMatchThroughIndex": 39,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2375,
+    2487
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 40,
+   "pair": 9,
+   "firstDivergence": 41,
+   "mustMatchThroughIndex": 38,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5342,
+    5361
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 0,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2879,
+    2952
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 0,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4974,
+    5018
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 1,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3176,
+    3214
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 1,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3521,
+    3706
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 2,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2101,
+    2107
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 2,
+   "firstDivergence": 43,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5652,
+    5528
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 3,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2607,
+    2606
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 3,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    null,
+    null
+   ],
+   "ms": [
+    1047,
+    1080
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 4,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2218,
+    2258
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 4,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3968,
+    3950
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 5,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3256,
+    3350
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 5,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4748,
+    4740
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 6,
+   "firstDivergence": 47,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    1949,
+    1977
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 6,
+   "firstDivergence": 43,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3705,
+    3730
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 7,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3174,
+    3217
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 7,
+   "firstDivergence": 45,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4755,
+    4890
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 8,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2065,
+    2096
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 8,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3288,
+    3267
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 44,
+   "pair": 9,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 43,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3724,
+    3677
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 44,
+   "pair": 9,
+   "firstDivergence": 44,
+   "mustMatchThroughIndex": 42,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5311,
+    5322
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 0,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3033,
+    3027
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 0,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5096,
+    5104
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 1,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2701,
+    2712
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 1,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3814,
+    3872
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 2,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2962,
+    3029
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 2,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4680,
+    4692
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 3,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2584,
+    2583
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 3,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    4396,
+    4342
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 4,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    null,
+    null
+   ],
+   "ms": [
+    1622,
+    1679
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 4,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    4711,
+    4715
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 5,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    1959,
+    1929
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 5,
+   "firstDivergence": 49,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4244,
+    4239
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 6,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3345,
+    3361
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 6,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    5624,
+    5997
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 7,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2915,
+    2923
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 7,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    2925,
+    3005
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 8,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2302,
+    2532
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 8,
+   "firstDivergence": 49,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4945,
+    4953
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 48,
+   "pair": 9,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 47,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2311,
+    2298
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 48,
+   "pair": 9,
+   "firstDivergence": 48,
+   "mustMatchThroughIndex": 46,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3342,
+    3299
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 0,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2905,
+    2935
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 0,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5444,
+    5482
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 1,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3537,
+    3579
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 1,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5417,
+    5432
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 2,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2022,
+    2202
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 2,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    1979,
+    2000
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 3,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2891,
+    2902
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 3,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4540,
+    4554
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 4,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2608,
+    2605
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 4,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4651,
+    4631
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 5,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2421,
+    2438
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 5,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    5119,
+    5282
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 6,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2288,
+    2261
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 6,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4199,
+    4199
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 7,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2427,
+    2419
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 7,
+   "firstDivergence": 49,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    3593,
+    3689
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 8,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    3042,
+    3151
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 8,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4148,
+    4131
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "none",
+   "k": 50,
+   "pair": 9,
+   "firstDivergence": -1,
+   "mustMatchThroughIndex": 49,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    false,
+    false
+   ],
+   "ms": [
+    2153,
+    2270
+   ]
+  },
+  {
+   "mode": "undo",
+   "engine": "always",
+   "k": 50,
+   "pair": 9,
+   "firstDivergence": 50,
+   "mustMatchThroughIndex": 48,
+   "violation": false,
+   "errors": [],
+   "peekedAtLastSharedCard": [
+    true,
+    true
+   ],
+   "ms": [
+    4308,
+    4306
+   ]
+  }
+ ],
+ "seconds": 605.220637083
+}

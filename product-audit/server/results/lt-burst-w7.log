@@ -1,0 +1,5 @@
+[loadtest] 1 user(s): 52 decisions in 3.2 s, p95 44.1 ms, errors 0, timeouts 0, peak RSS 603.797 MB, contaminated 0, cache-diverged 0
+[loadtest] 5 user(s): 263 decisions in 6.4 s, p95 58.872 ms, errors 0, timeouts 0, peak RSS 718.219 MB, contaminated 0, cache-diverged 0
+[loadtest] 10 user(s): 527 decisions in 7.4 s, p95 104.596 ms, errors 0, timeouts 0, peak RSS 718.156 MB, contaminated 0, cache-diverged 1
+[loadtest] 25 user(s): 1278 decisions in 13.7 s, p95 1241.084 ms, errors 0, timeouts 0, peak RSS 788.219 MB, contaminated 0, cache-diverged 5
+loadtest lt-burst-w7 (burst, 7 workers): levels 1,5,10,25 · no saturation · last level: 93.209 decisions/s, latency p50 53.539 p95 1241.084 p99 3545.791 max 6555.866 ms, errors 0.00 %, server RSS peak 788.219 MB · isolation: 0 contaminated, 0/52 cache-diverged | 0 contaminated, 0/263 cache-diverged | 0 contaminated, 1/518 cache-diverged | 0 contaminated, 5/1228 cache-diverged → /Users/alexirafael/21-strategy/product-audit/server/results/lt-burst-w7.json

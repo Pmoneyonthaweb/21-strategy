@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_RULES } from '../config/gameRules';
 import { getCompactRules } from '../engine/compactGame';
-import { F_CLEARS, NUM_RANKS, packSummary } from '../engine/columnTable';
+import { F_CLEARS, packSummary, RANK_STRIDE } from '../engine/columnTable';
 import { summarizeColumn } from '../engine/handEvaluator';
 import type { Rank } from '../types/game';
 
@@ -32,10 +32,10 @@ describe('believed hand values (five-card chase research)', () => {
     const { engineSpec } = await import('../../scripts/engines');
     const cr = getCompactRules(engineSpec('optimal@p21=-2000').policyRules!);
     const t = cr.table;
-    const short = code(['T', '9']) * NUM_RANKS + 1; // + a 2 → 21 with three cards
+    const short = code(['T', '9']) * RANK_STRIDE + 1; // + a 2 → 21 with three cards
     expect(t.flags[short]! & F_CLEARS).toBeTruthy();
     expect(t.points[short]).toBe(-2000);
-    const five = code(['2', '3', '4', '5']) * NUM_RANKS + 6; // + a 7 → five-card 21
+    const five = code(['2', '3', '4', '5']) * RANK_STRIDE + 6; // + a 7 → five-card 21
     expect(t.flags[five]! & F_CLEARS).toBeTruthy();
     expect(t.points[five]).toBe(GAME_RULES.scoreFiveCard21);
   });

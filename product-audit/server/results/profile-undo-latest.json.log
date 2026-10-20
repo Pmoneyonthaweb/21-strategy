@@ -1,0 +1,26 @@
+[profile] game 0 undo-smoke-0000: score 10200, 52 decisions, 0.96 s wall, 1.17 s CPU
+[profile] game 1 undo-smoke-0001: score 9350, 52 decisions, 0.83 s wall, 0.84 s CPU
+[profile] game 2 undo-smoke-0002: score 9100, 52 decisions, 0.82 s wall, 0.82 s CPU
+[profile] game 3 undo-smoke-0003: score 7300, 52 decisions, 0.92 s wall, 0.95 s CPU
+[profile] game 4 undo-smoke-0004: score 9950, 52 decisions, 0.88 s wall, 0.88 s CPU
+[profile] game 5 undo-smoke-0005: score 8800, 52 decisions, 1.16 s wall, 1.16 s CPU
+[profile] game 6 undo-smoke-0006: score 0, 16 decisions, 0.29 s wall, 0.29 s CPU
+[profile] game 7 undo-smoke-0007: score 7400, 52 decisions, 0.97 s wall, 0.97 s CPU
+[profile] game 8 undo-smoke-0008: score 9150, 52 decisions, 0.96 s wall, 0.97 s CPU
+[profile] game 9 undo-smoke-0009: score 7950, 52 decisions, 0.89 s wall, 0.89 s CPU
+[profile] game 10 undo-smoke-0010: score 7950, 52 decisions, 0.87 s wall, 0.87 s CPU
+[profile] game 11 undo-smoke-0011: score 10700, 52 decisions, 0.85 s wall, 0.85 s CPU
+[profile] game 12 undo-smoke-0012: score 8150, 52 decisions, 0.91 s wall, 0.91 s CPU
+[profile] game 13 undo-smoke-0013: score 7900, 52 decisions, 0.85 s wall, 0.85 s CPU
+[profile] game 14 undo-smoke-0014: score 8950, 52 decisions, 1.00 s wall, 0.99 s CPU
+[profile] game 15 undo-smoke-0015: score 7350, 52 decisions, 0.99 s wall, 0.99 s CPU
+[profile] game 16 undo-smoke-0016: score 8550, 52 decisions, 0.75 s wall, 0.75 s CPU
+[profile] game 17 undo-smoke-0017: score 8350, 52 decisions, 0.58 s wall, 0.58 s CPU
+[profile] game 18 undo-smoke-0018: score 9950, 52 decisions, 0.78 s wall, 0.78 s CPU
+[profile] game 19 undo-smoke-0019: score 8650, 52 decisions, 0.85 s wall, 0.85 s CPU
+[profile] game 20 undo-smoke-0020: score 8800, 52 decisions, 0.95 s wall, 0.95 s CPU
+[profile] game 21 undo-smoke-0021: score 7300, 52 decisions, 0.85 s wall, 0.85 s CPU
+[profile] game 22 undo-smoke-0022: score 5400, 48 decisions, 0.69 s wall, 0.69 s CPU
+[profile] game 23 undo-smoke-0023: score 8200, 52 decisions, 1.00 s wall, 1.00 s CPU
+[profile] game 24 undo-smoke-0024: score 7800, 52 decisions, 0.78 s wall, 0.78 s CPU
+profile undo/blitz: 25 game(s), 1260 decisions · decision ms p50 5.818 p95 64.435 p99 92.793 max 121.324 · cold searched 25.575 vs warm p50 8.692 · load 11.629 ms · RSS after load 97.813 MB, peak 133.734 MB · replay check [{"index":0,"equal":true,"compared":52,"firstDiff":null},{"index":1,"equal":true,"compared":52,"firstDiff":null},{"index":2,"equal":true,"compared":52,"firstDiff":null},{"index":3,"equal":true,"compared":52,"firstDiff":null}] → product-audit/server/results/profile-undo-latest.json

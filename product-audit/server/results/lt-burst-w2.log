@@ -1,0 +1,5 @@
+[loadtest] 1 user(s): 52 decisions in 5.2 s, p95 70.679 ms, errors 0, timeouts 0, peak RSS 321.063 MB, contaminated 0, cache-diverged 0
+[loadtest] 5 user(s): 263 decisions in 11.1 s, p95 511.311 ms, errors 0, timeouts 0, peak RSS 356.297 MB, contaminated 0, cache-diverged 1
+[loadtest] 10 user(s): 527 decisions in 17.7 s, p95 1439.313 ms, errors 0, timeouts 0, peak RSS 370.656 MB, contaminated 0, cache-diverged 1
+[loadtest] 25 user(s): 968 decisions in 29.1 s, p95 329.104 ms, errors 0, timeouts 24, peak RSS 368.453 MB, contaminated 0, cache-diverged 0 · STOP: error rate 2.32 % > 1 %
+loadtest lt-burst-w2 (burst, 2 workers): levels 1,5,10,25 · SATURATED at 25 users (error rate 2.32 % > 1 %) · last level: 33.307 decisions/s, latency p50 171.836 p95 329.104 p99 7200.309 max 8233.847 ms, errors 2.30 %, server RSS peak 368.453 MB · isolation: 0 contaminated, 0/52 cache-diverged | 0 contaminated, 1/253 cache-diverged | 0 contaminated, 1/516 cache-diverged | 0 contaminated, 0/17 cache-diverged → /Users/alexirafael/21-strategy/product-audit/server/results/lt-burst-w2.json

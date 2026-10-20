@@ -1,0 +1,26 @@
+[profile] game 0 bust-smoke-0000: score 8650, 52 decisions, 5.20 s wall, 5.43 s CPU
+[profile] game 1 bust-smoke-0001: score 8900, 52 decisions, 4.23 s wall, 4.22 s CPU
+[profile] game 2 bust-smoke-0002: score 9650, 52 decisions, 0.85 s wall, 0.84 s CPU
+[profile] game 3 bust-smoke-0003: score 10150, 52 decisions, 9.39 s wall, 9.23 s CPU
+[profile] game 4 bust-smoke-0004: score 6200, 52 decisions, 0.50 s wall, 0.51 s CPU
+[profile] game 5 bust-smoke-0005: score 11750, 52 decisions, 8.44 s wall, 8.43 s CPU
+[profile] game 6 bust-smoke-0006: score 6500, 52 decisions, 0.95 s wall, 0.95 s CPU
+[profile] game 7 bust-smoke-0007: score 8500, 52 decisions, 8.19 s wall, 8.17 s CPU
+[profile] game 8 bust-smoke-0008: score 9050, 52 decisions, 8.65 s wall, 8.62 s CPU
+[profile] game 9 bust-smoke-0009: score 9400, 52 decisions, 0.77 s wall, 0.78 s CPU
+[profile] game 10 bust-smoke-0010: score 7750, 52 decisions, 0.95 s wall, 0.93 s CPU
+[profile] game 11 bust-smoke-0011: score 9150, 52 decisions, 6.85 s wall, 6.83 s CPU
+[profile] game 12 bust-smoke-0012: score 9300, 52 decisions, 4.56 s wall, 4.55 s CPU
+[profile] game 13 bust-smoke-0013: score 7650, 52 decisions, 3.41 s wall, 3.40 s CPU
+[profile] game 14 bust-smoke-0014: score 6900, 52 decisions, 0.86 s wall, 0.86 s CPU
+[profile] game 15 bust-smoke-0015: score 6950, 52 decisions, 1.69 s wall, 1.68 s CPU
+[profile] game 16 bust-smoke-0016: score 7000, 52 decisions, 4.44 s wall, 4.42 s CPU
+[profile] game 17 bust-smoke-0017: score 9200, 52 decisions, 0.54 s wall, 0.54 s CPU
+[profile] game 18 bust-smoke-0018: score 10550, 52 decisions, 8.56 s wall, 8.47 s CPU
+[profile] game 19 bust-smoke-0019: score 9300, 52 decisions, 4.20 s wall, 4.19 s CPU
+[profile] game 20 bust-smoke-0020: score 8250, 52 decisions, 1.09 s wall, 1.09 s CPU
+[profile] game 21 bust-smoke-0021: score 9250, 52 decisions, 6.14 s wall, 6.12 s CPU
+[profile] game 22 bust-smoke-0022: score 7900, 52 decisions, 4.04 s wall, 4.03 s CPU
+[profile] game 23 bust-smoke-0023: score 8550, 52 decisions, 8.21 s wall, 8.18 s CPU
+[profile] game 24 bust-smoke-0024: score 8000, 52 decisions, 9.03 s wall, 8.93 s CPU
+profile bust/optimal: 25 game(s), 1300 decisions · decision ms p50 3.312 p95 48.896 p99 3600.983 max 4320.897 · cold searched 44.328 vs warm p50 6.656 · load 13.277 ms · RSS after load 96.328 MB, peak 122.016 MB · replay check [{"index":0,"equal":true,"compared":52,"firstDiff":null},{"index":1,"equal":true,"compared":52,"firstDiff":null},{"index":2,"equal":true,"compared":52,"firstDiff":null},{"index":3,"equal":true,"compared":52,"firstDiff":null}] → product-audit/server/results/profile-bust-latest.json

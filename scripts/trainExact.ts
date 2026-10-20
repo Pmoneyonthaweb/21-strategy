@@ -18,7 +18,7 @@ import { availableParallelism } from 'node:os';
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createRng, deriveSeed, shuffledDeckIndices } from '../src/engine/cards';
-import { NUM_RANKS } from '../src/engine/columnTable';
+import { RANK_STRIDE } from '../src/engine/columnTable';
 import { compactApply, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP } from '../src/engine/compactGame';
 import { EndgameSolver } from '../src/engine/endgameSolver';
 import { extractFeatures, FEATURE_NAMES, NF, NUM_PHASES, PHASE_BOUNDS } from '../src/engine/features';
@@ -81,7 +81,7 @@ function generate(job: ExactJob): Dataset & { skipped: number } {
         for (let j = 0; j < k; j++) {
           const mv = buf[j]!;
           const code = moveHold(mv) === moveTarget(mv) ? 0 : s.cols[moveTarget(mv)]!;
-          if (!(cr.table.flags[code * NUM_RANKS + r]! & 1)) safe.push(mv);
+          if (!(cr.table.flags[code * RANK_STRIDE + r]! & 1)) safe.push(mv);
         }
         m = safe.length > 0 ? safe[Math.floor(rng() * safe.length)]! : searcher.chooseForSimulation(s, r);
       } else m = searcher.chooseForSimulation(s, r);

@@ -1,0 +1,5 @@
+[footprint] optimal bust-smoke-0000: score 8650, 52 cards, 5.15 s
+[footprint] optimal@m=maze-lin-v1c bust-smoke-0000: score 8800, 52 cards, 5.25 s
+[footprint] optimal6 bust-smoke-0000: score 8650, 52 cards, 9.68 s
+[footprint] blitz undo-smoke-0000: score 10200, 52 cards, 0.93 s
+footprint optimal+optimal@m=maze-lin-v1c+optimal6+blitz: RSS after import 64.453 MB, after loading all 159.25 MB, after 1 game(s) each 197.781 MB, peak 197.781 MB, JS heap 21.688 MB, 3 endgame solver(s) → product-audit/server/results/footprint.json

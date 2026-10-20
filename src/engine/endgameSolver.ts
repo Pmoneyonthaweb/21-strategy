@@ -37,8 +37,8 @@
  * Only linear objectives (SCORE: utility(x) = x) can use relative values; other profiles keep using
  * the generic search.
  */
-import { F_BUST, F_CLEARS, NUM_RANKS, CODE_SPACE } from './columnTable';
-import { moveHold, moveTarget, type CompactRules, type CompactState } from './compactGame';
+import { F_BUST, F_CLEARS, RANK_STRIDE, CODE_SPACE } from './columnTable';
+import { moveHold, moveTarget, terminalAwards, type CompactRules, type CompactState } from './compactGame';
 
 export interface EndgameTelemetry {
   /** True when every root value is exact (the solve was not interrupted). */
@@ -52,6 +52,8 @@ export interface EndgameTelemetry {
   timeMs: number;
   /** Column equivalence classes among reachable codes for this root (vs. all valid codes). */
   columnClasses: number;
+  /** What interrupted the solve: the wall clock or the state budget; null when it completed. */
+  stoppedBy?: 'deadline' | 'states' | null;
 }
 
 export interface EndgameResult {
@@ -76,8 +78,53 @@ const ABORT: unique symbol = Symbol('endgame-abort');
 const now: () => number =
   typeof performance !== 'undefined' && typeof performance.now === 'function' ? () => performance.now() : () => Date.now();
 
-/** Deck key: 3 bits per rank A…9 (≤ 7 copies), the rest for the ten-value rank. Exact for decks with ≤ 7 copies of A…9. */
-const DECK_POW: number[] = Array.from({ length: NUM_RANKS }, (_, r) => 8 ** r);
+/**
+ * DECK KEY PACKING (per solver instance, see `deckPacking`). Two schemes:
+ *  · LEGACY (every 10-rank composition with ≤ 7 copies of A…9 and ≤ 31 tens – Triumph): 3 bits per rank A…9, the rest for
+ *    the ten-value rank (`pow[r] = 8^r`, the last rank unbounded). Byte-identical to the original solver, so its memo keys,
+ *    probe order and state counts do not change.
+ *  · MIXED RADIX (anything else, e.g. an 11-rank preset): radix_r = deckComposition[r] + 1, pow[0] = 1,
+ *    pow[r+1] = pow[r] · radix_r. Injective for every deck the composition allows.
+ * BUDGET of memo key b (see `chance`): b = (deckKey · 2048 + (streak·4 + busts)·4 + holds) · 256 + need must stay below 2^53,
+ * i.e. the largest deckKey must be < 2^34. Legacy keys are < 2^32; mixed-radix keys are checked by `supports()`.
+ */
+interface DeckPacking {
+  readonly legacy: boolean;
+  /** Place value of rank r (length nr). */
+  readonly pow: readonly number[];
+  /** Modulus that extracts rank r's count from `floor(key / pow[r])` (Infinity = unbounded last rank, legacy only). */
+  readonly radix: readonly number[];
+  /** Largest key any deck of the composition can produce. */
+  readonly maxKey: number;
+}
+
+/** True for the compositions the original (base-8) packing was built for: 10 ranks, A…9 ≤ 7 copies, tens ≤ 31. */
+function legacyPackingApplies(comp: readonly number[]): boolean {
+  if (comp.length !== 10) return false;
+  for (let r = 0; r < 9; r++) if ((comp[r] ?? 0) > 7) return false;
+  return (comp[9] ?? 0) <= 31;
+}
+
+function deckPacking(comp: readonly number[]): DeckPacking {
+  const nr = comp.length;
+  if (legacyPackingApplies(comp)) {
+    const pow = Array.from({ length: nr }, (_, r) => 8 ** r);
+    const radix = Array.from({ length: nr }, (_, r) => (r < nr - 1 ? 8 : Infinity));
+    let maxKey = 0;
+    for (let r = 0; r < nr; r++) maxKey += comp[r]! * pow[r]!;
+    return { legacy: true, pow, radix, maxKey };
+  }
+  const pow: number[] = [1];
+  const radix: number[] = [];
+  for (let r = 0; r < nr; r++) {
+    radix.push(comp[r]! + 1);
+    pow.push(pow[r]! * radix[r]!);
+  }
+  return { legacy: false, pow: pow.slice(0, nr), radix, maxKey: pow[nr]! - 1 };
+}
+
+/** Largest deck key the memo key b can take (b < 2^53 ⇔ deckKey < 2^34; see DeckPacking). */
+const MAX_DECK_KEY = 2 ** 53 / 2048 / 256;
 const MAX_STREAK = 64;
 /** Every award of the scoring rules is a multiple of 50 points (the target distance is kept in these steps). */
 const TARGET_UNIT = 50;
@@ -91,7 +138,6 @@ export class EndgameSolver {
   private readonly T;
   private readonly nc: number;
   private readonly maxLives: number;
-  private readonly perfectBonus: number;
   /**
    * SAFETY-FIRST objective (strategyEngineV2 SearchConfig.bustPenalty): every bust costs this many points on top of
    * its real consequences, so values are E[future points] − bustPenalty × E[future busts]. 0 = pure expected score.
@@ -114,7 +160,8 @@ export class EndgameSolver {
    */
   readonly target: number;
   readonly targetBonus: number;
-  private readonly perfectRequiresNoHolds: boolean;
+  /** Blitz: the terminal perfect needs an EMPTY board, so lane partitions must never merge empty with loaded lanes. */
+  private readonly emptyMatters: boolean;
   private readonly maxHolds: number;
   private readonly resetOnBust: boolean;
   private readonly resetOnNonScoring: boolean;
@@ -146,9 +193,14 @@ export class EndgameSolver {
   private readonly small: Float64Array;
   private readonly smallLevels: number;
 
+  /** Number of ranks in the rules' alphabet (CompactRules.nr); every rank / deck loop of the solver runs to it. */
+  private readonly nr: number;
+  /** Deck key packing of this instance (legacy base-8 for Triumph-like compositions, mixed radix otherwise). */
+  private readonly deckPow: readonly number[];
+  private readonly deckRadix: readonly number[];
   // per-solve scratch
   private readonly cols: Int32Array;
-  private readonly deck = new Int32Array(NUM_RANKS);
+  private readonly deck = new Int32Array(RANK_STRIDE);
   /** Partition of the root (its rank set, its length) – used for the upper levels of the tree. */
   private rep: Uint16Array = new Uint16Array(CODE_SPACE);
   private readonly repCache = new Map<number, { rep: Uint16Array; classes: number }>();
@@ -164,6 +216,13 @@ export class EndgameSolver {
   private budget = Infinity;
   private expanded = 0;
   private clockTick = 0;
+  /**
+   * STRICT budget (bounded recovery, opt-in per `solve` call): the state budget is an integer cap on states expanded –
+   * the state that would exceed it is refused at every level, small subtrees included – and the clock is checked every
+   * 8 expansions at every level. Off (the default) = the production behaviour: interruption only at nodes with
+   * ≥ INTERRUPT_MIN_CARDS cards left, so the budgets of simulations and of the live path are untouched.
+   */
+  private strict = false;
   private moveEvals = 0;
   private lookups = 0;
   private hits = 0;
@@ -178,7 +237,7 @@ export class EndgameSolver {
   private msReps = new Map<number, Uint16Array>();
   private msRepsOld = new Map<number, Uint16Array>();
   private readonly validCodes: number[] = [];
-  /** [code * NUM_RANKS + rank] → dense id of the (flags, points) pair of that placement (multiset option only). */
+  /** [code * RANK_STRIDE + rank] → dense id of the (flags, points) pair of that placement (multiset option only). */
   private readonly msCell: Uint16Array;
   private readonly msCellCount: number;
   /** buildMsRep scratch: class per valid code, first code per class, key → class id. */
@@ -211,19 +270,24 @@ export class EndgameSolver {
   ) {
     this.multiset = opts.multisetPartition ?? false;
     this.streakByBoard = (opts.streakByBoard ?? false) && cr.resetOnNonScoring && cr.resetOnBust;
+    this.nr = cr.nr;
+    const packing = deckPacking(cr.rules.deckComposition);
+    if (!(packing.maxKey < MAX_DECK_KEY)) throw new Error(`EndgameSolver: deck key ${packing.maxKey} exceeds the memo key budget (max ${MAX_DECK_KEY}) for this deck composition`);
+    this.deckPow = packing.pow;
+    this.deckRadix = packing.radix;
     for (let c = 0; c < CODE_SPACE; c++) {
       if (!cr.table.valid[c]) continue;
       this.validCodes.push(c);
-      for (let r = 0; r < NUM_RANKS; r++) {
-        const f = cr.table.flags[c * NUM_RANKS + r]!;
+      for (let r = 0; r < this.nr; r++) {
+        const f = cr.table.flags[c * RANK_STRIDE + r]!;
         if (f & F_CLEARS && !(f & F_BUST)) this.scoreMask[c] |= 1 << r;
       }
     }
     // multiset option: dense ids of the (flags, points) pairs, so partitions are refined on integers (buildMsRep)
     const cellIds = new Map<string, number>();
-    this.msCell = new Uint16Array(this.multiset ? CODE_SPACE * NUM_RANKS : 0);
+    this.msCell = new Uint16Array(this.multiset ? CODE_SPACE * RANK_STRIDE : 0);
     if (this.multiset) {
-      for (let i = 0; i < CODE_SPACE * NUM_RANKS; i++) {
+      for (let i = 0; i < CODE_SPACE * RANK_STRIDE; i++) {
         const pair = `${cr.table.flags[i]}:${cr.table.points[i]}`;
         let id = cellIds.get(pair);
         if (id === undefined) {
@@ -246,13 +310,12 @@ export class EndgameSolver {
     this.smallMask = smallSize - 1;
     this.small = new Float64Array(smallSize * STRIDE).fill(-1);
     this.lowLevels = opts.lowLevels ?? 5;
-    this.lowReps = new Array<Uint16Array | undefined>((1 << NUM_RANKS) * (this.lowLevels + 1));
+    this.lowReps = new Array<Uint16Array | undefined>((1 << RANK_STRIDE) * (this.lowLevels + 1));
     this.T = cr.table;
     const rules = cr.rules;
     this.nc = rules.columnCount;
     this.maxLives = cr.maxLives;
-    this.perfectBonus = cr.perfectBonus;
-    this.perfectRequiresNoHolds = cr.perfectRequiresNoHolds;
+    this.emptyMatters = cr.blitz?.perfectRequiresEmptyBoard === true;
     this.maxHolds = rules.maxHolds;
     this.resetOnBust = cr.resetOnBust;
     this.resetOnNonScoring = cr.resetOnNonScoring;
@@ -273,12 +336,15 @@ export class EndgameSolver {
     return Math.min(255, Math.max(0, Math.ceil((this.target - banked) / TARGET_UNIT)));
   }
 
-  /** The solver packs the sorted lanes into one 53-bit key and the deck into 3 bits per low rank. */
+  /**
+   * The solver packs the sorted lanes into one 53-bit key and the deck into the memo key b (see DeckPacking): a 10-rank
+   * composition with ≤ 7 copies of A…9 and ≤ 31 tens uses the original base-8 packing (always supported – the Triumph
+   * answer is unchanged); any other composition is supported when its mixed-radix deck key keeps b below 2^53.
+   */
   static supports(cr: CompactRules): boolean {
     const rules = cr.rules;
     if (rules.columnCount > 5 || rules.maxHolds > 3 || cr.maxLives > 4) return false;
-    for (let r = 0; r < NUM_RANKS - 1; r++) if ((rules.deckComposition[r] ?? 0) > 7) return false;
-    return (rules.deckComposition[NUM_RANKS - 1] ?? 0) <= 31;
+    return deckPacking(rules.deckComposition).maxKey < MAX_DECK_KEY;
   }
 
   get memoCapacity(): number {
@@ -339,15 +405,22 @@ export class EndgameSolver {
     const codes: number[] = [];
     for (let c = 0; c < CODE_SPACE; c++) if (T.valid[c]) codes.push(c);
     const ranks: number[] = [];
-    for (let r = 0; r < NUM_RANKS; r++) if (rankMask & (1 << r)) ranks.push(r);
-    let cls = new Int32Array(CODE_SPACE); // horizon 0: nothing can happen – all contents are equivalent
+    for (let r = 0; r < this.nr; r++) if (rankMask & (1 << r)) ranks.push(r);
+    // horizon 0: nothing can happen – all contents are equivalent, EXCEPT that an empty lane stays distinct from a
+    // loaded one when the terminal perfect award asks for an empty board (Blitz).
+    let cls = new Int32Array(CODE_SPACE);
     let classes = 1;
+    if (this.emptyMatters) {
+      for (const c of codes) cls[c] = c === 0 ? 0 : 1;
+      classes = 2;
+    }
     for (let iter = 0; iter < k; iter++) {
       const next = new Int32Array(CODE_SPACE);
       const ids = new Map<string, number>();
       for (const c of codes) {
-        let sig = '';
-        const base = c * NUM_RANKS;
+        // the emptiness seed is not implied by the transitions (a lane may receive no further card), so it is carried
+        let sig = this.emptyMatters ? `${cls[c]}#` : '';
+        const base = c * RANK_STRIDE;
         for (const r of ranks) sig += `${T.flags[base + r]}:${T.points[base + r]}:${cls[T.next[base + r]!]}|`;
         let id = ids.get(sig);
         if (id === undefined) {
@@ -489,22 +562,29 @@ export class EndgameSolver {
    * exactly when they agree on every rank, i.e. the same relation as a signature over all ranks at once.
    */
   private buildMsRep(deckKey: number): Uint16Array {
-    const rep = new Uint16Array(CODE_SPACE); // empty deck: every content is represented by code 0
-    if (deckKey === 0) return rep;
+    const rep = new Uint16Array(CODE_SPACE); // empty deck: every content is represented by code 0 …
+    if (deckKey === 0) {
+      // … unless emptiness decides the terminal perfect award (Blitz): loaded lanes share the smallest loaded code
+      if (this.emptyMatters) for (const c of this.validCodes) if (c !== 0) rep[c] = this.validCodes[1]!;
+      return rep;
+    }
     const T = this.T;
     const ranks: number[] = [];
     const kids: Uint16Array[] = [];
-    for (let r = 0; r < NUM_RANKS; r++) {
-      const q = Math.floor(deckKey / DECK_POW[r]!);
-      const copies = r < NUM_RANKS - 1 ? q % 8 : q;
+    const pow = this.deckPow;
+    const radix = this.deckRadix;
+    for (let r = 0; r < this.nr; r++) {
+      // decode mirrors the packing: count = floor(key / pow[r]) mod radix[r] (the legacy last rank is unbounded: radix ∞)
+      const copies = Math.floor(deckKey / pow[r]!) % radix[r]!;
       if (copies === 0) continue;
       ranks.push(r);
-      kids.push(this.msRep(deckKey - DECK_POW[r]!)); // recursion happens HERE, before the shared scratch below is used
+      kids.push(this.msRep(deckKey - pow[r]!)); // recursion happens HERE, before the shared scratch below is used
     }
     const codes = this.validCodes;
     const nCodes = codes.length;
     const cls = this.msCls;
     cls.fill(0);
+    if (this.emptyMatters) for (let j = 0; j < nCodes; j++) cls[j] = codes[j] === 0 ? 0 : 1;
     const ids = this.msIds;
     const cell = this.msCell;
     const stride = this.msCellCount * CODE_SPACE; // key = (class · cells + cell) · CODE_SPACE + child rep  < 2^53
@@ -513,7 +593,7 @@ export class EndgameSolver {
       const kid = kids[k]!;
       ids.clear();
       for (let j = 0; j < nCodes; j++) {
-        const i = codes[j]! * NUM_RANKS + r;
+        const i = codes[j]! * RANK_STRIDE + r;
         const key = cls[j]! * stride + cell[i]! * CODE_SPACE + kid[T.next[i]!]!;
         let id = ids.get(key);
         if (id === undefined) {
@@ -537,6 +617,11 @@ export class EndgameSolver {
   /** Number of cached multiset partitions, both generations (research telemetry; ≤ 2 × MS_REPS_PER_GENERATION). */
   get multisetPartitions(): number {
     return this.msReps.size + this.msRepsOld.size;
+  }
+
+  /** The lane partition a chance node with `n` cards to come uses (multiset, low-level horizon, or the root's). */
+  private repFor(n: number, rankMask: number, deckKey: number): Uint16Array {
+    return this.multiset ? this.msRep(deckKey) : n <= this.lowLevels ? this.lowRep(rankMask, n) : this.rep;
   }
 
   private lowRep(rankMask: number, n: number): Uint16Array {
@@ -579,7 +664,7 @@ export class EndgameSolver {
    */
   private chance(n: number, rankMask: number, deckKey: number, holds: number, busts: number, streak: number, need: number): number {
     const deck = this.deck;
-    const rep = this.multiset ? this.msRep(deckKey) : n <= this.lowLevels ? this.lowRep(rankMask, n) : this.rep;
+    const rep = this.repFor(n, rankMask, deckKey);
     if (this.streakByBoard && streak !== 0) {
       // exact: the streak only changes the reward of a scoring NEXT card (see the field); a Hold empties a lane, so
       // the empty content's own mask is included for Hold-then-play moves
@@ -592,12 +677,13 @@ export class EndgameSolver {
       // The last card: one rank, no future – cheaper to evaluate than to hash, probe and store.
       const r = 31 - Math.clz32(rankMask);
       deck[r] = 0;
-      const v = this.best(r, 0, 0, deckKey - DECK_POW[r]!, holds, busts, streak, rep, need);
+      const v = this.best(r, 0, 0, deckKey - this.deckPow[r]!, holds, busts, streak, rep, need);
       deck[r] = 1;
       return v;
     }
     const a = this.boardKey(rep);
-    // streak ≤ 65, busts ≤ 3, holds ≤ 3 → < 2048; deckKey < 2^32, so b < 2^51 with the 8-bit target distance
+    // streak ≤ 65, busts ≤ 3, holds ≤ 3 → < 2048; deckKey < 2^34 (checked in the constructor; legacy keys < 2^32), so b < 2^53
+    // with the 8-bit target distance
     const b = (deckKey * 2048 + ((streak * 4 + busts) * 4 + holds)) * 256 + need;
     this.lookups++;
     const cached = this.memoGet(a, b, n);
@@ -608,15 +694,23 @@ export class EndgameSolver {
     // INTERRUPTION only at nodes with ≥ ${INTERRUPT_MIN_CARDS} cards left: a smaller subtree (≈ 1–2 ms of work) always runs to
     // completion and is memoised, so every slice of an interrupted / pondered solve makes progress –
     // checking everywhere could abort the same unfinished low-level subtree again and again (livelock).
-    this.expanded++;
-    this.expandedByLevel[n]!++;
-    if (n >= INTERRUPT_MIN_CARDS && (this.expanded > this.budget || ((++this.clockTick & 7) === 0 && now() > this.deadline))) throw ABORT;
+    if (this.strict) {
+      if (this.expanded >= this.budget) throw ABORT; // exact cap: refused before the state is expanded or counted
+      this.expanded++;
+      this.expandedByLevel[n]!++;
+      if ((++this.clockTick & 7) === 0 && now() > this.deadline) throw ABORT;
+    } else {
+      this.expanded++;
+      this.expandedByLevel[n]!++;
+      if (n >= INTERRUPT_MIN_CARDS && (this.expanded > this.budget || ((++this.clockTick & 7) === 0 && now() > this.deadline))) throw ABORT;
+    }
     let sum = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    const pow = this.deckPow;
+    for (let r = 0; r < this.nr; r++) {
       const c = deck[r]!;
       if (c === 0) continue;
       deck[r] = c - 1;
-      sum += c * this.best(r, n - 1, c === 1 ? rankMask & ~(1 << r) : rankMask, deckKey - DECK_POW[r]!, holds, busts, streak, rep, need);
+      sum += c * this.best(r, n - 1, c === 1 ? rankMask & ~(1 << r) : rankMask, deckKey - pow[r]!, holds, busts, streak, rep, need);
       deck[r] = c;
     }
     const v = sum / n;
@@ -625,10 +719,10 @@ export class EndgameSolver {
   }
 
   /** Value of placing on lane `t` (after an optional Hold of the same lane) – reward + exact future. */
-  private place(r: number, t: number, code: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number, need: number): number {
+  private place(r: number, t: number, code: number, nAfter: number, maskAfter: number, deckKey: number, holds: number, busts: number, streak: number, need: number, known = -1): number {
     this.moveEvals++;
     const T = this.T;
-    const i = code * NUM_RANKS + r;
+    const i = code * RANK_STRIDE + r;
     const f = T.flags[i]!;
     const cols = this.cols;
     const saved = cols[t]!;
@@ -647,15 +741,27 @@ export class EndgameSolver {
       st = this.streakCanon[st < MAX_STREAK ? st + 1 : MAX_STREAK + 1]!;
       if (nd > 0) nd = Math.max(0, nd - Math.floor(reward / TARGET_UNIT));
     } else if (this.resetOnNonScoring) st = 0;
+    cols[t] = T.next[i]!;
     if (nAfter === 0) {
-      if (bu === 0 && (!this.perfectRequiresNoHolds || holds === this.maxHolds)) {
-        reward += this.perfectBonus;
-        if (nd > 0) nd = Math.max(0, nd - Math.floor(this.perfectBonus / TARGET_UNIT));
+      // the board after the last card decides the terminal awards (Blitz perfect = every lane empty)
+      const award = terminalAwards(this.cr, cols, bu, this.maxHolds - holds);
+      cols[t] = saved;
+      if (award > 0) {
+        reward += award;
+        if (nd > 0) nd = Math.max(0, nd - Math.floor(award / TARGET_UNIT));
       }
       return nd === 0 ? reward + this.targetBonus : reward;
     }
-    cols[t] = T.next[i]!;
-    const v = reward + this.chance(nAfter, maskAfter, deckKey, holds, bu, st, nd);
+    let v: number;
+    if (known >= 0) {
+      // the next card is known (root only): branch on it directly, with the partition the chance node would have used
+      const deck = this.deck;
+      const c = deck[known]!;
+      deck[known] = c - 1;
+      const rep = this.repFor(nAfter, maskAfter, deckKey);
+      v = reward + this.best(known, nAfter - 1, c === 1 ? maskAfter & ~(1 << known) : maskAfter, deckKey - this.deckPow[known]!, holds, bu, st, rep, nd);
+      deck[known] = c;
+    } else v = reward + this.chance(nAfter, maskAfter, deckKey, holds, bu, st, nd);
     cols[t] = saved;
     return v;
   }
@@ -674,7 +780,7 @@ export class EndgameSolver {
     let skipBusts = false;
     if (this.safeOnly) {
       skipBusts = holds > 0;
-      for (let t = 0; t < nc && !skipBusts; t++) if (!(this.T.flags[cols[t]! * NUM_RANKS + r]! & F_BUST)) skipBusts = true;
+      for (let t = 0; t < nc && !skipBusts; t++) if (!(this.T.flags[cols[t]! * RANK_STRIDE + r]! & F_BUST)) skipBusts = true;
     }
     // plain plays (lanes with the same representative are the same move)
     for (let t = 0; t < nc; t++) {
@@ -684,7 +790,7 @@ export class EndgameSolver {
       let dup = false;
       for (let p = 0; p < t; p++) if (rep[cols[p]!] === rc) { dup = true; break; }
       if (dup) continue;
-      if (skipBusts && this.T.flags[code * NUM_RANKS + r]! & F_BUST) continue;
+      if (skipBusts && this.T.flags[code * RANK_STRIDE + r]! & F_BUST) continue;
       const v = this.place(r, t, code, nAfter, maskAfter, deckKey, holds, busts, streak, need);
       if (v > best) best = v;
     }
@@ -725,11 +831,11 @@ export class EndgameSolver {
     this.cols.set(root.cols);
     let rankMask = 0;
     let deckKey = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < this.nr; r++) {
       const c = root.deck[r]!;
       this.deck[r] = c;
       if (c > 0) rankMask |= 1 << r;
-      deckKey += c * DECK_POW[r]!;
+      deckKey += c * this.deckPow[r]!;
     }
     const reps = this.repsFor(rankMask, Math.min(root.n, 63));
     this.rep = reps.rep;
@@ -750,7 +856,7 @@ export class EndgameSolver {
   private rootMask = 0;
 
   /** Exact value of one root move (any legal Hold/target pair, including the dominated ones the UI lists). */
-  private rootMove(root: CompactState, r: number, m: number, deckKey: number): number {
+  private rootMove(root: CompactState, r: number, m: number, deckKey: number, known = -1): number {
     const hold = moveHold(m);
     const target = moveTarget(m);
     const cols = this.cols;
@@ -763,7 +869,7 @@ export class EndgameSolver {
       holds--;
       if (this.resetOnHold) streak = 0;
     }
-    const v = this.place(r, target, cols[target]!, root.n, this.rootMask, deckKey, holds, root.busts, streak, this.needFor(root.score));
+    const v = this.place(r, target, cols[target]!, root.n, this.rootMask, deckKey, holds, root.busts, streak, this.needFor(root.score), known);
     if (hold >= 0) cols[hold] = savedH;
     return v;
   }
@@ -773,8 +879,12 @@ export class EndgameSolver {
    * Stops at `deadlineMs` (absolute performance.now()) or after `maxExpanded` newly expanded states;
    * everything solved so far stays in the memo, so a later call resumes instead of restarting.
    */
-  solve(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs = Infinity, maxExpanded = Infinity): EndgameResult {
+  solve(root: CompactState, r: number, moves: ArrayLike<number>, deadlineMs = Infinity, maxExpanded = Infinity, known = -1, strict = false): EndgameResult {
     const t0 = now();
+    this.strict = strict;
+    // KNOWN NEXT CARD (Blitz): the root placement is followed by this rank for certain instead of a chance node. It is
+    // consumed in the root's own place() call and never reaches the memo (every deeper node is an ordinary chance node).
+    if (known >= 0 && !(root.deck[known]! > 0)) throw new Error(`EndgameSolver: the known next card (rank ${known}) is not in the remaining deck`);
     // The streak reduction is only guaranteed for `horizon` further cards.
     if (root.n + 1 > this.horizon) throw new Error(`EndgameSolver: ${root.n + 1} cards remaining exceeds the configured horizon (${this.horizon})`);
     this.deadline = deadlineMs;
@@ -786,17 +896,22 @@ export class EndgameSolver {
     const values = new Float64Array(moves.length);
     const deckKey = this.load(root);
     let complete = true;
+    let stoppedBy: 'deadline' | 'states' | null = null;
     try {
-      for (let i = 0; i < moves.length; i++) values[i] = this.rootMove(root, r, moves[i]!, deckKey);
+      for (let i = 0; i < moves.length; i++) values[i] = this.rootMove(root, r, moves[i]!, deckKey, known);
     } catch (e) {
       if (e !== ABORT) throw e;
       complete = false;
+      // the abort site tests the state budget first, so a count at / over the budget is what stopped it
+      stoppedBy = (strict ? this.expanded >= this.budget : this.expanded > this.budget) ? 'states' : 'deadline';
       this.cols.set(root.cols);
-      for (let k = 0; k < NUM_RANKS; k++) this.deck[k] = root.deck[k]!;
+      for (let k = 0; k < this.nr; k++) this.deck[k] = root.deck[k]!;
+    } finally {
+      this.strict = false;
     }
     return {
       values,
-      telemetry: { complete, expanded: this.expanded, moveEvals: this.moveEvals, memoLookups: this.lookups, memoHits: this.hits, timeMs: now() - t0, columnClasses: this.classes },
+      telemetry: { complete, expanded: this.expanded, moveEvals: this.moveEvals, memoLookups: this.lookups, memoHits: this.hits, timeMs: now() - t0, columnClasses: this.classes, stoppedBy },
     };
   }
 
@@ -813,7 +928,7 @@ export class EndgameSolver {
     } catch (e) {
       if (e !== ABORT) throw e;
       this.cols.set(s.cols);
-      for (let k = 0; k < NUM_RANKS; k++) this.deck[k] = s.deck[k]!;
+      for (let k = 0; k < this.nr; k++) this.deck[k] = s.deck[k]!;
       return NaN;
     }
   }
@@ -828,7 +943,7 @@ export class EndgameSolver {
     const buf = new Int32Array(64);
     const T = this.T;
     const work: CompactState = { cols: Int32Array.from(s.cols), deck: Int32Array.from(s.deck), n: s.n, holds: s.holds, holdsUsed: s.holdsUsed, busts: s.busts, streak: s.streak, score: s.score };
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < this.nr; r++) {
       const copies = s.deck[r]!;
       if (copies === 0) continue;
       work.deck[r] = copies - 1;
@@ -844,9 +959,9 @@ export class EndgameSolver {
       const hold = moveHold(m);
       const target = moveTarget(m);
       const code = hold === target ? 0 : s.cols[target]!;
-      const f = T.flags[code * NUM_RANKS + r]!;
+      const f = T.flags[code * RANK_STRIDE + r]!;
       const scores = !(f & F_BUST) && (f & F_CLEARS) !== 0;
-      const reward = scores ? T.points[code * NUM_RANKS + r]! + this.cr.streakBonusAt(s.streak + 1, code * NUM_RANKS + r) : 0;
+      const reward = scores ? T.points[code * RANK_STRIDE + r]! + this.cr.streakBonusAt(s.streak + 1, code * RANK_STRIDE + r) : 0;
       out.push({ rank: r, copies, move: m, value: res.values[bi]!, reward, scores, busts: (f & F_BUST) !== 0 });
     }
     return out;

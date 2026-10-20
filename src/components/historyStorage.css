@@ -1,0 +1,58 @@
+/* History storage panel + save indicator (kept out of styles.css on purpose: small, self-contained). */
+.hstore__facts {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.hstore__path {
+  font-family: var(--mono);
+  font-size: 12px;
+  word-break: break-all;
+  color: var(--accent);
+}
+.hstore__warn {
+  color: var(--warn);
+}
+.hstore__ok {
+  color: var(--accent);
+}
+.hstore__problems {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--warn);
+  font-size: 12px;
+}
+
+.savechip {
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 5;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--faint);
+  font: 600 11px/1.4 var(--font);
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.savechip:hover,
+.savechip:focus-visible {
+  opacity: 1;
+  color: var(--muted);
+}
+.savechip.is-warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.savechip.is-error {
+  color: var(--danger);
+  border-color: var(--danger);
+  opacity: 1;
+}

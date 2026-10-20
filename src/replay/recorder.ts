@@ -16,7 +16,7 @@
  */
 import type { ActionRecord, CardMove, GameState, Rank, Recommendation } from '../types/game';
 import { GAME_RULES, rulesVersion, totalDeckSize, type GameRules } from '../config/gameRules';
-import { OPTIMAL_ENGINE } from '../config/optimalEngine';
+import { PRESETS, presetForRulesVersion, type PresetId } from '../config/presets';
 import { compactFromGame, getCompactRules } from '../engine/compactGame';
 import { perfectProbability } from '../engine/perfectModel';
 import { PERFECT_MODEL } from '../strategies/generated/perfectModel';
@@ -40,23 +40,29 @@ export const APP_VERSION = '1.0.0';
 
 const PERFECT_METHOD = `perfectModel (calibrated, trained on engine ${PERFECT_MODEL.engine}, ${PERFECT_MODEL.trainGames} games, calibration error ${PERFECT_MODEL.calibrationErrorPp} pp)`;
 
-export function environmentSnapshot(rules: GameRules = GAME_RULES): ReplayEnvironment {
+export function environmentSnapshot(rules: GameRules = GAME_RULES, presetId?: PresetId): ReplayEnvironment {
+  // the preset that played the game (engine id / model / search names are recorded); derived from the rules when not given
+  const preset = (presetId ? PRESETS[presetId] : null) ?? presetForRulesVersion(rulesVersion(rules)) ?? PRESETS.triumph;
   return {
     appVersion: APP_VERSION,
-    engineId: OPTIMAL_ENGINE.id,
-    engineLabel: OPTIMAL_ENGINE.label,
-    modelName: OPTIMAL_ENGINE.modelName,
+    engineId: preset.engineId,
+    engineLabel: preset.engineLabel,
+    modelName: preset.model.name,
     // The configs themselves hold Infinity (nodeBudget, endgame.maxExpanded) and do not survive JSON.
-    searchConfig: 'OPTIMAL_LIVE_SEARCH on the input path, OPTIMAL_WORKER_SEARCH in the background worker',
-    liveTimeBudgetMs: OPTIMAL_ENGINE.timeBudgetMs,
+    searchConfig:
+      preset.game === 'blitz' ? 'BLITZ_LIVE_SEARCH on the input path, BLITZ_WORKER_SEARCH in the background worker' : 'OPTIMAL_LIVE_SEARCH on the input path, OPTIMAL_WORKER_SEARCH in the background worker',
+    liveTimeBudgetMs: preset.timeBudgetMs,
     rulesVersion: rulesVersion(rules),
     rules: JSON.parse(JSON.stringify(rules)) as unknown,
     deck: { size: totalDeckSize(rules), counts: [...rules.deckComposition] },
+    preset: preset.id,
   };
 }
 
 /** The perfect-run probability of a state, or null when the model cannot answer for it. */
 export function perfectChance(game: GameState, rules: GameRules = GAME_RULES): number | null {
+  // the perfect model is calibrated on Triumph's "no bust to the end"; the Blitz perfect (an empty board) is another event
+  if (rules.blitz) return null;
   try {
     return perfectProbability(compactFromGame(game, null, rules), getCompactRules(rules));
   } catch {
@@ -126,6 +132,7 @@ export function decisionFrom(moveIndex: number, rec: Recommendation, afterState:
     risk: riskFromChain(best?.chain ?? null, { p: perfect, method: perfect === null ? null : PERFECT_METHOD }),
     endgame: rec.endgame ? { expectedRemaining: rec.endgame.expectedRemaining, planRows: rec.endgame.plan.length } : null,
     bustClass: rec.bustClass ?? null,
+    knownNext: rec.knownNext ?? null,
   };
 }
 
@@ -214,6 +221,8 @@ export function journalEntry(id: number, input: JournalInput): JournalEntry {
 }
 
 export interface RecordInput {
+  /** The engine preset that played the game (default: derived from the rules). */
+  readonly presetId?: PresetId;
   readonly gameId: string;
   readonly revision: number;
   readonly game: GameState;
@@ -245,7 +254,7 @@ export function buildRecord(input: RecordInput): ReplayRecord {
     outcome: input.outcome,
     source: input.source,
     provenance: input.provenance,
-    environment: environmentSnapshot(rules),
+    environment: environmentSnapshot(rules, input.presetId),
     initialState: initialStateOf(input.game, rules),
     journal: input.journal,
     moves,

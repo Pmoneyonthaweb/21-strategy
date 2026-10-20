@@ -9,12 +9,13 @@
  * Both tiers are invisible parts of the same engine: there is nothing for the user to select.
  * The store creates ONE recommender (and with it one model object) for the lifetime of the app.
  */
-import type { GameState, Rank, Recommendation } from '../types/game';
+import type { GameState, Rank, RecommendContext, Recommendation } from '../types/game';
 import { OPTIMAL_ENGINE, optimalModel } from '../config/optimalEngine';
 import type { Recommender } from './session';
 import { recommendMove } from './strategyEngine';
 import type { PrecomputedSearch } from './strategyEngineV2Live';
-import { OPTIMAL_LIVE_SEARCH } from './strategyEngineV2';
+import { OPTIMAL_LIVE_SEARCH, type SearchConfig } from './strategyEngineV2';
+import { GAME_RULES, type GameRules } from '../config/gameRules';
 import type { ValueModelData } from './valueModel';
 
 const now: () => number =
@@ -74,8 +75,13 @@ export function enforceNoAvoidableBust(rec: Recommendation): Recommendation {
 export interface OptimalRecommenderDeps {
   /** Value model of tier (a) (default: the production model). */
   readonly model?: ValueModelData;
+  /** The game preset's rules / live search / time budget / label (default: the Triumph production engine). */
+  readonly rules?: GameRules;
+  readonly search?: SearchConfig;
+  readonly timeBudgetMs?: number;
+  readonly engineLabel?: string;
   /** Tier (a) (tests inject a throwing one). */
-  readonly primary?: (state: GameState, card: Rank, precomputed: PrecomputedSearch | null) => Recommendation;
+  readonly primary?: (state: GameState, card: Rank, precomputed: PrecomputedSearch | null, context?: RecommendContext) => Recommendation;
   /** Tier (b). */
   readonly fallback?: Recommender;
   /** Pre-search source (default: the module-level ponder hook above). */
@@ -86,24 +92,30 @@ export interface OptimalRecommenderDeps {
 
 export function createOptimalRecommender(deps: OptimalRecommenderDeps = {}): Recommender {
   const model = deps.model ?? optimalModel();
-  const engineLabel = `${OPTIMAL_ENGINE.label} · ${model.name}`;
+  const engineLabel = deps.engineLabel ?? `${OPTIMAL_ENGINE.label} · ${model.name}`;
+  const rules = deps.rules ?? GAME_RULES;
+  const search = deps.search ?? OPTIMAL_LIVE_SEARCH;
+  const timeBudgetMs = deps.timeBudgetMs ?? OPTIMAL_ENGINE.timeBudgetMs;
   const lookup = deps.precomputed ?? precomputedFor;
   const primary =
     deps.primary ??
-    ((state: GameState, card: Rank, precomputed: PrecomputedSearch | null): Recommendation =>
-      recommendMove(state, card, { engine: 'v2', model, timeBudgetMs: OPTIMAL_ENGINE.timeBudgetMs, engineLabel, precomputed, search: OPTIMAL_LIVE_SEARCH }));
-  const fallback = deps.fallback ?? ((state: GameState, card: Rank): Recommendation => recommendMove(state, card, { engine: 'fast' }));
+    ((state: GameState, card: Rank, precomputed: PrecomputedSearch | null, context?: RecommendContext): Recommendation =>
+      recommendMove(state, card, { engine: 'v2', model, rules, timeBudgetMs, engineLabel, precomputed, search, knownNext: context?.knownNext ?? null }));
+  const fallback = deps.fallback ?? ((state: GameState, card: Rank): Recommendation => recommendMove(state, card, { engine: 'fast', rules }));
 
-  return (state, card) => {
+  return (state, card, context) => {
     const t0 = now();
     try {
       let precomputed: PrecomputedSearch | null = null;
-      try {
-        precomputed = lookup(state, card);
-      } catch {
-        /* a broken pre-search source must not cost the search itself */
+      // a pre-search never knows the next card: with one observed, the decision is searched now (conditioned on it)
+      if (!context?.knownNext) {
+        try {
+          precomputed = lookup(state, card);
+        } catch {
+          /* a broken pre-search source must not cost the search itself */
+        }
       }
-      return enforceNoAvoidableBust(primary(state, card, precomputed));
+      return enforceNoAvoidableBust(primary(state, card, precomputed, context));
     } catch (error) {
       try {
         deps.onEngineError?.(error);

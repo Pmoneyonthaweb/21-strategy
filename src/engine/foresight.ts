@@ -37,7 +37,7 @@
  */
 
 import { GAME_RULES, type GameRules } from '../config/gameRules';
-import { F_BUST, NUM_RANKS } from './columnTable';
+import { F_BUST, RANK_STRIDE } from './columnTable';
 import { compactApply, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget, STEP, type CompactRules } from './compactGame';
 
 // ---------------------------------------------------------------------------
@@ -97,8 +97,8 @@ function codecFor(rules: GameRules): Codec {
   // Closure: from the empty lane and every live code, every card leads to an indexed code (0 after a clear or a bust).
   for (let i = 0; i < R; i++) {
     const c = i === 0 ? 0 : T.reachable[i - 1]!;
-    for (let r = 0; r < NUM_RANKS; r++) {
-      const nc = T.next[c * NUM_RANKS + r]!;
+    for (let r = 0; r < T.nr; r++) {
+      const nc = T.next[c * RANK_STRIDE + r]!;
       if (codeIndex[nc]! < 0) throw new RangeError(`foresight solver: lane code ${c} + rank ${r} leads to code ${nc}, which it does not model`);
     }
   }
@@ -347,7 +347,7 @@ export function fullClearPossible(order: ArrayLike<number>, rules: GameRules = G
       const lane = board.indexOf(ontoCodes[i]!);
       if (lane < 0) throw new Error('foresight: witness reconstruction failed');
       line.push(lane);
-      board[lane] = T.next[board[lane]! * NUM_RANKS + order[i]!]!;
+      board[lane] = T.next[board[lane]! * RANK_STRIDE + order[i]!]!;
     }
   }
   return { possible, diesAt: possible ? -1 : diesAt, maxLayer, line, ms: performance.now() - t0 };
@@ -595,7 +595,7 @@ export function minBustLoss(rules: GameRules = GAME_RULES): number {
   const T = codecFor(rules).cr.table;
   let best = Infinity;
   for (const c of [0, ...T.reachable])
-    for (let r = 0; r < NUM_RANKS; r++) if (T.flags[c * NUM_RANKS + r]! & F_BUST) best = Math.min(best, T.count[c]! + 1);
+    for (let r = 0; r < T.nr; r++) if (T.flags[c * RANK_STRIDE + r]! & F_BUST) best = Math.min(best, T.count[c]! + 1);
   return best;
 }
 

@@ -1,0 +1,56 @@
+deck file product-audit/decks/bust-final-1000.json: set "bust-final-1000", 1000 decks, set hash 826b7688da0c73a246c04699b3d02daec41ee8cb666ab36576069261fc2fe9b3
+
+Paired benchmark · 1,000 bust-final-1000 decks (0…999) · rules: streak ON_A_ROLL [0,250,500,1000] beyond=REPEAT_LAST
+
+  Optimal · production (optimal-8: never busts when a non-busting action exists – root, tree and exact endgame; 9,000-target endgame) mean 8,771 · median 9,000 · streak pts 1,473 · perfect 76.4%   (879s)
+
+                                           optimal
+Average score                            8,771 ±84
+Median score                                 9,000
+Std dev                                      1,351
+P1 / P5 (left tail)                  5,300 / 6,550
+P10 / P25                            7,000 / 8,100
+P75 / P90                           9,550 / 10,250
+P95 / P99                          10,750 / 11,700
+Highest / lowest                        12,650 / 0
+Perfect completion %                         76.4%
+Deck completion %                            99.2%
+Bust rate (games with a bust)                23.6%
+Busts / game                                  0.32
+— avoidable / unavoidable              0.00 / 0.32
+Cards scored / game                          44.83
+Cards stranded / held / busted    2.52 / 3.54 / 0.99
+Normal 21s / game                            13.11
+Five-card hands / game                        0.75
+Five-card 21s / game                          0.67
+777s / game                                   0.03
+STREAK BONUS points / game                   1,473
+2-score chains / game                         2.42
+3-score chains / game                         0.77
+4-score chains / game                         0.17
+5+ score chains / game                        0.00
+Longest chain (avg)                           2.84
+Scoring events / game                        14.56
+Isolated scoring events %                    46.3%
+Points per scoring event                       550
+Base hand points / game                      6,533
+Perfect bonus points / game                    764
+Streak bonus per 21                             98
+Streak bonus per 777                           118
+Streak bonus per five-card                     150
+Streak bonus per five-card 21                  110
+Scored ALONE: 21 / 777 / 5c / 5c21   47/38/34/45 %
+STAY used / game                              1.79
+STAY: average card number                     27.5
+% ≥ 8,000                                    76.7%
+% ≥ 8,500                                    66.5%
+% ≥ 9,000                                    50.4%
+% ≥ 9,500                                    29.9%
+% ≥ 10,000                                   15.1%
+% ≥ 10,500                                    6.9%
+% ≥ 11,000                                    3.3%
+
+Paired differences vs optimal (same decks):
+Replays → product-audit/replays/final-retime/bust
+
+Saved → product-audit/results/final-retime/bust-latest-retime.json

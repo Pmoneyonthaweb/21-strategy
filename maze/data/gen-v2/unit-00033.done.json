@@ -1,0 +1,1 @@
+{"unit":33,"samples":24,"games":3,"seconds":97.73399962599994,"labelCounts":{"rollout":22,"search":7,"exact":2},"msByLabel":{"rollout":96140.72850200022,"search":799.4601969993673,"exact":30.323521999875084},"sha256":"2096aeff517ee24d10c18e76626aa2524e3d0e153be0b1e94160bb8cd6109445","bytes":6098,"configHash":"16ae6a3bc441f3cb","finishedAt":"2026-10-05T14:56:41.400Z"}

@@ -18,6 +18,8 @@ import { SimulationLab } from './components/SimulationLab';
 import { ResultsTracker } from './components/ResultsTracker';
 import { HistoryView } from './components/HistoryView';
 import { CoachView } from './components/CoachView';
+import { BlackjackView } from './blackjack/ui/BlackjackView';
+import { SaveStatusChip } from './components/HistoryStorage';
 import { replayDocument, replayFileName } from './replay/exportBundle';
 import { downloadFile } from './lib/download';
 
@@ -39,7 +41,7 @@ export function App() {
   /** The result sheet can be dismissed to inspect the final board; it stays dismissed until the game restarts. */
   const [resultHidden, setResultHidden] = useState(false);
 
-  const { session } = snap;
+  const { session, preset } = snap;
   const game = session.game;
   const resultOpen = game.gameOver && !resultHidden;
   const sheetOpen = resultOpen || snap.timerSummary !== null;
@@ -112,6 +114,17 @@ export function App() {
       </div>
     );
   }
+  if (view === 'blackjack') {
+    // A separate game with its own store, rules and engine; the four-column session is untouched while it is open.
+    return (
+      <BlackjackView
+        onBack={() => {
+          setView('play');
+          setMenu(true);
+        }}
+      />
+    );
+  }
 
   return (
     <div className={`app${settings.debug ? ' has-debug' : ''}${!snap.holdMode && recMove?.type === 'HOLD_AND_PLAY' ? ' is-hold-alert' : ''}`}>
@@ -122,7 +135,13 @@ export function App() {
           holds={game.holdsRemaining}
           deckLeft={deckLeft}
           streak={game.currentStreak}
-          perfectAlive={game.perfectRunStillPossible && game.cardsProcessed > 0}
+          perfectAlive={game.perfectRunStillPossible && game.cardsProcessed > 0 && (preset.features.holds || game.bustsUsed === 0)}
+          maxLives={preset.rules.maxLives}
+          maxHolds={preset.rules.maxHolds}
+          gameLabel={preset.label.toUpperCase()}
+          knownNext={session.knownNext ?? null}
+          nextCardMode={snap.nextCardMode}
+          perfectTitle={preset.features.holds ? 'No busts yet – perfect-deck bonus still possible' : 'No busts yet – the +100 no-bust award is still possible'}
           onMenu={() => setMenu(true)}
           timer={snap.timer ? <TimerDisplay timer={snap.timer} /> : null}
           extra={
@@ -143,8 +162,13 @@ export function App() {
           decisionMs={snap.perf.count > 0 ? snap.perf.lastMs : null}
           depth={snap.perf.lastDepth}
           holdMode={snap.holdMode}
+          nextCardMode={snap.nextCardMode}
+          knownNext={session.knownNext ?? null}
+          recovery={session.lastRecovery ?? null}
+          recoveryOffer={session.recoveryOffer ?? null}
+          blitz={preset.features.wild}
         />
-        <CardInput remaining={game.remainingDeck} showCount={settings.showDeck} />
+        <CardInput remaining={game.remainingDeck} showCount={settings.showDeck} rankCount={preset.rules.deckComposition.length} tenLabel={preset.tenLabel} nextCardMode={snap.nextCardMode} />
         <ColumnBoard
           columns={game.columns}
           deck={game.remainingDeck}
@@ -154,11 +178,17 @@ export function App() {
           flashes={snap.flashes}
           showRisk={settings.showExplanation}
         />
-        {settings.showDeck && <DeckCounter remaining={game.remainingDeck} />}
+        {settings.showDeck && <DeckCounter remaining={game.remainingDeck} rules={preset.rules} />}
         <Controls
           canUndo={session.past.length > 0}
           holdsLeft={game.holdsRemaining}
           holdMode={snap.holdMode}
+          hasHolds={preset.features.holds}
+          hasNextCard={preset.features.nextCard}
+          nextCardMode={snap.nextCardMode}
+          knownNext={!!session.knownNext}
+          hasGameUndo={preset.features.gameUndo}
+          canGameUndo={gameStore.canGameUndo()}
           practice={snap.practice !== null}
           practiceAuto={snap.practice?.mode === 'auto'}
           timerEnabled={settings.practiceTimer}
@@ -180,6 +210,7 @@ export function App() {
         />
       )}
       {snap.timerSummary && <TimerSummarySheet summary={snap.timerSummary} />}
+      {!sheetOpen && !menu && <SaveStatusChip status={saveStatus} onOpenHistory={() => setView('history')} />}
       {menuSheet}
     </div>
   );

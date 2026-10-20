@@ -17,7 +17,7 @@
  * The network was trained on Monte-Carlo returns of the search policy itself and on exact endgame
  * values (scripts/genReturns.ts, scripts/trainNet.ts); see the phase-5 report in the README.
  */
-import { F_BUST, F_T5, F_T521, F_T777, NUM_RANKS, type ColumnTable } from './columnTable';
+import { F_BUST, F_T5, F_T521, F_T777, RANK_STRIDE, type ColumnTable } from './columnTable';
 import type { CompactRules } from './compactGame';
 import { NF_V2 } from './features';
 import { mlpForward, mlpScratch, type MlpWeights } from './mlp';
@@ -122,12 +122,12 @@ export function laneInputs(lanes: Int32Array, deck: Int32Array, n: number, strea
     out[o + 5] = cnt === 4 ? 1 : 0;
     out[o + 6] = cnt === 3 ? 1 : 0;
     out[o + 7] = T.allSevens[code] === 1 ? cnt / 2 : 0;
-    const base = code * NUM_RANKS;
+    const base = code * RANK_STRIDE;
     let bust = 0;
     let score = 0;
     let pts = 0;
     let premium = 0;
-    for (let r = 0; r < NUM_RANKS; r++) {
+    for (let r = 0; r < cr.nr; r++) {
       const k = deck[r]!;
       if (k === 0) continue;
       const f = T.flags[base + r]!;

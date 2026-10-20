@@ -1,0 +1,19 @@
+14:57:14 start product-audit/server/results/profile-bust-latest.json
+14:59:08 done product-audit/server/results/profile-bust-latest.json exit 0 after 114 s
+14:59:08 start product-audit/server/results/profile-bust-experimental.json
+15:00:58 done product-audit/server/results/profile-bust-experimental.json exit 0 after 110 s
+15:00:58 start product-audit/server/results/profile-bust-lastgen.json
+15:03:48 done product-audit/server/results/profile-bust-lastgen.json exit 0 after 170 s
+15:03:48 start product-audit/server/results/profile-undo-latest.json
+15:04:11 done product-audit/server/results/profile-undo-latest.json exit 0 after 23 s
+15:04:11 start product-audit/server/results/footprint.json
+15:04:33 done product-audit/server/results/footprint.json exit 0 after 22 s
+15:04:33 start lt-interactive-w2
+15:13:10 done lt-interactive-w2 exit 0 after 517 s
+15:13:10 start lt-burst-w2
+15:15:16 done lt-burst-w2 exit 0 after 126 s
+15:15:16 start lt-interactive-w7
+15:24:23 done lt-interactive-w7 exit 0 after 547 s
+15:24:23 start lt-burst-w7
+15:26:00 done lt-burst-w7 exit 0 after 97 s
+15:26:00 SERVER DONE
