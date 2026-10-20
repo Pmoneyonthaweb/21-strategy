@@ -38,6 +38,11 @@ Full instructions: `docs/hosted/WINDOWS-TUNNEL.md`. Render and AWS paths stay us
    is 401 anonymously. Production mode (secure cookies, owner MFA, Supabase) is forced by `NODE_ENV=production`
    and could not start yet because the two secrets are missing.
 
+Tests after the change: 9 non-equivalence files 48/48 (27 s), engine + engineC 10/10 (328 s, with another session's
+benchmark loading all cores) – 58/58 in total; type checks clean. (A stale embedded-postgres process from an
+interrupted run made vitest report "No test files found" until it was stopped – check for stray `postgres.exe`
+from `game-hosted` if that message ever appears again.)
+
 Still blocked until the owner fills the two `.env` placeholders: the live Supabase verifier, the production start,
 owner bootstrap, and the phone checklist (`WINDOWS-TUNNEL.md` §7).
 

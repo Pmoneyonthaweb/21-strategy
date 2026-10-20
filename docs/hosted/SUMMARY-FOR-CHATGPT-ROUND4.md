@@ -49,7 +49,7 @@ local configuration and never in chat.
 | `GET /api/admin/diagnostics` anonymous | 401 |
 | `stop.ps1` / `status.ps1` | both processes stopped, port released |
 | type checks | clean |
-| server suite | config + presence files 10/10 after the change; full suite rerun recorded in HANDOFF |
+| server suite | 58/58 (48 non-equivalence in 27 s; engine + equivalence 10/10 in 328 s under heavy CPU load from another session) |
 
 ## 4. Quick Tunnel semantics (as documented for the owner)
 
