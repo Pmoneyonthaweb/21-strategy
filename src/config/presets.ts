@@ -123,9 +123,9 @@ export const PRESETS: Readonly<Record<PresetId, GamePreset>> = {
   },
 };
 
-/** The GAMES offered in the menu (the engine version of Triumph is a separate switch). */
-export const PRESET_IDS: readonly PresetId[] = ['triumph', 'blitz'];
-export const DEFAULT_PRESET: PresetId = 'triumph';
+/** The GAMES offered in the menu (the stronger Triumph engine is the representative preset). */
+export const PRESET_IDS: readonly PresetId[] = ['triumph-maze', 'blitz'];
+export const DEFAULT_PRESET: PresetId = 'triumph-maze';
 /** Persisted active preset. Separate from the settings store (which holds booleans only). */
 export const PRESET_KEY = 'twentyone.preset.v1';
 
