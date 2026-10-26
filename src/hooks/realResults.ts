@@ -2,12 +2,14 @@
  * Recorded real games (performance analysis only – never feeds the strategy). Pure data functions
  * for the results tracker: loading / normalising what is in localStorage, tagging, and the statistics.
  *
- * New entries are tagged with the production engine id ({ engine: OPTIMAL_ENGINE.id }). Entries
+ * New entries are tagged with the engine that played them. Entries
  * recorded by earlier builds carry the strategy MODE that was selectable then ('SCORE', 'SAFE',
  * 'HIGH_ROLL', 'CLASSIC', …). Those are kept untouched and shown as "Legacy · <mode>"; they are
- * never compared against the Optimal engine's simulated distribution.
+ * never compared against a different engine's simulated distribution.
  */
 import { OPTIMAL_ENGINE } from '../config/optimalEngine';
+import { MAZE_ENGINE } from '../config/mazeEngine';
+import { PRESETS } from '../config/presets';
 
 export interface RealGame {
   readonly id: number;
@@ -86,13 +88,13 @@ export function saveResults(storage: ResultsStorage, list: readonly RealGame[]):
   }
 }
 
-/** A game played with the CURRENT production engine (the only games the simulation comparison may use). */
-export function isOptimalGame(g: RealGame): boolean {
-  return g.engine === OPTIMAL_ENGINE.id;
+/** A game played with the selected engine (only matching games enter its simulation comparison). */
+export function isOptimalGame(g: RealGame, engineId: string = OPTIMAL_ENGINE.id): boolean {
+  return g.engine === engineId;
 }
 
-export function newOptimalGame(score: number, opponent: number | null, notes: string, now: Date = new Date()): RealGame {
-  return { id: now.getTime(), at: now.toISOString(), score, opponent, engine: OPTIMAL_ENGINE.id, notes };
+export function newOptimalGame(score: number, opponent: number | null, notes: string, now: Date = new Date(), engineId: string = OPTIMAL_ENGINE.id): RealGame {
+  return { id: now.getTime(), at: now.toISOString(), score, opponent, engine: engineId, notes };
 }
 
 /**
@@ -137,17 +139,18 @@ const LEGACY_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['optimal-7', 'Optimal (busts on purpose allowed)'],
 ]);
 
-/** "Optimal", or "Legacy · <whatever the entry says it was played with>". */
+/** Known engine name, or "Legacy · <whatever the entry says it was played with>". */
 export function engineTagLabel(g: RealGame): string {
+  if (g.engine === PRESETS['triumph-maze'].engineId) return MAZE_ENGINE.label;
   if (isOptimalGame(g)) return OPTIMAL_ENGINE.label;
   const stored = (g.mode ?? g.engine ?? '').trim();
   const name = LEGACY_MODE_LABELS.get(stored) ?? stored.slice(0, 24);
   return name ? `Legacy · ${name}` : 'Legacy';
 }
 
-export function filterResults(games: readonly RealGame[], filter: ResultsFilter): RealGame[] {
+export function filterResults(games: readonly RealGame[], filter: ResultsFilter, engineId: string = OPTIMAL_ENGINE.id): RealGame[] {
   if (filter === 'ALL') return [...games];
-  return games.filter((g) => isOptimalGame(g) === (filter === 'OPTIMAL'));
+  return games.filter((g) => isOptimalGame(g, engineId) === (filter === 'OPTIMAL'));
 }
 
 export interface ResultsStats {
