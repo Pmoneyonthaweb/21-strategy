@@ -3,6 +3,7 @@ import type { GameState } from '../types/game';
 import { gameStore, type TimerSummary } from '../hooks/gameStore';
 import type { HistoryStatus } from '../replay/historyService';
 import { presetStore } from '../hooks/presetStore';
+import { PRESETS } from '../config/presets';
 import { loadResults, newOptimalGame, outcomeOf, saveResults, summariseResults, type Outcome } from '../hooks/realResults';
 
 const f0 = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -38,7 +39,7 @@ function RecordResult({ score, gameKey }: { score: number; gameKey: string }) {
     if (!oppValid) return;
     try {
       const games = loadResults(store);
-      const g = newOptimalGame(score, opp, '');
+      const g = newOptimalGame(score, opp, '', new Date(), PRESETS[presetStore.get()].engineId);
       const next = [...games, g];
       saveResults(store, next);
       const s = summariseResults(next);
