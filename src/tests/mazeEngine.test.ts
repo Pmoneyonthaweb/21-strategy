@@ -9,7 +9,7 @@ import { mazeEvaluator } from '../config/mazeEngine';
 import { parsePresetId } from '../hooks/presetStore';
 import { optimalModel } from '../config/optimalEngine';
 import { environmentSnapshot } from '../replay/recorder';
-import { engineTagLabel, filterResults, isOptimalGame, newOptimalGame } from '../hooks/realResults';
+import { engineTagLabel, filterResults, isGameForEngine, newOptimalGame } from '../hooks/realResults';
 import { MAZE_SIM } from '../config/mazeEngine';
 
 describe('maze engine preset', () => {
@@ -48,8 +48,8 @@ describe('maze engine preset', () => {
   it('tags real scores by engine and compares only against that engine', () => {
     const a = newOptimalGame(9000, null, '', new Date(1), PRESETS.triumph.engineId);
     const b = newOptimalGame(9100, null, '', new Date(2), PRESETS['triumph-maze'].engineId);
-    expect(isOptimalGame(a, PRESETS['triumph-maze'].engineId)).toBe(false);
-    expect(isOptimalGame(b, PRESETS['triumph-maze'].engineId)).toBe(true);
+    expect(isGameForEngine(a, PRESETS['triumph-maze'].engineId)).toBe(false);
+    expect(isGameForEngine(b, PRESETS['triumph-maze'].engineId)).toBe(true);
     expect(filterResults([a, b], 'OPTIMAL', PRESETS['triumph-maze'].engineId)).toEqual([b]);
     expect(filterResults([a, b], 'LEGACY', PRESETS['triumph-maze'].engineId)).toEqual([a]);
     expect(engineTagLabel(b)).toBe(PRESETS['triumph-maze'].engineLabel);
