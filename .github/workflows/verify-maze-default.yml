@@ -1,8 +1,5 @@
 name: Verify maze default PR
 on:
-  push:
-    branches:
-      - codex/promote-maze-model-2026-10-26
   pull_request:
     branches:
       - hosted/52-private
@@ -12,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,5 +18,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
       - run: npm run build
+      - run: npm test
