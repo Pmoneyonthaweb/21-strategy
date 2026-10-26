@@ -1,8 +1,8 @@
 /**
- * THE MAZE ENGINE (experimental, selected explicitly in the menu): Optimal-8's search, settings, safety rules and exact
+ * THE MAZE ENGINE (default for new Triumph selections): Optimal-8's search, settings, safety rules and exact
  * endgame, with the leaf value model replaced by a model trained offline on "maze" labels (maze/ – counterfactual
- * action values for every allowed action, exact small endings). Default engine stays Optimal-8 unless the predeclared
- * final comparison (maze/docs/REPORT.md) says otherwise.
+ * action values for every allowed action, exact small endings). The predeclared fresh 5,000-deck confirmation in
+ * maze/docs/REPORT.md qualified this model as the default.
  *
  * SINGLE SWITCH POINT for which maze model the app ships: the import below (exported by maze/scripts/exportModel.ts,
  * hashes in maze/artifacts/MANIFEST.json). If the model is missing its rules tag, was trained under other rules, or the
@@ -36,7 +36,7 @@ export function mazeEvaluator(candidate: ValueModelData = MAZE_MODEL): MazeEvalu
 }
 
 export const MAZE_ENGINE = {
-  label: 'Optimal · maze knowledge (experimental)',
+  label: 'Optimal · maze knowledge',
   description:
-    "Optimal-8's search, safety rules and exact endgame with a leaf value model trained offline on maze labels (every allowed action valued on shared sampled futures, exact small endings). Experimental: it is only the default if it beats Optimal-8 on the reserved 1,000-deck test",
+    "Optimal-8's search, safety rules and exact endgame with a leaf value model trained offline on maze labels (every allowed action valued on shared sampled futures, exact small endings). On 5,000 reserved deals it averaged 59 more points than Original Optimal-8, with fewer busts",
 } as const;
