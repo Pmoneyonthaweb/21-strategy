@@ -13,7 +13,7 @@ import { DEFAULT_PRESET, PRESETS } from '../config/presets';
 import {
   engineTagLabel,
   filterResults,
-  isOptimalGame,
+  isGameForEngine,
   loadResults,
   newOptimalGame,
   parseScoreLines,
@@ -86,7 +86,7 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
 
   const stats = useMemo(() => summariseResults(filterResults(games, filter, comparisonEngineId)), [games, filter, comparisonEngineId]);
   // Simulation vs reality: ONLY games played with the current production engine, whatever the filter shows.
-  const optimal = useMemo(() => summariseResults(games.filter((g) => isOptimalGame(g, comparisonEngineId))), [games, comparisonEngineId]);
+  const optimal = useMemo(() => summariseResults(games.filter((g) => isGameForEngine(g, comparisonEngineId))), [games, comparisonEngineId]);
   const legacyCount = games.length - optimal.n;
   const sim = comparisonPreset.id === 'triumph' ? OPTIMAL_ENGINE.sim : MAZE_SIM;
   const test = optimal.n > 0 ? zTest(optimal.mean, sim.mean, sim.sd, optimal.n) : null;
