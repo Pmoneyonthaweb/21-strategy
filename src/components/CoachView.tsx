@@ -4,9 +4,9 @@
  * Three sections:
  *  a. Record            – W–L–T and averages from the real results tracker (localStorage).
  *  b. My games, analysed – every recorded finished game with three numbers next to my score: what the
- *                          production engine scores on the SAME deck (engine line), the most anyone could
+ *                          original Optimal-8 baseline scores on the SAME deck (engine line), the most anyone could
  *                          have scored knowing the deck (foresight), and what my deviations were worth.
- *  c. Practice on the side – challenger engines vs the production engine on identical fresh decks, paired,
+ *  c. Practice on the side – challenger engines vs the original Optimal-8 baseline on identical fresh decks, paired,
  *                          accumulating in a ledger; and the challengers replaying my own recorded decks.
  *
  * Nothing here runs on the input path: no work starts until a button is pressed, every job runs in a
@@ -18,7 +18,6 @@ import { usePreset } from '../hooks/presetStore';
 import { gameStore } from '../hooks/gameStore';
 import type { ReplayRecord } from '../replay/schema';
 import { loadResults, outcomeOf, summariseResults, type RealGame } from '../hooks/realResults';
-import { OPTIMAL_ENGINE } from '../config/optimalEngine';
 import { CHALLENGERS } from '../config/challengers';
 import { runDeckReplay, runForesight, runPractice, type RunHandle } from '../workers/workerPool';
 import { oracleCheck } from '../engine/replayOracle';
@@ -39,6 +38,9 @@ import {
   type PracticeLedger,
 } from '../coach/practiceLedger';
 import type { ChallengerId, ChallengerInfo, ForesightBudget } from '../coach/types';
+
+/** Coach jobs remain frozen to the original benchmark policy; the live default uses the maze model. */
+const COACH_BASELINE_LABEL = 'Original Optimal-8';
 
 /**
  * Foresight budgets. The exact DP needs ~4M states on an easy deck and up to ~50M (≈ 560 MB) on a hard one, so the
@@ -233,7 +235,7 @@ export function CoachView({ onBack }: { onBack: () => void }) {
     if (deck.length === 0) throw new Error(`Game ${rec.gameId} has no cards to analyse.`);
     const prefix = count ? `${count.done + 1} of ${count.total} · ` : '';
     const who = `${f0(rec.summary.finalScore)} · ${whenLabel(rec)}`;
-    progress({ gameId: rec.gameId, label: `${prefix}${who} · ${OPTIMAL_ENGINE.label} plays the deck…`, done: count ? count.done : 0, total: count ? count.total : 1 });
+    progress({ gameId: rec.gameId, label: `${prefix}${who} · ${COACH_BASELINE_LABEL} plays the deck…`, done: count ? count.done : 0, total: count ? count.total : 1 });
     const engineLine = await track(runDeckReplay({ engine: 'optimal', deck }));
     progress({ label: `${prefix}${who} · perfect-foresight search (up to ${Math.round(FORESIGHT_BUDGET.maxMs / 1000)} s)…` });
     const foresight = await track(runForesight(deck, FORESIGHT_BUDGET));
@@ -304,7 +306,7 @@ export function CoachView({ onBack }: { onBack: () => void }) {
     if (busy) return;
     const info = CHALLENGERS.find((c) => c.id === id);
     const entry = entryOf(ledgerRef.current, 'practice', id);
-    start('practice', `${info?.label ?? id} vs ${OPTIMAL_ENGINE.label} · ${games} fresh decks…`, games);
+    start('practice', `${info?.label ?? id} vs ${COACH_BASELINE_LABEL} · ${games} fresh decks…`, games);
     const job = { engineA: id, engineB: 'optimal' as const, seed: PRACTICE_SEED, startIndex: entry.nextStartIndex, games };
     track(runPractice(job, (done, total) => progress({ done, total })))
       .then((result) => {
@@ -367,8 +369,8 @@ export function CoachView({ onBack }: { onBack: () => void }) {
   const unanalysed = useMemo(() => ordered.filter((r) => analysisFor(analyses, r.gameId) === null && deckOfReplay(r).deck.length > 0), [ordered, analyses]);
   const summary = useMemo(() => summariseCoach(analyses.filter((a) => ordered.some((r) => r.gameId === a.gameId))), [analyses, ordered]);
   const challengerInfo: ChallengerInfo | undefined = CHALLENGERS.find((c) => c.id === challenger);
-  const practiceVerdict = verdictOf(entryOf(ledger, 'practice', challenger), challengerInfo?.label ?? challenger, OPTIMAL_ENGINE.label);
-  const myDecksVerdict = verdictOf(entryOf(ledger, 'myDecks', challenger), challengerInfo?.label ?? challenger, OPTIMAL_ENGINE.label);
+  const practiceVerdict = verdictOf(entryOf(ledger, 'practice', challenger), challengerInfo?.label ?? challenger, COACH_BASELINE_LABEL);
+  const myDecksVerdict = verdictOf(entryOf(ledger, 'myDecks', challenger), challengerInfo?.label ?? challenger, COACH_BASELINE_LABEL);
   const practiceLeader = leaderOf(ledger.practice);
   const replayable = analyses.filter((a) => a.engineLine !== null && a.complete && !entryOf(ledger, 'myDecks', challenger).replayedGameIds.includes(a.gameId)).length;
 
@@ -477,7 +479,7 @@ export function CoachView({ onBack }: { onBack: () => void }) {
       <section className="lab__card">
         <h3>My games, analysed</h3>
         <p className="lab__hint">
-          For each recorded finished game: the <b>engine line</b> is what {OPTIMAL_ENGINE.label} scores when it plays the very same deck; the{' '}
+          For each recorded finished game: the <b>engine line</b> is what {COACH_BASELINE_LABEL} scores when it plays the very same deck; the{' '}
           <b>foresight</b> ceiling is the most anyone could have scored knowing every card in advance; <b>deviations</b> are the cards where you did not
           play the recommendation, with the engine&rsquo;s own estimate of what that cost. A game that ended on the third bust is analysed over the cards it saw.
         </p>
@@ -641,7 +643,7 @@ export function CoachView({ onBack }: { onBack: () => void }) {
       <section className="lab__card">
         <h3>Practice on the side</h3>
         <p className="lab__hint">
-          A challenger and {OPTIMAL_ENGINE.label} play the SAME fresh decks in a worker; the ledger keeps the paired difference and never replays a deck. Nothing here
+          A challenger and {COACH_BASELINE_LABEL} play the SAME fresh decks in a worker; the ledger keeps the paired difference and never replays a deck. Nothing here
           changes what the engine recommends at the table.
         </p>
         <div className="lab__form">
@@ -668,7 +670,7 @@ export function CoachView({ onBack }: { onBack: () => void }) {
         </div>
         {challengerInfo && (
           <p className="lab__hint">
-            <b>{challengerInfo.label}</b>: {challengerInfo.description} Roughly ×{challengerInfo.costFactor} the compute of {OPTIMAL_ENGINE.label}.
+            <b>{challengerInfo.label}</b>: {challengerInfo.description} Roughly ×{challengerInfo.costFactor} the compute of {COACH_BASELINE_LABEL}.
           </p>
         )}
         <div className="lab__actions">
@@ -720,7 +722,7 @@ export function CoachView({ onBack }: { onBack: () => void }) {
         <h4>All challengers</h4>
         <ul className="coach__lines">
           {CHALLENGERS.map((c) => {
-            const v = verdictOf(entryOf(ledger, 'practice', c.id), c.label, OPTIMAL_ENGINE.label);
+            const v = verdictOf(entryOf(ledger, 'practice', c.id), c.label, COACH_BASELINE_LABEL);
             return (
               <li key={c.id}>
                 <b>{c.label}</b>: {v.sentence}
@@ -731,8 +733,8 @@ export function CoachView({ onBack }: { onBack: () => void }) {
         <p className="lab__hint">
           {practiceLeader
             ? (practiceLeader.verdict.meanDiff ?? 0) > 0
-              ? `Best challenger on fresh decks: ${CHALLENGERS.find((c) => c.id === practiceLeader.id)?.label ?? practiceLeader.id} at ${signed(practiceLeader.verdict.meanDiff ?? 0)} per deck vs ${OPTIMAL_ENGINE.label}${practiceLeader.verdict.decisive ? ' (decisive – it is provably ahead)' : ' (not yet decisive – a lead inside its interval is noise until the interval shrinks)'}.`
-              : `No challenger is ahead of ${OPTIMAL_ENGINE.label} yet; the closest is ${CHALLENGERS.find((c) => c.id === practiceLeader.id)?.label ?? practiceLeader.id} at ${signed(practiceLeader.verdict.meanDiff ?? 0)} per deck${practiceLeader.verdict.decisive ? ' (decisive – it is provably behind)' : ' (not yet decisive)'}.`
+              ? `Best challenger on fresh decks: ${CHALLENGERS.find((c) => c.id === practiceLeader.id)?.label ?? practiceLeader.id} at ${signed(practiceLeader.verdict.meanDiff ?? 0)} per deck vs ${COACH_BASELINE_LABEL}${practiceLeader.verdict.decisive ? ' (decisive – it is provably ahead)' : ' (not yet decisive – a lead inside its interval is noise until the interval shrinks)'}.`
+              : `No challenger is ahead of ${COACH_BASELINE_LABEL} yet; the closest is ${CHALLENGERS.find((c) => c.id === practiceLeader.id)?.label ?? practiceLeader.id} at ${signed(practiceLeader.verdict.meanDiff ?? 0)} per deck${practiceLeader.verdict.decisive ? ' (decisive – it is provably behind)' : ' (not yet decisive)'}.`
             : 'No practice decks yet – no leader.'}
         </p>
       </section>
