@@ -119,10 +119,10 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
           {preset.evaluatorNote && <p className="menu__note">Leaf evaluator: {preset.evaluatorNote}.</p>}
           {preset.game === 'triumph' && (
             <Toggle
-              label="Maze knowledge engine (experimental)"
-              hint="Same search and safety rules, leaf values trained offline on maze labels. Off = Optimal-8 (default). Switching keeps the current game."
-              value={preset.id === 'triumph-maze'}
-              onChange={(v) => presetStore.set(v ? 'triumph-maze' : 'triumph')}
+              label="Original Optimal-8 engine"
+              hint="Off = maze knowledge engine (default; +59 average points over 5,000 reserved deals). On = original model. Switching keeps the current game."
+              value={preset.id === 'triumph'}
+              onChange={(v) => presetStore.set(v ? 'triumph' : 'triumph-maze')}
             />
           )}
           <p className="menu__note">All expected-score numbers are estimates; results on any single deck depend on the cards.</p>
