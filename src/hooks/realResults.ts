@@ -88,8 +88,13 @@ export function saveResults(storage: ResultsStorage, list: readonly RealGame[]):
   }
 }
 
-/** A game played with the selected engine (only matching games enter its simulation comparison). */
-export function isOptimalGame(g: RealGame, engineId: string = OPTIMAL_ENGINE.id): boolean {
+/** Preserve the original Optimal-8 predicate for existing callers and saved results. */
+export function isOptimalGame(g: RealGame): boolean {
+  return g.engine === OPTIMAL_ENGINE.id;
+}
+
+/** Only games tagged with this exact engine may enter its simulated comparison. */
+export function isGameForEngine(g: RealGame, engineId: string): boolean {
   return g.engine === engineId;
 }
 
@@ -150,7 +155,7 @@ export function engineTagLabel(g: RealGame): string {
 
 export function filterResults(games: readonly RealGame[], filter: ResultsFilter, engineId: string = OPTIMAL_ENGINE.id): RealGame[] {
   if (filter === 'ALL') return [...games];
-  return games.filter((g) => isOptimalGame(g, engineId) === (filter === 'OPTIMAL'));
+  return games.filter((g) => isGameForEngine(g, engineId) === (filter === 'OPTIMAL'));
 }
 
 export interface ResultsStats {
