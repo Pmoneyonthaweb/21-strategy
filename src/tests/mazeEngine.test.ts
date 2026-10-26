@@ -1,11 +1,12 @@
 /**
- * The experimental maze engine preset: same game as Triumph (rules, saved session), another leaf model, and a safe
+ * The maze engine preset: same game as Triumph (rules, saved session), another leaf model, and a safe
  * fallback to the production model when the maze artifact is incompatible.
  */
 import { describe, expect, it } from 'vitest';
 import { GAME_RULES, rulesVersion } from '../config/gameRules';
-import { PRESETS, PRESET_IDS, isPresetId } from '../config/presets';
+import { DEFAULT_PRESET, PRESETS, PRESET_IDS, isPresetId } from '../config/presets';
 import { mazeEvaluator } from '../config/mazeEngine';
+import { parsePresetId } from '../hooks/presetStore';
 import { optimalModel } from '../config/optimalEngine';
 import { environmentSnapshot } from '../replay/recorder';
 
@@ -21,7 +22,12 @@ describe('maze engine preset', () => {
     expect(m.workerSearch).toBe(t.workerSearch);
     expect(m.engineId).not.toBe(t.engineId);
     expect(isPresetId('triumph-maze')).toBe(true);
-    expect(PRESET_IDS).toEqual(['triumph', 'blitz']); // the engine version is a switch, not a third game
+    expect(PRESET_IDS).toEqual(['triumph-maze', 'blitz']); // the engine version is a switch, not a third game
+    expect(DEFAULT_PRESET).toBe('triumph-maze');
+  });
+  it('defaults new users to maze and preserves an existing Original Optimal-8 selection', () => {
+    expect(parsePresetId(null)).toBe('triumph-maze');
+    expect(parsePresetId(JSON.stringify('triumph'))).toBe('triumph');
   });
   it('the shipped maze model is compatible (no fallback) and carries the app rules version', () => {
     const e = mazeEvaluator();
@@ -39,6 +45,6 @@ describe('maze engine preset', () => {
   });
   it('records which engine played the game', () => {
     expect(environmentSnapshot(GAME_RULES, 'triumph-maze').engineId).toBe(PRESETS['triumph-maze'].engineId);
-    expect(environmentSnapshot(GAME_RULES).engineId).toBe(PRESETS.triumph.engineId);
+    expect(environmentSnapshot(GAME_RULES).engineId).toBe(PRESETS['triumph-maze'].engineId);
   });
 });
