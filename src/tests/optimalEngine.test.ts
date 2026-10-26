@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CardMove, GameState, Rank } from '../types/game';
 import { GAME_RULES } from '../config/gameRules';
 import { OPTIMAL_ENGINE, optimalModel } from '../config/optimalEngine';
+import { PRESET_KEY } from '../config/presets';
 import { rankIndex } from '../engine/cards';
 import { compactFromGame, enumerateMoves, getCompactRules, moveHold, moveTarget } from '../engine/compactGame';
 import { applyCard, createInitialState } from '../engine/gameEngine';
@@ -260,6 +261,7 @@ describe('the game store plays with the Optimal engine and survives an engine fa
 
   it('a production model that cannot load: every card is still placed, errors are counted, one warning', async () => {
     const storage = new MemoryStorage();
+    storage.setItem(PRESET_KEY, JSON.stringify('triumph')); // this test deliberately injects the original model
     vi.stubGlobal('localStorage', storage);
     vi.stubGlobal('window', globalThis);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
