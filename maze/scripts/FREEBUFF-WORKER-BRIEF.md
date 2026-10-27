@@ -28,6 +28,6 @@ A convincing promotion proposal requires a positive lower 95% CI on the *indepen
 
 ## Handoff to ChatGPT reviewer
 
-Create a PR into `research/maze-loop-automation` (do **not** merge it) and include: commit SHA; hypothesis; exact seed ranges and hashes; sample counts; full paired score table; bootstrap method; replay/latency results; failures; and a link to raw machine-readable results. Report even if the result is null. The reviewer will independently inspect the diff, reproduce key calculations, and decide whether another experiment is justified. Pause before any deployment.
+Create a PR titled `Maze worker` into `research/maze-loop-automation` (do **not** merge it) and include: commit SHA; hypothesis; exact seed ranges and hashes; sample counts; full paired score table; bootstrap method; replay/latency results; failures; and a link to raw machine-readable results. Report even if the result is null. The reviewer will independently inspect the diff, reproduce key calculations, and decide whether another experiment is justified. Pause before any deployment.
 
 Work in bounded iterations and checkpoint between them. Freebuff sessions, compute, and daily model access are finite; this brief does not make an agent run continuously or guarantee a score gain.
