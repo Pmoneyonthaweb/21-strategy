@@ -4,7 +4,7 @@
  "base": "d57c3bb6078efe1b3ee48f0d48e01f31934a042f",
  "planCommit": "d05dd71",
  "planAddendumCommit": "ebb6c52",
- "generatedAt": "2026-10-28T04:13:34.316Z",
+ "generatedAt": "2026-10-28T04:15:25.800Z",
  "rulesVersion": "r130489e2",
  "node": "v24.15.0",
  "keyFileSha256": {
@@ -32,7 +32,7 @@
   "maze/results/worker5/stage1/summary.json": "7f9882310ca93130ede01ed2851419a6220907ae62761ac90c9d30d07a8c1d78",
   "maze/results/worker5/stage1/verify.json": "31942c2add2920a187fd0f72bee2129091648f8b809ee256bf9e4a6b8c0da6d8",
   "maze/results/worker5/pr13-latency-audit.json": "cc884f9aaf2f0452363ffd0822dd6217e8d1a257d27754b17d5a3f02f8d16eaa",
-  "maze/results/worker5/REPORT.md": "a03eda3c3c0a56ac573b318d98e6a2f2ab8e6e4257980c168d05da792f73049f",
+  "maze/results/worker5/REPORT.md": "e747978755203127d0aa3c399467d7a3b4bfe440cf1aadcfca3e9fe72e752dd7",
   "maze/results/worker5/latency/idle-0.json": "49385d408f914b09ddafcd132b8c48c68f323ec3de874837b303d41206885c4b",
   "maze/results/worker5/latency/concurrent-0.json": "9e0f4d5f9d10de3858072b942c5f92d9c4575d62093154a0b9e592d2b58151d7",
   "maze/results/worker5/latency/concurrent-10.json": "6d7d23e4811e202f643ff1a32012c37f8060121733bf65b059ebba2d96130484",

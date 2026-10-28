@@ -64,8 +64,18 @@ budget is genuinely spent — but the move changes in only 1.5 % of decisions. *
 budget; it is the decision procedure's stopping/pruning rule, which already settles the move before the budget
 matters.** All changes are near-ties worth a few dozen points, exactly the regime PR #13 found.
 
-Search cost on this machine (single process, deterministic config): B mean 12.9 / 10.1 / 7.7 ms per decision at
-early / middle / late (p95 31.3 / 28.3 / 24.1 ms; max 66.1 / 39.9 / 37.9 ms).
+Search cost on this machine (single process, deterministic node budgets; mean / p95 ms per decision):
+
+| arm | early | middle | late |
+|---|---|---|---|
+| B | 12.9 / 31.3 | 10.1 / 28.3 | 7.7 / 24.1 |
+| D2 | 23.6 / 86.5 | 18.4 / 68.2 | 15.0 / 61.4 |
+| D4 | 62.3 / 195.5 | 44.0 / 186.2 | 27.1 / 85.0 |
+| R | 8.9 / 18.0 | 7.3 / 17.0 | 15.1 / 63.9 |
+
+**Safety context:** 672 of the 675 main-band decisions had at least one non-busting move; on those B never chose a
+busting move (the root filter removes them). The other **3** positions bust on every legal action — B's bust there is
+forced, not avoidable. Avoidable busts in the Stage-1 decision set: **0** for every arm by construction.
 
 ## 3. What the changed decisions are worth (CRN)
 
