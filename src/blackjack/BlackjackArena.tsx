@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { apply, handTotal, newMatch, PRACTICE_RULES, RANKS, replay, total, type Event, type Rank, type State } from './core';
 import { singleHandEV } from './ev';
 import { splitPairEV } from './splitEV';
+import { recommendBet, type BetPolicy } from './betPolicy';
 
 const STORAGE = 'blackjack-arena-research-v1';
 function load(): State {
@@ -19,6 +20,7 @@ export function BlackjackArena({ onBack }: { onBack: () => void }) {
   const [state, setState] = useState<State>(load);
   const [openingBankroll, setOpeningBankroll] = useState(3000);
   const [error, setError] = useState('');
+  const [betPolicy, setBetPolicy] = useState<BetPolicy>('target4000');
   const [first, setFirst] = useState<Rank | null>(null);
   const [dealer, setDealer] = useState<Rank | null>(null);
   useEffect(() => {
@@ -65,7 +67,11 @@ export function BlackjackArena({ onBack }: { onBack: () => void }) {
     {r && <div className="bj-table"><div>Dealer: {r.dealer.join(' · ')} {r.dealerHole === 'hidden' ? '· ?' : r.dealerHole === 'unrevealed' ? '· unrevealed' : ''}</div>{r.hands.map((h, i) => <div key={i} className={i === r.active ? 'bj-active' : ''}>Hand {i + 1}: {h.cards.join(' · ')} · {handTotal(h.cards).total} {handTotal(h.cards).soft ? 'soft' : ''} · stake {h.stake} · {h.status}</div>)}</div>}
     <h2>{prompt}</h2>
     {!r && <><p>Your first card: {first ?? '—'}</p>{cards(setFirst)}<p>Dealer upcard: {dealer ?? '—'}</p>{cards(setDealer)}<button type="button" className="bj-primary" disabled={!first || !dealer} onClick={() => { if (first && dealer) { submit({ type: 'OPEN', player: first, dealer }); setFirst(null); setDealer(null); } }}>Record visible cards and hidden deals</button></>}
-    {r?.phase === 'bet' && <div className="bj-actions">{PRACTICE_RULES.bets.map(amount => <button type="button" key={amount} disabled={state.available < amount} onClick={() => submit({ type: 'BET', amount })}>{amount}</button>)}</div>}
+    {r?.phase === 'bet' && <>
+      <label>Experimental bet objective: <select value={betPolicy} onChange={e => setBetPolicy(e.target.value as BetPolicy)}><option value="target4000">Finish at 4,000+</option><option value="target5000">Finish at 5,000+</option><option value="balanced">Balanced mean / 4,000+</option><option value="first-card">First-card expected score</option></select></label>
+      <p className="bj-note">Suggested bet: <strong>{recommendBet(betPolicy, r.hands[0].cards[0], r.dealer[0], state.available, state.bankroll) || 'No affordable bet'}</strong>. Based on provisional match simulations. Confirm the amount you actually place.</p>
+      <div className="bj-actions">{PRACTICE_RULES.bets.map(amount => <button type="button" key={amount} className={recommendBet(betPolicy, r.hands[0].cards[0], r.dealer[0], state.available, state.bankroll) === amount ? 'bj-selected' : ''} disabled={state.available < amount} onClick={() => submit({ type: 'BET', amount })}>{amount}</button>)}</div>
+    </>}
     {r?.phase === 'second' && cards(rank => submit({ type: 'SECOND', rank }))}
     {r?.phase === 'play' && active && (active.needsCard ? cards(rank => submit({ type: 'DRAW', rank })) : <>
       {sorted.length > 0 && <div className="bj-recommend">Single-hand chip EV: <strong>{sorted[0][0]}</strong><small>{sorted.map(([a, value]) => `${a} ${value >= 0 ? '+' : ''}${value.toFixed(3)} per chip`).join(' · ')}</small></div>}
