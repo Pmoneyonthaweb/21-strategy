@@ -20,6 +20,7 @@ import { HistoryView } from './components/HistoryView';
 import { CoachView } from './components/CoachView';
 import { replayDocument, replayFileName } from './replay/exportBundle';
 import { downloadFile } from './lib/download';
+import { BlackjackArena } from './blackjack/BlackjackArena';
 
 /** The game in progress as a single JSON file – the escape hatch when saving to History failed. */
 function downloadCurrentReplay(): boolean {
@@ -112,6 +113,9 @@ export function App() {
       </div>
     );
   }
+  if (view === 'blackjack') {
+    return <BlackjackArena onBack={() => setView('play')} />;
+  }
 
   return (
     <div className={`app${settings.debug ? ' has-debug' : ''}${!snap.holdMode && recMove?.type === 'HOLD_AND_PLAY' ? ' is-hold-alert' : ''}`}>
@@ -184,3 +188,4 @@ export function App() {
     </div>
   );
 }
+
