@@ -1,0 +1,1837 @@
+{
+ "schema": "independent-close-selection/1",
+ "inputHash": "fd08e05ec6bac05907529182b91d61367d2fb70e145f0f2be22997c5b65b1f9b",
+ "sourceSeed": 10100001,
+ "rows": [
+  {
+   "id": 0,
+   "game": 0,
+   "band": "early",
+   "cardIndex": 7,
+   "card": 6,
+   "state": {
+    "cols": [
+     0,
+     90,
+     81,
+     65
+    ],
+    "deck": [
+     4,
+     4,
+     3,
+     3,
+     4,
+     4,
+     2,
+     2,
+     4,
+     14
+    ],
+    "n": 44,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 1,
+    "score": 400
+   },
+   "stateHash": "b79a884f8e9b00c3e5a3138031632edf29bebd685b783d01b23e22b1db2bbaf5",
+   "deckHash": "0edcecdcfe92b491d5f7e0470e633fb8139921dc0902d323aa5bd23f009d451f",
+   "b": 0,
+   "alt": 3,
+   "gap": 33.80172956209299
+  },
+  {
+   "id": 1,
+   "game": 0,
+   "band": "middle",
+   "cardIndex": 18,
+   "card": 0,
+   "state": {
+    "cols": [
+     130,
+     154,
+     33,
+     106
+    ],
+    "deck": [
+     3,
+     4,
+     2,
+     2,
+     4,
+     3,
+     1,
+     2,
+     2,
+     10
+    ],
+    "n": 33,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 0,
+    "score": 1450
+   },
+   "stateHash": "87f83e8d18ac38d2f82db75c7f5b11639b7120ef0f2b450c2db75c10976c05b2",
+   "deckHash": "0edcecdcfe92b491d5f7e0470e633fb8139921dc0902d323aa5bd23f009d451f",
+   "b": 2,
+   "alt": 17,
+   "gap": 61.119147329176485
+  },
+  {
+   "id": 2,
+   "game": 0,
+   "band": "late",
+   "cardIndex": 33,
+   "card": 9,
+   "state": {
+    "cols": [
+     73,
+     49,
+     0,
+     0
+    ],
+    "deck": [
+     1,
+     2,
+     2,
+     1,
+     3,
+     2,
+     1,
+     1,
+     0,
+     5
+    ],
+    "n": 18,
+    "holds": 0,
+    "holdsUsed": 2,
+    "busts": 0,
+    "streak": 0,
+    "score": 5450
+   },
+   "stateHash": "b05ebf88bfe24f7dfc2e803f2c280d4fa58bcaf9bfdfbbe0959a0a1623a38019",
+   "deckHash": "0edcecdcfe92b491d5f7e0470e633fb8139921dc0902d323aa5bd23f009d451f",
+   "b": 1,
+   "alt": 2,
+   "gap": 37.523894107853266
+  },
+  {
+   "id": 3,
+   "game": 1,
+   "band": "early",
+   "cardIndex": 6,
+   "card": 9,
+   "state": {
+    "cols": [
+     73,
+     569,
+     65,
+     0
+    ],
+    "deck": [
+     4,
+     4,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     14
+    ],
+    "n": 45,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 400
+   },
+   "stateHash": "5052b4e48db70bb6c7e902ff7784d0858facfd04da20753a5afa4ddcaf589180",
+   "deckHash": "68db7a5ee11db7d175415bf96a33fbedc938704ae257c8e31a1c56773fb41056",
+   "b": 3,
+   "alt": 1,
+   "gap": 10.359093154408583
+  },
+  {
+   "id": 4,
+   "game": 1,
+   "band": "late",
+   "cardIndex": 30,
+   "card": 4,
+   "state": {
+    "cols": [
+     65,
+     569,
+     0,
+     0
+    ],
+    "deck": [
+     3,
+     2,
+     1,
+     2,
+     0,
+     1,
+     0,
+     1,
+     1,
+     10
+    ],
+    "n": 21,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 4950
+   },
+   "stateHash": "1c0956f113273e0a738e6fd80787bbfdc9381b56f921527d44c1473207d9c957",
+   "deckHash": "68db7a5ee11db7d175415bf96a33fbedc938704ae257c8e31a1c56773fb41056",
+   "b": 2,
+   "alt": 0,
+   "gap": 70.50279453292569
+  },
+  {
+   "id": 5,
+   "game": 2,
+   "band": "early",
+   "cardIndex": 8,
+   "card": 9,
+   "state": {
+    "cols": [
+     90,
+     265,
+     372,
+     569
+    ],
+    "deck": [
+     2,
+     3,
+     2,
+     4,
+     4,
+     4,
+     3,
+     2,
+     4,
+     15
+    ],
+    "n": 43,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 0
+   },
+   "stateHash": "2e9d3c287e4fa5c1044f896b8a781e70c0d1125d6bc4c7fa29517070425d0068",
+   "deckHash": "5dc03d091a3fdc1d67a93ebb8fdc0e7241eed887bd20aee2eb6ad9e860fa6ae0",
+   "b": 1,
+   "alt": 0,
+   "gap": 2.693228756179451
+  },
+  {
+   "id": 6,
+   "game": 2,
+   "band": "middle",
+   "cardIndex": 25,
+   "card": 9,
+   "state": {
+    "cols": [
+     73,
+     0,
+     0,
+     138
+    ],
+    "deck": [
+     1,
+     2,
+     1,
+     3,
+     3,
+     3,
+     2,
+     2,
+     2,
+     7
+    ],
+    "n": 26,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 4200
+   },
+   "stateHash": "90e0023f71fe0e0c58ed2846b4c15deec78b4ea8b17cd959368b56216490e728",
+   "deckHash": "5dc03d091a3fdc1d67a93ebb8fdc0e7241eed887bd20aee2eb6ad9e860fa6ae0",
+   "b": 1,
+   "alt": 0,
+   "gap": 41.32999935513908
+  },
+  {
+   "id": 7,
+   "game": 2,
+   "band": "late",
+   "cardIndex": 37,
+   "card": 7,
+   "state": {
+    "cols": [
+     81,
+     0,
+     114,
+     138
+    ],
+    "deck": [
+     0,
+     2,
+     1,
+     1,
+     2,
+     2,
+     2,
+     0,
+     1,
+     3
+    ],
+    "n": 14,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 1,
+    "score": 5400
+   },
+   "stateHash": "a2b3a9234ac33dd16b947323a30ea3a192f5d87ab4317304b2f7e30d80d3cd65",
+   "deckHash": "5dc03d091a3fdc1d67a93ebb8fdc0e7241eed887bd20aee2eb6ad9e860fa6ae0",
+   "b": 1,
+   "alt": 0,
+   "gap": 19.15809296538464
+  },
+  {
+   "id": 8,
+   "game": 3,
+   "band": "early",
+   "cardIndex": 6,
+   "card": 9,
+   "state": {
+    "cols": [
+     73,
+     73,
+     49,
+     25
+    ],
+    "deck": [
+     3,
+     4,
+     3,
+     4,
+     4,
+     3,
+     4,
+     4,
+     2,
+     14
+    ],
+    "n": 45,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 400
+   },
+   "stateHash": "8e6f4f15eaa6a32aa1ead846e5598a820f236324f6de4ab178c92f5cb817ae91",
+   "deckHash": "3cf1f05bca91f6cfb3617e9351bc3319dcba2ea282945ca35084d1110fc53c7c",
+   "b": 2,
+   "alt": 3,
+   "gap": -6.768675534081012
+  },
+  {
+   "id": 9,
+   "game": 3,
+   "band": "middle",
+   "cardIndex": 18,
+   "card": 2,
+   "state": {
+    "cols": [
+     0,
+     90,
+     25,
+     81
+    ],
+    "deck": [
+     3,
+     3,
+     1,
+     2,
+     3,
+     3,
+     3,
+     2,
+     2,
+     11
+    ],
+    "n": 33,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 1,
+    "score": 2000
+   },
+   "stateHash": "96f4d3cd8e5044998f207adfbaa32f97649f0579c70d6b863e63db912eef231b",
+   "deckHash": "3cf1f05bca91f6cfb3617e9351bc3319dcba2ea282945ca35084d1110fc53c7c",
+   "b": 0,
+   "alt": 2,
+   "gap": 5.798364668449722
+  },
+  {
+   "id": 10,
+   "game": 3,
+   "band": "late",
+   "cardIndex": 37,
+   "card": 1,
+   "state": {
+    "cols": [
+     81,
+     98,
+     106,
+     0
+    ],
+    "deck": [
+     0,
+     1,
+     0,
+     1,
+     1,
+     2,
+     2,
+     2,
+     2,
+     3
+    ],
+    "n": 14,
+    "holds": 0,
+    "holdsUsed": 2,
+    "busts": 0,
+    "streak": 0,
+    "score": 5100
+   },
+   "stateHash": "515e08f3761506d4a8cc7765e14dff7d26442b9d82e08221d91b2f2fcca1d733",
+   "deckHash": "3cf1f05bca91f6cfb3617e9351bc3319dcba2ea282945ca35084d1110fc53c7c",
+   "b": 3,
+   "alt": 0,
+   "gap": 34.23380352101594
+  },
+  {
+   "id": 11,
+   "game": 4,
+   "band": "early",
+   "cardIndex": 8,
+   "card": 1,
+   "state": {
+    "cols": [
+     98,
+     114,
+     41,
+     569
+    ],
+    "deck": [
+     3,
+     2,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     4,
+     14
+    ],
+    "n": 43,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 400
+   },
+   "stateHash": "a99aa54dbe39a8d8a642f0fded616703436bfda0b6deba8b21181268cbbacbdd",
+   "deckHash": "b008ad59a1a0e57cc0ab6586dd8cd73ec994a0cce47b932005ef4cbd739a710a",
+   "b": 1,
+   "alt": 2,
+   "gap": 6.098288211323961
+  },
+  {
+   "id": 12,
+   "game": 4,
+   "band": "middle",
+   "cardIndex": 20,
+   "card": 6,
+   "state": {
+    "cols": [
+     98,
+     49,
+     106,
+     98
+    ],
+    "deck": [
+     2,
+     1,
+     2,
+     4,
+     2,
+     1,
+     2,
+     3,
+     4,
+     10
+    ],
+    "n": 31,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 2200
+   },
+   "stateHash": "12363de9d25f86d736d088ee4a362b1c4adc515ad00761c916e0d91cfd6b7da7",
+   "deckHash": "b008ad59a1a0e57cc0ab6586dd8cd73ec994a0cce47b932005ef4cbd739a710a",
+   "b": 1,
+   "alt": 8,
+   "gap": -7.423518661951675
+  },
+  {
+   "id": 13,
+   "game": 4,
+   "band": "late",
+   "cardIndex": 32,
+   "card": 6,
+   "state": {
+    "cols": [
+     0,
+     81,
+     106,
+     73
+    ],
+    "deck": [
+     1,
+     0,
+     1,
+     2,
+     2,
+     1,
+     0,
+     3,
+     2,
+     7
+    ],
+    "n": 19,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 1,
+    "score": 4650
+   },
+   "stateHash": "77500d94f06de23206616792f92605d0001d2e8f1559eac5c6d334cc11242547",
+   "deckHash": "b008ad59a1a0e57cc0ab6586dd8cd73ec994a0cce47b932005ef4cbd739a710a",
+   "b": 1,
+   "alt": 0,
+   "gap": 0.49165480695410224
+  },
+  {
+   "id": 14,
+   "game": 5,
+   "band": "early",
+   "cardIndex": 7,
+   "card": 2,
+   "state": {
+    "cols": [
+     0,
+     49,
+     73,
+     114
+    ],
+    "deck": [
+     4,
+     4,
+     3,
+     3,
+     4,
+     2,
+     3,
+     3,
+     3,
+     15
+    ],
+    "n": 44,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 1,
+    "score": 400
+   },
+   "stateHash": "02ee070cbb4693df697f5ee2b8d8b25fe9b5caacff063e18f39a3f169e5a83dc",
+   "deckHash": "241e70ef9db09df0cb0886f561db3e591a29de20201ee478ebf207d823ee7377",
+   "b": 0,
+   "alt": 2,
+   "gap": 34.39469677615489
+  },
+  {
+   "id": 15,
+   "game": 5,
+   "band": "middle",
+   "cardIndex": 25,
+   "card": 6,
+   "state": {
+    "cols": [
+     0,
+     130,
+     0,
+     81
+    ],
+    "deck": [
+     2,
+     1,
+     3,
+     3,
+     3,
+     1,
+     1,
+     3,
+     1,
+     8
+    ],
+    "n": 26,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 2,
+    "score": 3300
+   },
+   "stateHash": "6248e8eecf8e35c3280e700eea44473ed60db46d3622ec1ca208769a50f415ef",
+   "deckHash": "241e70ef9db09df0cb0886f561db3e591a29de20201ee478ebf207d823ee7377",
+   "b": 0,
+   "alt": 3,
+   "gap": 8.778121684468715
+  },
+  {
+   "id": 16,
+   "game": 6,
+   "band": "early",
+   "cardIndex": 6,
+   "card": 5,
+   "state": {
+    "cols": [
+     0,
+     90,
+     569,
+     0
+    ],
+    "deck": [
+     4,
+     3,
+     3,
+     4,
+     4,
+     3,
+     3,
+     3,
+     3,
+     15
+    ],
+    "n": 45,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 400
+   },
+   "stateHash": "ba99020a6885b576be42ea8f66eab9f730f7ea9c7eecb81076880af7a3ee540e",
+   "deckHash": "afee951449548722ae87b8c5c77140995f1da442246d07bec4a6c1b1a3d05015",
+   "b": 0,
+   "alt": 2,
+   "gap": 72.3216350400844
+  },
+  {
+   "id": 17,
+   "game": 6,
+   "band": "middle",
+   "cardIndex": 18,
+   "card": 9,
+   "state": {
+    "cols": [
+     73,
+     81,
+     569,
+     67
+    ],
+    "deck": [
+     4,
+     2,
+     1,
+     4,
+     2,
+     3,
+     2,
+     3,
+     1,
+     11
+    ],
+    "n": 33,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 1850
+   },
+   "stateHash": "8b3b722051fb8ae6c9afcdd68bfd291d7ab5160bbd0eedca1693207d5d9b6034",
+   "deckHash": "afee951449548722ae87b8c5c77140995f1da442246d07bec4a6c1b1a3d05015",
+   "b": 2,
+   "alt": 1,
+   "gap": 24.934649763798006
+  },
+  {
+   "id": 18,
+   "game": 6,
+   "band": "late",
+   "cardIndex": 37,
+   "card": 3,
+   "state": {
+    "cols": [
+     81,
+     138,
+     17,
+     81
+    ],
+    "deck": [
+     2,
+     0,
+     1,
+     2,
+     1,
+     1,
+     1,
+     0,
+     0,
+     6
+    ],
+    "n": 14,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 0,
+    "score": 4900
+   },
+   "stateHash": "a8258935e11b989544e33d4438b1e8312bc6758ae51b9bac5c58d9b70fc9d682",
+   "deckHash": "afee951449548722ae87b8c5c77140995f1da442246d07bec4a6c1b1a3d05015",
+   "b": 0,
+   "alt": 1,
+   "gap": 34.293112158407894
+  },
+  {
+   "id": 19,
+   "game": 7,
+   "band": "early",
+   "cardIndex": 8,
+   "card": 3,
+   "state": {
+    "cols": [
+     106,
+     114,
+     130,
+     98
+    ],
+    "deck": [
+     4,
+     4,
+     2,
+     2,
+     4,
+     3,
+     4,
+     4,
+     3,
+     13
+    ],
+    "n": 43,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 0
+   },
+   "stateHash": "4ce5db50327ecb138081b48b99e163036b40f31a9e4e7a6d43e080c6894740b4",
+   "deckHash": "e519018135af589a528ed1bc46e7759d6057cda056d69ac94937c022ca1d3b4a",
+   "b": 3,
+   "alt": 0,
+   "gap": 93.88816262051023
+  },
+  {
+   "id": 20,
+   "game": 7,
+   "band": "middle",
+   "cardIndex": 22,
+   "card": 9,
+   "state": {
+    "cols": [
+     106,
+     74,
+     0,
+     81
+    ],
+    "deck": [
+     3,
+     2,
+     2,
+     1,
+     2,
+     2,
+     2,
+     4,
+     2,
+     9
+    ],
+    "n": 29,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 1,
+    "score": 2600
+   },
+   "stateHash": "47a7db4861615659f3aca797fc5766eea5e0f7fec625fafb2b634d3f26e46c1a",
+   "deckHash": "e519018135af589a528ed1bc46e7759d6057cda056d69ac94937c022ca1d3b4a",
+   "b": 2,
+   "alt": 3,
+   "gap": -1.3284177859186457
+  },
+  {
+   "id": 21,
+   "game": 7,
+   "band": "late",
+   "cardIndex": 33,
+   "card": 7,
+   "state": {
+    "cols": [
+     569,
+     107,
+     162,
+     130
+    ],
+    "deck": [
+     3,
+     2,
+     1,
+     0,
+     2,
+     2,
+     0,
+     1,
+     1,
+     6
+    ],
+    "n": 18,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 0,
+    "score": 3400
+   },
+   "stateHash": "a74cf0617e702903d526b4fb276cfdc2dc57020aed8b4edd1635c472cfddc6f3",
+   "deckHash": "e519018135af589a528ed1bc46e7759d6057cda056d69ac94937c022ca1d3b4a",
+   "b": 1,
+   "alt": 0,
+   "gap": 20.96180747553626
+  },
+  {
+   "id": 22,
+   "game": 8,
+   "band": "early",
+   "cardIndex": 14,
+   "card": 4,
+   "state": {
+    "cols": [
+     82,
+     0,
+     90,
+     90
+    ],
+    "deck": [
+     3,
+     3,
+     3,
+     2,
+     2,
+     2,
+     3,
+     3,
+     3,
+     13
+    ],
+    "n": 37,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 1,
+    "score": 1200
+   },
+   "stateHash": "91a528a7ada67e7bb3ed3677895a33fb96fc70bd7a24141bb20b50c1f883b81e",
+   "deckHash": "4ec00fa27e99abd72c7dfb940ba5709ffa2ac12c4eda7845fb3b9ee5f518cc00",
+   "b": 1,
+   "alt": 0,
+   "gap": 21.91361144865732
+  },
+  {
+   "id": 23,
+   "game": 8,
+   "band": "middle",
+   "cardIndex": 18,
+   "card": 5,
+   "state": {
+    "cols": [
+     82,
+     73,
+     90,
+     90
+    ],
+    "deck": [
+     3,
+     3,
+     3,
+     2,
+     2,
+     1,
+     3,
+     1,
+     2,
+     13
+    ],
+    "n": 33,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 1600
+   },
+   "stateHash": "f566f43f9b38651f882c3bf4bfb142a9d4487ce8198bf315a35471c7eca385bd",
+   "deckHash": "4ec00fa27e99abd72c7dfb940ba5709ffa2ac12c4eda7845fb3b9ee5f518cc00",
+   "b": 0,
+   "alt": 1,
+   "gap": 95.94654398074272
+  },
+  {
+   "id": 24,
+   "game": 9,
+   "band": "early",
+   "cardIndex": 6,
+   "card": 2,
+   "state": {
+    "cols": [
+     81,
+     130,
+     73,
+     0
+    ],
+    "deck": [
+     3,
+     4,
+     3,
+     4,
+     4,
+     3,
+     4,
+     4,
+     3,
+     13
+    ],
+    "n": 45,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 400
+   },
+   "stateHash": "ad1c99b93f4b81e1f2edbabf5837c064838e0d6011bd019ecff154f33d781832",
+   "deckHash": "1a25b06bdf5d57457e41a5a07640c3c555655b74bea3c405c1c7c88beea19f83",
+   "b": 0,
+   "alt": 3,
+   "gap": 13.048205610552031
+  },
+  {
+   "id": 25,
+   "game": 9,
+   "band": "middle",
+   "cardIndex": 20,
+   "card": 9,
+   "state": {
+    "cols": [
+     25,
+     98,
+     0,
+     569
+    ],
+    "deck": [
+     2,
+     3,
+     2,
+     3,
+     3,
+     1,
+     2,
+     3,
+     3,
+     9
+    ],
+    "n": 31,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 1,
+    "score": 2400
+   },
+   "stateHash": "7c031fad60b2c4a7b4d1b90d2377dc08bae121e6301704ddf27fecc22e185971",
+   "deckHash": "1a25b06bdf5d57457e41a5a07640c3c555655b74bea3c405c1c7c88beea19f83",
+   "b": 0,
+   "alt": 3,
+   "gap": 16.050181059428724
+  },
+  {
+   "id": 26,
+   "game": 9,
+   "band": "late",
+   "cardIndex": 38,
+   "card": 9,
+   "state": {
+    "cols": [
+     148,
+     0,
+     0,
+     569
+    ],
+    "deck": [
+     1,
+     1,
+     1,
+     2,
+     1,
+     0,
+     1,
+     1,
+     1,
+     4
+    ],
+    "n": 13,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 2,
+    "score": 5300
+   },
+   "stateHash": "dd4c0938a4192db66e16a9e942a95241de964b407226dc0e70c2827a06883629",
+   "deckHash": "1a25b06bdf5d57457e41a5a07640c3c555655b74bea3c405c1c7c88beea19f83",
+   "b": 1,
+   "alt": 3,
+   "gap": -1.0694053797578817
+  },
+  {
+   "id": 27,
+   "game": 10,
+   "band": "early",
+   "cardIndex": 7,
+   "card": 1,
+   "state": {
+    "cols": [
+     0,
+     90,
+     81,
+     33
+    ],
+    "deck": [
+     4,
+     2,
+     4,
+     2,
+     4,
+     4,
+     3,
+     4,
+     3,
+     14
+    ],
+    "n": 44,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 400
+   },
+   "stateHash": "3ebf5d33e4484ce17d0c2ceb6eab019123a1301f1d476e388ebb7da7ee6c62a8",
+   "deckHash": "636e1f28d8a314c3b1fbd8001f05642c8879578c927bd28a814dad63656653cb",
+   "b": 0,
+   "alt": 2,
+   "gap": 21.560913593221812
+  },
+  {
+   "id": 28,
+   "game": 10,
+   "band": "middle",
+   "cardIndex": 20,
+   "card": 7,
+   "state": {
+    "cols": [
+     41,
+     0,
+     0,
+     90
+    ],
+    "deck": [
+     4,
+     1,
+     2,
+     1,
+     3,
+     2,
+     1,
+     2,
+     2,
+     13
+    ],
+    "n": 31,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 3150
+   },
+   "stateHash": "338a16ae2c4ff9d2d6483555dcf1e2dc0eea521d6b304d5516526a79359c80cc",
+   "deckHash": "636e1f28d8a314c3b1fbd8001f05642c8879578c927bd28a814dad63656653cb",
+   "b": 1,
+   "alt": 0,
+   "gap": 66.7211106859595
+  },
+  {
+   "id": 29,
+   "game": 10,
+   "band": "late",
+   "cardIndex": 31,
+   "card": 0,
+   "state": {
+    "cols": [
+     122,
+     146,
+     33,
+     114
+    ],
+    "deck": [
+     2,
+     1,
+     2,
+     0,
+     2,
+     2,
+     1,
+     2,
+     1,
+     7
+    ],
+    "n": 20,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 0,
+    "score": 3950
+   },
+   "stateHash": "db413bb04c95b993c1cc17b3ac1d8356a4d071597716d1745b524efae97f75a8",
+   "deckHash": "636e1f28d8a314c3b1fbd8001f05642c8879578c927bd28a814dad63656653cb",
+   "b": 2,
+   "alt": 17,
+   "gap": -16.492892665689396
+  },
+  {
+   "id": 30,
+   "game": 11,
+   "band": "early",
+   "cardIndex": 7,
+   "card": 1,
+   "state": {
+    "cols": [
+     90,
+     265,
+     41,
+     65
+    ],
+    "deck": [
+     2,
+     2,
+     4,
+     4,
+     3,
+     4,
+     4,
+     3,
+     3,
+     15
+    ],
+    "n": 44,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 400
+   },
+   "stateHash": "56cd3625800d8c7e9ebdc612b5e0eff35091456188f4f5ec4bffa31e976bab2e",
+   "deckHash": "48ddd9bb74997574f7b1ab4f11c72b208018366df5c53b9d16237b3ccd4db21e",
+   "b": 2,
+   "alt": 3,
+   "gap": 85.7781683283074
+  },
+  {
+   "id": 31,
+   "game": 11,
+   "band": "middle",
+   "cardIndex": 18,
+   "card": 4,
+   "state": {
+    "cols": [
+     81,
+     114,
+     364,
+     138
+    ],
+    "deck": [
+     1,
+     2,
+     4,
+     4,
+     1,
+     3,
+     4,
+     2,
+     2,
+     10
+    ],
+    "n": 33,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 0,
+    "score": 1200
+   },
+   "stateHash": "953fbd3d5f73cef355789376ab2487481f8cc8667adf786e260d25e0fe293ac4",
+   "deckHash": "48ddd9bb74997574f7b1ab4f11c72b208018366df5c53b9d16237b3ccd4db21e",
+   "b": 2,
+   "alt": 0,
+   "gap": -15.100728837363022
+  },
+  {
+   "id": 32,
+   "game": 11,
+   "band": "late",
+   "cardIndex": 32,
+   "card": 3,
+   "state": {
+    "cols": [
+     81,
+     25,
+     0,
+     0
+    ],
+    "deck": [
+     0,
+     2,
+     1,
+     2,
+     1,
+     3,
+     3,
+     1,
+     2,
+     4
+    ],
+    "n": 19,
+    "holds": 0,
+    "holdsUsed": 2,
+    "busts": 1,
+    "streak": 2,
+    "score": 3850
+   },
+   "stateHash": "1607039862ea7df8265374e8dea2e547ece31cc7f8adb03633ccb52a7ea93e7b",
+   "deckHash": "48ddd9bb74997574f7b1ab4f11c72b208018366df5c53b9d16237b3ccd4db21e",
+   "b": 0,
+   "alt": 2,
+   "gap": 48.334984844451355
+  },
+  {
+   "id": 33,
+   "game": 12,
+   "band": "early",
+   "cardIndex": 9,
+   "card": 9,
+   "state": {
+    "cols": [
+     0,
+     122,
+     0,
+     41
+    ],
+    "deck": [
+     4,
+     3,
+     4,
+     3,
+     2,
+     4,
+     3,
+     4,
+     3,
+     12
+    ],
+    "n": 42,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 2,
+    "score": 1050
+   },
+   "stateHash": "30436e1aee2f100b52c114151badb95b0a26e5d8c585e6760f17e888e85e991a",
+   "deckHash": "18cf1a842555be851a2cbdbda7e041774a4570c1852ee0c4c4207fa3fc0fa510",
+   "b": 0,
+   "alt": 3,
+   "gap": 83.15706063781727
+  },
+  {
+   "id": 34,
+   "game": 12,
+   "band": "middle",
+   "cardIndex": 22,
+   "card": 4,
+   "state": {
+    "cols": [
+     106,
+     122,
+     91,
+     98
+    ],
+    "deck": [
+     3,
+     3,
+     2,
+     1,
+     0,
+     3,
+     2,
+     4,
+     3,
+     8
+    ],
+    "n": 29,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 0,
+    "score": 1850
+   },
+   "stateHash": "47a92ea0ab0cc1a515ab6794f4938ee8565a86f2a5acef75e596674f9d9c83ce",
+   "deckHash": "18cf1a842555be851a2cbdbda7e041774a4570c1852ee0c4c4207fa3fc0fa510",
+   "b": 3,
+   "alt": 2,
+   "gap": -5.024220267026067
+  },
+  {
+   "id": 35,
+   "game": 12,
+   "band": "late",
+   "cardIndex": 31,
+   "card": 9,
+   "state": {
+    "cols": [
+     0,
+     122,
+     81,
+     0
+    ],
+    "deck": [
+     2,
+     1,
+     2,
+     1,
+     0,
+     3,
+     1,
+     3,
+     3,
+     4
+    ],
+    "n": 20,
+    "holds": 0,
+    "holdsUsed": 2,
+    "busts": 0,
+    "streak": 2,
+    "score": 3700
+   },
+   "stateHash": "0d42da57d235d3d4c09cd1eabedc165593919d7ec8d6df17ea82d8f0e94993d6",
+   "deckHash": "18cf1a842555be851a2cbdbda7e041774a4570c1852ee0c4c4207fa3fc0fa510",
+   "b": 0,
+   "alt": 2,
+   "gap": 65.27941154257314
+  },
+  {
+   "id": 36,
+   "game": 13,
+   "band": "early",
+   "cardIndex": 9,
+   "card": 8,
+   "state": {
+    "cols": [
+     81,
+     0,
+     154,
+     569
+    ],
+    "deck": [
+     3,
+     4,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     2,
+     12
+    ],
+    "n": 42,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 1,
+    "score": 800
+   },
+   "stateHash": "832850ce6a5a77f1b0065be1c9fdc124fa0488fb8ee9c01faacf0643d026d327",
+   "deckHash": "134ac2e3a10305693419ab6eaa371c0ccb925afe4f21c9d56df7c8809bb45f77",
+   "b": 1,
+   "alt": 3,
+   "gap": 26.337859473323988
+  },
+  {
+   "id": 37,
+   "game": 13,
+   "band": "middle",
+   "cardIndex": 21,
+   "card": 2,
+   "state": {
+    "cols": [
+     122,
+     81,
+     154,
+     162
+    ],
+    "deck": [
+     3,
+     3,
+     2,
+     2,
+     3,
+     4,
+     3,
+     2,
+     1,
+     7
+    ],
+    "n": 30,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 2000
+   },
+   "stateHash": "6443fcf7b5d195eb41fbd72e86b86ae96198664a235aa523e0be47212f174979",
+   "deckHash": "134ac2e3a10305693419ab6eaa371c0ccb925afe4f21c9d56df7c8809bb45f77",
+   "b": 1,
+   "alt": 35,
+   "gap": 65.81596590808203
+  },
+  {
+   "id": 38,
+   "game": 13,
+   "band": "late",
+   "cardIndex": 36,
+   "card": 1,
+   "state": {
+    "cols": [
+     49,
+     0,
+     0,
+     569
+    ],
+    "deck": [
+     1,
+     0,
+     2,
+     1,
+     3,
+     2,
+     1,
+     1,
+     0,
+     4
+    ],
+    "n": 15,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 5800
+   },
+   "stateHash": "728aa2ee47c17d6fd46ab9800c2be4b55087f0ed4d7532da2d390acb65d2016c",
+   "deckHash": "134ac2e3a10305693419ab6eaa371c0ccb925afe4f21c9d56df7c8809bb45f77",
+   "b": 1,
+   "alt": 0,
+   "gap": 27.0940230089127
+  },
+  {
+   "id": 39,
+   "game": 14,
+   "band": "early",
+   "cardIndex": 9,
+   "card": 9,
+   "state": {
+    "cols": [
+     0,
+     122,
+     41,
+     569
+    ],
+    "deck": [
+     3,
+     3,
+     4,
+     4,
+     2,
+     4,
+     3,
+     4,
+     3,
+     12
+    ],
+    "n": 42,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 1,
+    "score": 800
+   },
+   "stateHash": "1f8b03deaf4483e49ef13904e2a297f1f7d8c621144d0bea8628ff6d9913409c",
+   "deckHash": "73c463d69cf1fbd5d49b5e9fb0458f754e5ff237bf8ea53839d84d9a3a882b00",
+   "b": 0,
+   "alt": 3,
+   "gap": 5.021721818844526
+  },
+  {
+   "id": 40,
+   "game": 14,
+   "band": "middle",
+   "cardIndex": 20,
+   "card": 2,
+   "state": {
+    "cols": [
+     106,
+     25,
+     41,
+     0
+    ],
+    "deck": [
+     2,
+     2,
+     1,
+     3,
+     2,
+     3,
+     3,
+     4,
+     2,
+     9
+    ],
+    "n": 31,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 2400
+   },
+   "stateHash": "16b99f77758db70cdbcab3e058b29b754dc0fc23ccb3ad475f53afe2ba9c3471",
+   "deckHash": "73c463d69cf1fbd5d49b5e9fb0458f754e5ff237bf8ea53839d84d9a3a882b00",
+   "b": 1,
+   "alt": 3,
+   "gap": 43.934143057469555
+  },
+  {
+   "id": 41,
+   "game": 14,
+   "band": "late",
+   "cardIndex": 31,
+   "card": 4,
+   "state": {
+    "cols": [
+     90,
+     114,
+     81,
+     0
+    ],
+    "deck": [
+     2,
+     2,
+     1,
+     2,
+     0,
+     1,
+     2,
+     2,
+     2,
+     6
+    ],
+    "n": 20,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 3850
+   },
+   "stateHash": "5ed1919f8fd0d0d1778b78955a9327812a8b1d9eea866ec1a8283aa65a8c3b9c",
+   "deckHash": "73c463d69cf1fbd5d49b5e9fb0458f754e5ff237bf8ea53839d84d9a3a882b00",
+   "b": 3,
+   "alt": 2,
+   "gap": 77.88753011613699
+  },
+  {
+   "id": 42,
+   "game": 15,
+   "band": "early",
+   "cardIndex": 7,
+   "card": 9,
+   "state": {
+    "cols": [
+     0,
+     33,
+     0,
+     0
+    ],
+    "deck": [
+     4,
+     3,
+     3,
+     3,
+     4,
+     4,
+     4,
+     3,
+     3,
+     13
+    ],
+    "n": 44,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 2,
+    "score": 1050
+   },
+   "stateHash": "012288e7e4cff8e3db33a0b3727979218428ebab15c8f9bd32490cc83917c7e9",
+   "deckHash": "c9cce8e2c102a2ee6587fb0c09aa3ecd2fe708b0df714d853ed470a3034cb5fb",
+   "b": 0,
+   "alt": 1,
+   "gap": 3.2468045034802344
+  },
+  {
+   "id": 43,
+   "game": 15,
+   "band": "middle",
+   "cardIndex": 20,
+   "card": 5,
+   "state": {
+    "cols": [
+     81,
+     0,
+     130,
+     0
+    ],
+    "deck": [
+     2,
+     2,
+     2,
+     2,
+     4,
+     2,
+     2,
+     3,
+     3,
+     9
+    ],
+    "n": 31,
+    "holds": 2,
+    "holdsUsed": 0,
+    "busts": 0,
+    "streak": 0,
+    "score": 3400
+   },
+   "stateHash": "1c049674967cb37dc1388e69c6609bb27ce54345250aaebf5236f9b58031e078",
+   "deckHash": "c9cce8e2c102a2ee6587fb0c09aa3ecd2fe708b0df714d853ed470a3034cb5fb",
+   "b": 1,
+   "alt": 0,
+   "gap": 24.25559658511156
+  },
+  {
+   "id": 44,
+   "game": 15,
+   "band": "late",
+   "cardIndex": 32,
+   "card": 4,
+   "state": {
+    "cols": [
+     65,
+     91,
+     0,
+     0
+    ],
+    "deck": [
+     2,
+     0,
+     1,
+     1,
+     2,
+     1,
+     1,
+     2,
+     2,
+     7
+    ],
+    "n": 19,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 0,
+    "score": 4850
+   },
+   "stateHash": "66bad1541d99e239d5f2531d9cd30b1808ab1710998afea9dd2dc9f0bddacbb2",
+   "deckHash": "c9cce8e2c102a2ee6587fb0c09aa3ecd2fe708b0df714d853ed470a3034cb5fb",
+   "b": 0,
+   "alt": 2,
+   "gap": 23.209428906786343
+  },
+  {
+   "id": 45,
+   "game": 16,
+   "band": "late",
+   "cardIndex": 31,
+   "card": 5,
+   "state": {
+    "cols": [
+     81,
+     98,
+     0,
+     146
+    ],
+    "deck": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     0,
+     1,
+     1,
+     4,
+     4
+    ],
+    "n": 20,
+    "holds": 0,
+    "holdsUsed": 2,
+    "busts": 0,
+    "streak": 1,
+    "score": 3300
+   },
+   "stateHash": "0b88648363f2442215db6e29ca474643b924a1b7fb9eda64aef8199f675f6dc8",
+   "deckHash": "ebe4d08815988999ff8f9ecc096662ed1394505677418346282c732fd9b054fb",
+   "b": 0,
+   "alt": 2,
+   "gap": 10.928836651650272
+  },
+  {
+   "id": 46,
+   "game": 17,
+   "band": "middle",
+   "cardIndex": 23,
+   "card": 0,
+   "state": {
+    "cols": [
+     154,
+     98,
+     49,
+     146
+    ],
+    "deck": [
+     2,
+     4,
+     2,
+     3,
+     3,
+     1,
+     2,
+     1,
+     2,
+     8
+    ],
+    "n": 28,
+    "holds": 1,
+    "holdsUsed": 1,
+    "busts": 0,
+    "streak": 0,
+    "score": 2250
+   },
+   "stateHash": "91f7826523ba3218134e60301a40f3c2f50ceed23fd93e3bed8a32ff3518c5a2",
+   "deckHash": "4492268bda9515431ec98a31739162fe7068d85814ec152311a36ab2ee704432",
+   "b": 1,
+   "alt": 35,
+   "gap": -22.064581358755277
+  },
+  {
+   "id": 47,
+   "game": 17,
+   "band": "late",
+   "cardIndex": 32,
+   "card": 3,
+   "state": {
+    "cols": [
+     90,
+     363,
+     90,
+     73
+    ],
+    "deck": [
+     2,
+     2,
+     2,
+     1,
+     2,
+     1,
+     1,
+     1,
+     0,
+     7
+    ],
+    "n": 19,
+    "holds": 0,
+    "holdsUsed": 2,
+    "busts": 0,
+    "streak": 0,
+    "score": 3300
+   },
+   "stateHash": "d5794487a88c0a28906f42cf2ec05a84a6b6c9e70cb2f44c3dc7dd2b3b177608",
+   "deckHash": "4492268bda9515431ec98a31739162fe7068d85814ec152311a36ab2ee704432",
+   "b": 1,
+   "alt": 3,
+   "gap": 15.457139802741949
+  }
+ ],
+ "scannedGames": 18,
+ "counts": {
+  "early": 16,
+  "middle": 16,
+  "late": 16
+ }
+}
