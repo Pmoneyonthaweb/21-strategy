@@ -9,6 +9,9 @@ import { simulateGame, runSimulation, RECORD_FIELDS, RECORD_SIZE, type GameRepla
 import { OPTIMAL_SIM_SEARCH, OPTIMAL_LIVE_SEARCH } from '../../src/engine/strategyEngineV2';
 import { createOptimalRecommender } from '../../src/engine/optimalRecommender';
 import { createSession, enterCard } from '../../src/engine/session';
+import { applyCard, createInitialState } from '../../src/engine/gameEngine';
+import { moveHold, moveTarget } from '../../src/engine/compactGame';
+import type { CardMove } from '../../src/types/game';
 import { STRATEGY_MODELS } from '../../src/strategies/index';
 import type { ValueModelData } from '../../src/engine/valueModel';
 const OUT='maze/results/independent-close-20261028';
@@ -85,7 +88,29 @@ function verify(s:'dev'|'confirmation'){
     for(const row of rows(s,arm)){
       let k=0;
       const r=simulateGame(Uint8Array.from(row.replay.cards),()=>row.replay.moves[k++]!,ctx);
-      const ok=k===row.replay.moves.length&&r.score===row.record.score&&r.avoidableBusts===row.record.avoidableBusts&&Number(r.perfect)===row.record.perfect;
+      let state=createInitialState(GAME_RULES),uiAvoidable=0;
+      for(let i=0;i<row.replay.cards.length;i++){
+        const rank=rankAt(row.replay.cards[i]! as never);
+        const code=row.replay.moves[i]!;
+        const hold=moveHold(code),target=moveTarget(code);
+        const move:CardMove=hold<0?{type:'PLAY',column:target}:{type:'HOLD_AND_PLAY',holdColumn:hold,column:target};
+        const result=applyCard(state,rank,move,{},GAME_RULES);
+        if(!result.ok)throw new Error('UI illegal move '+arm+' '+row.index+' '+i+' '+result.error.message);
+        if(result.state.bustsUsed>state.bustsUsed){
+          let safe=false;
+          for(let h=-1;h<GAME_RULES.columnCount;h++){
+            for(let t=0;t<GAME_RULES.columnCount;t++){
+              const alt:CardMove=h<0?{type:'PLAY',column:t}:{type:'HOLD_AND_PLAY',holdColumn:h,column:t};
+              const trial=applyCard(state,rank,alt,{},GAME_RULES);
+              if(trial.ok&&trial.state.bustsUsed===state.bustsUsed)safe=true;
+            }
+          }
+          if(safe)uiAvoidable++;
+        }
+        state=result.state;
+      }
+      const ok=k===row.replay.moves.length&&r.score===row.record.score&&r.avoidableBusts===row.record.avoidableBusts&&Number(r.perfect)===row.record.perfect
+        &&state.currentScore===r.score&&uiAvoidable===r.avoidableBusts&&Number(state.gameOverReason==='DECK_COMPLETE'&&state.bustsUsed===0)===row.record.perfect;
       results.push({arm,index:row.index,score:r.score,avoidableBusts:r.avoidableBusts,ok});
       if(!ok)throw new Error('replay mismatch '+arm+' '+row.index);
     }
