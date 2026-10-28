@@ -10,6 +10,8 @@ The initial practice rule profile reflects observations from the recorded match:
 
 The replay test checks all seven recorded hands: intermediate bankrolls 3,200; 4,200; 3,700; 4,700; 4,900; 4,900; 5,900. It checks the six undealt ranks are 3,4,J,J,K,K. Other tests cover hidden-card accounting, unrevealed dealer hole cards after a bust, insufficient chips for a split, ace totals, independently derived small-shoe EV, and the recorded final pair's exact stand/hit/double/split values.
 
-Next implementation steps: (1) verify real-game peek behavior and encode the signal in event state; (2) independently validate dealer and player action EV on small shoes, including correlated split hands; (3) integrate a safe asynchronous full-shoe decision worker; (4) implement target-aware betting and benchmark terminal scores on untouched seeded matches. No 4,000/5,000 hit rate has been measured yet.
+The provisional seeded benchmark and experimental bet modes are documented in `BENCHMARKS.md`. They compare 200/350/500 policies over 2,000 development and 3,000 separate validation matches. The manual view offers a 4,000-target, 5,000-target, balanced, and first-card bet suggestion while always recording the actual confirmed bet. Those percentages are simulator results, not verified real-game hit rates.
+
+Next implementation steps: (1) verify real-game peek, natural payout, and cut/timer behavior; (2) extend the action solver to handle bankroll constraints and earlier unknown cards; (3) move expensive full-shoe calculations off the UI thread; (4) test upgraded actions and bets on a third untouched seed range. No live-game 4,000/5,000 hit rate has been measured.
 
 Run the focused tests with `npx vitest run src/tests/blackjack*.test.ts`, then `npm run build` in the full repository checkout. Vitest is configured to discover `src/tests/**/*.test.ts`; tests placed under `src/blackjack` are not run by `npm test`.
