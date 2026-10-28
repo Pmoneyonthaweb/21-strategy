@@ -1,0 +1,15 @@
+[
+  {
+    "seed": 2000001,
+    "start": 8630001,
+    "end": 8630033,
+    "purpose": "worker1 development screen; candidate frozen before play",
+    "output": "maze/results/worker1/screen"
+  },
+  {
+    "seed": 2000001,
+    "start": 8640001,
+    "end": 8645001,
+    "purpose": "reserved untouched worker1 confirmation only; do not play unless frozen candidate passes development screen"
+  }
+]
