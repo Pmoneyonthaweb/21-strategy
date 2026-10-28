@@ -1,5 +1,9 @@
 # HANDOFF – 21-maze-engine
 
+## Worker 2 (2026-10-28) — bounded H6 diagnostic complete
+
+On `research/freebuff-maze-worker-2`, base `d57c3bb`, plan `4917308`: 12 preselected gen-v4 held-out close decisions, 7 K16 H6/full disagreements, 7 independent K64 rechecks and 0 meeting the predeclared replication gate. Inconclusive, not proof of no bias; no model training or deployment. See `maze/results/worker2/REPORT.md`, manifest and raw per-decision checkpoints. PR #10's failed K64 screen is separate and its 5,000-deck confirmation is untouched. B stays unchanged.
+
 **Repository:** `Pmoneyonthaweb/21-strategy`, directory `maze/` (a separate `21-maze-engine` repo could not be created
 from the cloud session: GitHub integration 403). **Branch:** `claude/affectionate-lovelace-nph8by`.
 **Machine:** everything so far ran in the Claude Code cloud container (Xeon 2.1 GHz × 4, 15.7 GiB, Linux, Node 22).

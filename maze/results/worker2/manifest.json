@@ -1,0 +1,230 @@
+{
+  "schema": "maze-worker2/1",
+  "plan": "4917308",
+  "base": "d57c3bb",
+  "node": "v24.15.0",
+  "tsx": "4.23.15",
+  "limitMs": 1200000,
+  "rolloutSeed": 6100001,
+  "screenK": 16,
+  "recheckK": 64,
+  "independentXorSalt": 742021,
+  "selection": "gen-v4 source game %10==7; first H6/K16 sample with >=13 remaining and >=2 actions, one per game, first 12 games",
+  "hashes": {
+    "maze/scripts/WORKER-2-PLAN.md": "69594d6b5bff2c442f334717d8be2e477a2f46b4cd1e38ccb7e9980fd84dfd0f",
+    "maze/scripts/worker2TailDiagnostic.ts": "ea9e903be8d2070d70b2f4ab839a678abd53e9703db918f1200397c9f8fb4bf8",
+    "maze/src/labels.ts": "32701c724f4a3f6e5c7e08e46e410cbce42843a4da4709acb9db396717617b9d",
+    "maze/src/dataset.ts": "e4f0dff573d5c0ddd716c93e97dc93a325716aa0dd4994cff8a00acfaa81eecf",
+    "src/engine/cards.ts": "fd89493d35229ca3d38d340a1ecc2ed31cdfddccdc9512504bcf6da8137502a5",
+    "src/engine/compactGame.ts": "2bfc408237d5b59815250d60dc27b893e3cc50ccf2dd4d9bcc55b34756ba7afb",
+    "src/engine/strategyEngineV2.ts": "a77f2951a63517d3dacccffdd4cae5dca9c99d5746201f19420b44e51ca95aa9",
+    "src/engine/endgameSolver.ts": "800e94c9d3cfeee0e936de935fd74a17802b509ae0bfe6f781b7bbd69b8a0d88",
+    "src/engine/valueModel.ts": "c90b0975def834ca96eac02cd1e0daa463f70b7bba442202d9a6f92a24a43f76",
+    "src/engine/features.ts": "fce27017bfe52fdcd6eec99f04ea2ed378e5d55872eccb63371e4daf74648200",
+    "src/config/gameRules.ts": "6abadd6948961dbae0a4c0ff5980b5ddeb119856ed02e036df3a8137b0cbb84c",
+    "src/strategies/generated/maze-lin-v1c.ts": "9c3cfc932472a8b2ce5b3c8032b13457d8adf7324ea603a27ee5f1397061a50a",
+    "maze/config/seeds.json": "33a60d794ebcca4ee14c6df0487fe1527b5bc325b33c8698a31c565b62dd4bb3",
+    "maze/config/gen-v4.json": "187d715f06d40948cfbad747c68128a83e9467e4bb8d4e25e3b96c30670e0c45",
+    "package-lock.json": "d1198ea57f11921020ee47e3b3184f95c046ff8845f0f093948731af7424aa7c"
+  },
+  "decisions": [
+    {
+      "id": "gen-v4/u2/g200007/c5",
+      "game": 200007,
+      "cardIndex": 5,
+      "remaining": 46,
+      "moves": [
+        0,
+        1,
+        2,
+        8,
+        17,
+        26
+      ],
+      "shard": "unit-00002.jsonl.gz",
+      "shardSha256": "f30e412d90fc62ac61a89230974db355e505853bcfe83a829990d0e011fb73a0",
+      "sampleSha256": "a7518fcfd643197cc6e030632159aeafea1152bc3d63b6239728b41700c977eb",
+      "screenSeed": 1081949027,
+      "checkSeed": 1898570511
+    },
+    {
+      "id": "gen-v4/u5/g200017/c2",
+      "game": 200017,
+      "cardIndex": 2,
+      "remaining": 49,
+      "moves": [
+        0,
+        1,
+        2
+      ],
+      "shard": "unit-00005.jsonl.gz",
+      "shardSha256": "b1c7cff5c35b7d46dfe26320d44453f928a7b8472274d244d353af9fe127164c",
+      "sampleSha256": "3537b494d8173ddbccb62205d8e698a39574399bd9515d4bff2315220699c025",
+      "screenSeed": 3329628394,
+      "checkSeed": 791846373
+    },
+    {
+      "id": "gen-v4/u9/g200027/c3",
+      "game": 200027,
+      "cardIndex": 3,
+      "remaining": 48,
+      "moves": [
+        0,
+        1
+      ],
+      "shard": "unit-00009.jsonl.gz",
+      "shardSha256": "0ca055af4e5df23f66447da5d58a9a595a9921fd051ce4bd1e8d3e4e98343d40",
+      "sampleSha256": "17d554f8a31864ff163c2fcd43eae3414587f708038fe98a5c7b4894dfc18875",
+      "screenSeed": 2781110011,
+      "checkSeed": 2980893620
+    },
+    {
+      "id": "gen-v4/u12/g200037/c4",
+      "game": 200037,
+      "cardIndex": 4,
+      "remaining": 47,
+      "moves": [
+        0,
+        2,
+        3,
+        8,
+        26,
+        35
+      ],
+      "shard": "unit-00012.jsonl.gz",
+      "shardSha256": "59168dfd7a17dab234b502cb57d32594bae9b4d2f37fe444f4e1d521a9d95ae5",
+      "sampleSha256": "32092e9cee6b6e2d5ae36e3de6b3ab4d72ab1ebab48bd8cfe78bef21067e222e",
+      "screenSeed": 917318234,
+      "checkSeed": 1500703789
+    },
+    {
+      "id": "gen-v4/u15/g200047/c8",
+      "game": 200047,
+      "cardIndex": 8,
+      "remaining": 43,
+      "moves": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "shard": "unit-00015.jsonl.gz",
+      "shardSha256": "737900e90f9dc41518140fe72614acdbb204e39829488f9acb3d40148767adcc",
+      "sampleSha256": "324697132efb779995ea5e9df34d5fb2276c1a379113aa34ac3e628ccba32682",
+      "screenSeed": 2926206297,
+      "checkSeed": 373547881
+    },
+    {
+      "id": "gen-v4/u19/g200057/c3",
+      "game": 200057,
+      "cardIndex": 3,
+      "remaining": 48,
+      "moves": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "shard": "unit-00019.jsonl.gz",
+      "shardSha256": "ba6aef9b496bde1827cb794c8a2f859ab9d9e3ae759ffeb9fba689a0a47eaa4b",
+      "sampleSha256": "9de9fa7476c8cd04ffabe4ab72cd8ad78d21e7da752112a33becc527f28ec597",
+      "screenSeed": 3398106228,
+      "checkSeed": 1324704456
+    },
+    {
+      "id": "gen-v4/u22/g200067/c3",
+      "game": 200067,
+      "cardIndex": 3,
+      "remaining": 48,
+      "moves": [
+        1,
+        2
+      ],
+      "shard": "unit-00022.jsonl.gz",
+      "shardSha256": "d8ce816a154d85a06315fcddc6a242e9905a5df7be3691ea23176a8f861f79f2",
+      "sampleSha256": "de6215a3378eb05c1f8758dd6a4bd54230ed64874c4000b7b5c6d134019183c0",
+      "screenSeed": 2851080336,
+      "checkSeed": 681312081
+    },
+    {
+      "id": "gen-v4/u25/g200077/c5",
+      "game": 200077,
+      "cardIndex": 5,
+      "remaining": 46,
+      "moves": [
+        0,
+        1
+      ],
+      "shard": "unit-00025.jsonl.gz",
+      "shardSha256": "2ae768edfccec8a69d1d834846e9909fa1cf59498330f4301f0e5b6c6280b07e",
+      "sampleSha256": "dc54e9a536ee8efa2bb2155114256ba74088605fe0445b18088593db7a78a8a8",
+      "screenSeed": 377347300,
+      "checkSeed": 1726550671
+    },
+    {
+      "id": "gen-v4/u29/g200087/c7",
+      "game": 200087,
+      "cardIndex": 7,
+      "remaining": 44,
+      "moves": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "shard": "unit-00029.jsonl.gz",
+      "shardSha256": "0d7e35a91a7da255d74aad52c95b97b1a097bda05614e6d837bf1e4d956dcaec",
+      "sampleSha256": "4f60083b7235315293fdc488f5764accf3d71e11ad8767a2440c87e595dc48ee",
+      "screenSeed": 1908817401,
+      "checkSeed": 1089697444
+    },
+    {
+      "id": "gen-v4/u32/g200097/c7",
+      "game": 200097,
+      "cardIndex": 7,
+      "remaining": 44,
+      "moves": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "shard": "unit-00032.jsonl.gz",
+      "shardSha256": "54aa1d06be03ad4c3b97cba8f2a6b846430491012e3c56c052e8489e1b6b09cc",
+      "sampleSha256": "5b04a5f615899511b3d6609142a74c48919131321ff8333eea4a3410601fdecb",
+      "screenSeed": 458655895,
+      "checkSeed": 2231091298
+    },
+    {
+      "id": "gen-v4/u35/g200107/c1",
+      "game": 200107,
+      "cardIndex": 1,
+      "remaining": 50,
+      "moves": [
+        0,
+        1
+      ],
+      "shard": "unit-00035.jsonl.gz",
+      "shardSha256": "60c8667922dda12916cd4832bff4c80ecb65ed87c11160efba2e341e845498f6",
+      "sampleSha256": "8ae206602cf7c8b62dbb8ca714feda684b8db1d3e79b50fa7d29a14db203533f",
+      "screenSeed": 4083117456,
+      "checkSeed": 892701958
+    },
+    {
+      "id": "gen-v4/u39/g200117/c5",
+      "game": 200117,
+      "cardIndex": 5,
+      "remaining": 46,
+      "moves": [
+        0,
+        1,
+        2
+      ],
+      "shard": "unit-00039.jsonl.gz",
+      "shardSha256": "4eefddd064d2641d2ac1a482d1b04641d1293f7a2c139ba24ba40309b0e4c0a9",
+      "sampleSha256": "940f2ab269466ef3adeaa44d1f0894be95a0f4f87ce7db6bfa3de0da5323439d",
+      "screenSeed": 3231811156,
+      "checkSeed": 3288473587
+    }
+  ]
+}
