@@ -52,7 +52,9 @@ function play(s:'dev'|'confirmation'){
   const deck=read<DeckFile>(deckPath(s));
   if(deck.candidateHash!==candidateHash||deck.seed!==seed[s]||deck.decks.length!==size[s])throw new Error('deck identity mismatch');
   const ranks=deck.decks.map(x=>x.ranks);
-  for(let start=0;start<size[s];start+=10){
+  const first=Number(arg('start','0')),end=Number(arg('end',String(size[s])));
+  if(!Number.isInteger(first)||!Number.isInteger(end)||first<0||first>=end||end>size[s]||first%10!==0||end%10!==0)throw new Error('invalid batch interval');
+  for(let start=first;start<end;start+=10){
     for(const [arm,model] of [['B',base],['candidate',candidate]] as const){
       const path=batchPath(s,arm,start);
       if(existsSync(path)){
