@@ -16,4 +16,5 @@ it('enumerates a tiny shoe without seeing the dealer hole before the action', ()
   // dealer then busts with its forced ten draw. Double pays twice this result.
   expect(q.HIT).toBeCloseTo(-1 / 3, 12);
   expect(q.DOUBLE).toBeCloseTo(-2 / 3, 12);
+  expect(() => singleHandEV(['10', '7'], '6', counts, { canDouble: true, maxStates: 1 })).toThrow('state budget exceeded');
 });
