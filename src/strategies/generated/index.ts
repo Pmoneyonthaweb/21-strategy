@@ -33,6 +33,8 @@ import { MODEL as m29 } from './streak-lc-v1';
 import { MODEL as m30 } from './streak-long-v1';
 import { MODEL as m31 } from './streak-longexact-v1';
 import { MODEL as m32 } from './streak-pi2-v1';
+import { MODEL as m33 } from './maze-lin-v1c-w4';
+import { MODEL as m34 } from './maze-lin-v1c-w4const';
 
 export const GENERATED_MODELS: Readonly<Record<string, ValueModelData>> = {
   'blitz-lin-v1': m0,
@@ -68,4 +70,6 @@ export const GENERATED_MODELS: Readonly<Record<string, ValueModelData>> = {
   'streak-long-v1': m30,
   'streak-longexact-v1': m31,
   'streak-pi2-v1': m32,
+  'maze-lin-v1c-w4': m33,
+  'maze-lin-v1c-w4const': m34,
 };
