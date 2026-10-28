@@ -2236,3 +2236,32 @@ kbd {
     animation: none;
   }
 }
+
+/* Isolated Blackjack Arena research view. */
+.bj-page { min-height: 100vh; background: var(--bg); color: var(--text); padding: 20px; max-width: 800px; margin: auto; font-family: ui-sans-serif, system-ui, sans-serif; }
+.bj-page button { background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text); border-radius: 10px; padding: 12px; cursor: pointer; font: inherit; }
+.bj-page button:hover:not(:disabled), .bj-page button:focus-visible { border-color: var(--accent); }
+.bj-page button:disabled { opacity: .4; cursor: not-allowed; }
+.bj-header { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bj-header strong { color: var(--accent); letter-spacing: .05em; }
+.bj-note { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.bj-summary { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 18px 0; }
+.bj-summary span { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: var(--muted); font-size: .8rem; }
+.bj-summary b { color: var(--text); font-size: 1.3rem; }
+.bj-table { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 15px; line-height: 1.8; }
+.bj-active { color: var(--accent); font-weight: 700; }
+.bj-page h2 { font-size: 1.4rem; margin: 24px 0 12px; }
+.bj-ranks { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 8px; margin: 10px 0 20px; }
+.bj-ranks button { min-height: 52px; font-weight: 700; }
+.bj-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.bj-actions button { flex: 1; min-width: 95px; }
+.bj-page .bj-primary { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.bj-page select { background: var(--surface-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 10px; }
+.bj-page .bj-selected { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.bj-recommend { background: var(--surface-2); border: 1px solid var(--accent); border-radius: 12px; padding: 14px; }
+.bj-recommend strong { color: var(--accent); }
+.bj-recommend small { display: block; margin-top: 8px; color: var(--muted); }
+.bj-error { color: var(--danger); }
+.bj-page footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 28px; color: var(--muted); }
+@media(max-width: 540px) { .bj-page { padding: 12px; } .bj-summary { grid-template-columns: repeat(2,1fr); } .bj-ranks { grid-template-columns: repeat(4,1fr); } }
+
