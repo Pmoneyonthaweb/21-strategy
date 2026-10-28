@@ -1,0 +1,6268 @@
+{
+ "schema": "independent-close-latency/1",
+ "machine": "linux",
+ "node": "v24.22.1",
+ "config": "OPTIMAL_LIVE_SEARCH 28ms no precomputed",
+ "B": {
+  "samples": [
+   {
+    "game": 0,
+    "card": 0,
+    "ms": 20.323132000000015,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 1,
+    "ms": 32.241951,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 2,
+    "ms": 11.574566000000004,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 3,
+    "ms": 3.9422989999999913,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 4,
+    "ms": 29.918060999999994,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 5,
+    "ms": 3.528917000000007,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 6,
+    "ms": 9.116123999999985,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 7,
+    "ms": 17.390878999999984,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 8,
+    "ms": 46.130403,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 9,
+    "ms": 0.7260939999999891,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 10,
+    "ms": 12.352208000000019,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 11,
+    "ms": 34.72486700000002,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 12,
+    "ms": 38.69625400000001,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 13,
+    "ms": 16.60941200000002,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 14,
+    "ms": 12.206950000000006,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 15,
+    "ms": 18.04750899999999,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 16,
+    "ms": 31.429327999999998,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 17,
+    "ms": 2.4311930000000075,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 18,
+    "ms": 19.010098000000028,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 19,
+    "ms": 33.457843000000025,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 20,
+    "ms": 49.29753500000004,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 21,
+    "ms": 22.68491400000005,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 22,
+    "ms": 0.2814740000000029,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 23,
+    "ms": 0.08980500000006941,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 24,
+    "ms": 26.64050300000008,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 25,
+    "ms": 49.214219999999955,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 26,
+    "ms": 3.996761000000106,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 27,
+    "ms": 5.131009000000063,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 28,
+    "ms": 0.23965100000009443,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 29,
+    "ms": 6.31130799999994,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 30,
+    "ms": 21.233667999999966,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 31,
+    "ms": 5.966809000000012,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 32,
+    "ms": 14.320443999999952,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 33,
+    "ms": 5.830783999999994,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 34,
+    "ms": 48.537119000000075,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 35,
+    "ms": 6.368293999999992,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 36,
+    "ms": 10.611875999999938,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 37,
+    "ms": 0.0967160000000149,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 38,
+    "ms": 0.11530400000003738,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 39,
+    "ms": 22.74727900000005,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 40,
+    "ms": 33.036077999999975,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 41,
+    "ms": 33.32704699999999,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 42,
+    "ms": 0.06212300000004234,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 43,
+    "ms": 34.2534619999999,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 44,
+    "ms": 4.518717000000038,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 45,
+    "ms": 0.18215500000007978,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 46,
+    "ms": 0.17669599999999264,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 47,
+    "ms": 0.11827800000003208,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 48,
+    "ms": 0.07553399999994781,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 49,
+    "ms": 0.05960000000004584,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 50,
+    "ms": 0.05073600000002898,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 51,
+    "ms": 0.11054599999999937,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 0,
+    "ms": 0.04887399999995523,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 1,
+    "ms": 15.16343299999994,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 2,
+    "ms": 46.30560300000002,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 3,
+    "ms": 9.136143999999945,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 4,
+    "ms": 11.77047200000004,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 5,
+    "ms": 32.30436499999996,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 6,
+    "ms": 30.902033000000074,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 7,
+    "ms": 32.364075000000184,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 8,
+    "ms": 36.669061000000056,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 9,
+    "ms": 6.008322000000135,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 10,
+    "ms": 0.14107300000000578,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 11,
+    "ms": 41.98710199999982,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 12,
+    "ms": 2.1414260000001377,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 13,
+    "ms": 0.05774700000006305,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 14,
+    "ms": 48.08981599999993,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 15,
+    "ms": 31.81896400000005,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 16,
+    "ms": 2.67479000000003,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 17,
+    "ms": 33.42837899999995,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 18,
+    "ms": 19.512273999999934,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 19,
+    "ms": 1.297984999999926,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 20,
+    "ms": 13.531805000000077,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 21,
+    "ms": 17.221124000000145,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 22,
+    "ms": 0.06404599999996208,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 23,
+    "ms": 0.030304999999998472,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 24,
+    "ms": 48.43922199999997,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 25,
+    "ms": 37.40553,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 26,
+    "ms": 0.06761200000005374,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 27,
+    "ms": 6.342775000000074,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 28,
+    "ms": 31.78642100000002,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 29,
+    "ms": 0.5741350000000693,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 30,
+    "ms": 0.07910900000001675,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 31,
+    "ms": 26.906583000000182,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 32,
+    "ms": 0.6478059999999459,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 33,
+    "ms": 25.177288999999973,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 34,
+    "ms": 0.4973090000000866,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 35,
+    "ms": 33.26804799999991,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 36,
+    "ms": 0.06923400000005131,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 37,
+    "ms": 0.03905799999984083,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 38,
+    "ms": 0.4454410000000735,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 39,
+    "ms": 0.03245900000001711,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 40,
+    "ms": 39.100433000000066,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 41,
+    "ms": 0.07364099999995233,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 42,
+    "ms": 0.02769100000000435,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 43,
+    "ms": 32.312276999999995,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 44,
+    "ms": 1.447020000000066,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 45,
+    "ms": 0.08415599999989354,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 46,
+    "ms": 0.07647500000007312,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 47,
+    "ms": 0.056054000000131055,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 48,
+    "ms": 0.05884799999989809,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 49,
+    "ms": 0.14009099999998398,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 50,
+    "ms": 0.04522799999995186,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 51,
+    "ms": 0.041672999999946114,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 0,
+    "ms": 0.028593000000000757,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 1,
+    "ms": 18.17550099999994,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 2,
+    "ms": 33.54232999999999,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 3,
+    "ms": 0.13538400000015827,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 4,
+    "ms": 28.17679699999985,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 5,
+    "ms": 0.4133820000001833,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 6,
+    "ms": 9.723758000000089,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 7,
+    "ms": 10.246135999999979,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 8,
+    "ms": 11.283087999999907,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 9,
+    "ms": 21.669665000000123,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 10,
+    "ms": 23.77239200000008,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 11,
+    "ms": 11.076776999999993,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 12,
+    "ms": 12.755555999999842,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 13,
+    "ms": 20.87114100000008,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 14,
+    "ms": 23.71807100000001,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 15,
+    "ms": 16.313556000000062,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 16,
+    "ms": 49.262842999999975,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 17,
+    "ms": 14.574155000000019,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 18,
+    "ms": 27.055257999999867,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 19,
+    "ms": 23.010444000000007,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 20,
+    "ms": 26.534634000000324,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 21,
+    "ms": 26.82090500000004,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 22,
+    "ms": 20.801656000000094,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 23,
+    "ms": 11.014713000000029,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 24,
+    "ms": 35.778929999999946,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 25,
+    "ms": 0.6565590000000157,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 26,
+    "ms": 0.045469000000139204,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 27,
+    "ms": 0.025137999999969907,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 28,
+    "ms": 0.025287999999818567,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 29,
+    "ms": 27.050972,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 30,
+    "ms": 0.21802900000011505,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 31,
+    "ms": 0.18539999999984502,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 32,
+    "ms": 0.20854400000007445,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 33,
+    "ms": 0.0864200000000892,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 34,
+    "ms": 0.024377000000185944,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 35,
+    "ms": 33.75938700000006,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 36,
+    "ms": 0.20521899999994275,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 37,
+    "ms": 10.500459000000319,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 38,
+    "ms": 18.41614299999992,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 39,
+    "ms": 0.2911679999997432,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 40,
+    "ms": 32.41517299999987,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 41,
+    "ms": 32.17450000000008,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 42,
+    "ms": 34.687155000000075,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 43,
+    "ms": 18.5811819999999,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 44,
+    "ms": 1.0813490000000456,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 45,
+    "ms": 0.09960999999975684,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 46,
+    "ms": 0.21709700000019438,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 47,
+    "ms": 0.06688100000019404,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 48,
+    "ms": 0.07489299999997456,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 49,
+    "ms": 0.03257899999971414,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 50,
+    "ms": 0.04473699999971359,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 51,
+    "ms": 0.2856299999998555,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 0,
+    "ms": 0.03397099999983766,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 1,
+    "ms": 12.313329000000067,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 2,
+    "ms": 28.177258000000165,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 3,
+    "ms": 49.20957300000009,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 4,
+    "ms": 8.779817000000094,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 5,
+    "ms": 25.14512999999988,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 6,
+    "ms": 1.276542999999947,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 7,
+    "ms": 33.77710500000012,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 8,
+    "ms": 23.961927999999716,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 9,
+    "ms": 24.534120000000257,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 10,
+    "ms": 2.450210999999854,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 11,
+    "ms": 0.9645729999997457,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 12,
+    "ms": 21.282611000000088,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 13,
+    "ms": 14.63979500000005,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 14,
+    "ms": 10.327538000000004,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 15,
+    "ms": 17.809509000000162,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 16,
+    "ms": 1.7238470000002053,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 17,
+    "ms": 0.6688779999999497,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 18,
+    "ms": 18.772911000000022,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 19,
+    "ms": 33.93896799999993,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 20,
+    "ms": 0.5202130000002398,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 21,
+    "ms": 35.92167500000005,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 22,
+    "ms": 0.21413299999994706,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 23,
+    "ms": 7.911509000000024,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 24,
+    "ms": 1.5723189999998795,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 25,
+    "ms": 1.5435649999999441,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 26,
+    "ms": 9.498810000000049,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 27,
+    "ms": 1.0037520000000768,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 28,
+    "ms": 22.325804000000062,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 29,
+    "ms": 13.54597700000022,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 30,
+    "ms": 8.481056999999964,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 31,
+    "ms": 14.647547000000031,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 32,
+    "ms": 1.057894000000033,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 33,
+    "ms": 45.67306699999972,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 34,
+    "ms": 6.245159000000058,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 35,
+    "ms": 9.078846999999769,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 36,
+    "ms": 38.599451000000045,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 37,
+    "ms": 33.41833600000018,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 38,
+    "ms": 9.812392000000273,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 39,
+    "ms": 7.163982000000033,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 40,
+    "ms": 34.395958000000064,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 41,
+    "ms": 0.048602999999729946,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 42,
+    "ms": 32.78605199999993,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 43,
+    "ms": 37.34140499999967,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 44,
+    "ms": 1.889908000000105,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 45,
+    "ms": 0.08970499999986714,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 46,
+    "ms": 0.025328000000172324,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 47,
+    "ms": 0.05438099999992119,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 48,
+    "ms": 0.050134999999954744,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 49,
+    "ms": 0.08907399999998233,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 50,
+    "ms": 0.02480699999978242,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 51,
+    "ms": 0.02891299999964758,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 0,
+    "ms": 0.02206300000034389,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 1,
+    "ms": 10.710496000000148,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 2,
+    "ms": 26.878491999999824,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 3,
+    "ms": 5.179413000000295,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 4,
+    "ms": 6.212921000000279,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 5,
+    "ms": 16.593047000000297,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 6,
+    "ms": 19.434577999999874,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 7,
+    "ms": 2.110900000000129,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 8,
+    "ms": 11.050459000000046,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 9,
+    "ms": 24.24964200000022,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 10,
+    "ms": 23.48912700000028,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 11,
+    "ms": 18.765098999999736,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 12,
+    "ms": 0.9564000000000306,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 13,
+    "ms": 7.759489999999914,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 14,
+    "ms": 14.8418300000003,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 15,
+    "ms": 12.948777000000064,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 16,
+    "ms": 26.192669999999907,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 17,
+    "ms": 2.0673539999997956,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 18,
+    "ms": 31.209336999999778,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 19,
+    "ms": 0.06381599999986065,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 20,
+    "ms": 0.7472459999999046,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 21,
+    "ms": 0.028553000000101747,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 22,
+    "ms": 0.3881850000002487,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 23,
+    "ms": 0.026639999999588326,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 24,
+    "ms": 0.28727299999991374,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 25,
+    "ms": 0.272740999999769,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 26,
+    "ms": 0.02010100000006787,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 27,
+    "ms": 25.03818100000035,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 28,
+    "ms": 0.058096999999634136,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 29,
+    "ms": 0.47793000000001484,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 30,
+    "ms": 0.2759960000003048,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 31,
+    "ms": 0.2912380000002486,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 32,
+    "ms": 14.855099000000337,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 33,
+    "ms": 28.506416000000172,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 34,
+    "ms": 0.06078200000001743,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 35,
+    "ms": 0.029244000000289816,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 36,
+    "ms": 25.051821999999902,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 37,
+    "ms": 0.22898499999973865,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 38,
+    "ms": 0.07728700000006938,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 39,
+    "ms": 0.020661999999902037,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 40,
+    "ms": 29.79568700000027,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 41,
+    "ms": 37.73134200000004,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 42,
+    "ms": 32.48341699999992,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 43,
+    "ms": 6.213459999999941,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 44,
+    "ms": 0.8247220000002926,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 45,
+    "ms": 0.06933500000013737,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 46,
+    "ms": 0.058958999999958905,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 47,
+    "ms": 0.10274500000014086,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 48,
+    "ms": 0.0691940000001523,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 49,
+    "ms": 0.14246400000001813,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 50,
+    "ms": 0.05455200000005789,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 51,
+    "ms": 0.028742999999849417,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 0,
+    "ms": 0.028262999999697058,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 1,
+    "ms": 9.544470000000274,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 2,
+    "ms": 22.826628999999684,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 3,
+    "ms": 49.22282499999983,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 4,
+    "ms": 21.575364000000263,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 5,
+    "ms": 0.2569370000001072,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 6,
+    "ms": 0.3223560000001271,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 7,
+    "ms": 7.086104999999861,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 8,
+    "ms": 22.166935000000194,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 9,
+    "ms": 17.982840000000124,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 10,
+    "ms": 1.621052000000418,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 11,
+    "ms": 0.6984229999998206,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 12,
+    "ms": 0.25759800000014366,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 13,
+    "ms": 0.07297999999991589,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 14,
+    "ms": 0.0213819999999032,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 15,
+    "ms": 0.11569500000041444,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 16,
+    "ms": 4.240107999999964,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 17,
+    "ms": 0.36022300000013274,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 18,
+    "ms": 9.227700999999797,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 19,
+    "ms": 18.45249899999999,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 20,
+    "ms": 31.320185000000038,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 21,
+    "ms": 23.265820000000076,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 22,
+    "ms": 4.852499999999964,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 23,
+    "ms": 0.4043289999999615,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 24,
+    "ms": 20.045640000000276,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 25,
+    "ms": 20.830019999999877,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 26,
+    "ms": 19.863745999999992,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 27,
+    "ms": 23.5603229999997,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 28,
+    "ms": 0.6487369999999828,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 29,
+    "ms": 2.1227380000000267,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 30,
+    "ms": 6.223034999999982,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 31,
+    "ms": 16.139054999999644,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 32,
+    "ms": 9.430246000000352,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 33,
+    "ms": 10.924207999999908,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 34,
+    "ms": 1.727581999999984,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 35,
+    "ms": 4.9235969999999725,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 36,
+    "ms": 7.12606599999981,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 37,
+    "ms": 0.400684000000183,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 38,
+    "ms": 0.17427300000008472,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 39,
+    "ms": 16.699699000000237,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 40,
+    "ms": 32.61917200000016,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 41,
+    "ms": 32.107008999999834,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 42,
+    "ms": 35.70288800000026,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 43,
+    "ms": 32.76889600000004,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 44,
+    "ms": 5.76009699999986,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 45,
+    "ms": 0.10719199999994089,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 46,
+    "ms": 0.06649000000015803,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 47,
+    "ms": 0.1269110000002911,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 48,
+    "ms": 0.07241900000008172,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 49,
+    "ms": 0.05679499999996551,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 50,
+    "ms": 0.05241900000009991,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 51,
+    "ms": 0.03134700000009616,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 0,
+    "ms": 0.0332300000000032,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 1,
+    "ms": 0.18626099999983126,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 2,
+    "ms": 41.25179700000035,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 3,
+    "ms": 9.129554000000098,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 4,
+    "ms": 22.291031999999177,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 5,
+    "ms": 0.4911500000007436,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 6,
+    "ms": 21.592649000000165,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 7,
+    "ms": 27.488112,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 8,
+    "ms": 36.772939000000406,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 9,
+    "ms": 34.128483999999844,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 10,
+    "ms": 20.80369100000007,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 11,
+    "ms": 25.211491000000024,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 12,
+    "ms": 0.1046280000000479,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 13,
+    "ms": 26.38236599999982,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 14,
+    "ms": 20.1423249999998,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 15,
+    "ms": 1.7546140000004016,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 16,
+    "ms": 13.21913399999994,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 17,
+    "ms": 1.929016000000047,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 18,
+    "ms": 17.54128700000001,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 19,
+    "ms": 0.6436400000002322,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 20,
+    "ms": 49.16270499999973,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 21,
+    "ms": 7.49719499999992,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 22,
+    "ms": 17.064166000000114,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 23,
+    "ms": 0.04329499999948894,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 24,
+    "ms": 8.991305999999895,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 25,
+    "ms": 23.005769000000328,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 26,
+    "ms": 49.33031699999992,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 27,
+    "ms": 7.04218899999978,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 28,
+    "ms": 9.051997999999912,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 29,
+    "ms": 1.1948099999999613,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 30,
+    "ms": 30.1743579999993,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 31,
+    "ms": 1.8952250000002095,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 32,
+    "ms": 13.785176999999749,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 33,
+    "ms": 10.211874999999964,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 34,
+    "ms": 0.04609999999956926,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 35,
+    "ms": 0.511171000000104,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 36,
+    "ms": 5.344571999999971,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 37,
+    "ms": 10.987436999999773,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 38,
+    "ms": 0.6933739999994941,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 39,
+    "ms": 5.211029999999482,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 40,
+    "ms": 32.59484499999962,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 41,
+    "ms": 34.118711000000076,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 42,
+    "ms": 33.846300000000156,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 43,
+    "ms": 14.419783999999709,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 44,
+    "ms": 0.6914810000007492,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 45,
+    "ms": 0.10448799999994662,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 46,
+    "ms": 0.05615399999987858,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 47,
+    "ms": 0.04382600000008097,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 48,
+    "ms": 0.03474199999982375,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 49,
+    "ms": 0.03514199999972334,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 50,
+    "ms": 0.030244999999922584,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 51,
+    "ms": 0.05294000000048982,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 0,
+    "ms": 0.02973500000007334,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 1,
+    "ms": 12.902087000000392,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 2,
+    "ms": 28.19263299999966,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 3,
+    "ms": 7.175570000000334,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 4,
+    "ms": 8.25260199999957,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 5,
+    "ms": 1.0311929999998029,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 6,
+    "ms": 20.723720999999387,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 7,
+    "ms": 0.31336199999987,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 8,
+    "ms": 30.342711000000236,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 9,
+    "ms": 28.17142100000001,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 10,
+    "ms": 0.45617700000002515,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 11,
+    "ms": 1.1497120000003633,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 12,
+    "ms": 15.018605999999636,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 13,
+    "ms": 28.644883999999365,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 14,
+    "ms": 1.6282230000006166,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 15,
+    "ms": 1.250543000000107,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 16,
+    "ms": 18.598909999999705,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 17,
+    "ms": 0.9992760000004637,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 18,
+    "ms": 2.509982000000491,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 19,
+    "ms": 3.391599999999926,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 20,
+    "ms": 12.64228599999933,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 21,
+    "ms": 0.0427639999998064,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 22,
+    "ms": 13.883985999999823,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 23,
+    "ms": 19.64708900000005,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 24,
+    "ms": 16.66355300000032,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 25,
+    "ms": 16.18330100000003,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 26,
+    "ms": 19.547238999999536,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 27,
+    "ms": 27.361439999999675,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 28,
+    "ms": 1.9612950000000637,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 29,
+    "ms": 2.721661000000495,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 30,
+    "ms": 9.177606999999625,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 31,
+    "ms": 21.999501999999666,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 32,
+    "ms": 2.4504509999997026,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 33,
+    "ms": 0.027221000000281492,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 34,
+    "ms": 18.929487999999765,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 35,
+    "ms": 6.824190999999701,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 36,
+    "ms": 6.908668000000034,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 37,
+    "ms": 6.496307000000343,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 38,
+    "ms": 8.62858899999992,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 39,
+    "ms": 7.109832000000097,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 40,
+    "ms": 29.78853700000036,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 41,
+    "ms": 33.22030699999959,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 42,
+    "ms": 25.29819199999929,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 43,
+    "ms": 0.9868969999997717,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 44,
+    "ms": 0.5068240000000515,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 45,
+    "ms": 0.0644269999993412,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 46,
+    "ms": 0.13606499999968946,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 47,
+    "ms": 0.04339499999969121,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 48,
+    "ms": 0.03667500000028667,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 49,
+    "ms": 0.03974999999991269,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 50,
+    "ms": 0.12540899999930843,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 51,
+    "ms": 0.03472299999975803,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 0,
+    "ms": 0.021902999999838357,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 1,
+    "ms": 0.09379100000023755,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 2,
+    "ms": 28.129817000000003,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 3,
+    "ms": 5.608808999999383,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 4,
+    "ms": 0.4994729999998526,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 5,
+    "ms": 0.7554190000000744,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 6,
+    "ms": 13.44619799999964,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 7,
+    "ms": 12.713502999999946,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 8,
+    "ms": 27.681212999999843,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 9,
+    "ms": 30.197071999999935,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 10,
+    "ms": 49.209554000000026,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 11,
+    "ms": 18.09954800000014,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 12,
+    "ms": 6.213940999999977,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 13,
+    "ms": 0.5741050000005998,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 14,
+    "ms": 29.7817670000004,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 15,
+    "ms": 46.94916999999987,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 16,
+    "ms": 49.18443699999989,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 17,
+    "ms": 42.77023400000053,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 18,
+    "ms": 49.11795700000039,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 19,
+    "ms": 11.051408999999694,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 20,
+    "ms": 1.1302630000000136,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 21,
+    "ms": 8.626925999999912,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 22,
+    "ms": 12.820744999999988,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 23,
+    "ms": 23.38565000000017,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 24,
+    "ms": 16.402321000000484,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 25,
+    "ms": 9.225688000000446,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 26,
+    "ms": 22.590543000000253,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 27,
+    "ms": 16.67399000000023,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 28,
+    "ms": 1.0394059999998717,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 29,
+    "ms": 0.9459750000005442,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 30,
+    "ms": 8.315125999999509,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 31,
+    "ms": 9.731651000000056,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 32,
+    "ms": 0.9551989999999932,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 33,
+    "ms": 10.559777999999824,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 34,
+    "ms": 6.935158000000229,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 35,
+    "ms": 0.03851799999938521,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 36,
+    "ms": 5.5032609999998385,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 37,
+    "ms": 8.546894999999495,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 38,
+    "ms": 7.111834000000272,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 39,
+    "ms": 2.774680000000444,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 40,
+    "ms": 32.20289500000035,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 41,
+    "ms": 35.87349500000073,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 42,
+    "ms": 1.603595999999925,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 43,
+    "ms": 1.3581560000002355,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 44,
+    "ms": 0.7261740000003556,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 45,
+    "ms": 0.06425699999999779,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 46,
+    "ms": 0.04625000000032742,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 47,
+    "ms": 0.038708000000042375,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 48,
+    "ms": 0.03828700000030949,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 49,
+    "ms": 0.03320999999959895,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 50,
+    "ms": 0.01672599999983504,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 51,
+    "ms": 0.027030999999624328,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 0,
+    "ms": 0.02131199999985256,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 1,
+    "ms": 15.098896000000423,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 2,
+    "ms": 45.10050499999943,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 3,
+    "ms": 7.592888999999559,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 4,
+    "ms": 13.588741999999911,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 5,
+    "ms": 29.374002000000473,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 6,
+    "ms": 24.047959000000446,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 7,
+    "ms": 1.4999699999998484,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 8,
+    "ms": 0.2703879999999117,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 9,
+    "ms": 12.387643000000025,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 10,
+    "ms": 2.2909410000002026,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 11,
+    "ms": 12.438358000000335,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 12,
+    "ms": 24.77457400000003,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 13,
+    "ms": 27.21758300000056,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 14,
+    "ms": 8.897383999999875,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 15,
+    "ms": 0.1449480000001131,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 16,
+    "ms": 0.34591099999943253,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 17,
+    "ms": 15.726692999999614,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 18,
+    "ms": 0.03893900000002759,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 19,
+    "ms": 11.710782000000108,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 20,
+    "ms": 3.0576860000001034,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 21,
+    "ms": 37.063866999999846,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 22,
+    "ms": 9.043253999999251,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 23,
+    "ms": 12.061310000000049,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 24,
+    "ms": 30.58002899999974,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 25,
+    "ms": 0.4107190000004266,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 26,
+    "ms": 18.123163000000204,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 27,
+    "ms": 24.402873,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 28,
+    "ms": 7.616444000000229,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 29,
+    "ms": 18.197885999999926,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 30,
+    "ms": 21.049651000000267,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 31,
+    "ms": 15.024475000000166,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 32,
+    "ms": 13.54261200000019,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 33,
+    "ms": 14.328175999999985,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 34,
+    "ms": 27.73808800000006,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 35,
+    "ms": 33.86907500000052,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 36,
+    "ms": 5.675269999999728,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 37,
+    "ms": 13.284922999999253,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 38,
+    "ms": 11.511752999999771,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 39,
+    "ms": 28.902031000000534,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 40,
+    "ms": 37.53499800000009,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 41,
+    "ms": 34.17204099999981,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 42,
+    "ms": 40.51522699999987,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 43,
+    "ms": 32.49445299999934,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 44,
+    "ms": 10.772508000000016,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 45,
+    "ms": 0.07136699999955454,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 46,
+    "ms": 0.053901000000223576,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 47,
+    "ms": 0.04207399999995687,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 48,
+    "ms": 0.037796999999955005,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 49,
+    "ms": 0.030125999999654596,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 50,
+    "ms": 0.028011999999762338,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 51,
+    "ms": 0.024597000000539992,
+    "fallback": false
+   }
+  ],
+  "warmupExcluded": 50,
+  "p50": 7.545041999999739,
+  "p95": 37.216512899999735,
+  "p99": 49.19222326999993,
+  "max": 49.33031699999992,
+  "errors": 0,
+  "fallbacks": 0
+ },
+ "candidate": {
+  "samples": [
+   {
+    "game": 0,
+    "card": 0,
+    "ms": 0.343166999999994,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 1,
+    "ms": 12.53150900000037,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 2,
+    "ms": 28.126052000000527,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 3,
+    "ms": 7.287900000000263,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 4,
+    "ms": 11.140874000000622,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 5,
+    "ms": 0.4204229999995732,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 6,
+    "ms": 49.161151999999674,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 7,
+    "ms": 11.086532000000261,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 8,
+    "ms": 28.15477600000031,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 9,
+    "ms": 6.368403000000399,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 10,
+    "ms": 10.868814000000384,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 11,
+    "ms": 15.953765000000203,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 12,
+    "ms": 24.425436999999874,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 13,
+    "ms": 13.810695999999552,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 14,
+    "ms": 10.052424999999857,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 15,
+    "ms": 15.369203999999627,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 16,
+    "ms": 28.386725000000297,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 17,
+    "ms": 2.213894999999866,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 18,
+    "ms": 18.433599999999387,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 19,
+    "ms": 29.968237000000045,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 20,
+    "ms": 49.25792799999999,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 21,
+    "ms": 22.185983999999735,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 22,
+    "ms": 0.20663100000001577,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 23,
+    "ms": 0.060289999999440624,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 24,
+    "ms": 25.084168999999747,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 25,
+    "ms": 49.16862399999991,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 26,
+    "ms": 0.9213780000000042,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 27,
+    "ms": 5.212413000000197,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 28,
+    "ms": 0.2319390000002386,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 29,
+    "ms": 6.349094999999579,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 30,
+    "ms": 19.542370999999548,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 31,
+    "ms": 5.698935000000347,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 32,
+    "ms": 14.996603000000505,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 33,
+    "ms": 5.50890999999956,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 34,
+    "ms": 4.942716000000473,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 35,
+    "ms": 7.749114000000191,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 36,
+    "ms": 12.406871000000137,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 37,
+    "ms": 0.04834299999947689,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 38,
+    "ms": 0.09238000000004831,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 39,
+    "ms": 26.77154200000041,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 40,
+    "ms": 33.2846640000007,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 41,
+    "ms": 32.79689000000053,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 42,
+    "ms": 0.05528299999969022,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 43,
+    "ms": 14.979037000000062,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 44,
+    "ms": 0.09100699999999051,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 45,
+    "ms": 0.059068999999908556,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 46,
+    "ms": 0.05545400000028167,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 47,
+    "ms": 0.1114369999995688,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 48,
+    "ms": 0.051287000000229455,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 49,
+    "ms": 0.5674550000003364,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 50,
+    "ms": 0.05254899999999907,
+    "fallback": false
+   },
+   {
+    "game": 0,
+    "card": 51,
+    "ms": 0.024206000000049244,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 0,
+    "ms": 0.019228999999540974,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 1,
+    "ms": 15.391618000000562,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 2,
+    "ms": 45.479645999999775,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 3,
+    "ms": 8.122526999999536,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 4,
+    "ms": 11.062806000000819,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 5,
+    "ms": 31.175827000000027,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 6,
+    "ms": 35.03624200000013,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 7,
+    "ms": 32.127370999999584,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 8,
+    "ms": 34.59996500000034,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 9,
+    "ms": 49.19426300000032,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 10,
+    "ms": 0.07340100000055827,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 11,
+    "ms": 41.360169999999925,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 12,
+    "ms": 2.271972999999889,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 13,
+    "ms": 0.03108700000029785,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 14,
+    "ms": 49.18686600000001,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 15,
+    "ms": 35.28452600000037,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 16,
+    "ms": 2.230130000000827,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 17,
+    "ms": 33.41337800000019,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 18,
+    "ms": 19.031011000000035,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 19,
+    "ms": 1.4555929999996806,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 20,
+    "ms": 13.247067000000243,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 21,
+    "ms": 18.060449000000517,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 22,
+    "ms": 0.06190300000071147,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 23,
+    "ms": 0.023135000000365835,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 24,
+    "ms": 6.095142999999553,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 25,
+    "ms": 5.123008000000482,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 26,
+    "ms": 0.03313999999954831,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 27,
+    "ms": 6.292920000000777,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 28,
+    "ms": 32.722798000000694,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 29,
+    "ms": 0.5513700000001336,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 30,
+    "ms": 0.02454699999998411,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 31,
+    "ms": 26.375864999999976,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 32,
+    "ms": 0.430529000000206,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 33,
+    "ms": 26.20107299999927,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 34,
+    "ms": 0.6727540000001682,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 35,
+    "ms": 5.61573000000044,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 36,
+    "ms": 0.03617500000018481,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 37,
+    "ms": 0.029233999999632942,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 38,
+    "ms": 0.24128300000029412,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 39,
+    "ms": 0.01470199999948818,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 40,
+    "ms": 46.80691099999967,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 41,
+    "ms": 0.047250999999960186,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 42,
+    "ms": 0.022404000000278756,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 43,
+    "ms": 34.010557999999946,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 44,
+    "ms": 0.1149730000006457,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 45,
+    "ms": 0.050605999999788764,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 46,
+    "ms": 0.11238899999989371,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 47,
+    "ms": 0.08815299999969284,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 48,
+    "ms": 2.1675960000002306,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 49,
+    "ms": 0.06181300000025658,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 50,
+    "ms": 0.030696000000716595,
+    "fallback": false
+   },
+   {
+    "game": 1,
+    "card": 51,
+    "ms": 0.023275000000467116,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 0,
+    "ms": 0.022743999999875086,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 1,
+    "ms": 28.949493000000075,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 2,
+    "ms": 0.04595900000003894,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 3,
+    "ms": 0.08330500000010943,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 4,
+    "ms": 4.856106000000182,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 5,
+    "ms": 7.645027999999911,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 6,
+    "ms": 20.8389930000003,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 7,
+    "ms": 7.79478300000028,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 8,
+    "ms": 13.799098999999842,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 9,
+    "ms": 21.100467999999637,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 10,
+    "ms": 22.52125999999953,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 11,
+    "ms": 10.204132999999274,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 12,
+    "ms": 13.07982500000071,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 13,
+    "ms": 18.715806000000157,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 14,
+    "ms": 24.170091999998476,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 15,
+    "ms": 0.3663520000009157,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 16,
+    "ms": 0.06331599999975879,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 17,
+    "ms": 49.60404000000017,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 18,
+    "ms": 11.250708999999915,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 19,
+    "ms": 8.485004000000117,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 20,
+    "ms": 16.634910000000673,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 21,
+    "ms": 15.181832000000213,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 22,
+    "ms": 14.753407000000152,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 23,
+    "ms": 6.37721700000111,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 24,
+    "ms": 32.21753600000011,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 25,
+    "ms": 0.3917600000004313,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 26,
+    "ms": 16.585064999999304,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 27,
+    "ms": 22.17818199999965,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 28,
+    "ms": 0.04441699999915727,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 29,
+    "ms": 0.13913999999931548,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 30,
+    "ms": 0.01474199999938719,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 31,
+    "ms": 4.0610690000012255,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 32,
+    "ms": 0.43588699999963865,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 33,
+    "ms": 0.015262999999322346,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 34,
+    "ms": 14.038118999998915,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 35,
+    "ms": 15.147210000000996,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 36,
+    "ms": 2.0249610000009852,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 37,
+    "ms": 0.2459099999996397,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 38,
+    "ms": 0.17060700000001816,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 39,
+    "ms": 0.27853000000141037,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 40,
+    "ms": 29.938161999998556,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 41,
+    "ms": 0.05727699999988545,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 42,
+    "ms": 0.016475000000355067,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 43,
+    "ms": 15.79261199999928,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 44,
+    "ms": 0.06669999999940046,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 45,
+    "ms": 0.039539999999760767,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 46,
+    "ms": 0.038408000000345055,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 47,
+    "ms": 0.037827000000106636,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 48,
+    "ms": 0.029854999998860876,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 49,
+    "ms": 0.026760000000649597,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 50,
+    "ms": 0.02128199999970093,
+    "fallback": false
+   },
+   {
+    "game": 2,
+    "card": 51,
+    "ms": 0.020070000000487198,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 0,
+    "ms": 0.0963049999991199,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 1,
+    "ms": 13.385986999999659,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 2,
+    "ms": 28.13619699999981,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 3,
+    "ms": 49.16566799999964,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 4,
+    "ms": 8.442128999999113,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 5,
+    "ms": 23.00338399999964,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 6,
+    "ms": 1.2342600000010862,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 7,
+    "ms": 30.816114999999627,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 8,
+    "ms": 20.343258000000787,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 9,
+    "ms": 24.055539999999382,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 10,
+    "ms": 2.6022199999988516,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 11,
+    "ms": 0.6934849999997823,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 12,
+    "ms": 28.63426900000013,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 13,
+    "ms": 14.726244999999835,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 14,
+    "ms": 10.84170400000039,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 15,
+    "ms": 17.553344999998444,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 16,
+    "ms": 1.5654489999997168,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 17,
+    "ms": 0.5234980000004725,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 18,
+    "ms": 18.297254000000976,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 19,
+    "ms": 33.96266600000126,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 20,
+    "ms": 0.4695479999991221,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 21,
+    "ms": 34.17193100000077,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 22,
+    "ms": 0.1806319999996049,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 23,
+    "ms": 7.47566199999892,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 24,
+    "ms": 1.2381049999985407,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 25,
+    "ms": 1.3339199999991251,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 26,
+    "ms": 8.804414000000179,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 27,
+    "ms": 0.9608769999995275,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 28,
+    "ms": 20.789849999999205,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 29,
+    "ms": 12.700204000000667,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 30,
+    "ms": 6.768025999999736,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 31,
+    "ms": 14.860867999999755,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 32,
+    "ms": 0.7266749999998865,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 33,
+    "ms": 42.95476199999939,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 34,
+    "ms": 5.317802000001393,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 35,
+    "ms": 9.055863999999929,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 36,
+    "ms": 38.58560000000034,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 37,
+    "ms": 33.38887000000068,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 38,
+    "ms": 9.55462400000033,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 39,
+    "ms": 6.894066000000748,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 40,
+    "ms": 34.31035899999915,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 41,
+    "ms": 0.04940499999975145,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 42,
+    "ms": 32.86599399999977,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 43,
+    "ms": 36.72157200000038,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 44,
+    "ms": 0.12661099999968428,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 45,
+    "ms": 0.04401599999982864,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 46,
+    "ms": 0.4173179999997956,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 47,
+    "ms": 0.08562899999924412,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 48,
+    "ms": 0.05956999999943946,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 49,
+    "ms": 0.032097999999677995,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 50,
+    "ms": 0.014010999999300111,
+    "fallback": false
+   },
+   {
+    "game": 3,
+    "card": 51,
+    "ms": 0.018236999998407555,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 0,
+    "ms": 0.014472000000750995,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 1,
+    "ms": 11.216318000000683,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 2,
+    "ms": 27.72343600000022,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 3,
+    "ms": 5.687707999999475,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 4,
+    "ms": 6.364668999998685,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 5,
+    "ms": 16.69772499999999,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 6,
+    "ms": 19.49702199999956,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 7,
+    "ms": 1.6608320000013919,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 8,
+    "ms": 9.886844999999084,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 9,
+    "ms": 24.61614499999996,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 10,
+    "ms": 24.389302999999927,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 11,
+    "ms": 17.43036000000029,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 12,
+    "ms": 1.0199360000005981,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 13,
+    "ms": 7.276132000000871,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 14,
+    "ms": 13.28805900000043,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 15,
+    "ms": 12.880725999999413,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 16,
+    "ms": 24.17252600000029,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 17,
+    "ms": 2.6262769999993907,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 18,
+    "ms": 30.72206300000107,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 19,
+    "ms": 0.04981500000030792,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 20,
+    "ms": 0.6892389999993611,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 21,
+    "ms": 0.3320100000000821,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 22,
+    "ms": 0.36992800000007264,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 23,
+    "ms": 0.020791000000826898,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 24,
+    "ms": 0.3675039999998262,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 25,
+    "ms": 0.27519500000016706,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 26,
+    "ms": 0.016245000000708387,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 27,
+    "ms": 24.596504999999524,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 28,
+    "ms": 0.04294499999923573,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 29,
+    "ms": 0.40107500000158325,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 30,
+    "ms": 0.25226000000111526,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 31,
+    "ms": 0.26410799999939627,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 32,
+    "ms": 13.480348000000959,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 33,
+    "ms": 23.708606999998665,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 34,
+    "ms": 0.03989000000001397,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 35,
+    "ms": 0.02227400000083435,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 36,
+    "ms": 24.195691000000807,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 37,
+    "ms": 0.1781280000013794,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 38,
+    "ms": 0.06304499999896507,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 39,
+    "ms": 0.013109999999869615,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 40,
+    "ms": 29.611650999999256,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 41,
+    "ms": 37.262776999999915,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 42,
+    "ms": 9.867104999999356,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 43,
+    "ms": 0.057527000000845874,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 44,
+    "ms": 0.11900900000000547,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 45,
+    "ms": 0.04267500000059954,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 46,
+    "ms": 0.04205299999921408,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 47,
+    "ms": 0.05390099999931408,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 48,
+    "ms": 0.024225999999544,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 49,
+    "ms": 0.027271999999356922,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 50,
+    "ms": 0.027942000000621192,
+    "fallback": false
+   },
+   {
+    "game": 4,
+    "card": 51,
+    "ms": 0.01991999999881955,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 0,
+    "ms": 0.018888000000515603,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 1,
+    "ms": 9.024476000000504,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 2,
+    "ms": 21.454781999998886,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 3,
+    "ms": 49.164496999999756,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 4,
+    "ms": 22.05588799999896,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 5,
+    "ms": 0.18310599999858823,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 6,
+    "ms": 0.17890900000020338,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 7,
+    "ms": 6.643828000000212,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 8,
+    "ms": 23.056774999999107,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 9,
+    "ms": 17.921940000000177,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 10,
+    "ms": 1.3805389999997715,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 11,
+    "ms": 1.2005389999994804,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 12,
+    "ms": 0.2513090000011289,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 13,
+    "ms": 0.061392999999952735,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 14,
+    "ms": 0.013801000000967178,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 15,
+    "ms": 0.07096599999931641,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 16,
+    "ms": 3.1761850000002596,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 17,
+    "ms": 0.5218960000001971,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 18,
+    "ms": 8.704643000000942,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 19,
+    "ms": 18.478508000000147,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 20,
+    "ms": 30.091483999998673,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 21,
+    "ms": 22.595069999999396,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 22,
+    "ms": 5.276428999999553,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 23,
+    "ms": 0.3613040000000183,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 24,
+    "ms": 18.119426999999632,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 25,
+    "ms": 20.31912099999863,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 26,
+    "ms": 18.92305699999997,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 27,
+    "ms": 22.14065599999958,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 28,
+    "ms": 0.049184000001332606,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 29,
+    "ms": 1.2026719999994384,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 30,
+    "ms": 6.082914000000528,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 31,
+    "ms": 14.724251999999979,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 32,
+    "ms": 8.073322999998709,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 33,
+    "ms": 10.006244999998671,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 34,
+    "ms": 0.814447000000655,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 35,
+    "ms": 4.767914000000019,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 36,
+    "ms": 7.857738000000609,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 37,
+    "ms": 0.44615199999861943,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 38,
+    "ms": 0.1277620000000752,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 39,
+    "ms": 17.453112999999576,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 40,
+    "ms": 32.48308700000052,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 41,
+    "ms": 34.87137499999881,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 42,
+    "ms": 34.23251600000003,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 43,
+    "ms": 32.77201199999945,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 44,
+    "ms": 0.17702699999972538,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 45,
+    "ms": 0.056445000000167056,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 46,
+    "ms": 0.03755699999965145,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 47,
+    "ms": 0.04578800000126648,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 48,
+    "ms": 0.03529300000082003,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 49,
+    "ms": 0.02740099999937229,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 50,
+    "ms": 0.023025000000416185,
+    "fallback": false
+   },
+   {
+    "game": 5,
+    "card": 51,
+    "ms": 0.016615000000456348,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 0,
+    "ms": 0.014642000000094413,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 1,
+    "ms": 0.09709699999984878,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 2,
+    "ms": 47.45824700000048,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 3,
+    "ms": 8.890022999999928,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 4,
+    "ms": 24.773702000000412,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 5,
+    "ms": 0.35990299999866693,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 6,
+    "ms": 23.03115699999944,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 7,
+    "ms": 27.729204999999638,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 8,
+    "ms": 37.764171999999235,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 9,
+    "ms": 34.374916999999186,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 10,
+    "ms": 23.148112999999285,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 11,
+    "ms": 24.716174999999566,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 12,
+    "ms": 0.05173799999829498,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 13,
+    "ms": 26.81187200000022,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 14,
+    "ms": 20.38513099999909,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 15,
+    "ms": 1.7922399999988556,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 16,
+    "ms": 13.707470999999714,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 17,
+    "ms": 1.6071609999999055,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 18,
+    "ms": 16.923807000001034,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 19,
+    "ms": 0.9304510000001756,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 20,
+    "ms": 49.19354999999996,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 21,
+    "ms": 7.342591999999058,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 22,
+    "ms": 18.965282000001025,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 23,
+    "ms": 0.03980999999839696,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 24,
+    "ms": 9.476126999999906,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 25,
+    "ms": 28.150878999998895,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 26,
+    "ms": 0.19563399999969988,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 27,
+    "ms": 8.653246999998373,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 28,
+    "ms": 11.611431999999695,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 29,
+    "ms": 0.9762099999989005,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 30,
+    "ms": 37.90875999999844,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 31,
+    "ms": 2.455919999998514,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 32,
+    "ms": 17.191579000000274,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 33,
+    "ms": 13.8896850000001,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 34,
+    "ms": 0.17753699999957462,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 35,
+    "ms": 0.7324440000011236,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 36,
+    "ms": 9.893804999999702,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 37,
+    "ms": 12.01092400000016,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 38,
+    "ms": 0.7332749999986845,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 39,
+    "ms": 5.8315050000001065,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 40,
+    "ms": 34.01103900000089,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 41,
+    "ms": 34.608884999999646,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 42,
+    "ms": 34.92363900000055,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 43,
+    "ms": 0.12870399999883375,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 44,
+    "ms": 0.0376059999998688,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 45,
+    "ms": 0.03268899999966379,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 46,
+    "ms": 0.03330000000096334,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 47,
+    "ms": 0.04294400000071619,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 48,
+    "ms": 0.0251380000008794,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 49,
+    "ms": 0.025459000000410015,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 50,
+    "ms": 0.022393999999621883,
+    "fallback": false
+   },
+   {
+    "game": 6,
+    "card": 51,
+    "ms": 0.014272000000346452,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 0,
+    "ms": 0.017426000000341446,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 1,
+    "ms": 14.49635600000147,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 2,
+    "ms": 28.958262000000104,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 3,
+    "ms": 9.301311999999598,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 4,
+    "ms": 12.294729999999618,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 5,
+    "ms": 1.0829410000005737,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 6,
+    "ms": 26.06275099999948,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 7,
+    "ms": 0.37013800000022457,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 8,
+    "ms": 32.818796999999904,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 9,
+    "ms": 44.940496999999596,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 10,
+    "ms": 0.45155999999951746,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 11,
+    "ms": 1.123331999999209,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 12,
+    "ms": 16.659937000000355,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 13,
+    "ms": 30.093881999999212,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 14,
+    "ms": 2.331170999999813,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 15,
+    "ms": 1.3827830000009271,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 16,
+    "ms": 21.85799699999916,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 17,
+    "ms": 1.127929000000222,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 18,
+    "ms": 2.969011999999566,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 19,
+    "ms": 4.242321000001539,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 20,
+    "ms": 15.074307000000772,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 21,
+    "ms": 0.18687099999988277,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 22,
+    "ms": 14.752943999999843,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 23,
+    "ms": 21.994361999999455,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 24,
+    "ms": 18.785327999999936,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 25,
+    "ms": 17.31448199999977,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 26,
+    "ms": 28.98034600000028,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 27,
+    "ms": 32.35803300000043,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 28,
+    "ms": 2.0593520000002172,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 29,
+    "ms": 2.886919000000489,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 30,
+    "ms": 9.86896699999852,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 31,
+    "ms": 23.593109999999797,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 32,
+    "ms": 0.33569600000009814,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 33,
+    "ms": 0.019940000000133296,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 34,
+    "ms": 20.640952999998262,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 35,
+    "ms": 7.362370999999257,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 36,
+    "ms": 8.923351000001276,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 37,
+    "ms": 6.904751000000033,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 38,
+    "ms": 10.47443900000144,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 39,
+    "ms": 7.425696000000244,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 40,
+    "ms": 29.79280900000049,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 41,
+    "ms": 35.186313999998674,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 42,
+    "ms": 0.3536129999993136,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 43,
+    "ms": 0.06009000000085507,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 44,
+    "ms": 0.04036100000121223,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 45,
+    "ms": 0.04147300000113319,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 46,
+    "ms": 0.035674000000653905,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 47,
+    "ms": 0.04575900000054389,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 48,
+    "ms": 0.025208000000930042,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 49,
+    "ms": 0.07055599999875994,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 50,
+    "ms": 0.03151799999977811,
+    "fallback": false
+   },
+   {
+    "game": 7,
+    "card": 51,
+    "ms": 0.02149199999985285,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 0,
+    "ms": 0.01573400000052061,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 1,
+    "ms": 0.0760549999995419,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 2,
+    "ms": 28.1707150000002,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 3,
+    "ms": 6.031607000000804,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 4,
+    "ms": 0.9678579999999783,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 5,
+    "ms": 0.7620180000012624,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 6,
+    "ms": 15.229450999999244,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 7,
+    "ms": 12.199627999998484,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 8,
+    "ms": 35.236118000000715,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 9,
+    "ms": 45.88085400000091,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 10,
+    "ms": 13.785456000001432,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 11,
+    "ms": 25.435413999999582,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 12,
+    "ms": 7.2234019999996235,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 13,
+    "ms": 0.6537049999988085,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 14,
+    "ms": 43.94249399999899,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 15,
+    "ms": 49.18540200000098,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 16,
+    "ms": 49.258036000001084,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 17,
+    "ms": 40.993742000000566,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 18,
+    "ms": 45.34291300000041,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 19,
+    "ms": 0.6126330000006419,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 20,
+    "ms": 1.068398999999772,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 21,
+    "ms": 43.85270899999887,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 22,
+    "ms": 12.800481000000218,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 23,
+    "ms": 7.704546000000846,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 24,
+    "ms": 0.19204899999931513,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 25,
+    "ms": 12.722324000000299,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 26,
+    "ms": 28.152357999999367,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 27,
+    "ms": 8.424299999998766,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 28,
+    "ms": 9.398527000001195,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 29,
+    "ms": 24.406906000000163,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 30,
+    "ms": 26.750286999998934,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 31,
+    "ms": 22.371789999999237,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 32,
+    "ms": 1.8863619999992807,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 33,
+    "ms": 0.5403340000011667,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 34,
+    "ms": 19.04479799999899,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 35,
+    "ms": 4.814431999999215,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 36,
+    "ms": 13.828059999999823,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 37,
+    "ms": 39.81475599999976,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 38,
+    "ms": 5.696070999998483,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 39,
+    "ms": 9.98388899999918,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 40,
+    "ms": 40.283322999999655,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 41,
+    "ms": 33.44404899999972,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 42,
+    "ms": 38.37732099999994,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 43,
+    "ms": 34.56946400000015,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 44,
+    "ms": 3.2570160000013857,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 45,
+    "ms": 0.06743199999982608,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 46,
+    "ms": 0.04797300000063842,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 47,
+    "ms": 0.04109199999948032,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 48,
+    "ms": 0.0725189999993745,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 49,
+    "ms": 0.030635999999503838,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 50,
+    "ms": 0.023114999999961583,
+    "fallback": false
+   },
+   {
+    "game": 8,
+    "card": 51,
+    "ms": 0.01924900000085472,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 0,
+    "ms": 0.014951999999539112,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 1,
+    "ms": 14.447261999999682,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 2,
+    "ms": 42.11814500000037,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 3,
+    "ms": 7.34903100000156,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 4,
+    "ms": 12.117412999999942,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 5,
+    "ms": 28.802456999999777,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 6,
+    "ms": 23.559909999999945,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 7,
+    "ms": 1.0826209999995626,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 8,
+    "ms": 0.24222499999996217,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 9,
+    "ms": 11.91094300000077,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 10,
+    "ms": 1.6016020000006392,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 11,
+    "ms": 11.990563000001202,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 12,
+    "ms": 24.493596000000252,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 13,
+    "ms": 27.0110480000003,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 14,
+    "ms": 8.992747000000236,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 15,
+    "ms": 0.18735199999900942,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 16,
+    "ms": 0.21408299999893643,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 17,
+    "ms": 0.08288499999980559,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 18,
+    "ms": 0.01463299999886658,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 19,
+    "ms": 12.180947999999262,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 20,
+    "ms": 2.849132000001191,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 21,
+    "ms": 41.16802500000085,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 22,
+    "ms": 9.793062000000646,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 23,
+    "ms": 12.21890600000006,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 24,
+    "ms": 33.94940999999926,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 25,
+    "ms": 0.40656200000012177,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 26,
+    "ms": 17.63508499999989,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 27,
+    "ms": 27.573796999999104,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 28,
+    "ms": 8.268294999999853,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 29,
+    "ms": 18.616612999998324,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 30,
+    "ms": 22.446453000000474,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 31,
+    "ms": 15.347528000000239,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 32,
+    "ms": 18.418856000000233,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 33,
+    "ms": 19.43998400000055,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 34,
+    "ms": 29.44044799999938,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 35,
+    "ms": 32.695551000000705,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 36,
+    "ms": 5.59257499999876,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 37,
+    "ms": 12.465716999999131,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 38,
+    "ms": 11.995029000001523,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 39,
+    "ms": 30.437329999998838,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 40,
+    "ms": 37.3103540000011,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 41,
+    "ms": 34.28534600000057,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 42,
+    "ms": 40.92313599999943,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 43,
+    "ms": 32.497378000000026,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 44,
+    "ms": 0.12556899999981397,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 45,
+    "ms": 0.04846299999917392,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 46,
+    "ms": 0.048974000001180684,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 47,
+    "ms": 0.05150800000046729,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 48,
+    "ms": 0.030065000000831787,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 49,
+    "ms": 0.027901999999812688,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 50,
+    "ms": 0.024016999999730615,
+    "fallback": false
+   },
+   {
+    "game": 9,
+    "card": 51,
+    "ms": 0.02024100000016915,
+    "fallback": false
+   }
+  ],
+  "warmupExcluded": 50,
+  "p50": 6.899408500000391,
+  "p95": 39.261635799999965,
+  "p99": 49.18585584000068,
+  "max": 49.60404000000017,
+  "errors": 0,
+  "fallbacks": 0
+ }
+}

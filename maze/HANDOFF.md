@@ -1,5 +1,16 @@
 # HANDOFF – 21-maze-engine
 
+## Independent close-label research (2026-10-28)
+On isolated branch `research/independent-close-labels-20261028`, the frozen three-feature correction to B was evaluated
+on 120 new paired development decks. Candidate − B mean score was −45.8, 95% paired bootstrap CI [−131.7,+36.3];
+P10 was 6,990 vs B's 7,045. The score and low-tail development gates failed. All 240 saved replays matched the
+separate UI game engine; avoidable busts, failures and fallbacks were zero in both arms. Cloud live-path latency stayed
+within budget. The reserved 1,000 confirmation decks remain unplayed. **B remains the confirmed baseline; no app,
+default, or deployment change.** See `maze/results/independent-close-20261028/REPORT.md`, the frozen plan, raw label
+bundles, seed ledger, raw game/replay bundles and verification artifacts. A next experiment should first test the sign
+stability of independent full-continuation close-decision labels on a new bounded source stream; do not tune on the
+failed development decks.
+
 **Repository:** `Pmoneyonthaweb/21-strategy`, directory `maze/` (a separate `21-maze-engine` repo could not be created
 from the cloud session: GitHub integration 403). **Branch:** `claude/affectionate-lovelace-nph8by`.
 **Machine:** everything so far ran in the Claude Code cloud container (Xeon 2.1 GHz × 4, 15.7 GiB, Linux, Node 22).
