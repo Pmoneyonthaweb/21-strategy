@@ -1,0 +1,20 @@
+{
+  "decisions": 8,
+  "pilotK16Disagreements": 3,
+  "originalK64Disagreements": 2,
+  "description": "K64 independently sampled H6 estimates are a noisy reference, not ground truth.",
+  "ids": [
+    "gen-worker1-k64/u2/g400007/c4",
+    "gen-worker1-k64/u2/g400007/c7",
+    "gen-worker1-k64/u5/g400017/c13",
+    "gen-worker1-k64/u5/g400017/c23",
+    "gen-worker1-k64/u9/g400027/c3",
+    "gen-worker1-k64/u9/g400027/c9",
+    "gen-worker1-k64/u12/g400037/c3",
+    "gen-worker1-k64/u12/g400037/c14"
+  ],
+  "sumMs": 33847.14199999999,
+  "configSha256": "31c9ec8c8e5432cb732e0a0b57f9e0a8e77d97b4d648437b868ef20fb54db340",
+  "shardsSha256": "90d79bdeebd5e8bea990ce49647c4639c210a9213920dd73b3bd2960637aac2c",
+  "salt": 742020
+}
