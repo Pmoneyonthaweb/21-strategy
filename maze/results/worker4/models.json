@@ -1,0 +1,43 @@
+{
+  "schema": "maze-worker4-models/1",
+  "source": {
+    "name": "maze-lin-v1c",
+    "weightsSha256": "e7154130c4523d9064dd45e1b57fd8cc8571b22d120c496f0b413f0b5083206d"
+  },
+  "candidate": {
+    "name": "maze-lin-v1c-w4",
+    "file": "src/strategies/generated/maze-lin-v1c-w4.ts",
+    "sha256": "1bd63717d53a61c004a4cda322f577bf5e705e68df7530e98b1582b9f1c74052",
+    "weightsSha256": "4dc3dded24531d5470cb66c3451f95c951687c56927d33fa38ed3ea05b1492ae",
+    "changed": [
+      {
+        "feature": 83,
+        "delta": -208.91490511205444
+      },
+      {
+        "feature": 87,
+        "delta": 18.6750136406422
+      }
+    ],
+    "notes": "B + Δ(state): p_forcedBust weight +-208.9149, armedLanes weight +18.6750 in all 6 phases (κ=0.5, fit on 480 new states, seed 6600001)"
+  },
+  "constantArm": {
+    "name": "maze-lin-v1c-w4const",
+    "file": "src/strategies/generated/maze-lin-v1c-w4const.ts",
+    "sha256": "30b90ffb3817d9fce334c582187f24ceb8a8c7123cf710c521bcd65d311b19e8",
+    "weightsSha256": "bdc4bc74000d53ec78a4c6d1995927311d661d960919b415f86e74d26243f998",
+    "changed": [
+      {
+        "feature": 0,
+        "delta": 656.0404138207529
+      }
+    ],
+    "notes": "B + constant 656.0 on the bias feature in all 6 phases (mean PR#12-style residual) — comparison arm only"
+  },
+  "kappa": 0.5,
+  "appliedDeltas": {
+    "f1": -208.91490511205444,
+    "f2": 18.6750136406422
+  },
+  "constant": 656.0404138207529
+}
