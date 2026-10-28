@@ -1,0 +1,480 @@
+{
+ "schema": "maze-worker5-stage1-summary/1",
+ "plan": {
+  "commit": "d05dd71",
+  "sha256": "5f2c8de221b03bf898e43f2326feb368ffa98b03ab92ef7e6c5b36a97dc07b9e"
+ },
+ "decisions": 900,
+ "counts": {
+  "total": 900,
+  "main": 675,
+  "endgame": 225,
+  "close": 299,
+  "ordinary": 376
+ },
+ "searchConfig": {
+  "base": "OPTIMAL_SIM_SEARCH",
+  "nodes": {
+   "B": 8000,
+   "D2": 16000,
+   "D4": 32000,
+   "R": 4000
+  },
+  "lateBoostR": {
+   "cards": 18,
+   "factor": 4
+  },
+  "endgameStates": {
+   "B": 40000,
+   "E160": 160000,
+   "E2.5M": 2500000
+  }
+ },
+ "disagreement": {
+  "D2": {
+   "all": {
+    "n": 675,
+    "changed": 6,
+    "rate": 0.008888888888888889
+   },
+   "byBand": {
+    "early": {
+     "n": 225,
+     "changed": 2,
+     "rate": 0.008888888888888889
+    },
+    "middle": {
+     "n": 225,
+     "changed": 0,
+     "rate": 0
+    },
+    "late": {
+     "n": 225,
+     "changed": 4,
+     "rate": 0.017777777777777778
+    }
+   },
+   "close": {
+    "n": 299,
+    "changed": 6,
+    "rate": 0.020066889632107024
+   },
+   "ordinary": {
+    "n": 376,
+    "changed": 0,
+    "rate": 0
+   }
+  },
+  "D4": {
+   "all": {
+    "n": 675,
+    "changed": 10,
+    "rate": 0.014814814814814815
+   },
+   "byBand": {
+    "early": {
+     "n": 225,
+     "changed": 3,
+     "rate": 0.013333333333333334
+    },
+    "middle": {
+     "n": 225,
+     "changed": 1,
+     "rate": 0.0044444444444444444
+    },
+    "late": {
+     "n": 225,
+     "changed": 6,
+     "rate": 0.02666666666666667
+    }
+   },
+   "close": {
+    "n": 299,
+    "changed": 10,
+    "rate": 0.033444816053511704
+   },
+   "ordinary": {
+    "n": 376,
+    "changed": 0,
+    "rate": 0
+   }
+  },
+  "R": {
+   "all": {
+    "n": 675,
+    "changed": 20,
+    "rate": 0.02962962962962963
+   },
+   "byBand": {
+    "early": {
+     "n": 225,
+     "changed": 11,
+     "rate": 0.04888888888888889
+    },
+    "middle": {
+     "n": 225,
+     "changed": 5,
+     "rate": 0.022222222222222223
+    },
+    "late": {
+     "n": 225,
+     "changed": 4,
+     "rate": 0.017777777777777778
+    }
+   },
+   "close": {
+    "n": 299,
+    "changed": 20,
+    "rate": 0.06688963210702341
+   },
+   "ordinary": {
+    "n": 376,
+    "changed": 0,
+    "rate": 0
+   }
+  }
+ },
+ "endgame": {
+  "B": {
+   "n": 225,
+   "exact": 69,
+   "exactRate": 0.30666666666666664,
+   "changedVsB": 0,
+   "changedRate": 0,
+   "matchesSelectionPolicy": 195,
+   "matchesSelectionRate": 0.8666666666666667,
+   "expanded": {
+    "mean": 33904.88,
+    "p50": 40001,
+    "max": 40027
+   },
+   "ms": {
+    "mean": 37.24032177777773,
+    "p95": 59.29300000000038,
+    "max": 81.87459999999999
+   }
+  },
+  "E160": {
+   "n": 225,
+   "exact": 122,
+   "exactRate": 0.5422222222222223,
+   "changedVsB": 3,
+   "changedRate": 0.013333333333333334,
+   "matchesSelectionPolicy": 198,
+   "matchesSelectionRate": 0.88,
+   "expanded": {
+    "mean": 105973.31555555556,
+    "p50": 136908,
+    "max": 160037
+   },
+   "ms": {
+    "mean": 102.35848222222218,
+    "p95": 191.09829999999994,
+    "max": 244.16739999999993
+   }
+  },
+  "E2.5M": {
+   "n": 225,
+   "exact": 205,
+   "exactRate": 0.9111111111111111,
+   "changedVsB": 26,
+   "changedRate": 0.11555555555555555,
+   "matchesSelectionPolicy": 221,
+   "matchesSelectionRate": 0.9822222222222222,
+   "expanded": {
+    "mean": 564173.3377777778,
+    "p50": 229633,
+    "max": 2500012
+   },
+   "ms": {
+    "mean": 516.1008208888895,
+    "p95": 2444.9602,
+    "max": 3084.2158000000054
+   }
+  }
+ },
+ "exactMargins": {
+  "n": 205,
+  "mean": 18.504600055921166,
+  "ci": [
+   9.789533898191106,
+   29.0937546713016
+  ],
+  "positiveShare": 0.12195121951219512
+ },
+ "value": {
+  "D2": {
+   "streamA": {
+    "decisions": 6,
+    "games": 6,
+    "mean": -4.427083333333333,
+    "ci": [
+     -203.38541666666666,
+     219.27083333333334
+    ],
+    "pOneSided": 0.5419,
+    "positiveShare": 0.3333333333333333,
+    "median": -26.5625
+   },
+   "first8": {
+    "decisions": 6,
+    "games": 6,
+    "mean": 93.75,
+    "ci": [
+     -206.25,
+     465.625
+    ],
+    "pOneSided": 0.3242,
+    "positiveShare": 0.5,
+    "median": -15.625
+   },
+   "lateBand": {
+    "decisions": 4,
+    "games": 4,
+    "mean": -30.078125,
+    "ci": [
+     -126.953125,
+     63.28125
+    ],
+    "pOneSided": 0.699,
+    "positiveShare": 0.25,
+    "median": -26.5625
+   },
+   "streamB": null,
+   "flaggedDecisions": 0,
+   "holmP": 1,
+   "confirmed": false
+  },
+  "D4": {
+   "streamA": {
+    "decisions": 10,
+    "games": 10,
+    "mean": -20.625,
+    "ci": [
+     -141.72265625,
+     113.90625
+    ],
+    "pOneSided": 0.645,
+    "positiveShare": 0.3,
+    "median": -26.5625
+   },
+   "first8": {
+    "decisions": 10,
+    "games": 10,
+    "mean": 70.625,
+    "ci": [
+     -110.625,
+     298.75
+    ],
+    "pOneSided": 0.2703,
+    "positiveShare": 0.5,
+    "median": 3.125
+   },
+   "lateBand": {
+    "decisions": 6,
+    "games": 6,
+    "mean": -19.010416666666668,
+    "ci": [
+     -86.97916666666667,
+     38.802083333333336
+    ],
+    "pOneSided": 0.6999,
+    "positiveShare": 0.3333333333333333,
+    "median": -10.15625
+   },
+   "streamB": null,
+   "flaggedDecisions": 0,
+   "holmP": 1,
+   "confirmed": false
+  },
+  "R": {
+   "streamA": {
+    "decisions": 20,
+    "games": 20,
+    "mean": -34.84375,
+    "ci": [
+     -115.470703125,
+     37.890625
+    ],
+    "pOneSided": 0.8124,
+    "positiveShare": 0.45,
+    "median": -1.5625
+   },
+   "first8": {
+    "decisions": 20,
+    "games": 20,
+    "mean": -166.25,
+    "ci": [
+     -343.125,
+     -1.25
+    ],
+    "pOneSided": 0.9759,
+    "positiveShare": 0.35,
+    "median": -106.25
+   },
+   "lateBand": {
+    "decisions": 4,
+    "games": 4,
+    "mean": -30.078125,
+    "ci": [
+     -126.953125,
+     63.28125
+    ],
+    "pOneSided": 0.699,
+    "positiveShare": 0.25,
+    "median": -26.5625
+   },
+   "streamB": {
+    "decisions": 1,
+    "games": 1,
+    "mean": 137.5,
+    "ci": [
+     137.5,
+     137.5
+    ],
+    "pOneSided": 0,
+    "positiveShare": 1,
+    "median": 137.5
+   },
+   "flaggedDecisions": 1,
+   "holmP": 0.8124,
+   "confirmed": true
+  }
+ },
+ "endgameRollout": null,
+ "flags": [
+  {
+   "id": 751,
+   "arms": [
+    "R"
+   ]
+  }
+ ],
+ "searchMs": {
+  "B": {
+   "early": {
+    "mean": 12.890692444444362,
+    "p95": 31.28098000000027,
+    "max": 66.12970000000001
+   },
+   "middle": {
+    "mean": 10.11045511111116,
+    "p95": 28.251860000003937,
+    "max": 39.94840000000113
+   },
+   "late": {
+    "mean": 7.742410222222167,
+    "p95": 24.0980599999988,
+    "max": 37.89549999999872
+   }
+  },
+  "D2": {
+   "early": {
+    "mean": 23.630427555555347,
+    "p95": 86.52076000000051,
+    "max": 129.27759999999762
+   },
+   "middle": {
+    "mean": 18.39061244444451,
+    "p95": 68.20987999999994,
+    "max": 92.24930000000313
+   },
+   "late": {
+    "mean": 14.956698666666675,
+    "p95": 61.412299999999135,
+    "max": 88.42789999999968
+   }
+  },
+  "D4": {
+   "early": {
+    "mean": 62.267487555555604,
+    "p95": 195.46005999999903,
+    "max": 236.90629999999874
+   },
+   "middle": {
+    "mean": 44.02614622222211,
+    "p95": 186.2132199999982,
+    "max": 220.04290000000037
+   },
+   "late": {
+    "mean": 27.06226933333346,
+    "p95": 85.01241999999976,
+    "max": 176.55229999999938
+   }
+  },
+  "R": {
+   "early": {
+    "mean": 8.867599111110993,
+    "p95": 18.008200000000215,
+    "max": 20.172599999998056
+   },
+   "middle": {
+    "mean": 7.25010177777802,
+    "p95": 17.029780000001484,
+    "max": 20.035299999999552
+   },
+   "late": {
+    "mean": 15.10558088888878,
+    "p95": 63.86017999999889,
+    "max": 87.06369999999879
+   }
+  }
+ },
+ "nodesUsed": {
+  "B": {
+   "mean": 5936.386666666666,
+   "p50": 4352,
+   "byStop": {
+    "nodes": 456,
+    "missing": 219
+   }
+  },
+  "D2": {
+   "mean": 12413.074074074075,
+   "p50": 7045,
+   "byStop": {
+    "nodes": 429,
+    "missing": 246
+   }
+  },
+  "D4": {
+   "mean": 29565.687407407408,
+   "p50": 15119,
+   "byStop": {
+    "nodes": 384,
+    "missing": 291
+   }
+  },
+  "R": {
+   "mean": 6388.625185185185,
+   "p50": 4314,
+   "byStop": {
+    "nodes": 469,
+    "missing": 206
+   }
+  }
+ },
+ "verdict": {
+  "budgetBinding": false,
+  "allocationBinding": false,
+  "handoffMaterial": true,
+  "handoffLate": false,
+  "endgameExactRateB": 0.30666666666666664,
+  "endgameMoveChange": 0.11555555555555555,
+  "lateD2Rate": 0.017777777777777778,
+  "lateD2Value": {
+   "decisions": 4,
+   "games": 4,
+   "mean": -30.078125,
+   "ci": [
+    -126.953125,
+    63.28125
+   ],
+   "pOneSided": 0.699,
+   "positiveShare": 0.25,
+   "median": -26.5625
+  }
+ },
+ "valueCapMs": 9000000,
+ "searchCapMs": 1800000
+}

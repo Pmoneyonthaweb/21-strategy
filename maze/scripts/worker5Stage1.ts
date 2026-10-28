@@ -784,6 +784,37 @@ function phaseSummary(): void {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// verify: re-run a systematic sample of MAIN decisions in a fresh process and require bit-identical values/moves.
+// (No games were played in this study, so there are no replays to re-simulate; this is a determinism check.)
+// ---------------------------------------------------------------------------------------------------------------------
+function phaseVerify(): void {
+  const { decisions } = readDecisions();
+  const searchers = Object.fromEntries(MAIN_ARMS.map((a) => [a, createSearchV2(vm, cr, mainCfg(a))])) as Record<MainArm, SearchV2>;
+  const started = performance.now();
+  let checked = 0;
+  const mismatches: { id: number; arm: string; field: string }[] = [];
+  for (const d of decisions) {
+    if (d.band === 'endgame' || d.id % 15 !== 0) continue;
+    const s = loadSnap(d.snap);
+    if (stateHash(s) !== d.stateSha) throw new Error(`state hash mismatch ${d.id}`);
+    const moves = productionMoves(s, d.card);
+    for (const arm of MAIN_ARMS) {
+      const rec = readSearch('main', arm, d.id);
+      if (!rec) continue;
+      const r = valuesOf(searchers[arm], s, d.card, moves, mainCfg(arm));
+      const chosen = moves[searchers[arm].pickBest(s, d.card, moves, r.values)]!;
+      checked++;
+      if (chosen !== rec.chosen) mismatches.push({ id: d.id, arm, field: 'chosen' });
+      if (r.nodes !== rec.nodes) mismatches.push({ id: d.id, arm, field: 'nodes' });
+      if (JSON.stringify(r.values.map((v) => (Number.isFinite(v) ? v : null))) !== JSON.stringify(rec.values)) mismatches.push({ id: d.id, arm, field: 'values' });
+    }
+  }
+  const out = { schema: 'maze-worker5-verify/1', scope: 'every 15th main decision × 4 arms, fresh process', checked, mismatches, elapsedMs: performance.now() - started };
+  atomic(`${S1}/verify.json`, out);
+  log(`verify: ${checked} re-runs, ${mismatches.length} mismatches · ${Math.round(out.elapsedMs)}ms`);
+  if (mismatches.length) throw new Error(`${mismatches.length} determinism mismatches`);
+}
+
 mkdirSync(`${S1}/search`, { recursive: true });
 const phase = arg('phase');
 if (phase === 'select') phaseSelect();
@@ -791,4 +822,5 @@ else if (phase === 'search') phaseSearch(arg('band', 'main')!, arg('arm'));
 else if (phase === 'value') phaseValue(arg('shard'), arg('shards'));
 else if (phase === 'recheck') phaseRecheck();
 else if (phase === 'summary') phaseSummary();
-else throw new Error('use --phase select|search|value|recheck|summary');
+else if (phase === 'verify') phaseVerify();
+else throw new Error('use --phase select|search|value|recheck|summary|verify');

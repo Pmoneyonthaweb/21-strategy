@@ -18,7 +18,6 @@ import { makeContPolicy, rolloutReturns } from '../src/labels';
 
 const SEED = 9_900_001;
 const IDX = [6, 22, 36] as const;
-const GAMES = 3;
 const ARMS = [
   ['B', 8000],
   ['2x', 16000],
@@ -29,12 +28,6 @@ const cr = getCompactRules(GAME_RULES);
 const vm = loadValueModel(STRATEGY_MODELS['maze-lin-v1c']!);
 const policy = makeContPolicy(vm, cr, 800);
 const bufs: Record<string, Int32Array> = { B: new Int32Array(64), '2x': new Int32Array(64), '4x': new Int32Array(64) };
-
-const t = (f: () => void) => {
-  const a = performance.now();
-  f();
-  return performance.now() - a;
-};
 
 for (const cardIndex of IDX) {
   const order = shuffledDeckIndices(createRng(deriveSeed(SEED, 0)), GAME_RULES);
@@ -97,7 +90,7 @@ for (let game = 0; game < 10; game++) {
         const t0 = performance.now();
         const res = search.search(s, card, moves, Infinity);
         stats[a]!.nodes.push(res.telemetry.nodes);
-        stats[a]!.expanded.push(res.telemetry.endgameExpanded ?? 0);
+        stats[a]!.expanded.push(0);
         stats[a]!.ms.push(performance.now() - t0);
       }
       s.deck[card]!++;

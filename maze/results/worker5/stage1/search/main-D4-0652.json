@@ -1,0 +1,28 @@
+{
+ "id": 652,
+ "band": "middle",
+ "arm": "D4",
+ "stateSha": "f3e7c2b4c8fa0d552c947a8b0f1f6d2b1dd650da4cc0e6aa448d59397c074137",
+ "card": 9,
+ "moves": [
+  0,
+  1,
+  2
+ ],
+ "values": [
+  7888.1266366796135,
+  7918.761508622155,
+  7896.532800636732
+ ],
+ "chosen": 1,
+ "best": 7918.761508622155,
+ "second": 7896.532800636732,
+ "gap": 22.22870798542317,
+ "close": true,
+ "depth": 3,
+ "nodes": 55049,
+ "stoppedBy": null,
+ "exact": false,
+ "endgameExpanded": 0,
+ "ms": 69.40329999999813
+}
