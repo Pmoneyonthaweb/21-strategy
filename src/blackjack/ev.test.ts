@@ -18,3 +18,14 @@ it('enumerates a tiny shoe without seeing the dealer hole before the action', ()
   expect(q.DOUBLE).toBeCloseTo(-2 / 3, 12);
   expect(() => singleHandEV(['10', '7'], '6', counts, { canDouble: true, maxStates: 1 })).toThrow('state budget exceeded');
 });
+
+it('conditions both dealer hole and visible draws on a negative blackjack peek', () => {
+  const counts = freshCounts();
+  for (const rank of Object.keys(counts) as Array<keyof typeof counts>) counts[rank] = 0;
+  counts['10'] = 2; counts['2'] = 1;
+  const plain = singleHandEV(['10', '6'], 'A', counts);
+  const peeked = singleHandEV(['10', '6'], 'A', counts, { dealerNoBlackjack: true });
+  expect(plain.STAND).toBeCloseTo(-1 / 3, 12);
+  expect(peeked.STAND).toBeCloseTo(1, 12);
+  expect(peeked.HIT).toBeCloseTo(-1, 12); // both physical draw cards are tens
+});
