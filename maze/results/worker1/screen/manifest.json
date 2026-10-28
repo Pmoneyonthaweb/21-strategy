@@ -1,0 +1,11 @@
+{
+  "baseline": "optimal@m=maze-lin-v1c",
+  "candidate": "optimal@m=maze-worker1-k64",
+  "seed": 2000001,
+  "start": 8630001,
+  "games": 32,
+  "shard": 8,
+  "threads": 4,
+  "modelSha256": "2d74a803cea4ec45d2f6bc5261b3d0095be917722c3f90c5590fa346bc97cf1d",
+  "generatedSha256": "8f4d65895e96b091ebdb88ed003a567f03c4aa0cef74ab291dec5ee21ca165c9"
+}

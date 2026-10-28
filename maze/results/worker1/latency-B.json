@@ -1,0 +1,37 @@
+{
+ "artifact": {
+  "name": "maze-lin-v1c",
+  "preset": "triumph-maze",
+  "rulesVersion": "r130489e2",
+  "featureCount": 103,
+  "jsonBytes": 7049,
+  "evaluatorMs": 0,
+  "fallbackOnCorrupt": "fallback"
+ },
+ "fallbackOnEngineError": {
+  "caught": 1,
+  "cardApplied": true
+ },
+ "play": {
+  "games": 5,
+  "decisions": 262,
+  "meanScore": 7340,
+  "avoidableBusts": 0,
+  "undoChecks": 10,
+  "undoDepthVariations": 0,
+  "replayDocuments": 5,
+  "engineErrors": 0,
+  "fallbacks": 0
+ },
+ "latencyMs": {
+  "firstRecommendation": 14,
+  "p50": 7.43,
+  "p95": 39.56,
+  "max": 49.68,
+  "budget": 28,
+  "overrunsOver50ms": 0,
+  "rssMiB": 52
+ },
+ "failures": [],
+ "machine": "Windows_NT 10.0.26200 · AMD Ryzen 5 5600X 6-Core Processor × 12 · 47.9 GiB · Node v24.15.0"
+}

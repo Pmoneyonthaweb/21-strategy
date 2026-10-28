@@ -1,5 +1,9 @@
 # HANDOFF – 21-maze-engine
 
+## Worker 1 (2026-10-28) — bounded K64 screen complete; do not promote
+
+Research branch `research/freebuff-maze-worker-1`, base `d57c3bb`. Predeclared K64 close-decision experiment and frozen candidate `maze-worker1-k64` at `7c07bea`; 32 paired fresh development decks gave candidate − B +56.25 points/game [−218.75, +295.31] with a failed screen, 0 independent-replay problems and 0 avoidable busts. This is inconclusive, not a gain or equivalence. The 5,000-deck confirmation range is reserved but untouched; no deployment or promotion. Full plan, commands, hashes, raw results, latency and limitations: `maze/results/worker1/REPORT.md`. No research job is running.
+
 **Repository:** `Pmoneyonthaweb/21-strategy`, directory `maze/` (a separate `21-maze-engine` repo could not be created
 from the cloud session: GitHub integration 403). **Branch:** `claude/affectionate-lovelace-nph8by`.
 **Machine:** everything so far ran in the Claude Code cloud container (Xeon 2.1 GHz × 4, 15.7 GiB, Linux, Node 22).

@@ -13,7 +13,8 @@ const out = 'maze/results/worker1/probe';
 const salt = 742020;
 const K = 64;
 const dirHash = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
-const cfgHash = dirHash(`${source}/config.json`);
+// Git checkouts may use CRLF on Windows; checkpoint the canonical LF form of text.
+const cfgHash = createHash('sha256').update(readFileSync(`${source}/config.json`, 'utf8').replace(/\r\n/g, '\n')).digest('hex');
 const doneFiles = readdirSync(source).filter((f) => /^unit-\d{5}\.done\.json$/.test(f)).sort();
 if (doneFiles.length !== 16) throw new Error('all 16 predeclared units must be complete');
 const shards = doneFiles.map((f, i) => {

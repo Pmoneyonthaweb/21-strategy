@@ -15,7 +15,11 @@ MODEL = Path('maze/artifacts/models/maze-worker1-k64/model.json')
 GENERATED = Path('src/strategies/generated/maze-worker1-k64.ts')
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Git text checkout may use CRLF; manifests bind the canonical LF bytes.
+    data = path.read_bytes()
+    if path.suffix in ('.json', '.ts', '.csv'):
+        data = data.replace(b'\r\n', b'\n')
+    return hashlib.sha256(data).hexdigest()
 
 def run(*args):
     subprocess.run(list(args), check=True)

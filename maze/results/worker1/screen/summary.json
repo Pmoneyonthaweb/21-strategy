@@ -1,0 +1,45 @@
+{
+  "baseline": "optimal@m=maze-lin-v1c",
+  "candidate": "optimal@m=maze-worker1-k64",
+  "seed": 2000001,
+  "start": 8630001,
+  "games": 32,
+  "shard": 8,
+  "threads": 4,
+  "modelSha256": "2d74a803cea4ec45d2f6bc5261b3d0095be917722c3f90c5590fa346bc97cf1d",
+  "generatedSha256": "8f4d65895e96b091ebdb88ed003a567f03c4aa0cef74ab291dec5ee21ca165c9",
+  "setHash": "e3e75f29b8cb206babf77992139d0f3c8abb920eae72b1713ea3eae468b68c31",
+  "deckFileSha256": "33120c84129965382b873375c5b872399f2fa78688d9366c922137f5272a99f4",
+  "verifiedSha256": "5aec2cb8210685a996714ad23b222ee4db424b44e6d4911f5d658a7bf5724888",
+  "baselineMean": 8970.3125,
+  "candidateMean": 9026.5625,
+  "pairedGain": 56.25,
+  "ci95": [
+    -218.75,
+    295.3125
+  ],
+  "wins": 13,
+  "ties": 13,
+  "losses": 6,
+  "baselineP10": 8020.0,
+  "candidateP10": 7725.0,
+  "baselineBelow6000": 0,
+  "candidateBelow6000": 0,
+  "lowRateDifference": 0.0,
+  "lowRateCi95": [
+    0.0,
+    0.0
+  ],
+  "baselinePerfect": 0.90625,
+  "candidatePerfect": 0.875,
+  "perfectDifference": -0.03125,
+  "perfectCi95": [
+    -0.09375,
+    0.0
+  ],
+  "baselineAvoidableBusts": 0,
+  "candidateAvoidableBusts": 0,
+  "bootstrap": "10000 paired percentile resamples; numpy default_rng seed 8630001",
+  "status": "development only; not promotion evidence",
+  "screenPass": false
+}
