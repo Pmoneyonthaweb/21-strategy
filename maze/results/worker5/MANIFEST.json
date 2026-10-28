@@ -1,0 +1,115 @@
+{
+ "schema": "maze-worker5-manifest/1",
+ "branch": "research/freebuff-maze-worker-5",
+ "base": "d57c3bb6078efe1b3ee48f0d48e01f31934a042f",
+ "planCommit": "d05dd71",
+ "planAddendumCommit": "ebb6c52",
+ "generatedAt": "2026-10-28T04:15:25.800Z",
+ "rulesVersion": "r130489e2",
+ "node": "v24.15.0",
+ "keyFileSha256": {
+  "maze/scripts/WORKER-5-PLAN.md": "5f2c8de221b03bf898e43f2326feb368ffa98b03ab92ef7e6c5b36a97dc07b9e",
+  "maze/scripts/WORKER-5-ADDENDUM-1.md": "397493928639388dc57915dcc72de7bea01585de3600c58ec6cd045276f60fa5",
+  "maze/scripts/worker5Probe.ts": "677384c3ecac41441f3931672d17e63d8433b0f8085aa17da8dc130cb0d37a5e",
+  "maze/scripts/worker5Decks.ts": "e3be2aa900b1ac9890c285e4a16d70c3ae2efcfedf41de1971e3bd5c9b80c5ab",
+  "maze/scripts/worker5Stage1.ts": "6b280699a834b24b832f17b51870dcc18a82d2a96be6bda11c22e68cbbf6e70d",
+  "maze/scripts/worker5Latency.ts": "2d89b759a585383046167b39790647d313f9c5f477e72ecfe8a853bd9136f5dc",
+  "maze/scripts/worker5Manifest.ts": "5b08064a5bd3855730d7333928c705a9300d32ee4fb0686b63ff7aa61fe3047f",
+  "maze/decks/worker5-src-600.json": "37c7aa4f1364f290c9c241b4316b454f8724daae5c18a0b136b2d9f138490723",
+  "maze/decks/worker5-dev-500.json": "51d3cb47cab846c9f625967501b6144488a5cf53aec22a4202723a3b018ac112",
+  "maze/decks/worker5-select-1000.json": "a2701c882bc2acc2c4824243757442664c8f458570aaef1bf3d79bf857add544",
+  "maze/decks/worker5-conf-5000.json": "df4c3943016e7152b22e347e66a539c8000b51c10f93294447795c554afeb581",
+  "maze/decks/worker5-lat-40.json": "131f7b4b8b2e2cc980d81f907844f840a01042360a8ca8244906d809d6fec06a",
+  "src/strategies/generated/maze-lin-v1c.ts": "6d837c0c9705987a6cd2e7190d5a767746cc35fd6210ab32213bde191b0ff474",
+  "src/engine/strategyEngineV2.ts": "7da0fb1b9405998a8fbf1aaea24463fa4a3afdca685a4f34d363572647c3b16d",
+  "src/engine/compactGame.ts": "a80764a9c70f28d2973840e07493977183103d0f35fe4131b91d72170f1fd88a",
+  "src/engine/valueModel.ts": "5cb4b3946a662b431b39ddde45daec8aab0c0189a1d14e0b45c2621757c653c3",
+  "src/engine/endgameSolver.ts": "251db19cb932dcf4a8235f9d313daf2690817b97ef19d7ed23f753ecdd6128fc",
+  "maze/src/labels.ts": "0b0aa37602f2ce3b3d3dd94dfe7bc6081ea27808f84737eec59772d5d9075a1c",
+  "src/config/gameRules.ts": "4ab55e9caea4a515ed71b98d3d1ec6ea4ad35ead554790f3d40de4d61b122c5d",
+  "package-lock.json": "3f069b4d56370027768d52be5a7848761723c7da55c978a64ccfa69e41ef4fe5",
+  "maze/results/worker5/stage1/decisions.json": "f5b2b17410a18a62edb938ade4fbc9ae6400b541ade6f3a07ce70e4f96da4118",
+  "maze/results/worker5/stage1/summary.json": "7f9882310ca93130ede01ed2851419a6220907ae62761ac90c9d30d07a8c1d78",
+  "maze/results/worker5/stage1/verify.json": "31942c2add2920a187fd0f72bee2129091648f8b809ee256bf9e4a6b8c0da6d8",
+  "maze/results/worker5/pr13-latency-audit.json": "cc884f9aaf2f0452363ffd0822dd6217e8d1a257d27754b17d5a3f02f8d16eaa",
+  "maze/results/worker5/REPORT.md": "e747978755203127d0aa3c399467d7a3b4bfe440cf1aadcfca3e9fe72e752dd7",
+  "maze/results/worker5/latency/idle-0.json": "49385d408f914b09ddafcd132b8c48c68f323ec3de874837b303d41206885c4b",
+  "maze/results/worker5/latency/concurrent-0.json": "9e0f4d5f9d10de3858072b942c5f92d9c4575d62093154a0b9e592d2b58151d7",
+  "maze/results/worker5/latency/concurrent-10.json": "6d7d23e4811e202f643ff1a32012c37f8060121733bf65b059ebba2d96130484",
+  "maze/results/worker5/latency/concurrent-20.json": "e416a295cc779f2ddff5755dfeeabd323e6b85235ea068abf90df4f9a5854238",
+  "maze/results/worker5/latency/concurrent-30.json": "9e144e4f2fa3e3a171f5a72be810a2f33e8f29a5767a8e15abb8b202fbfa31bc"
+ },
+ "searchCheckpoints": {
+  "count": 3375,
+  "indexSha256": "0b659b0c08822ac0bcc04703ed109bcf146967dcf73fd055e0ca6f0213695874"
+ },
+ "rawReturns": {
+  "count": 27,
+  "indexSha256": "66c30828db4b64b889cf7a373dbace21a141a49d68502c6cba0a208833a06436"
+ },
+ "counts": {
+  "total": 900,
+  "main": 675,
+  "endgame": 225,
+  "close": 299,
+  "ordinary": 376
+ },
+ "flags": 1,
+ "seedLedger": {
+  "sourceStates": 9200001,
+  "valueStreamA": 9210001,
+  "valueStreamB": 9220001,
+  "dev": 9300001,
+  "selection": 9400001,
+  "confirmation": 9500001,
+  "latency": 9600001,
+  "bootstrap": 20261101,
+  "unused": {
+   "confirmation": true,
+   "dev": true,
+   "selection": true,
+   "pr10Range": true,
+   "pr13CandidateModels": true
+  }
+ },
+ "commands": [
+  "node --import tsx maze/scripts/worker5Decks.ts",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase select",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase search --band main",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase search --band endgame --arm B",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase search --band endgame --arm E160",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase search --band endgame --arm E2.5M",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase value --shard {0..3} --shards 4",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase summary",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase recheck",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase summary",
+  "node --import tsx maze/scripts/worker5Stage1.ts --phase verify",
+  "node --import tsx maze/scripts/worker5Latency.ts --tag idle --games 20 --start 0",
+  "node --import tsx maze/scripts/worker5Latency.ts --tag concurrent --games 10 --start {0,10,20,30}",
+  "node --import tsx maze/scripts/worker5Manifest.ts"
+ ],
+ "resume": "Re-running any phase skips existing valid checkpoints; a state / seed / K / manifest mismatch aborts instead of regenerating. The three endgame arms must run in separate processes (shared solver memo). Nothing was interrupted in this run.",
+ "compute": {
+  "selectS": 564,
+  "searchMainS": 60,
+  "endgameArmS": {
+   "B": 8,
+   "E160": 23,
+   "E2.5M": 114
+  },
+  "valueWallS": 39,
+  "recheckS": 1,
+  "verifyS": 4,
+  "latencyIdleS": 11.2,
+  "concurrentWallS": 6.4,
+  "summariesS": 3,
+  "totalMeasuredS": 802.6,
+  "capMin": 530,
+  "maxSimulationProcesses": 4
+ },
+ "notes": [
+  "No games were played: the predeclared Stage-1 binding test failed, so Stages 2-4 were not entered.",
+  "The 5,000-deck confirmation set (seed 9500001) was generated and never played.",
+  "The endgame arms are measured cold on the frozen state; B warm-policy agreement is recorded per arm."
+ ]
+}

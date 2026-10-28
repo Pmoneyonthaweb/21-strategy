@@ -1,0 +1,29 @@
+{
+ "id": 562,
+ "band": "endgame",
+ "arm": "E160",
+ "stateSha": "e65bac083d06e3c8e61b7827b9852e1f76ed9857c5f07f03e890242262353894",
+ "card": 0,
+ "moves": [
+  0,
+  1,
+  3
+ ],
+ "values": [
+  6593.918835123583,
+  5834.084033683173,
+  6643.155526761755
+ ],
+ "chosen": 3,
+ "best": 6643.155526761755,
+ "second": 6593.918835123583,
+ "gap": 49.23669163817158,
+ "close": true,
+ "depth": 3,
+ "nodes": 6850,
+ "stoppedBy": "nodes",
+ "exact": false,
+ "endgameExpanded": 160005,
+ "ms": 135.70640000000094,
+ "matchesSelectionPolicy": true
+}

@@ -1,0 +1,26 @@
+{
+ "id": 220,
+ "band": "middle",
+ "arm": "R",
+ "stateSha": "9a5d3d59a50c54ad6fefc51edf6afc19f9b992f53b2f77681b07e2a692f453e0",
+ "card": 8,
+ "moves": [
+  1,
+  2
+ ],
+ "values": [
+  8430.381745075252,
+  8592.199333387834
+ ],
+ "chosen": 2,
+ "best": 8592.199333387834,
+ "second": 8430.381745075252,
+ "gap": 161.8175883125823,
+ "close": false,
+ "depth": 1,
+ "nodes": 7008,
+ "stoppedBy": "nodes",
+ "exact": false,
+ "endgameExpanded": 0,
+ "ms": 12.485999999998967
+}

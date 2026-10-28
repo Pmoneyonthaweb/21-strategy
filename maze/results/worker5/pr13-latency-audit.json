@@ -1,0 +1,66 @@
+{
+ "schema": "maze-worker5-pr13-latency-audit/1",
+ "source": {
+  "file": "maze/results/worker4/dev-300.json",
+  "commit": "5fb1435",
+  "sha256": "da7fa3c6f719c2313b199da3872b88dfae89846dce7ccbd7ae43a20fd3694d36",
+  "recordFields": [
+   "score",
+   "busts",
+   "holds",
+   "cards",
+   "n21",
+   "n777",
+   "n5",
+   "n521",
+   "longestStreak",
+   "ptsStreak",
+   "completed",
+   "perfect",
+   "scoringEvents",
+   "isolated",
+   "chains2",
+   "chains3",
+   "chains4plus",
+   "chains4",
+   "chains5plus",
+   "avoidableBusts",
+   "unavoidableBusts",
+   "firstBustCard",
+   "decisionUs",
+   "maxDecisionUs",
+   "fallbacks",
+   "failed",
+   "cardsScored",
+   "cardsStranded",
+   "cardsHeld",
+   "cardsBusted"
+  ],
+  "threads": 4
+ },
+ "rows": {
+  "optimal@m=maze-lin-v1c": {
+   "games": 300,
+   "meanMsPerDecision": 64.14,
+   "p50MsPerDecision": 46.4,
+   "p95MsPerDecision": 175.3,
+   "maxDecisionMsPerGame": {
+    "p50": 1819.6,
+    "p95": 3292.7,
+    "max": 4091.9
+   }
+  },
+  "optimal@m=maze-lin-v1c-w4": {
+   "games": 300,
+   "meanMsPerDecision": 62.24,
+   "p50MsPerDecision": 51.6,
+   "p95MsPerDecision": 153.3,
+   "maxDecisionMsPerGame": {
+    "p50": 2079.8,
+    "p95": 3214,
+    "max": 3687.1
+   }
+  }
+ },
+ "note": "decisionUs is the SUM of per-decision times of one game; per-decision mean = decisionUs/cards. maxDecisionUs is the slowest single decision of that game. The simulation configuration (8,000 nodes + 40,000 endgame states, no wall clock) ran with 4 threads; the live 28 ms path is measured separately."
+}

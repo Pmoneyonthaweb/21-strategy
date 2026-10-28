@@ -1,0 +1,7 @@
+{
+ "schema": "maze-worker5-verify/1",
+ "scope": "every 15th main decision × 4 arms, fresh process",
+ "checked": 180,
+ "mismatches": [],
+ "elapsedMs": 3858.5521
+}
