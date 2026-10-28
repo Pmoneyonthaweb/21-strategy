@@ -1,0 +1,1002 @@
+{
+  "schema": "maze-worker3-summary/1",
+  "manifestHash": "825016547629bf04e8a0ca0f3cb4b9ad8f86f1164b87c4443a50c1e528ddc169",
+  "bootstrap": {
+    "seed": 20261027,
+    "rng": "repository Mulberry32 createRng",
+    "replicates": 20000,
+    "quantile": "linear interpolation at p*(B-1)",
+    "adjustedCoverage": 0.9833333333333333
+  },
+  "capMs": 1200000,
+  "elapsedMs": 506231.26950000005,
+  "complete": true,
+  "stages": [
+    {
+      "stage": "early",
+      "cardIndex": 8,
+      "band": [
+        36,
+        51
+      ],
+      "selectedStates": 16,
+      "underfilled": false,
+      "phases": {
+        "screen": {
+          "nStates": 16,
+          "K": 64,
+          "meanResidual": 715.6350907900605,
+          "clusterSe": 40.6870565141201,
+          "adjustedBootstrapInterval98_33": {
+            "lower": 616.3339192562358,
+            "upper": 802.4615960568538
+          },
+          "meanReferenceReturn": 7974.609375,
+          "totalContinuations": 1024
+        },
+        "recheck": {
+          "nStates": 16,
+          "K": 128,
+          "meanResidual": 722.5198564150609,
+          "clusterSe": 34.33231676321828,
+          "adjustedBootstrapInterval98_33": {
+            "lower": 645.3218259650083,
+            "upper": 802.3011944707752
+          },
+          "meanReferenceReturn": 7981.494140625,
+          "totalContinuations": 2048
+        }
+      },
+      "sameResidualSign": true,
+      "meaningfulRepeatableErrorGate": true,
+      "states": [
+        {
+          "id": "early/g200007/c8",
+          "game": 200007,
+          "remaining": 43,
+          "estimate": 7299.205760217593,
+          "screen": {
+            "meanReturn": 8100,
+            "meanResidual": 800.7942397824079,
+            "se": 126.45482755790077,
+            "elapsedMs": 6646.829300000001
+          },
+          "recheck": {
+            "meanReturn": 8052.734375,
+            "meanResidual": 753.528614782408,
+            "se": 92.61170598886615,
+            "elapsedMs": 13838.44199999998
+          }
+        },
+        {
+          "id": "early/g200017/c8",
+          "game": 200017,
+          "remaining": 43,
+          "estimate": 7733.516753591387,
+          "screen": {
+            "meanReturn": 8311.71875,
+            "meanResidual": 578.2019964086138,
+            "se": 131.0478516383341,
+            "elapsedMs": 5418.7754
+          },
+          "recheck": {
+            "meanReturn": 8272.65625,
+            "meanResidual": 539.1394964086135,
+            "se": 113.30212100703332,
+            "elapsedMs": 11913.062999999995
+          }
+        },
+        {
+          "id": "early/g200027/c8",
+          "game": 200027,
+          "remaining": 43,
+          "estimate": 6916.3360298638345,
+          "screen": {
+            "meanReturn": 7600,
+            "meanResidual": 683.6639701361645,
+            "se": 153.87278939910175,
+            "elapsedMs": 5421.728299999999
+          },
+          "recheck": {
+            "meanReturn": 7578.515625,
+            "meanResidual": 662.1795951361661,
+            "se": 125.36938972871985,
+            "elapsedMs": 11890.349699999992
+          }
+        },
+        {
+          "id": "early/g200037/c8",
+          "game": 200037,
+          "remaining": 43,
+          "estimate": 7746.234957216796,
+          "screen": {
+            "meanReturn": 8109.375,
+            "meanResidual": 363.1400427832046,
+            "se": 206.64156853649322,
+            "elapsedMs": 4713.3897
+          },
+          "recheck": {
+            "meanReturn": 8308.59375,
+            "meanResidual": 562.3587927832033,
+            "se": 123.25443276630182,
+            "elapsedMs": 10797.54389999999
+          }
+        },
+        {
+          "id": "early/g200047/c8",
+          "game": 200047,
+          "remaining": 43,
+          "estimate": 7139.988495298988,
+          "screen": {
+            "meanReturn": 7661.71875,
+            "meanResidual": 521.7302547010115,
+            "se": 121.92518903249696,
+            "elapsedMs": 6298.5102
+          },
+          "recheck": {
+            "meanReturn": 7709.375,
+            "meanResidual": 569.386504701012,
+            "se": 108.91000707349178,
+            "elapsedMs": 11440.41340000002
+          }
+        },
+        {
+          "id": "early/g200057/c8",
+          "game": 200057,
+          "remaining": 43,
+          "estimate": 7211.817889237762,
+          "screen": {
+            "meanReturn": 8040.625,
+            "meanResidual": 828.8071107622382,
+            "se": 205.79065913423952,
+            "elapsedMs": 5007.4411
+          },
+          "recheck": {
+            "meanReturn": 7935.9375,
+            "meanResidual": 724.1196107622382,
+            "se": 157.9853802813031,
+            "elapsedMs": 8931.651999999973
+          }
+        },
+        {
+          "id": "early/g200067/c8",
+          "game": 200067,
+          "remaining": 43,
+          "estimate": 7236.1595621261795,
+          "screen": {
+            "meanReturn": 8008.59375,
+            "meanResidual": 772.4341878738197,
+            "se": 292.7118913686055,
+            "elapsedMs": 4607.3601
+          },
+          "recheck": {
+            "meanReturn": 7772.265625,
+            "meanResidual": 536.10606287382,
+            "se": 162.68709757709107,
+            "elapsedMs": 8580.358200000017
+          }
+        },
+        {
+          "id": "early/g200077/c8",
+          "game": 200077,
+          "remaining": 43,
+          "estimate": 6963.1749224377345,
+          "screen": {
+            "meanReturn": 7774.21875,
+            "meanResidual": 811.0438275622655,
+            "se": 133.2169888022198,
+            "elapsedMs": 5139.285400000001
+          },
+          "recheck": {
+            "meanReturn": 7854.6875,
+            "meanResidual": 891.5125775622685,
+            "se": 119.01446604800168,
+            "elapsedMs": 11068.122600000002
+          }
+        },
+        {
+          "id": "early/g200087/c8",
+          "game": 200087,
+          "remaining": 43,
+          "estimate": 7385.472942674656,
+          "screen": {
+            "meanReturn": 8185.9375,
+            "meanResidual": 800.4645573253438,
+            "se": 106.89561523768714,
+            "elapsedMs": 6426.040100000002
+          },
+          "recheck": {
+            "meanReturn": 8147.65625,
+            "meanResidual": 762.1833073253458,
+            "se": 98.20588436095682,
+            "elapsedMs": 12096.621800000023
+          }
+        },
+        {
+          "id": "early/g200097/c8",
+          "game": 200097,
+          "remaining": 43,
+          "estimate": 7272.412757439417,
+          "screen": {
+            "meanReturn": 8105.46875,
+            "meanResidual": 833.0559925605845,
+            "se": 178.66803949692184,
+            "elapsedMs": 5928.715999999997
+          },
+          "recheck": {
+            "meanReturn": 8230.078125,
+            "meanResidual": 957.6653675605809,
+            "se": 109.35473637339696,
+            "elapsedMs": 11330.801799999987
+          }
+        },
+        {
+          "id": "early/g200107/c8",
+          "game": 200107,
+          "remaining": 43,
+          "estimate": 7162.364270758291,
+          "screen": {
+            "meanReturn": 7953.125,
+            "meanResidual": 790.7607292417088,
+            "se": 133.34670226875647,
+            "elapsedMs": 6429.5697
+          },
+          "recheck": {
+            "meanReturn": 8004.6875,
+            "meanResidual": 842.3232292417088,
+            "se": 98.30070328581694,
+            "elapsedMs": 11817.551399999997
+          }
+        },
+        {
+          "id": "early/g200117/c8",
+          "game": 200117,
+          "remaining": 43,
+          "estimate": 6872.695677875016,
+          "screen": {
+            "meanReturn": 7558.59375,
+            "meanResidual": 685.8980721249828,
+            "se": 138.66996247004417,
+            "elapsedMs": 6202.276900000004
+          },
+          "recheck": {
+            "meanReturn": 7478.515625,
+            "meanResidual": 605.8199471249828,
+            "se": 87.77845806260946,
+            "elapsedMs": 11137.82950000005
+          }
+        },
+        {
+          "id": "early/g200127/c8",
+          "game": 200127,
+          "remaining": 43,
+          "estimate": 7016.532073521645,
+          "screen": {
+            "meanReturn": 7456.25,
+            "meanResidual": 439.71792647835537,
+            "se": 150.7730575432905,
+            "elapsedMs": 6409.721299999997
+          },
+          "recheck": {
+            "meanReturn": 7840.625,
+            "meanResidual": 824.0929264783574,
+            "se": 103.33356980488989,
+            "elapsedMs": 12162.115000000049
+          }
+        },
+        {
+          "id": "early/g200137/c8",
+          "game": 200137,
+          "remaining": 43,
+          "estimate": 7404.362982709076,
+          "screen": {
+            "meanReturn": 8387.5,
+            "meanResidual": 983.137017290923,
+            "se": 127.08577281030969,
+            "elapsedMs": 6982.308100000002
+          },
+          "recheck": {
+            "meanReturn": 8049.609375,
+            "meanResidual": 645.2463922909229,
+            "se": 115.04462515418528,
+            "elapsedMs": 13545.35460000002
+          }
+        },
+        {
+          "id": "early/g200147/c8",
+          "game": 200147,
+          "remaining": 43,
+          "estimate": 7233.100581828697,
+          "screen": {
+            "meanReturn": 8009.375,
+            "meanResidual": 776.2744181713039,
+            "se": 147.34284656719447,
+            "elapsedMs": 5758.9100000000035
+          },
+          "recheck": {
+            "meanReturn": 8110.15625,
+            "meanResidual": 877.0556681713051,
+            "se": 113.28379545063052,
+            "elapsedMs": 10465.975800000015
+          }
+        },
+        {
+          "id": "early/g200157/c8",
+          "game": 200157,
+          "remaining": 43,
+          "estimate": 7550.212890561958,
+          "screen": {
+            "meanReturn": 8331.25,
+            "meanResidual": 781.0371094380414,
+            "se": 149.21462716609742,
+            "elapsedMs": 6918.0435
+          },
+          "recheck": {
+            "meanReturn": 8357.8125,
+            "meanResidual": 807.59960943804,
+            "se": 74.83462225297903,
+            "elapsedMs": 12930.715800000005
+          }
+        }
+      ]
+    },
+    {
+      "stage": "middle",
+      "cardIndex": 24,
+      "band": [
+        20,
+        35
+      ],
+      "selectedStates": 16,
+      "underfilled": false,
+      "phases": {
+        "screen": {
+          "nStates": 16,
+          "K": 64,
+          "meanResidual": 667.9744879435787,
+          "clusterSe": 85.53669027793269,
+          "adjustedBootstrapInterval98_33": {
+            "lower": 481.0716266642629,
+            "upper": 872.4370770703614
+          },
+          "meanReferenceReturn": 5737.353515625,
+          "totalContinuations": 1024
+        },
+        "recheck": {
+          "nStates": 16,
+          "K": 128,
+          "meanResidual": 645.0008551310791,
+          "clusterSe": 61.69707430275183,
+          "adjustedBootstrapInterval98_33": {
+            "lower": 506.4135766655901,
+            "upper": 787.3456592463082
+          },
+          "meanReferenceReturn": 5714.3798828125,
+          "totalContinuations": 2048
+        }
+      },
+      "sameResidualSign": true,
+      "meaningfulRepeatableErrorGate": true,
+      "states": [
+        {
+          "id": "middle/g200007/c24",
+          "game": 200007,
+          "remaining": 27,
+          "estimate": 5812.514219661111,
+          "screen": {
+            "meanReturn": 6825,
+            "meanResidual": 1012.4857803388879,
+            "se": 104.19047347000954,
+            "elapsedMs": 4416.5677
+          },
+          "recheck": {
+            "meanReturn": 6839.84375,
+            "meanResidual": 1027.3295303388882,
+            "se": 67.69129211527675,
+            "elapsedMs": 8357.276600000041
+          }
+        },
+        {
+          "id": "middle/g200017/c24",
+          "game": 200017,
+          "remaining": 27,
+          "estimate": 5434.077434222935,
+          "screen": {
+            "meanReturn": 6167.96875,
+            "meanResidual": 733.8913157770656,
+            "se": 89.22177304944297,
+            "elapsedMs": 4053.6965999999957
+          },
+          "recheck": {
+            "meanReturn": 5904.6875,
+            "meanResidual": 470.6100657770656,
+            "se": 63.68328080960651,
+            "elapsedMs": 6899.719199999992
+          }
+        },
+        {
+          "id": "middle/g200027/c24",
+          "game": 200027,
+          "remaining": 27,
+          "estimate": 4756.397490346443,
+          "screen": {
+            "meanReturn": 4989.84375,
+            "meanResidual": 233.44625965355664,
+            "se": 156.72419982532338,
+            "elapsedMs": 1954.8951000000088
+          },
+          "recheck": {
+            "meanReturn": 4987.109375,
+            "meanResidual": 230.71188465355652,
+            "se": 105.3578893427013,
+            "elapsedMs": 3776.6284999999916
+          }
+        },
+        {
+          "id": "middle/g200037/c24",
+          "game": 200037,
+          "remaining": 27,
+          "estimate": 5346.921677570517,
+          "screen": {
+            "meanReturn": 6415.625,
+            "meanResidual": 1068.703322429485,
+            "se": 86.37223194057697,
+            "elapsedMs": 4001.5125000000116
+          },
+          "recheck": {
+            "meanReturn": 6226.953125,
+            "meanResidual": 880.0314474294854,
+            "se": 89.9627109016699,
+            "elapsedMs": 7949.64439999999
+          }
+        },
+        {
+          "id": "middle/g200047/c24",
+          "game": 200047,
+          "remaining": 27,
+          "estimate": 4599.094155680915,
+          "screen": {
+            "meanReturn": 5099.21875,
+            "meanResidual": 500.1245943190845,
+            "se": 134.96257283353862,
+            "elapsedMs": 2248.7514000000083
+          },
+          "recheck": {
+            "meanReturn": 5042.96875,
+            "meanResidual": 443.87459431908565,
+            "se": 85.02137290457175,
+            "elapsedMs": 4217.234899999981
+          }
+        },
+        {
+          "id": "middle/g200057/c24",
+          "game": 200057,
+          "remaining": 27,
+          "estimate": 3683.1113665028515,
+          "screen": {
+            "meanReturn": 4167.1875,
+            "meanResidual": 484.07613349714757,
+            "se": 195.77385985843216,
+            "elapsedMs": 2342.8301999999967
+          },
+          "recheck": {
+            "meanReturn": 4593.359375,
+            "meanResidual": 910.2480084971469,
+            "se": 84.33420035317535,
+            "elapsedMs": 5023.498099999968
+          }
+        },
+        {
+          "id": "middle/g200067/c24",
+          "game": 200067,
+          "remaining": 27,
+          "estimate": 4401.203436761541,
+          "screen": {
+            "meanReturn": 4601.5625,
+            "meanResidual": 200.3590632384591,
+            "se": 164.94260346555717,
+            "elapsedMs": 1662.5516999999963
+          },
+          "recheck": {
+            "meanReturn": 4825.78125,
+            "meanResidual": 424.5778132384587,
+            "se": 86.68416127603375,
+            "elapsedMs": 3389.461100000015
+          }
+        },
+        {
+          "id": "middle/g200077/c24",
+          "game": 200077,
+          "remaining": 27,
+          "estimate": 5272.747222420227,
+          "screen": {
+            "meanReturn": 5989.0625,
+            "meanResidual": 716.3152775797718,
+            "se": 124.45052220733575,
+            "elapsedMs": 3083.3519000000088
+          },
+          "recheck": {
+            "meanReturn": 6095.703125,
+            "meanResidual": 822.9559025797746,
+            "se": 85.50529260753095,
+            "elapsedMs": 6064.207600000023
+          }
+        },
+        {
+          "id": "middle/g200087/c24",
+          "game": 200087,
+          "remaining": 27,
+          "estimate": 5356.518353538463,
+          "screen": {
+            "meanReturn": 5903.90625,
+            "meanResidual": 547.3878964615362,
+            "se": 93.8808920084412,
+            "elapsedMs": 3690.7281000000075
+          },
+          "recheck": {
+            "meanReturn": 6044.53125,
+            "meanResidual": 688.0128964615379,
+            "se": 87.1181812376329,
+            "elapsedMs": 6570.165700000012
+          }
+        },
+        {
+          "id": "middle/g200097/c24",
+          "game": 200097,
+          "remaining": 27,
+          "estimate": 4731.538713169662,
+          "screen": {
+            "meanReturn": 4971.875,
+            "meanResidual": 240.33628683033805,
+            "se": 127.46515143892941,
+            "elapsedMs": 2505.3742000000057
+          },
+          "recheck": {
+            "meanReturn": 5066.40625,
+            "meanResidual": 334.8675368303376,
+            "se": 95.3442358340505,
+            "elapsedMs": 4742.806400000001
+          }
+        },
+        {
+          "id": "middle/g200107/c24",
+          "game": 200107,
+          "remaining": 27,
+          "estimate": 5622.293685051998,
+          "screen": {
+            "meanReturn": 6199.21875,
+            "meanResidual": 576.9250649480018,
+            "se": 100.75048364517713,
+            "elapsedMs": 4296.489499999996
+          },
+          "recheck": {
+            "meanReturn": 6184.765625,
+            "meanResidual": 562.4719399480023,
+            "se": 70.00149084848624,
+            "elapsedMs": 8352.016899999988
+          }
+        },
+        {
+          "id": "middle/g200117/c24",
+          "game": 200117,
+          "remaining": 27,
+          "estimate": 5612.003194559119,
+          "screen": {
+            "meanReturn": 6115.625,
+            "meanResidual": 503.62180544088176,
+            "se": 133.50470292976604,
+            "elapsedMs": 2978.8768999999884
+          },
+          "recheck": {
+            "meanReturn": 6051.953125,
+            "meanResidual": 439.9499304408816,
+            "se": 88.53160570709564,
+            "elapsedMs": 5343.942299999995
+          }
+        },
+        {
+          "id": "middle/g200127/c24",
+          "game": 200127,
+          "remaining": 27,
+          "estimate": 4088.269341251711,
+          "screen": {
+            "meanReturn": 5482.8125,
+            "meanResidual": 1394.543158748289,
+            "se": 193.4544556894239,
+            "elapsedMs": 2090.1839000000036
+          },
+          "recheck": {
+            "meanReturn": 5125.78125,
+            "meanResidual": 1037.5119087482913,
+            "se": 172.06569090152973,
+            "elapsedMs": 3628.5585999999894
+          }
+        },
+        {
+          "id": "middle/g200137/c24",
+          "game": 200137,
+          "remaining": 27,
+          "estimate": 5409.346269254988,
+          "screen": {
+            "meanReturn": 6245.3125,
+            "meanResidual": 835.9662307450124,
+            "se": 88.43546677229746,
+            "elapsedMs": 4279.5821
+          },
+          "recheck": {
+            "meanReturn": 6003.125,
+            "meanResidual": 593.7787307450116,
+            "se": 77.93382120238121,
+            "elapsedMs": 8378.721200000029
+          }
+        },
+        {
+          "id": "middle/g200147/c24",
+          "game": 200147,
+          "remaining": 27,
+          "estimate": 5026.871089455984,
+          "screen": {
+            "meanReturn": 6134.375,
+            "meanResidual": 1107.5039105440164,
+            "se": 142.87334047557925,
+            "elapsedMs": 2323.483300000007
+          },
+          "recheck": {
+            "meanReturn": 5786.328125,
+            "meanResidual": 759.4570355440178,
+            "se": 118.658941003992,
+            "elapsedMs": 4078.638800000015
+          }
+        },
+        {
+          "id": "middle/g200157/c24",
+          "game": 200157,
+          "remaining": 27,
+          "estimate": 5957.156793454275,
+          "screen": {
+            "meanReturn": 6489.0625,
+            "meanResidual": 531.9057065457239,
+            "se": 109.92686032328821,
+            "elapsedMs": 3876.4562000000005
+          },
+          "recheck": {
+            "meanReturn": 6650.78125,
+            "meanResidual": 693.624456545726,
+            "se": 75.13518078059423,
+            "elapsedMs": 7180.927299999981
+          }
+        }
+      ]
+    },
+    {
+      "stage": "late",
+      "cardIndex": 35,
+      "band": [
+        13,
+        19
+      ],
+      "selectedStates": 16,
+      "underfilled": false,
+      "phases": {
+        "screen": {
+          "nStates": 16,
+          "K": 64,
+          "meanResidual": 638.6315221974738,
+          "clusterSe": 46.66718406882649,
+          "adjustedBootstrapInterval98_33": {
+            "lower": 523.3167027670905,
+            "upper": 739.4651153428026
+          },
+          "meanReferenceReturn": 4046.826171875,
+          "totalContinuations": 1024
+        },
+        "recheck": {
+          "nStates": 16,
+          "K": 128,
+          "meanResidual": 611.6539831349735,
+          "clusterSe": 43.484455207721986,
+          "adjustedBootstrapInterval98_33": {
+            "lower": 506.92310844717264,
+            "upper": 704.2490119208336
+          },
+          "meanReferenceReturn": 4019.8486328125,
+          "totalContinuations": 2048
+        }
+      },
+      "sameResidualSign": true,
+      "meaningfulRepeatableErrorGate": true,
+      "states": [
+        {
+          "id": "late/g200007/c35",
+          "game": 200007,
+          "remaining": 16,
+          "estimate": 4325.730371713894,
+          "screen": {
+            "meanReturn": 4914.0625,
+            "meanResidual": 588.3321282861068,
+            "se": 63.926855038699415,
+            "elapsedMs": 2646.2994999999937
+          },
+          "recheck": {
+            "meanReturn": 4906.640625,
+            "meanResidual": 580.9102532861061,
+            "se": 45.47151231140975,
+            "elapsedMs": 5194.753700000001
+          }
+        },
+        {
+          "id": "late/g200017/c35",
+          "game": 200017,
+          "remaining": 16,
+          "estimate": 3180.880488972867,
+          "screen": {
+            "meanReturn": 3618.75,
+            "meanResidual": 437.86951102713283,
+            "se": 50.216544971641454,
+            "elapsedMs": 2167.3329999999987
+          },
+          "recheck": {
+            "meanReturn": 3574.609375,
+            "meanResidual": 393.72888602713397,
+            "se": 37.265490877373004,
+            "elapsedMs": 3596.2276999999885
+          }
+        },
+        {
+          "id": "late/g200027/c35",
+          "game": 200027,
+          "remaining": 16,
+          "estimate": 3683.4245728845203,
+          "screen": {
+            "meanReturn": 4362.5,
+            "meanResidual": 679.07542711548,
+            "se": 79.65077546230188,
+            "elapsedMs": 1402.6202000000048
+          },
+          "recheck": {
+            "meanReturn": 4261.71875,
+            "meanResidual": 578.2941771154793,
+            "se": 55.230492932745,
+            "elapsedMs": 2535.5832999999984
+          }
+        },
+        {
+          "id": "late/g200037/c35",
+          "game": 200037,
+          "remaining": 16,
+          "estimate": 3318.714771390771,
+          "screen": {
+            "meanReturn": 3940.625,
+            "meanResidual": 621.910228609229,
+            "se": 92.62134763486446,
+            "elapsedMs": 2432.907999999996
+          },
+          "recheck": {
+            "meanReturn": 3866.796875,
+            "meanResidual": 548.0821036092296,
+            "se": 56.5207758290419,
+            "elapsedMs": 4238.736300000048
+          }
+        },
+        {
+          "id": "late/g200047/c35",
+          "game": 200047,
+          "remaining": 16,
+          "estimate": 3195.1461098468367,
+          "screen": {
+            "meanReturn": 3904.6875,
+            "meanResidual": 709.5413901531641,
+            "se": 93.60583326550416,
+            "elapsedMs": 947.065900000016
+          },
+          "recheck": {
+            "meanReturn": 3892.96875,
+            "meanResidual": 697.8226401531622,
+            "se": 68.67330720324885,
+            "elapsedMs": 1921.5179999999818
+          }
+        },
+        {
+          "id": "late/g200057/c35",
+          "game": 200057,
+          "remaining": 16,
+          "estimate": 2063.434813303476,
+          "screen": {
+            "meanReturn": 2712.5,
+            "meanResidual": 649.0651866965245,
+            "se": 97.53916592266354,
+            "elapsedMs": 1382.8533999999927
+          },
+          "recheck": {
+            "meanReturn": 2782.8125,
+            "meanResidual": 719.3776866965238,
+            "se": 49.088760588270304,
+            "elapsedMs": 2782.5951999999816
+          }
+        },
+        {
+          "id": "late/g200067/c35",
+          "game": 200067,
+          "remaining": 16,
+          "estimate": 2721.9890725313617,
+          "screen": {
+            "meanReturn": 3396.875,
+            "meanResidual": 674.8859274686395,
+            "se": 86.6589038991378,
+            "elapsedMs": 1037.0064999999886
+          },
+          "recheck": {
+            "meanReturn": 3448.046875,
+            "meanResidual": 726.0578024686398,
+            "se": 60.57163498686626,
+            "elapsedMs": 1947.0650000000023
+          }
+        },
+        {
+          "id": "late/g200077/c35",
+          "game": 200077,
+          "remaining": 16,
+          "estimate": 2903.959891760138,
+          "screen": {
+            "meanReturn": 3646.09375,
+            "meanResidual": 742.1338582398608,
+            "se": 133.62275455585493,
+            "elapsedMs": 1068.5570000000007
+          },
+          "recheck": {
+            "meanReturn": 3403.515625,
+            "meanResidual": 499.5557332398608,
+            "se": 90.51706441245919,
+            "elapsedMs": 1888.1065999999992
+          }
+        },
+        {
+          "id": "late/g200087/c35",
+          "game": 200087,
+          "remaining": 16,
+          "estimate": 3819.560542516961,
+          "screen": {
+            "meanReturn": 4594.53125,
+            "meanResidual": 774.9707074830386,
+            "se": 84.74340638052732,
+            "elapsedMs": 2356.489200000011
+          },
+          "recheck": {
+            "meanReturn": 4635.546875,
+            "meanResidual": 815.9863324830375,
+            "se": 56.395133042905776,
+            "elapsedMs": 4394.785199999984
+          }
+        },
+        {
+          "id": "late/g200097/c35",
+          "game": 200097,
+          "remaining": 16,
+          "estimate": 3356.1573703219065,
+          "screen": {
+            "meanReturn": 3475.78125,
+            "meanResidual": 119.62387967809345,
+            "se": 58.24815408866708,
+            "elapsedMs": 1399.0996999999916
+          },
+          "recheck": {
+            "meanReturn": 3531.640625,
+            "meanResidual": 175.48325467809295,
+            "se": 43.80926488496131,
+            "elapsedMs": 2463.549900000042
+          }
+        },
+        {
+          "id": "late/g200107/c35",
+          "game": 200107,
+          "remaining": 16,
+          "estimate": 4376.768942658536,
+          "screen": {
+            "meanReturn": 4934.375,
+            "meanResidual": 557.606057341465,
+            "se": 91.76047013266799,
+            "elapsedMs": 2188.657999999996
+          },
+          "recheck": {
+            "meanReturn": 4885.15625,
+            "meanResidual": 508.38730734146503,
+            "se": 63.91690983520244,
+            "elapsedMs": 3840.01449999999
+          }
+        },
+        {
+          "id": "late/g200117/c35",
+          "game": 200117,
+          "remaining": 16,
+          "estimate": 3819.7105925275146,
+          "screen": {
+            "meanReturn": 4523.4375,
+            "meanResidual": 703.7269074724851,
+            "se": 82.63823758413477,
+            "elapsedMs": 2439.419900000008
+          },
+          "recheck": {
+            "meanReturn": 4455.46875,
+            "meanResidual": 635.7581574724855,
+            "se": 48.64753761023139,
+            "elapsedMs": 4079.5347000000183
+          }
+        },
+        {
+          "id": "late/g200127/c35",
+          "game": 200127,
+          "remaining": 16,
+          "estimate": 3007.8719784798727,
+          "screen": {
+            "meanReturn": 3757.8125,
+            "meanResidual": 749.9405215201267,
+            "se": 141.50121093450946,
+            "elapsedMs": 1669.714399999997
+          },
+          "recheck": {
+            "meanReturn": 3861.328125,
+            "meanResidual": 853.4561465201263,
+            "se": 90.16814803439533,
+            "elapsedMs": 3302.9432999999844
+          }
+        },
+        {
+          "id": "late/g200137/c35",
+          "game": 200137,
+          "remaining": 16,
+          "estimate": 3603.128956467899,
+          "screen": {
+            "meanReturn": 4267.1875,
+            "meanResidual": 664.0585435321,
+            "se": 82.4598473567061,
+            "elapsedMs": 2487.0956000000006
+          },
+          "recheck": {
+            "meanReturn": 4247.65625,
+            "meanResidual": 644.5272935320987,
+            "se": 69.04433097974413,
+            "elapsedMs": 4712.9843999999575
+          }
+        },
+        {
+          "id": "late/g200147/c35",
+          "game": 200147,
+          "remaining": 16,
+          "estimate": 3523.9660218698223,
+          "screen": {
+            "meanReturn": 4534.375,
+            "meanResidual": 1010.4089781301789,
+            "se": 77.76703706308624,
+            "elapsedMs": 1297.248499999987
+          },
+          "recheck": {
+            "meanReturn": 4361.71875,
+            "meanResidual": 837.7527281301766,
+            "se": 63.492329867128056,
+            "elapsedMs": 2439.0610999999917
+          }
+        },
+        {
+          "id": "late/g200157/c35",
+          "game": 200157,
+          "remaining": 16,
+          "estimate": 3630.6698975940444,
+          "screen": {
+            "meanReturn": 4165.625,
+            "meanResidual": 534.9551024059549,
+            "se": 70.72711749258218,
+            "elapsedMs": 2894.7354999999807
+          },
+          "recheck": {
+            "meanReturn": 4201.953125,
+            "meanResidual": 571.2832274059559,
+            "se": 42.935336753628874,
+            "elapsedMs": 5061.804499999969
+          }
+        }
+      ]
+    }
+  ],
+  "anyTrainingCorrectionEligibleForProposal": true,
+  "caveat": "B-policy complete continuations are noisy, policy-dependent references, not an oracle; stage estimates are conditional on reaching fixed card indices; cluster bootstrap uses source games."
+}

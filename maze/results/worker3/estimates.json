@@ -1,0 +1,247 @@
+{
+  "manifestHash": "825016547629bf04e8a0ca0f3cb4b9ad8f86f1164b87c4443a50c1e528ddc169",
+  "estimates": [
+    {
+      "id": "early/g200007/c8",
+      "stateSha256": "474ebc1cac26e9e584d93be6472feea4f371314ece3099d8e45cfddd39a8f73f",
+      "modelEstimate": 7299.205760217593
+    },
+    {
+      "id": "early/g200017/c8",
+      "stateSha256": "931a1820d3400903d2bbbb2d5eb883d99921fff21714e6619e097bc9860bc240",
+      "modelEstimate": 7733.516753591387
+    },
+    {
+      "id": "early/g200027/c8",
+      "stateSha256": "36410c4f9f8db046cdeb0cc8c77bd780cd2a663c3c11417ef11b97c47d392bea",
+      "modelEstimate": 6916.3360298638345
+    },
+    {
+      "id": "early/g200037/c8",
+      "stateSha256": "9a9b375f8e86b84821ac6bf13f4a8c24671e52198b828b82bcd3503801d15ec3",
+      "modelEstimate": 7746.234957216796
+    },
+    {
+      "id": "early/g200047/c8",
+      "stateSha256": "da5349f529f66f44c4c716d57aa7c60a79db06d9a7ace33084b7ea239ed4ba20",
+      "modelEstimate": 7139.988495298988
+    },
+    {
+      "id": "early/g200057/c8",
+      "stateSha256": "d5982e22176258f32d9cbc383135f710d0bccae103b5490bbbd292f4633d145c",
+      "modelEstimate": 7211.817889237762
+    },
+    {
+      "id": "early/g200067/c8",
+      "stateSha256": "136c59304f21d822bfd14ca1f4816a84b700e386f370ecbbdcd274fecf9b5473",
+      "modelEstimate": 7236.1595621261795
+    },
+    {
+      "id": "early/g200077/c8",
+      "stateSha256": "681fd78422033ff076cd1cf0047d82c55db29a94a91f183d956dd3525c4533e1",
+      "modelEstimate": 6963.1749224377345
+    },
+    {
+      "id": "early/g200087/c8",
+      "stateSha256": "4432e2b9b45b8053a09733f929a6e254b8efa6560c0983c94a157c2b7df6d307",
+      "modelEstimate": 7385.472942674656
+    },
+    {
+      "id": "early/g200097/c8",
+      "stateSha256": "7c52cbac0e5e743147a8721fcbb3abae0f2c417cd7378089e49d71567043c3f9",
+      "modelEstimate": 7272.412757439417
+    },
+    {
+      "id": "early/g200107/c8",
+      "stateSha256": "0d74d68bac7149a3aacc12e2578885d23a8830efce5b77f73cd9c841e9f0c695",
+      "modelEstimate": 7162.364270758291
+    },
+    {
+      "id": "early/g200117/c8",
+      "stateSha256": "0ec8ad24ed9723c41949750e8d6729d1e2dbec54cff6d3bdf69d032d179a2a54",
+      "modelEstimate": 6872.695677875016
+    },
+    {
+      "id": "early/g200127/c8",
+      "stateSha256": "76fa7248edc7ec81e1b378374f27fcda6d879c7430d7863acf4c4cf6c0fa71d7",
+      "modelEstimate": 7016.532073521645
+    },
+    {
+      "id": "early/g200137/c8",
+      "stateSha256": "0389c2c6c92f51144a07dd0e6755afa4c5f28bd9fa31d2c744502f62086f5d35",
+      "modelEstimate": 7404.362982709076
+    },
+    {
+      "id": "early/g200147/c8",
+      "stateSha256": "85b0987fb62898f8405f49f79e3f498e920292eba20b23f51b12b97260709e77",
+      "modelEstimate": 7233.100581828697
+    },
+    {
+      "id": "early/g200157/c8",
+      "stateSha256": "ce056b9dd79d098a026e775638ef9a09acb681a22ae250b2e9286ee3f699755c",
+      "modelEstimate": 7550.212890561958
+    },
+    {
+      "id": "middle/g200007/c24",
+      "stateSha256": "8bc295930f72ddb8000cd34d44c069fc509e7c9eac2d25da33152fc7d515368e",
+      "modelEstimate": 5812.514219661111
+    },
+    {
+      "id": "middle/g200017/c24",
+      "stateSha256": "21401ab9ddc8dc359bad5bc4f25bdc29679385488df294fd4ae8643a09e4f8d9",
+      "modelEstimate": 5434.077434222935
+    },
+    {
+      "id": "middle/g200027/c24",
+      "stateSha256": "962cc7fdaf354a3b8edcb7fca46baadeb569d7b1f26dacaca7589afdd78e62bb",
+      "modelEstimate": 4756.397490346443
+    },
+    {
+      "id": "middle/g200037/c24",
+      "stateSha256": "9352112e0b069afd9b81f248ac70860a248ae2f45171f4b68069fb9471f451d5",
+      "modelEstimate": 5346.921677570517
+    },
+    {
+      "id": "middle/g200047/c24",
+      "stateSha256": "cebe29854769faf170c0117cab7034346ed72f4f6e0a47edbdeb78de875f207e",
+      "modelEstimate": 4599.094155680915
+    },
+    {
+      "id": "middle/g200057/c24",
+      "stateSha256": "c8b644cdf80611b18b2ad8dc08569260dcc924b9d0bb33e292540cec895354b8",
+      "modelEstimate": 3683.1113665028515
+    },
+    {
+      "id": "middle/g200067/c24",
+      "stateSha256": "cda22e3685fa9dc680d11e6d1abb06e44c726522851668c3d177bbb9043b6a60",
+      "modelEstimate": 4401.203436761541
+    },
+    {
+      "id": "middle/g200077/c24",
+      "stateSha256": "37c17106efc622d88c8e442a10cda9fbad6ec77400edd3dea95b785f760bf67a",
+      "modelEstimate": 5272.747222420227
+    },
+    {
+      "id": "middle/g200087/c24",
+      "stateSha256": "a398aa16ae11147a4d67b55f47198ca4cf33f077af7dc4da8d8e4a485613709f",
+      "modelEstimate": 5356.518353538463
+    },
+    {
+      "id": "middle/g200097/c24",
+      "stateSha256": "092a3b700a28d647c65c527b19e62fbe5069c7cbb539b77567754afc04b65c30",
+      "modelEstimate": 4731.538713169662
+    },
+    {
+      "id": "middle/g200107/c24",
+      "stateSha256": "ba4a641db305b56126eb48f1aeffd6fc8975a4338d8eeda6a75c5df90475c2e0",
+      "modelEstimate": 5622.293685051998
+    },
+    {
+      "id": "middle/g200117/c24",
+      "stateSha256": "62e4ebb0de261bd7cfc24f636132ef7441ec6448a726c015e643bf5c1a7e7518",
+      "modelEstimate": 5612.003194559119
+    },
+    {
+      "id": "middle/g200127/c24",
+      "stateSha256": "8864f26de82aab91507dfd4403d042eb843e2e67a50e7d4857a30686574cf16b",
+      "modelEstimate": 4088.269341251711
+    },
+    {
+      "id": "middle/g200137/c24",
+      "stateSha256": "dc030e751026b23d881dd0e22bb31798651ee71e6add047b91b492ff4fb53efb",
+      "modelEstimate": 5409.346269254988
+    },
+    {
+      "id": "middle/g200147/c24",
+      "stateSha256": "c2d6b8097f5ce5a1a639c6cabd6ffcc4fa5a813af78d93b3b7483cf307c482df",
+      "modelEstimate": 5026.871089455984
+    },
+    {
+      "id": "middle/g200157/c24",
+      "stateSha256": "e3219e9857f08f2a9fae786e6bf344564636ef324a43956132f265d1a87fe6f3",
+      "modelEstimate": 5957.156793454275
+    },
+    {
+      "id": "late/g200007/c35",
+      "stateSha256": "c2c91c6ce987615b7da82287481cecf394f90c163e95b8a247851618bd3c556c",
+      "modelEstimate": 4325.730371713894
+    },
+    {
+      "id": "late/g200017/c35",
+      "stateSha256": "f0af49dcfb2f6a77f4098d1be429d0f2abb79158ee1be10f2be69ef476a6793e",
+      "modelEstimate": 3180.880488972867
+    },
+    {
+      "id": "late/g200027/c35",
+      "stateSha256": "ff2e453bcf2203aa4b52aa8543ba5c76449f99eacd1b4a575d9bcfa264d7cd83",
+      "modelEstimate": 3683.4245728845203
+    },
+    {
+      "id": "late/g200037/c35",
+      "stateSha256": "d856d65cf0712880ba70ef794a324d16711aa6a3eb35e2333110f656d511059a",
+      "modelEstimate": 3318.714771390771
+    },
+    {
+      "id": "late/g200047/c35",
+      "stateSha256": "d4c0a2b59bb7543f1cca870cc30a8ef97a4a43a801545736d32a03a4cdccf4bf",
+      "modelEstimate": 3195.1461098468367
+    },
+    {
+      "id": "late/g200057/c35",
+      "stateSha256": "c1a83200d1532f2229a51bf5447e6f0cff4f1d2da81a9cfeb37d9fce853e8d2b",
+      "modelEstimate": 2063.434813303476
+    },
+    {
+      "id": "late/g200067/c35",
+      "stateSha256": "014a82d60a6bc6872bdda93fae03d32c6b5385e4d7e7c96b8894da043f9d42d2",
+      "modelEstimate": 2721.9890725313617
+    },
+    {
+      "id": "late/g200077/c35",
+      "stateSha256": "d45f057ece55222228aeac2190036ca90d34686e02b39c6170462d3ca1aa5460",
+      "modelEstimate": 2903.959891760138
+    },
+    {
+      "id": "late/g200087/c35",
+      "stateSha256": "6b822c78121f3c04a2ae45fd33184262fe960bbae96d0a54f6504f96d8547f44",
+      "modelEstimate": 3819.560542516961
+    },
+    {
+      "id": "late/g200097/c35",
+      "stateSha256": "db1732bd5851a2eac72a2f84226e7badc6d182bd4d336e23da2ad732778eeab2",
+      "modelEstimate": 3356.1573703219065
+    },
+    {
+      "id": "late/g200107/c35",
+      "stateSha256": "06b5b7e78afc123cd473787d02898dee34573680701a0aafeed6428ff6bc8579",
+      "modelEstimate": 4376.768942658536
+    },
+    {
+      "id": "late/g200117/c35",
+      "stateSha256": "62c139988f246b8f3b486167f18ffd3a1872f79f9058b009ddc1f00fbdb91570",
+      "modelEstimate": 3819.7105925275146
+    },
+    {
+      "id": "late/g200127/c35",
+      "stateSha256": "3ca7a683f59d9abff082598b781b17cb4b305813ea1e6f61ce78befeab052d2b",
+      "modelEstimate": 3007.8719784798727
+    },
+    {
+      "id": "late/g200137/c35",
+      "stateSha256": "e533500f3699297ee0f0d613e57f08a2fa426306256ecc7d6ff920673b5779c9",
+      "modelEstimate": 3603.128956467899
+    },
+    {
+      "id": "late/g200147/c35",
+      "stateSha256": "55be454142556e98d735a940686b5d4be09e3942a7cd70c08beed830d06dfc9d",
+      "modelEstimate": 3523.9660218698223
+    },
+    {
+      "id": "late/g200157/c35",
+      "stateSha256": "e261ce8e096b471a02393ca13e12c7a1735fc515e269f941e13c7a4434a77626",
+      "modelEstimate": 3630.6698975940444
+    }
+  ],
+  "estimatesSha256": "b88bc249be92d9073f4f84f370a98c37eea255dc1b20c4618096891d81be1896",
+  "elapsedMs": 0.30730000000016844
+}
