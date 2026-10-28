@@ -1,0 +1,1990 @@
+{
+  "schema": "maze-worker3-absolute-tail/1",
+  "planCommit": "c26022d",
+  "baseCommit": "d57c3bb6078efe1b3ee48f0d48e01f31934a042f",
+  "node": "v24.15.0",
+  "tsx": "4.23.15",
+  "rulesVersion": "r130489e2",
+  "model": "maze-lin-v1c",
+  "sourcePolicy": "B/maze-lin-v1c makeContPolicy, 800 nodes, exact <=9, reset before each decision",
+  "sourceSeed": 6000001,
+  "rolloutSeed": 6100001,
+  "candidateFirstGame": 200007,
+  "candidateStride": 10,
+  "candidateCount": 64,
+  "perStage": 16,
+  "stages": [
+    {
+      "name": "early",
+      "cardIndex": 8,
+      "minN": 36,
+      "maxN": 51
+    },
+    {
+      "name": "middle",
+      "cardIndex": 24,
+      "minN": 20,
+      "maxN": 35
+    },
+    {
+      "name": "late",
+      "cardIndex": 35,
+      "minN": 13,
+      "maxN": 19
+    }
+  ],
+  "screenK": 64,
+  "recheckK": 128,
+  "screenXor": 1296128561,
+  "recheckXor": 1296128562,
+  "bootstrapSeed": 20261027,
+  "bootstrapReplicates": 20000,
+  "capMs": 1200000,
+  "sourceGames": [
+    {
+      "game": 200007,
+      "deckSha256": "334801cd1917b3341a5ecae00f43ec08550670cac053502bfd0feae683d36e13",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200017,
+      "deckSha256": "077abf69bb381baf5539ee26886d989f609d66db03267ce9b256ee3446f3f78b",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200027,
+      "deckSha256": "ef236d644bfee0cfa5a233275f1090f825cf8600c17edeb52febf3a943fe6db8",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200037,
+      "deckSha256": "e6988f502ebe18a0b7be7295ec817a0ef1fcee305e99e743755581c53879ab2c",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200047,
+      "deckSha256": "0b3cc880d71c61376885f25a131665c387f955a1f329b122e9e228742887accb",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200057,
+      "deckSha256": "bff4631539a521c9a99089b144c929b57fd3eacadf814fd458f8817922d5e7d2",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200067,
+      "deckSha256": "955654e9b8471828653655223ab7e5eccfa748124dd92e1be17d75cfcf94864e",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200077,
+      "deckSha256": "8f472f5249bddc65d09a7a264a44d13794c7e1f44ca223d68a60bf6814931257",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200087,
+      "deckSha256": "32443fb6de3cd1a4681d6c1045c1e8c1df51c3fb9c9bb3cbce31d221af4fa451",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200097,
+      "deckSha256": "c61755f646a2d127e0d03c87938a88f54d8fc20b36d6dbb9fbfb5a8235676dd1",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200107,
+      "deckSha256": "5061e24ea2c40eb5ad4bf389b18fcd79b2a78786c38303d1588ede6802526bf7",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200117,
+      "deckSha256": "49addcf6140386bbc22cf143096ecf72619d73b23d5f45d7fe9e30699456807a",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200127,
+      "deckSha256": "65109d97a0caa9fd941fef1f727beda872b0b264e8cd6e9e21848a4586fee43b",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200137,
+      "deckSha256": "f07e83981a5df9d9769aae0998f259dac162bb61d55cbdb8b9895e2ebedf7ea7",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200147,
+      "deckSha256": "4cea036dbeb3907815f2dc215dcf9320f800689a4571c42a5c349ae036a5c5c3",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    },
+    {
+      "game": 200157,
+      "deckSha256": "69f26f6833357c9b03ef38f5af08f81fcf52dc75355af9883e8bc2639fc09790",
+      "reached": {
+        "early": true,
+        "middle": true,
+        "late": true
+      }
+    }
+  ],
+  "selected": {
+    "early": [
+      {
+        "id": "early/g200007/c8",
+        "stage": "early",
+        "game": 200007,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "334801cd1917b3341a5ecae00f43ec08550670cac053502bfd0feae683d36e13",
+        "stateSha256": "474ebc1cac26e9e584d93be6472feea4f371314ece3099d8e45cfddd39a8f73f",
+        "state": {
+          "cols": [
+            0,
+            33,
+            73,
+            49
+          ],
+          "deck": [
+            4,
+            4,
+            3,
+            3,
+            3,
+            2,
+            4,
+            3,
+            3,
+            14
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 1,
+          "score": 800
+        },
+        "screenSeed": 2050467633,
+        "recheckSeed": 352621840
+      },
+      {
+        "id": "early/g200017/c8",
+        "stage": "early",
+        "game": 200017,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "077abf69bb381baf5539ee26886d989f609d66db03267ce9b256ee3446f3f78b",
+        "stateSha256": "931a1820d3400903d2bbbb2d5eb883d99921fff21714e6619e097bc9860bc240",
+        "state": {
+          "cols": [
+            122,
+            90,
+            90,
+            17
+          ],
+          "deck": [
+            3,
+            2,
+            3,
+            4,
+            3,
+            4,
+            4,
+            3,
+            3,
+            14
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 400
+        },
+        "screenSeed": 1656089730,
+        "recheckSeed": 2029101938
+      },
+      {
+        "id": "early/g200027/c8",
+        "stage": "early",
+        "game": 200027,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "ef236d644bfee0cfa5a233275f1090f825cf8600c17edeb52febf3a943fe6db8",
+        "stateSha256": "36410c4f9f8db046cdeb0cc8c77bd780cd2a663c3c11417ef11b97c47d392bea",
+        "state": {
+          "cols": [
+            17,
+            122,
+            41,
+            33
+          ],
+          "deck": [
+            2,
+            3,
+            4,
+            3,
+            2,
+            4,
+            4,
+            4,
+            4,
+            13
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 800
+        },
+        "screenSeed": 3110227215,
+        "recheckSeed": 3390214720
+      },
+      {
+        "id": "early/g200037/c8",
+        "stage": "early",
+        "game": 200037,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "e6988f502ebe18a0b7be7295ec817a0ef1fcee305e99e743755581c53879ab2c",
+        "stateSha256": "9a9b375f8e86b84821ac6bf13f4a8c24671e52198b828b82bcd3503801d15ec3",
+        "state": {
+          "cols": [
+            122,
+            91,
+            114,
+            106
+          ],
+          "deck": [
+            4,
+            4,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4,
+            3,
+            14
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 0
+        },
+        "screenSeed": 1384913172,
+        "recheckSeed": 37574785
+      },
+      {
+        "id": "early/g200047/c8",
+        "stage": "early",
+        "game": 200047,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "0b3cc880d71c61376885f25a131665c387f955a1f329b122e9e228742887accb",
+        "stateSha256": "da5349f529f66f44c4c716d57aa7c60a79db06d9a7ace33084b7ea239ed4ba20",
+        "state": {
+          "cols": [
+            49,
+            25,
+            90,
+            17
+          ],
+          "deck": [
+            2,
+            3,
+            3,
+            3,
+            4,
+            3,
+            3,
+            4,
+            4,
+            14
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 800
+        },
+        "screenSeed": 4162451196,
+        "recheckSeed": 3174080826
+      },
+      {
+        "id": "early/g200057/c8",
+        "stage": "early",
+        "game": 200057,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "bff4631539a521c9a99089b144c929b57fd3eacadf814fd458f8817922d5e7d2",
+        "stateSha256": "d5982e22176258f32d9cbc383135f710d0bccae103b5490bbbd292f4633d145c",
+        "state": {
+          "cols": [
+            114,
+            130,
+            106,
+            139
+          ],
+          "deck": [
+            4,
+            4,
+            2,
+            2,
+            4,
+            3,
+            4,
+            4,
+            4,
+            12
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 0
+        },
+        "screenSeed": 2207468924,
+        "recheckSeed": 12928497
+      },
+      {
+        "id": "early/g200067/c8",
+        "stage": "early",
+        "game": 200067,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "955654e9b8471828653655223ab7e5eccfa748124dd92e1be17d75cfcf94864e",
+        "stateSha256": "136c59304f21d822bfd14ca1f4816a84b700e386f370ecbbdcd274fecf9b5473",
+        "state": {
+          "cols": [
+            138,
+            98,
+            569,
+            130
+          ],
+          "deck": [
+            4,
+            4,
+            3,
+            4,
+            4,
+            3,
+            2,
+            4,
+            3,
+            12
+          ],
+          "n": 43,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 0
+        },
+        "screenSeed": 1716577160,
+        "recheckSeed": 759422372
+      },
+      {
+        "id": "early/g200077/c8",
+        "stage": "early",
+        "game": 200077,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "8f472f5249bddc65d09a7a264a44d13794c7e1f44ca223d68a60bf6814931257",
+        "stateSha256": "681fd78422033ff076cd1cf0047d82c55db29a94a91f183d956dd3525c4533e1",
+        "state": {
+          "cols": [
+            65,
+            114,
+            130,
+            0
+          ],
+          "deck": [
+            2,
+            4,
+            4,
+            3,
+            4,
+            3,
+            4,
+            3,
+            4,
+            12
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 800
+        },
+        "screenSeed": 1328560306,
+        "recheckSeed": 3496325243
+      },
+      {
+        "id": "early/g200087/c8",
+        "stage": "early",
+        "game": 200087,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "32443fb6de3cd1a4681d6c1045c1e8c1df51c3fb9c9bb3cbce31d221af4fa451",
+        "stateSha256": "4432e2b9b45b8053a09733f929a6e254b8efa6560c0983c94a157c2b7df6d307",
+        "state": {
+          "cols": [
+            0,
+            90,
+            65,
+            41
+          ],
+          "deck": [
+            3,
+            3,
+            4,
+            3,
+            3,
+            4,
+            3,
+            3,
+            3,
+            14
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 1,
+          "score": 800
+        },
+        "screenSeed": 433101668,
+        "recheckSeed": 277375408
+      },
+      {
+        "id": "early/g200097/c8",
+        "stage": "early",
+        "game": 200097,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "c61755f646a2d127e0d03c87938a88f54d8fc20b36d6dbb9fbfb5a8235676dd1",
+        "stateSha256": "7c52cbac0e5e743147a8721fcbb3abae0f2c417cd7378089e49d71567043c3f9",
+        "state": {
+          "cols": [
+            34,
+            122,
+            65,
+            33
+          ],
+          "deck": [
+            4,
+            2,
+            4,
+            2,
+            3,
+            4,
+            3,
+            3,
+            4,
+            14
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 400
+        },
+        "screenSeed": 1212900774,
+        "recheckSeed": 3735214097
+      },
+      {
+        "id": "early/g200107/c8",
+        "stage": "early",
+        "game": 200107,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "5061e24ea2c40eb5ad4bf389b18fcd79b2a78786c38303d1588ede6802526bf7",
+        "stateSha256": "0d74d68bac7149a3aacc12e2578885d23a8830efce5b77f73cd9c841e9f0c695",
+        "state": {
+          "cols": [
+            569,
+            98,
+            65,
+            0
+          ],
+          "deck": [
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            3,
+            2,
+            4,
+            13
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 1050
+        },
+        "screenSeed": 2311142469,
+        "recheckSeed": 1260761442
+      },
+      {
+        "id": "early/g200117/c8",
+        "stage": "early",
+        "game": 200117,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "49addcf6140386bbc22cf143096ecf72619d73b23d5f45d7fe9e30699456807a",
+        "stateSha256": "0ec8ad24ed9723c41949750e8d6729d1e2dbec54cff6d3bdf69d032d179a2a54",
+        "state": {
+          "cols": [
+            81,
+            0,
+            569,
+            0
+          ],
+          "deck": [
+            2,
+            4,
+            4,
+            3,
+            4,
+            4,
+            2,
+            4,
+            4,
+            12
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 1450
+        },
+        "screenSeed": 1725656902,
+        "recheckSeed": 2611389071
+      },
+      {
+        "id": "early/g200127/c8",
+        "stage": "early",
+        "game": 200127,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "65109d97a0caa9fd941fef1f727beda872b0b264e8cd6e9e21848a4586fee43b",
+        "stateSha256": "76fa7248edc7ec81e1b378374f27fcda6d879c7430d7863acf4c4cf6c0fa71d7",
+        "state": {
+          "cols": [
+            25,
+            106,
+            0,
+            81
+          ],
+          "deck": [
+            3,
+            4,
+            2,
+            4,
+            4,
+            2,
+            4,
+            4,
+            3,
+            13
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 1,
+          "score": 800
+        },
+        "screenSeed": 1100321613,
+        "recheckSeed": 4098157182
+      },
+      {
+        "id": "early/g200137/c8",
+        "stage": "early",
+        "game": 200137,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "f07e83981a5df9d9769aae0998f259dac162bb61d55cbdb8b9895e2ebedf7ea7",
+        "stateSha256": "0389c2c6c92f51144a07dd0e6755afa4c5f28bd9fa31d2c744502f62086f5d35",
+        "state": {
+          "cols": [
+            122,
+            0,
+            0,
+            81
+          ],
+          "deck": [
+            4,
+            4,
+            3,
+            3,
+            3,
+            4,
+            3,
+            3,
+            4,
+            12
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 2,
+          "score": 1050
+        },
+        "screenSeed": 3528543469,
+        "recheckSeed": 752352329
+      },
+      {
+        "id": "early/g200147/c8",
+        "stage": "early",
+        "game": 200147,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "4cea036dbeb3907815f2dc215dcf9320f800689a4571c42a5c349ae036a5c5c3",
+        "stateSha256": "85b0987fb62898f8405f49f79e3f498e920292eba20b23f51b12b97260709e77",
+        "state": {
+          "cols": [
+            65,
+            138,
+            114,
+            73
+          ],
+          "deck": [
+            4,
+            3,
+            4,
+            4,
+            3,
+            4,
+            3,
+            3,
+            1,
+            14
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 400
+        },
+        "screenSeed": 3729476640,
+        "recheckSeed": 2720042967
+      },
+      {
+        "id": "early/g200157/c8",
+        "stage": "early",
+        "game": 200157,
+        "cardIndex": 8,
+        "remaining": 43,
+        "sourceDeckSha256": "69f26f6833357c9b03ef38f5af08f81fcf52dc75355af9883e8bc2639fc09790",
+        "stateSha256": "ce056b9dd79d098a026e775638ef9a09acb681a22ae250b2e9286ee3f699755c",
+        "state": {
+          "cols": [
+            90,
+            0,
+            0,
+            569
+          ],
+          "deck": [
+            4,
+            4,
+            2,
+            3,
+            4,
+            4,
+            2,
+            2,
+            4,
+            14
+          ],
+          "n": 43,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 2,
+          "score": 1050
+        },
+        "screenSeed": 354200909,
+        "recheckSeed": 1251547460
+      }
+    ],
+    "middle": [
+      {
+        "id": "middle/g200007/c24",
+        "stage": "middle",
+        "game": 200007,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "334801cd1917b3341a5ecae00f43ec08550670cac053502bfd0feae683d36e13",
+        "stateSha256": "8bc295930f72ddb8000cd34d44c069fc509e7c9eac2d25da33152fc7d515368e",
+        "state": {
+          "cols": [
+            162,
+            130,
+            138,
+            25
+          ],
+          "deck": [
+            4,
+            3,
+            1,
+            3,
+            3,
+            2,
+            1,
+            0,
+            1,
+            9
+          ],
+          "n": 27,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 2400
+        },
+        "screenSeed": 961064511,
+        "recheckSeed": 544621125
+      },
+      {
+        "id": "middle/g200017/c24",
+        "stage": "middle",
+        "game": 200017,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "077abf69bb381baf5539ee26886d989f609d66db03267ce9b256ee3446f3f78b",
+        "stateSha256": "21401ab9ddc8dc359bad5bc4f25bdc29679385488df294fd4ae8643a09e4f8d9",
+        "state": {
+          "cols": [
+            73,
+            114,
+            265,
+            90
+          ],
+          "deck": [
+            1,
+            2,
+            3,
+            2,
+            1,
+            0,
+            4,
+            2,
+            2,
+            10
+          ],
+          "n": 27,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 3250
+        },
+        "screenSeed": 3738226809,
+        "recheckSeed": 830451210
+      },
+      {
+        "id": "middle/g200027/c24",
+        "stage": "middle",
+        "game": 200027,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "ef236d644bfee0cfa5a233275f1090f825cf8600c17edeb52febf3a943fe6db8",
+        "stateSha256": "962cc7fdaf354a3b8edcb7fca46baadeb569d7b1f26dacaca7589afdd78e62bb",
+        "state": {
+          "cols": [
+            99,
+            122,
+            122,
+            122
+          ],
+          "deck": [
+            0,
+            3,
+            2,
+            2,
+            0,
+            4,
+            3,
+            3,
+            2,
+            8
+          ],
+          "n": 27,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 2400
+        },
+        "screenSeed": 2687120472,
+        "recheckSeed": 3656779398
+      },
+      {
+        "id": "middle/g200037/c24",
+        "stage": "middle",
+        "game": 200037,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "e6988f502ebe18a0b7be7295ec817a0ef1fcee305e99e743755581c53879ab2c",
+        "stateSha256": "9352112e0b069afd9b81f248ac70860a248ae2f45171f4b68069fb9471f451d5",
+        "state": {
+          "cols": [
+            106,
+            33,
+            98,
+            34
+          ],
+          "deck": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            2,
+            3,
+            3,
+            3,
+            9
+          ],
+          "n": 27,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 2650
+        },
+        "screenSeed": 2839430014,
+        "recheckSeed": 3312935153
+      },
+      {
+        "id": "middle/g200047/c24",
+        "stage": "middle",
+        "game": 200047,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "0b3cc880d71c61376885f25a131665c387f955a1f329b122e9e228742887accb",
+        "stateSha256": "cebe29854769faf170c0117cab7034346ed72f4f6e0a47edbdeb78de875f207e",
+        "state": {
+          "cols": [
+            162,
+            122,
+            114,
+            98
+          ],
+          "deck": [
+            2,
+            2,
+            2,
+            2,
+            1,
+            3,
+            2,
+            1,
+            4,
+            8
+          ],
+          "n": 27,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 2850
+        },
+        "screenSeed": 2045324572,
+        "recheckSeed": 1046807935
+      },
+      {
+        "id": "middle/g200057/c24",
+        "stage": "middle",
+        "game": 200057,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "bff4631539a521c9a99089b144c929b57fd3eacadf814fd458f8817922d5e7d2",
+        "stateSha256": "c8b644cdf80611b18b2ad8dc08569260dcc924b9d0bb33e292540cec895354b8",
+        "state": {
+          "cols": [
+            49,
+            387,
+            0,
+            81
+          ],
+          "deck": [
+            2,
+            4,
+            1,
+            2,
+            1,
+            2,
+            3,
+            3,
+            2,
+            7
+          ],
+          "n": 27,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 1,
+          "streak": 1,
+          "score": 1600
+        },
+        "screenSeed": 1426166568,
+        "recheckSeed": 3003742639
+      },
+      {
+        "id": "middle/g200067/c24",
+        "stage": "middle",
+        "game": 200067,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "955654e9b8471828653655223ab7e5eccfa748124dd92e1be17d75cfcf94864e",
+        "stateSha256": "cda22e3685fa9dc680d11e6d1abb06e44c726522851668c3d177bbb9043b6a60",
+        "state": {
+          "cols": [
+            81,
+            130,
+            138,
+            363
+          ],
+          "deck": [
+            1,
+            3,
+            1,
+            4,
+            3,
+            2,
+            1,
+            3,
+            1,
+            8
+          ],
+          "n": 27,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 0,
+          "streak": 0,
+          "score": 2450
+        },
+        "screenSeed": 1123588067,
+        "recheckSeed": 1543771657
+      },
+      {
+        "id": "middle/g200077/c24",
+        "stage": "middle",
+        "game": 200077,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "8f472f5249bddc65d09a7a264a44d13794c7e1f44ca223d68a60bf6814931257",
+        "stateSha256": "37c17106efc622d88c8e442a10cda9fbad6ec77400edd3dea95b785f760bf67a",
+        "state": {
+          "cols": [
+            140,
+            106,
+            0,
+            130
+          ],
+          "deck": [
+            1,
+            3,
+            1,
+            2,
+            3,
+            3,
+            2,
+            2,
+            3,
+            7
+          ],
+          "n": 27,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 2400
+        },
+        "screenSeed": 545107253,
+        "recheckSeed": 2175022291
+      },
+      {
+        "id": "middle/g200087/c24",
+        "stage": "middle",
+        "game": 200087,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "32443fb6de3cd1a4681d6c1045c1e8c1df51c3fb9c9bb3cbce31d221af4fa451",
+        "stateSha256": "a398aa16ae11147a4d67b55f47198ca4cf33f077af7dc4da8d8e4a485613709f",
+        "state": {
+          "cols": [
+            106,
+            372,
+            122,
+            81
+          ],
+          "deck": [
+            1,
+            2,
+            3,
+            2,
+            2,
+            2,
+            1,
+            3,
+            3,
+            8
+          ],
+          "n": 27,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 2650
+        },
+        "screenSeed": 4178676286,
+        "recheckSeed": 4246148350
+      },
+      {
+        "id": "middle/g200097/c24",
+        "stage": "middle",
+        "game": 200097,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "c61755f646a2d127e0d03c87938a88f54d8fc20b36d6dbb9fbfb5a8235676dd1",
+        "stateSha256": "092a3b700a28d647c65c527b19e62fbe5069c7cbb539b77567754afc04b65c30",
+        "state": {
+          "cols": [
+            41,
+            122,
+            138,
+            114
+          ],
+          "deck": [
+            3,
+            1,
+            4,
+            1,
+            1,
+            2,
+            3,
+            1,
+            1,
+            10
+          ],
+          "n": 27,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 2600
+        },
+        "screenSeed": 1056504660,
+        "recheckSeed": 390994113
+      },
+      {
+        "id": "middle/g200107/c24",
+        "stage": "middle",
+        "game": 200107,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "5061e24ea2c40eb5ad4bf389b18fcd79b2a78786c38303d1588ede6802526bf7",
+        "stateSha256": "ba4a641db305b56126eb48f1aeffd6fc8975a4338d8eeda6a75c5df90475c2e0",
+        "state": {
+          "cols": [
+            114,
+            49,
+            0,
+            130
+          ],
+          "deck": [
+            3,
+            2,
+            2,
+            1,
+            3,
+            2,
+            3,
+            2,
+            3,
+            6
+          ],
+          "n": 27,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 2900
+        },
+        "screenSeed": 2817117247,
+        "recheckSeed": 3073347765
+      },
+      {
+        "id": "middle/g200117/c24",
+        "stage": "middle",
+        "game": 200117,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "49addcf6140386bbc22cf143096ecf72619d73b23d5f45d7fe9e30699456807a",
+        "stateSha256": "62e4ebb0de261bd7cfc24f636132ef7441ec6448a726c015e643bf5c1a7e7518",
+        "state": {
+          "cols": [
+            130,
+            81,
+            130,
+            107
+          ],
+          "deck": [
+            2,
+            3,
+            2,
+            2,
+            4,
+            2,
+            1,
+            4,
+            3,
+            4
+          ],
+          "n": 27,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 0,
+          "streak": 0,
+          "score": 2250
+        },
+        "screenSeed": 3320564564,
+        "recheckSeed": 2723100682
+      },
+      {
+        "id": "middle/g200127/c24",
+        "stage": "middle",
+        "game": 200127,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "65109d97a0caa9fd941fef1f727beda872b0b264e8cd6e9e21848a4586fee43b",
+        "stateSha256": "8864f26de82aab91507dfd4403d042eb843e2e67a50e7d4857a30686574cf16b",
+        "state": {
+          "cols": [
+            140,
+            147,
+            114,
+            154
+          ],
+          "deck": [
+            2,
+            2,
+            2,
+            3,
+            3,
+            1,
+            4,
+            4,
+            1,
+            5
+          ],
+          "n": 27,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 1,
+          "streak": 0,
+          "score": 1200
+        },
+        "screenSeed": 3215038624,
+        "recheckSeed": 940366774
+      },
+      {
+        "id": "middle/g200137/c24",
+        "stage": "middle",
+        "game": 200137,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "f07e83981a5df9d9769aae0998f259dac162bb61d55cbdb8b9895e2ebedf7ea7",
+        "stateSha256": "dc030e751026b23d881dd0e22bb31798651ee71e6add047b91b492ff4fb53efb",
+        "state": {
+          "cols": [
+            122,
+            114,
+            0,
+            0
+          ],
+          "deck": [
+            2,
+            3,
+            2,
+            2,
+            2,
+            4,
+            2,
+            2,
+            1,
+            7
+          ],
+          "n": 27,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 1,
+          "score": 3800
+        },
+        "screenSeed": 35202525,
+        "recheckSeed": 2558446664
+      },
+      {
+        "id": "middle/g200147/c24",
+        "stage": "middle",
+        "game": 200147,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "4cea036dbeb3907815f2dc215dcf9320f800689a4571c42a5c349ae036a5c5c3",
+        "stateSha256": "c2d6b8097f5ce5a1a639c6cabd6ffcc4fa5a813af78d93b3b7483cf307c482df",
+        "state": {
+          "cols": [
+            138,
+            0,
+            148,
+            122
+          ],
+          "deck": [
+            2,
+            1,
+            4,
+            3,
+            2,
+            2,
+            2,
+            2,
+            1,
+            8
+          ],
+          "n": 27,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 0,
+          "streak": 1,
+          "score": 2000
+        },
+        "screenSeed": 2920909376,
+        "recheckSeed": 2855950623
+      },
+      {
+        "id": "middle/g200157/c24",
+        "stage": "middle",
+        "game": 200157,
+        "cardIndex": 24,
+        "remaining": 27,
+        "sourceDeckSha256": "69f26f6833357c9b03ef38f5af08f81fcf52dc75355af9883e8bc2639fc09790",
+        "stateSha256": "e3219e9857f08f2a9fae786e6bf344564636ef324a43956132f265d1a87fe6f3",
+        "state": {
+          "cols": [
+            51,
+            106,
+            130,
+            265
+          ],
+          "deck": [
+            2,
+            1,
+            2,
+            1,
+            3,
+            3,
+            1,
+            2,
+            2,
+            10
+          ],
+          "n": 27,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 3150
+        },
+        "screenSeed": 3618462938,
+        "recheckSeed": 1713643831
+      }
+    ],
+    "late": [
+      {
+        "id": "late/g200007/c35",
+        "stage": "late",
+        "game": 200007,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "334801cd1917b3341a5ecae00f43ec08550670cac053502bfd0feae683d36e13",
+        "stateSha256": "c2c91c6ce987615b7da82287481cecf394f90c163e95b8a247851618bd3c556c",
+        "state": {
+          "cols": [
+            81,
+            130,
+            0,
+            116
+          ],
+          "deck": [
+            2,
+            2,
+            0,
+            2,
+            2,
+            0,
+            1,
+            0,
+            1,
+            6
+          ],
+          "n": 16,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 4000
+        },
+        "screenSeed": 1451926428,
+        "recheckSeed": 1672648338
+      },
+      {
+        "id": "late/g200017/c35",
+        "stage": "late",
+        "game": 200017,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "077abf69bb381baf5539ee26886d989f609d66db03267ce9b256ee3446f3f78b",
+        "stateSha256": "f0af49dcfb2f6a77f4098d1be429d0f2abb79158ee1be10f2be69ef476a6793e",
+        "state": {
+          "cols": [
+            569,
+            81,
+            106,
+            81
+          ],
+          "deck": [
+            1,
+            2,
+            2,
+            0,
+            0,
+            0,
+            2,
+            2,
+            1,
+            6
+          ],
+          "n": 16,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 5600
+        },
+        "screenSeed": 1734936145,
+        "recheckSeed": 403300035
+      },
+      {
+        "id": "late/g200027/c35",
+        "stage": "late",
+        "game": 200027,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "ef236d644bfee0cfa5a233275f1090f825cf8600c17edeb52febf3a943fe6db8",
+        "stateSha256": "ff2e453bcf2203aa4b52aa8543ba5c76449f99eacd1b4a575d9bcfa264d7cd83",
+        "state": {
+          "cols": [
+            156,
+            90,
+            154,
+            49
+          ],
+          "deck": [
+            0,
+            3,
+            1,
+            1,
+            0,
+            1,
+            1,
+            2,
+            1,
+            6
+          ],
+          "n": 16,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 3850
+        },
+        "screenSeed": 557086997,
+        "recheckSeed": 2233298312
+      },
+      {
+        "id": "late/g200037/c35",
+        "stage": "late",
+        "game": 200037,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "e6988f502ebe18a0b7be7295ec817a0ef1fcee305e99e743755581c53879ab2c",
+        "stateSha256": "d856d65cf0712880ba70ef794a324d16711aa6a3eb35e2333110f656d511059a",
+        "state": {
+          "cols": [
+            106,
+            130,
+            0,
+            81
+          ],
+          "deck": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            3,
+            2,
+            4
+          ],
+          "n": 16,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 1,
+          "score": 4500
+        },
+        "screenSeed": 408679910,
+        "recheckSeed": 787163613
+      },
+      {
+        "id": "late/g200047/c35",
+        "stage": "late",
+        "game": 200047,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "0b3cc880d71c61376885f25a131665c387f955a1f329b122e9e228742887accb",
+        "stateSha256": "d4c0a2b59bb7543f1cca870cc30a8ef97a4a43a801545736d32a03a4cdccf4bf",
+        "state": {
+          "cols": [
+            154,
+            122,
+            42,
+            162
+          ],
+          "deck": [
+            2,
+            1,
+            0,
+            2,
+            1,
+            3,
+            1,
+            1,
+            0,
+            5
+          ],
+          "n": 16,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 0,
+          "streak": 0,
+          "score": 4050
+        },
+        "screenSeed": 384818380,
+        "recheckSeed": 1489227106
+      },
+      {
+        "id": "late/g200057/c35",
+        "stage": "late",
+        "game": 200057,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "bff4631539a521c9a99089b144c929b57fd3eacadf814fd458f8817922d5e7d2",
+        "stateSha256": "c1a83200d1532f2229a51bf5447e6f0cff4f1d2da81a9cfeb37d9fce853e8d2b",
+        "state": {
+          "cols": [
+            0,
+            130,
+            82,
+            81
+          ],
+          "deck": [
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            2,
+            2,
+            2,
+            4
+          ],
+          "n": 16,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 1,
+          "streak": 1,
+          "score": 3200
+        },
+        "screenSeed": 605203893,
+        "recheckSeed": 139163123
+      },
+      {
+        "id": "late/g200067/c35",
+        "stage": "late",
+        "game": 200067,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "955654e9b8471828653655223ab7e5eccfa748124dd92e1be17d75cfcf94864e",
+        "stateSha256": "014a82d60a6bc6872bdda93fae03d32c6b5385e4d7e7c96b8894da043f9d42d2",
+        "state": {
+          "cols": [
+            0,
+            0,
+            122,
+            156
+          ],
+          "deck": [
+            1,
+            2,
+            0,
+            2,
+            2,
+            2,
+            0,
+            1,
+            1,
+            5
+          ],
+          "n": 16,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 1,
+          "streak": 1,
+          "score": 3650
+        },
+        "screenSeed": 1909502263,
+        "recheckSeed": 3389531088
+      },
+      {
+        "id": "late/g200077/c35",
+        "stage": "late",
+        "game": 200077,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "8f472f5249bddc65d09a7a264a44d13794c7e1f44ca223d68a60bf6814931257",
+        "stateSha256": "d45f057ece55222228aeac2190036ca90d34686e02b39c6170462d3ca1aa5460",
+        "state": {
+          "cols": [
+            162,
+            106,
+            130,
+            130
+          ],
+          "deck": [
+            0,
+            1,
+            1,
+            1,
+            3,
+            2,
+            1,
+            2,
+            1,
+            4
+          ],
+          "n": 16,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 4000
+        },
+        "screenSeed": 4003603726,
+        "recheckSeed": 3497625169
+      },
+      {
+        "id": "late/g200087/c35",
+        "stage": "late",
+        "game": 200087,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "32443fb6de3cd1a4681d6c1045c1e8c1df51c3fb9c9bb3cbce31d221af4fa451",
+        "stateSha256": "6b822c78121f3c04a2ae45fd33184262fe960bbae96d0a54f6504f96d8547f44",
+        "state": {
+          "cols": [
+            154,
+            90,
+            65,
+            98
+          ],
+          "deck": [
+            1,
+            2,
+            1,
+            2,
+            2,
+            1,
+            0,
+            0,
+            1,
+            6
+          ],
+          "n": 16,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 4450
+        },
+        "screenSeed": 4160281321,
+        "recheckSeed": 2600660604
+      },
+      {
+        "id": "late/g200097/c35",
+        "stage": "late",
+        "game": 200097,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "c61755f646a2d127e0d03c87938a88f54d8fc20b36d6dbb9fbfb5a8235676dd1",
+        "stateSha256": "db1732bd5851a2eac72a2f84226e7badc6d182bd4d336e23da2ad732778eeab2",
+        "state": {
+          "cols": [
+            139,
+            130,
+            81,
+            0
+          ],
+          "deck": [
+            2,
+            0,
+            4,
+            0,
+            1,
+            0,
+            2,
+            1,
+            1,
+            5
+          ],
+          "n": 16,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 4700
+        },
+        "screenSeed": 707570458,
+        "recheckSeed": 2088363012
+      },
+      {
+        "id": "late/g200107/c35",
+        "stage": "late",
+        "game": 200107,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "5061e24ea2c40eb5ad4bf389b18fcd79b2a78786c38303d1588ede6802526bf7",
+        "stateSha256": "06b5b7e78afc123cd473787d02898dee34573680701a0aafeed6428ff6bc8579",
+        "state": {
+          "cols": [
+            156,
+            265,
+            114,
+            0
+          ],
+          "deck": [
+            2,
+            0,
+            1,
+            1,
+            2,
+            0,
+            3,
+            1,
+            1,
+            5
+          ],
+          "n": 16,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 4350
+        },
+        "screenSeed": 983112353,
+        "recheckSeed": 2629437501
+      },
+      {
+        "id": "late/g200117/c35",
+        "stage": "late",
+        "game": 200117,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "49addcf6140386bbc22cf143096ecf72619d73b23d5f45d7fe9e30699456807a",
+        "stateSha256": "62c139988f246b8f3b486167f18ffd3a1872f79f9058b009ddc1f00fbdb91570",
+        "state": {
+          "cols": [
+            90,
+            569,
+            33,
+            265
+          ],
+          "deck": [
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            0,
+            3,
+            2,
+            4
+          ],
+          "n": 16,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 0,
+          "streak": 0,
+          "score": 4950
+        },
+        "screenSeed": 3437215529,
+        "recheckSeed": 1522335681
+      },
+      {
+        "id": "late/g200127/c35",
+        "stage": "late",
+        "game": 200127,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "65109d97a0caa9fd941fef1f727beda872b0b264e8cd6e9e21848a4586fee43b",
+        "stateSha256": "3ca7a683f59d9abff082598b781b17cb4b305813ea1e6f61ce78befeab052d2b",
+        "state": {
+          "cols": [
+            140,
+            130,
+            0,
+            138
+          ],
+          "deck": [
+            1,
+            1,
+            2,
+            3,
+            2,
+            0,
+            2,
+            2,
+            1,
+            2
+          ],
+          "n": 16,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 2,
+          "streak": 0,
+          "score": 3250
+        },
+        "screenSeed": 3214996914,
+        "recheckSeed": 604572585
+      },
+      {
+        "id": "late/g200137/c35",
+        "stage": "late",
+        "game": 200137,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "f07e83981a5df9d9769aae0998f259dac162bb61d55cbdb8b9895e2ebedf7ea7",
+        "stateSha256": "e533500f3699297ee0f0d613e57f08a2fa426306256ecc7d6ff920673b5779c9",
+        "state": {
+          "cols": [
+            122,
+            65,
+            0,
+            41
+          ],
+          "deck": [
+            2,
+            1,
+            1,
+            1,
+            0,
+            3,
+            1,
+            0,
+            1,
+            6
+          ],
+          "n": 16,
+          "holds": 1,
+          "holdsUsed": 1,
+          "busts": 0,
+          "streak": 0,
+          "score": 5650
+        },
+        "screenSeed": 1586231269,
+        "recheckSeed": 3367612837
+      },
+      {
+        "id": "late/g200147/c35",
+        "stage": "late",
+        "game": 200147,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "4cea036dbeb3907815f2dc215dcf9320f800689a4571c42a5c349ae036a5c5c3",
+        "stateSha256": "55be454142556e98d735a940686b5d4be09e3942a7cd70c08beed830d06dfc9d",
+        "state": {
+          "cols": [
+            138,
+            90,
+            569,
+            25
+          ],
+          "deck": [
+            1,
+            0,
+            2,
+            3,
+            1,
+            0,
+            1,
+            1,
+            1,
+            6
+          ],
+          "n": 16,
+          "holds": 0,
+          "holdsUsed": 2,
+          "busts": 0,
+          "streak": 0,
+          "score": 4250
+        },
+        "screenSeed": 622394953,
+        "recheckSeed": 1022441004
+      },
+      {
+        "id": "late/g200157/c35",
+        "stage": "late",
+        "game": 200157,
+        "cardIndex": 35,
+        "remaining": 16,
+        "sourceDeckSha256": "69f26f6833357c9b03ef38f5af08f81fcf52dc75355af9883e8bc2639fc09790",
+        "stateSha256": "e261ce8e096b471a02393ca13e12c7a1735fc515e269f941e13c7a4434a77626",
+        "state": {
+          "cols": [
+            81,
+            146,
+            130,
+            81
+          ],
+          "deck": [
+            2,
+            1,
+            2,
+            0,
+            2,
+            1,
+            1,
+            0,
+            2,
+            5
+          ],
+          "n": 16,
+          "holds": 2,
+          "holdsUsed": 0,
+          "busts": 0,
+          "streak": 0,
+          "score": 5900
+        },
+        "screenSeed": 3896902482,
+        "recheckSeed": 2243595376
+      }
+    ]
+  },
+  "hashes": {
+    "maze/scripts/WORKER-3-PLAN.md": "500e295b4db58a5309c82cee6986be3ccf4b6f7b15b1d1f483990021d417c2ee",
+    "maze/scripts/worker3AbsoluteTailDiagnostic.ts": "a96fa2f25be62fbe7365f15f9b429e1bb157143b3f7884257619f30fbede5c02",
+    "maze/scripts/summarizeWorker3.cjs": "b696806d60fbcc6773e0a140081ef458f7b43295cd26829ed0836d4540e04a80",
+    "maze/src/labels.ts": "32701c724f4a3f6e5c7e08e46e410cbce42843a4da4709acb9db396717617b9d",
+    "src/engine/cards.ts": "fd89493d35229ca3d38d340a1ecc2ed31cdfddccdc9512504bcf6da8137502a5",
+    "src/engine/compactGame.ts": "2bfc408237d5b59815250d60dc27b893e3cc50ccf2dd4d9bcc55b34756ba7afb",
+    "src/engine/strategyEngineV2.ts": "a77f2951a63517d3dacccffdd4cae5dca9c99d5746201f19420b44e51ca95aa9",
+    "src/engine/endgameSolver.ts": "800e94c9d3cfeee0e936de935fd74a17802b509ae0bfe6f781b7bbd69b8a0d88",
+    "src/engine/valueModel.ts": "c90b0975def834ca96eac02cd1e0daa463f70b7bba442202d9a6f92a24a43f76",
+    "src/engine/features.ts": "fce27017bfe52fdcd6eec99f04ea2ed378e5d55872eccb63371e4daf74648200",
+    "src/config/gameRules.ts": "6abadd6948961dbae0a4c0ff5980b5ddeb119856ed02e036df3a8137b0cbb84c",
+    "src/strategies/generated/maze-lin-v1c.ts": "9c3cfc932472a8b2ce5b3c8032b13457d8adf7324ea603a27ee5f1397061a50a",
+    "maze/config/seeds.json": "33a60d794ebcca4ee14c6df0487fe1527b5bc325b33c8698a31c565b62dd4bb3",
+    "maze/config/gen-v4.json": "187d715f06d40948cfbad747c68128a83e9467e4bb8d4e25e3b96c30670e0c45",
+    "package-lock.json": "d1198ea57f11921020ee47e3b3184f95c046ff8845f0f093948731af7424aa7c"
+  }
+}
