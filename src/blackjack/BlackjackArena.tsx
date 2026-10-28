@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { apply, handTotal, newMatch, PRACTICE_RULES, RANKS, replay, total, type Event, type Rank, type State } from './core';
 import { singleHandEV } from './ev';
+import { splitPairEV } from './splitEV';
 
 const STORAGE = 'blackjack-arena-research-v1';
 function load(): State {
@@ -42,7 +43,14 @@ export function BlackjackArena({ onBack }: { onBack: () => void }) {
   const [calculation, calculationError] = useMemo(() => {
     if (r?.phase !== 'play' || r.hands.length !== 1 || !active || active.needsCard || state.hiddenSlots !== 1 || total(state.unseen) > 9 || active.split) return [null, null] as const;
     try {
-      const values = singleHandEV(active.cards, r.dealer[0], state.unseen, { canDouble: active.cards.length === 2 && state.available >= active.stake, maxStates: 10_000 });
+      const values: Partial<Record<'STAND' | 'HIT' | 'DOUBLE' | 'SPLIT', number>> = singleHandEV(active.cards, r.dealer[0], state.unseen, { canDouble: active.cards.length === 2 && state.available >= active.stake, maxStates: 10_000 });
+      // Split evaluation assumes both hands can still double. Hide the whole
+      // comparison if that affordability assumption does not hold.
+      if (active.cards.length === 2 && active.cards[0] === active.cards[1] && r.hands.length < PRACTICE_RULES.maxSplitHands && state.available >= 3 * active.stake) {
+        values.SPLIT = splitPairEV(active.cards[0], r.dealer[0], state.unseen, { maxStates: 10_000 });
+      } else if (active.cards.length === 2 && active.cards[0] === active.cards[1] && state.available >= active.stake) {
+        return [null, 'Pair split EV needs a bankroll-aware calculation'] as const;
+      }
       return [values, null] as const;
     } catch (e) { return [null, e instanceof Error ? e.message : 'Exact calculation unavailable'] as const; }
   }, [r, active, state]);
@@ -75,3 +83,4 @@ export function BlackjackArena({ onBack }: { onBack: () => void }) {
     <footer><button type="button" disabled={!state.history.length} onClick={undo}>Undo last entry</button><small>History: {state.history.length} entries. Saved on this device.</small></footer>
   </main>;
 }
+
