@@ -12,6 +12,7 @@ export function singleHandEV(player: readonly Rank[], upcard: Rank, unseen: Coun
   const counts = { ...unseen };
   const cache = new Map<string, number>();
   let visited = 0;
+  const budget = (): void => { if (++visited > maxStates) throw Error('Exact EV state budget exceeded; no approximate result returned'); };
   const draw = (n: Counts, f: (rank: Rank, probability: number) => number): number => {
     const size = total(n);
     if (!size) throw Error('No possible card to draw');
@@ -26,6 +27,7 @@ export function singleHandEV(player: readonly Rank[], upcard: Rank, unseen: Coun
   };
   const key = (n: Counts, cards: readonly Rank[]) => `${RANKS.map(r => n[r]).join(',')}|${cards.join(',')}`;
   const dealer = (n: Counts, cards: Rank[], playerTotal: number): number => {
+    budget();
     const { total: d, soft } = handTotal(cards);
     if (d > 21) return 1;
     if (d >= 17 && (d > 17 || !soft || rules.dealerStandsSoft17)) return Math.sign(playerTotal - d);
@@ -33,6 +35,7 @@ export function singleHandEV(player: readonly Rank[], upcard: Rank, unseen: Coun
     return draw(n, rank => dealer(n, [...cards, rank], playerTotal));
   };
   const stand = (n: Counts, cards: readonly Rank[]): number => {
+    budget();
     const p = handTotal(cards).total;
     if (p > 21) return -1;
     const natural = cards.length === 2 && p === 21;
@@ -50,7 +53,7 @@ export function singleHandEV(player: readonly Rank[], upcard: Rank, unseen: Coun
     const k = key(n, cards);
     const old = cache.get(k);
     if (old !== undefined) return old;
-    if (++visited > maxStates) throw Error('Exact EV state budget exceeded; no approximate result returned');
+    budget();
     const value = Math.max(stand(n, cards), draw(n, rank => best(n, [...cards, rank])));
     cache.set(k, value);
     return value;
