@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-29T19:03:46.998Z",
+  "surface": "Local React dashboard in shared Chromium, not native Windows",
+  "controls": [
+    "stop: STOPPING; in-flight paired game checkpoints finish on pause/stop",
+    "resume: RUNNING; in-flight paired game checkpoints finish on pause/stop",
+    "pause: PAUSED; in-flight paired game checkpoints finish on pause/stop",
+    "start: RUNNING; in-flight paired game checkpoints finish on pause/stop"
+  ],
+  "settings": {
+    "workers": 1,
+    "cpuTarget": 60,
+    "ramMB": 2048,
+    "storageMB": 4096,
+    "maxTemperature": 85,
+    "lowPower": false,
+    "experimentSeconds": 1800,
+    "runMinutes": 0,
+    "checkpointSeconds": 30,
+    "autoResume": false
+  },
+  "checkpoint": "2026-10-29T19:03:12.153Z",
+  "completedSimulations": 14,
+  "consoleErrors": 0
+}

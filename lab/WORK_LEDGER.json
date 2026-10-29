@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "currentPhase": "Verified engineering-preview milestones; packaging/release blockers documented",
+  "branch": "research/52-autonomous-lab",
+  "baseCommit": "991da58654a025204afe3305139e4d71e0b30ef9",
+  "milestoneCommit": "Resolve with git log -- lab; ledger is committed with milestone to avoid self-hash recursion",
+  "completed": [
+    "isolated clone/audit",
+    "source-backed engines and deterministic local loop",
+    "SQLite WAL checkpoints and restart",
+    "paired fixed-sample statistics and heldout gates",
+    "autonomous continuation",
+    "connected React dashboard",
+    "Windows launch/build scaffolding",
+    "11 acceptance groups",
+    "actual process kill/restart checks",
+    "30-second soak",
+    "macOS Tauri cargo check"
+  ],
+  "active": [],
+  "failedTasks": [
+    "Windows executable/install verification unavailable on macOS",
+    "full statistical champion gate incomplete: automatic assignment locked",
+    "advanced training/RL/local AI/GPU not implemented"
+  ],
+  "relevantFiles": [
+    "lab/README.md",
+    "lab/RELEASE_CHECKLIST.md",
+    "lab/engine.ts",
+    "lab/controller.ts",
+    "lab/store.ts",
+    "lab/evidence/acceptance.json"
+  ],
+  "commandsExecuted": [
+    "git clone https://github.com/Pmoneyonthaweb/21-strategy.git research-workspace",
+    "git switch -c research/52-autonomous-lab",
+    "npm ci --no-audit --no-fund",
+    "vitest run src/tests/compactGame.test.ts src/tests/scoring.test.ts src/tests/gameEngine.test.ts src/tests/phase14Safety.test.ts src/tests/simulator.test.ts",
+    "tsc --noEmit -p lab/tsconfig.json",
+    "node lab/build.mjs",
+    "node lab/dist/verify.mjs acceptance",
+    "node lab/dist/verify.mjs historical",
+    "node lab/dist/verify.mjs benchmark",
+    "node lab/dist/verify.mjs soak 30",
+    "node lab/reliability.mjs",
+    "cargo check --manifest-path lab/desktop/Cargo.toml"
+  ],
+  "testResults": {
+    "conformancePassed": 66,
+    "acceptance": [
+      {
+        "test": "Negative candidate rejected, zero/uncertain candidate not promoted",
+        "status": "PASS"
+      },
+      {
+        "test": "Automatic candidate generation is deterministic and safety constrained",
+        "status": "PASS"
+      },
+      {
+        "test": "Baseline/candidate deterministic replay on identical decks with independent UI rules",
+        "status": "PASS"
+      },
+      {
+        "test": "Transactional checkpoints reject duplicates/mismatches",
+        "status": "PASS"
+      },
+      {
+        "test": "Persistence and interrupted-job recovery preserve committed pairs without duplication",
+        "status": "PASS"
+      },
+      {
+        "test": "Final dataset is frozen and retired before execution; independent split seeds",
+        "status": "PASS"
+      },
+      {
+        "test": "Resource settings are validated; no production deployment path",
+        "status": "PASS"
+      },
+      {
+        "test": "Real experiment completes; next experiment scheduled without AI or user input",
+        "status": "PASS"
+      },
+      {
+        "test": "Pause prevents new dispatch after in-flight pair finishes",
+        "status": "PASS"
+      },
+      {
+        "test": "Resume and graceful stop are functional",
+        "status": "PASS"
+      },
+      {
+        "test": "Backup and complete export",
+        "status": "PASS"
+      }
+    ],
+    "recovery": "lab/evidence/reliability.json",
+    "soakSeconds": 30,
+    "native": "macOS cargo check PASS, Windows not run"
+  },
+  "blockers": [
+    "actual host Apple M1 macOS 8GiB, target Windows Ryzen not accessible",
+    "full requested scope not complete; release checklist explicit"
+  ],
+  "nextAction": "Run Windows fallback and acceptance on target PC, then finish uncertainty-aware final tail/Perfect gates, alpha-resolution safeguard and historical overlap checks before unlocking any automatic champion.",
+  "avoidRerunningExpensive": [
+    "historical-final4 CSV reanalysis saved",
+    "baseline-smoke.json saved",
+    "do not inspect or resume old windows-v3 final5 without its original complete plan"
+  ],
+  "productionModified": false,
+  "originalDownloadedFilesModified": false,
+  "coreMilestoneCommit": "e0236a4"
+}

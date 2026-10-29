@@ -1,0 +1,25 @@
+{
+  "measuredAt": "2026-10-29T19:05:38.457Z",
+  "platform": "darwin",
+  "results": [
+    {
+      "test": "Actual backend SIGKILL/restart retains committed pairs and requeues interruption",
+      "status": "PASS",
+      "pairs": 1
+    },
+    {
+      "test": "Timeout/worker failure recorded, committed pairs retained",
+      "status": "PASS",
+      "error": "Worker exited SIGTERM; ; retained all committed pairs. Restart resumes missing pairs."
+    },
+    {
+      "test": "Explicit restart retains frozen dataset and completed pair count",
+      "status": "PASS"
+    }
+  ],
+  "logs": [
+    "{\"app\":\"52 Research Lab\",\"url\":\"http://127.0.0.1:52153\",\"pid\":77806,\"data\":\"<repository>/lab/.verify/reliability-1793300708118\",\"sourceCommit\":\"991da58654a025204afe3305139e4d71e0b30ef9\"}\n",
+    "{\"app\":\"52 Research Lab\",\"url\":\"http://127.0.0.1:52153\",\"pid\":77899,\"data\":\"<repository>/lab/.verify/reliability-1793300708118\",\"sourceCommit\":\"991da58654a025204afe3305139e4d71e0b30ef9\"}\n"
+  ],
+  "limitation": "Worker timeout threshold is deliberately 5s for this check; not a performance target. Real OOM/disk-full/power-loss are not injected."
+}

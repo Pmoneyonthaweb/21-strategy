@@ -1,0 +1,559 @@
+{
+  "durationSeconds": 30,
+  "experiments": [
+    {
+      "id": "54fd6bb3-56d0-4bd9-9003-fa20cb59b631",
+      "campaign": "973f9264-4c18-48b5-8c56-b8ff932ade57",
+      "candidate": {
+        "parent": "maze-lin-v1c",
+        "model": "maze-lin-v1c",
+        "knobs": {
+          "four": -75,
+          "four18": 150,
+          "gamma": 0.98,
+          "cover": 175
+        },
+        "method": "bayesian",
+        "id": "lab-cde9b1a8d48028cb",
+        "hypothesis": "bayesian: improve score or cost under identical rules, production safety and fresh paired decks"
+      },
+      "stage": "screening",
+      "status": "RUNNING",
+      "dataset": "3c5dad5f-34d4-462e-97a9-b84a8f31f845",
+      "seed": 593316850,
+      "budget": 2,
+      "completed": 1,
+      "attempt": 1,
+      "alpha": 0.05,
+      "sourceCommit": "verification",
+      "created": "2026-10-29T19:09:14.905Z",
+      "updated": "2026-10-29T19:09:26.376Z",
+      "result": null,
+      "error": null
+    },
+    {
+      "id": "2319e575-eaaa-4668-9519-60094b6ee413",
+      "campaign": "973f9264-4c18-48b5-8c56-b8ff932ade57",
+      "candidate": {
+        "parent": "maze-lin-v1c",
+        "model": "maze-lin-v1c",
+        "knobs": {
+          "four": 225,
+          "four18": 100,
+          "gamma": 0.85,
+          "cover": 50
+        },
+        "method": "random",
+        "id": "lab-dcf6751ed93dafc8",
+        "hypothesis": "random: improve score or cost under identical rules, production safety and fresh paired decks"
+      },
+      "stage": "screening",
+      "status": "COMPLETED",
+      "dataset": "98c0686e-da0d-4189-82ac-0c3b93edea0b",
+      "seed": 3348748630,
+      "budget": 2,
+      "completed": 2,
+      "attempt": 1,
+      "alpha": 0.05,
+      "sourceCommit": "verification",
+      "created": "2026-10-29T19:08:47.405Z",
+      "updated": "2026-10-29T19:09:14.835Z",
+      "result": {
+        "baseline": {
+          "n": 2,
+          "mean": 10350,
+          "sd": 565.685424949238,
+          "median": 10350,
+          "min": 9950,
+          "max": 10750,
+          "p01": 9958,
+          "p10": 10030,
+          "p25": 10150,
+          "p75": 10550,
+          "p90": 10670,
+          "p95": 10710,
+          "p99": 10742,
+          "worstDecileMean": 9950,
+          "below6000": 0,
+          "histogram": {
+            "9500": 1,
+            "10500": 1
+          }
+        },
+        "candidate": {
+          "n": 2,
+          "mean": 8575,
+          "sd": 1944.5436482630057,
+          "median": 8575,
+          "min": 7200,
+          "max": 9950,
+          "p01": 7227.5,
+          "p10": 7475,
+          "p25": 7887.5,
+          "p75": 9262.5,
+          "p90": 9675,
+          "p95": 9812.5,
+          "p99": 9922.5,
+          "worstDecileMean": 7200,
+          "below6000": 0,
+          "histogram": {
+            "7000": 1,
+            "9500": 1
+          }
+        },
+        "comparison": {
+          "n": 2,
+          "mean": -1775,
+          "sd": 2510.2290732122437,
+          "median": -1775,
+          "min": -3550,
+          "max": 0,
+          "p01": -3514.5,
+          "p10": -3195,
+          "p25": -2662.5,
+          "p75": -887.5,
+          "p90": -355,
+          "p95": -177.5,
+          "p99": -35.5,
+          "worstDecileMean": -3550,
+          "below6000": 1,
+          "histogram": {
+            "0": 1,
+            "-4000": 1
+          },
+          "ci": [
+            -3550,
+            0
+          ],
+          "confidence": 0.95,
+          "alpha": 0.05,
+          "bootstrapSeed": 520026,
+          "resamples": 10000,
+          "direction": "INCONCLUSIVE",
+          "wins": 0,
+          "losses": 0.5,
+          "ties": 0.5,
+          "effectSize": -0.7071067811865475,
+          "standardError": 1775
+        },
+        "latency": {
+          "n": 104,
+          "mean": 121.9180553076923,
+          "sd": 709.60445448413,
+          "median": 6.385520499999984,
+          "min": 0.0007080000000314612,
+          "max": 5552.68025,
+          "p01": 0.0015760100000852617,
+          "p10": 0.008612600000924432,
+          "p25": 0.5439370000009376,
+          "p75": 27.12782274999995,
+          "p90": 56.30077510000015,
+          "p95": 94.8164848500001,
+          "p99": 4577.928986479996,
+          "worstDecileMean": 0.005083272727461008,
+          "below6000": 1,
+          "histogram": {
+            "0": 101,
+            "500": 1,
+            "4500": 1,
+            "5500": 1
+          }
+        },
+        "safe": true,
+        "tails": false,
+        "decision": "INCONCLUSIVE",
+        "objective": "mean",
+        "runtimeMs": 26873.170584,
+        "replayVerified": 4,
+        "sourceCommit": "verification",
+        "dataset": "98c0686e-da0d-4189-82ac-0c3b93edea0b",
+        "seed": 3348748630,
+        "fixedSample": 2,
+        "warning": "Selection evidence only; not confirmation"
+      },
+      "error": null
+    }
+  ],
+  "events": [
+    {
+      "id": 10,
+      "time": "2026-10-29T19:09:17.421Z",
+      "kind": "CONTROL",
+      "message": "stop: STOPPING; in-flight paired game checkpoints finish on pause/stop",
+      "experiment": null
+    },
+    {
+      "id": 9,
+      "time": "2026-10-29T19:09:14.905Z",
+      "kind": "PREREGISTERED",
+      "message": "screening: lab-cde9b1a8d48028cb, fixed N=2, dataset=3c5dad5f-34d4-462e-97a9-b84a8f31f845, alpha=0.05; bayesian: improve score or cost under identical rules, production safety and fresh paired decks",
+      "experiment": "54fd6bb3-56d0-4bd9-9003-fa20cb59b631"
+    },
+    {
+      "id": 8,
+      "time": "2026-10-29T19:09:14.905Z",
+      "kind": "SCHEDULER",
+      "message": "bayesian: Explore untested parameter region; exploit conservative fitness (mean minus uncertainty) when evidence exists",
+      "experiment": null
+    },
+    {
+      "id": 7,
+      "time": "2026-10-29T19:09:14.835Z",
+      "kind": "COMPLETED",
+      "message": "INCONCLUSIVE",
+      "experiment": "2319e575-eaaa-4668-9519-60094b6ee413"
+    },
+    {
+      "id": 6,
+      "time": "2026-10-29T19:08:47.407Z",
+      "kind": "PREREGISTERED",
+      "message": "screening: lab-dcf6751ed93dafc8, fixed N=2, dataset=98c0686e-da0d-4189-82ac-0c3b93edea0b, alpha=0.05; random: improve score or cost under identical rules, production safety and fresh paired decks",
+      "experiment": "2319e575-eaaa-4668-9519-60094b6ee413"
+    },
+    {
+      "id": 5,
+      "time": "2026-10-29T19:08:47.405Z",
+      "kind": "SCHEDULER",
+      "message": "random: Explore untested parameter region; exploit conservative fitness (mean minus uncertainty) when evidence exists",
+      "experiment": null
+    },
+    {
+      "id": 4,
+      "time": "2026-10-29T19:08:47.398Z",
+      "kind": "CONTROL",
+      "message": "start: RUNNING; in-flight paired game checkpoints finish on pause/stop",
+      "experiment": null
+    },
+    {
+      "id": 3,
+      "time": "2026-10-29T19:08:47.397Z",
+      "kind": "SETTINGS",
+      "message": "{\"workers\":1,\"cpuTarget\":100,\"ramMB\":2048,\"storageMB\":4096,\"maxTemperature\":85,\"lowPower\":false,\"experimentSeconds\":1800,\"runMinutes\":0,\"checkpointSeconds\":30,\"autoResume\":false}",
+      "experiment": null
+    },
+    {
+      "id": 2,
+      "time": "2026-10-29T19:08:47.396Z",
+      "kind": "CAMPAIGN",
+      "message": "Created Expected-score research; objective=mean, parent=maze-lin-v1c, practical threshold=20",
+      "experiment": null
+    },
+    {
+      "id": 1,
+      "time": "2026-10-29T19:08:47.391Z",
+      "kind": "RECOVERY",
+      "message": "Restart: interrupted experiments requeued; committed paired games retained, primary keys prevent duplication.",
+      "experiment": null
+    }
+  ],
+  "snapshot": {
+    "status": "STOPPING",
+    "settings": {
+      "workers": 1,
+      "cpuTarget": 100,
+      "ramMB": 2048,
+      "storageMB": 4096,
+      "maxTemperature": 85,
+      "lowPower": false,
+      "experimentSeconds": 1800,
+      "runMinutes": 0,
+      "checkpointSeconds": 30,
+      "autoResume": false
+    },
+    "campaigns": [
+      {
+        "id": "973f9264-4c18-48b5-8c56-b8ff932ade57",
+        "name": "Expected-score research",
+        "parent": "maze-lin-v1c",
+        "objective": "mean",
+        "method": "portfolio",
+        "games": 2,
+        "validationGames": 30,
+        "finalGames": 100,
+        "practical": 20,
+        "seed": 520000,
+        "next": 2,
+        "enabled": 1,
+        "created": "2026-10-29T19:08:47.395Z"
+      }
+    ],
+    "experiments": [
+      {
+        "id": "54fd6bb3-56d0-4bd9-9003-fa20cb59b631",
+        "campaign": "973f9264-4c18-48b5-8c56-b8ff932ade57",
+        "candidate": {
+          "parent": "maze-lin-v1c",
+          "model": "maze-lin-v1c",
+          "knobs": {
+            "four": -75,
+            "four18": 150,
+            "gamma": 0.98,
+            "cover": 175
+          },
+          "method": "bayesian",
+          "id": "lab-cde9b1a8d48028cb",
+          "hypothesis": "bayesian: improve score or cost under identical rules, production safety and fresh paired decks"
+        },
+        "stage": "screening",
+        "status": "RUNNING",
+        "dataset": "3c5dad5f-34d4-462e-97a9-b84a8f31f845",
+        "seed": 593316850,
+        "budget": 2,
+        "completed": 1,
+        "attempt": 1,
+        "alpha": 0.05,
+        "sourceCommit": "verification",
+        "created": "2026-10-29T19:09:14.905Z",
+        "updated": "2026-10-29T19:09:26.376Z",
+        "result": null,
+        "error": null
+      },
+      {
+        "id": "2319e575-eaaa-4668-9519-60094b6ee413",
+        "campaign": "973f9264-4c18-48b5-8c56-b8ff932ade57",
+        "candidate": {
+          "parent": "maze-lin-v1c",
+          "model": "maze-lin-v1c",
+          "knobs": {
+            "four": 225,
+            "four18": 100,
+            "gamma": 0.85,
+            "cover": 50
+          },
+          "method": "random",
+          "id": "lab-dcf6751ed93dafc8",
+          "hypothesis": "random: improve score or cost under identical rules, production safety and fresh paired decks"
+        },
+        "stage": "screening",
+        "status": "COMPLETED",
+        "dataset": "98c0686e-da0d-4189-82ac-0c3b93edea0b",
+        "seed": 3348748630,
+        "budget": 2,
+        "completed": 2,
+        "attempt": 1,
+        "alpha": 0.05,
+        "sourceCommit": "verification",
+        "created": "2026-10-29T19:08:47.405Z",
+        "updated": "2026-10-29T19:09:14.835Z",
+        "result": {
+          "baseline": {
+            "n": 2,
+            "mean": 10350,
+            "sd": 565.685424949238,
+            "median": 10350,
+            "min": 9950,
+            "max": 10750,
+            "p01": 9958,
+            "p10": 10030,
+            "p25": 10150,
+            "p75": 10550,
+            "p90": 10670,
+            "p95": 10710,
+            "p99": 10742,
+            "worstDecileMean": 9950,
+            "below6000": 0,
+            "histogram": {
+              "9500": 1,
+              "10500": 1
+            }
+          },
+          "candidate": {
+            "n": 2,
+            "mean": 8575,
+            "sd": 1944.5436482630057,
+            "median": 8575,
+            "min": 7200,
+            "max": 9950,
+            "p01": 7227.5,
+            "p10": 7475,
+            "p25": 7887.5,
+            "p75": 9262.5,
+            "p90": 9675,
+            "p95": 9812.5,
+            "p99": 9922.5,
+            "worstDecileMean": 7200,
+            "below6000": 0,
+            "histogram": {
+              "7000": 1,
+              "9500": 1
+            }
+          },
+          "comparison": {
+            "n": 2,
+            "mean": -1775,
+            "sd": 2510.2290732122437,
+            "median": -1775,
+            "min": -3550,
+            "max": 0,
+            "p01": -3514.5,
+            "p10": -3195,
+            "p25": -2662.5,
+            "p75": -887.5,
+            "p90": -355,
+            "p95": -177.5,
+            "p99": -35.5,
+            "worstDecileMean": -3550,
+            "below6000": 1,
+            "histogram": {
+              "0": 1,
+              "-4000": 1
+            },
+            "ci": [
+              -3550,
+              0
+            ],
+            "confidence": 0.95,
+            "alpha": 0.05,
+            "bootstrapSeed": 520026,
+            "resamples": 10000,
+            "direction": "INCONCLUSIVE",
+            "wins": 0,
+            "losses": 0.5,
+            "ties": 0.5,
+            "effectSize": -0.7071067811865475,
+            "standardError": 1775
+          },
+          "latency": {
+            "n": 104,
+            "mean": 121.9180553076923,
+            "sd": 709.60445448413,
+            "median": 6.385520499999984,
+            "min": 0.0007080000000314612,
+            "max": 5552.68025,
+            "p01": 0.0015760100000852617,
+            "p10": 0.008612600000924432,
+            "p25": 0.5439370000009376,
+            "p75": 27.12782274999995,
+            "p90": 56.30077510000015,
+            "p95": 94.8164848500001,
+            "p99": 4577.928986479996,
+            "worstDecileMean": 0.005083272727461008,
+            "below6000": 1,
+            "histogram": {
+              "0": 101,
+              "500": 1,
+              "4500": 1,
+              "5500": 1
+            }
+          },
+          "safe": true,
+          "tails": false,
+          "decision": "INCONCLUSIVE",
+          "objective": "mean",
+          "runtimeMs": 26873.170584,
+          "replayVerified": 4,
+          "sourceCommit": "verification",
+          "dataset": "98c0686e-da0d-4189-82ac-0c3b93edea0b",
+          "seed": 3348748630,
+          "fixedSample": 2,
+          "warning": "Selection evidence only; not confirmation"
+        },
+        "error": null
+      }
+    ],
+    "champion": {
+      "engine": "{\"id\":\"maze-lin-v1c\",\"parent\":\"maze-lin-v1c\",\"model\":\"maze-lin-v1c\",\"knobs\":{},\"method\":\"baseline\",\"hypothesis\":\"Source-backed frozen baseline replay\"}",
+      "experiment": null
+    },
+    "events": [
+      {
+        "id": 10,
+        "time": "2026-10-29T19:09:17.421Z",
+        "kind": "CONTROL",
+        "message": "stop: STOPPING; in-flight paired game checkpoints finish on pause/stop",
+        "experiment": null
+      },
+      {
+        "id": 9,
+        "time": "2026-10-29T19:09:14.905Z",
+        "kind": "PREREGISTERED",
+        "message": "screening: lab-cde9b1a8d48028cb, fixed N=2, dataset=3c5dad5f-34d4-462e-97a9-b84a8f31f845, alpha=0.05; bayesian: improve score or cost under identical rules, production safety and fresh paired decks",
+        "experiment": "54fd6bb3-56d0-4bd9-9003-fa20cb59b631"
+      },
+      {
+        "id": 8,
+        "time": "2026-10-29T19:09:14.905Z",
+        "kind": "SCHEDULER",
+        "message": "bayesian: Explore untested parameter region; exploit conservative fitness (mean minus uncertainty) when evidence exists",
+        "experiment": null
+      },
+      {
+        "id": 7,
+        "time": "2026-10-29T19:09:14.835Z",
+        "kind": "COMPLETED",
+        "message": "INCONCLUSIVE",
+        "experiment": "2319e575-eaaa-4668-9519-60094b6ee413"
+      },
+      {
+        "id": 6,
+        "time": "2026-10-29T19:08:47.407Z",
+        "kind": "PREREGISTERED",
+        "message": "screening: lab-dcf6751ed93dafc8, fixed N=2, dataset=98c0686e-da0d-4189-82ac-0c3b93edea0b, alpha=0.05; random: improve score or cost under identical rules, production safety and fresh paired decks",
+        "experiment": "2319e575-eaaa-4668-9519-60094b6ee413"
+      },
+      {
+        "id": 5,
+        "time": "2026-10-29T19:08:47.405Z",
+        "kind": "SCHEDULER",
+        "message": "random: Explore untested parameter region; exploit conservative fitness (mean minus uncertainty) when evidence exists",
+        "experiment": null
+      },
+      {
+        "id": 4,
+        "time": "2026-10-29T19:08:47.398Z",
+        "kind": "CONTROL",
+        "message": "start: RUNNING; in-flight paired game checkpoints finish on pause/stop",
+        "experiment": null
+      },
+      {
+        "id": 3,
+        "time": "2026-10-29T19:08:47.397Z",
+        "kind": "SETTINGS",
+        "message": "{\"workers\":1,\"cpuTarget\":100,\"ramMB\":2048,\"storageMB\":4096,\"maxTemperature\":85,\"lowPower\":false,\"experimentSeconds\":1800,\"runMinutes\":0,\"checkpointSeconds\":30,\"autoResume\":false}",
+        "experiment": null
+      },
+      {
+        "id": 2,
+        "time": "2026-10-29T19:08:47.396Z",
+        "kind": "CAMPAIGN",
+        "message": "Created Expected-score research; objective=mean, parent=maze-lin-v1c, practical threshold=20",
+        "experiment": null
+      },
+      {
+        "id": 1,
+        "time": "2026-10-29T19:08:47.391Z",
+        "kind": "RECOVERY",
+        "message": "Restart: interrupted experiments requeued; committed paired games retained, primary keys prevent duplication.",
+        "experiment": null
+      }
+    ],
+    "metrics": {
+      "pairedGames": 3,
+      "gamesPerSecond": 0.15387395226063835,
+      "elapsedSeconds": 38.992954375000004,
+      "cpuPercent": 52.60047281323877,
+      "processRamMB": 176.703125,
+      "systemUsedRamMB": 8115.390625,
+      "totalRamMB": 8192,
+      "temperature": null,
+      "temperatureSource": "Unavailable",
+      "storageMB": 0.4276885986328125,
+      "workers": 1,
+      "activeWorkers": 0,
+      "logicalCpus": 8,
+      "cpuModel": "Apple M1",
+      "platform": "darwin",
+      "lastCheckpoint": "2026-10-29T19:09:26.376Z",
+      "lastError": null
+    },
+    "limitations": [
+      "CPU target is best effort, measured system-wide; RSS is sampled after each pair, heap caps do not guarantee RSS cap.",
+      "Thermal/GPU provider is optional; no GPU acceleration implemented.",
+      "Objectives are campaign labels; current promotion always uses mean score with tail/latency constraints.",
+      "Training/RL and untrusted code execution are not enabled. No production write/deploy path exists."
+    ]
+  },
+  "integrity": {
+    "integrity_check": "ok"
+  }
+}

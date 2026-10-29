@@ -1,0 +1,10 @@
+import { buildSync } from 'esbuild';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, copyFileSync, writeFileSync } from 'node:fs';
+const out = 'lab/dist';
+mkdirSync(out + '/ui', { recursive: true });
+for (const name of ['server', 'worker', 'verify']) buildSync({ absWorkingDir: process.cwd(), entryPoints: [`lab/${name}.ts`], outfile: `${out}/${name}.mjs`, bundle: true, tsconfigRaw: { compilerOptions: { jsx: 'react-jsx', target: 'ES2022' } }, platform: 'node', format: 'esm', target: 'node24', sourcemap: false });
+buildSync({ absWorkingDir: process.cwd(), entryPoints: ['lab/ui/main.tsx'], outfile: `${out}/ui/main.js`, bundle: true, tsconfigRaw: { compilerOptions: { jsx: 'react-jsx', target: 'ES2022' } }, platform: 'browser', format: 'esm', target: 'es2022', minify: true, define: { 'process.env.NODE_ENV': '"production"' } });
+copyFileSync('lab/ui/index.html', out + '/ui/index.html');
+writeFileSync(out + '/build.json', JSON.stringify({ app: '52 Research Lab', version: '0.1.0', sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), builtAt: new Date().toISOString(), node: process.version }));
+console.log('Built standalone local backend, worker, verifier and dashboard. No network runtime dependencies.');
