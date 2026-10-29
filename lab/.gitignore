@@ -2,6 +2,7 @@ dist/
 .verify/
 runtime/
 desktop/target/
+desktop/gen/
 desktop/backend/*
 !desktop/backend/.gitkeep
 desktop/binaries/*
