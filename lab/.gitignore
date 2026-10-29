@@ -1,0 +1,10 @@
+dist/
+.verify/
+runtime/
+desktop/target/
+desktop/backend/*
+!desktop/backend/.gitkeep
+desktop/binaries/*
+!desktop/binaries/.gitkeep
+*.sqlite*
+*.tmp

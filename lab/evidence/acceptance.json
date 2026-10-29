@@ -1,0 +1,786 @@
+{
+  "measuredAt": "2026-10-29T19:11:33.432Z",
+  "machine": {
+    "platform": "darwin",
+    "cpu": "Apple M1",
+    "logical": 8,
+    "node": "v26.9.0"
+  },
+  "results": [
+    {
+      "test": "Negative candidate rejected, zero/uncertain candidate not promoted",
+      "status": "PASS"
+    },
+    {
+      "test": "Automatic candidate generation is deterministic and safety constrained",
+      "status": "PASS"
+    },
+    {
+      "test": "Baseline/candidate deterministic replay on identical decks with independent UI rules",
+      "status": "PASS",
+      "details": {
+        "baseline": 9450,
+        "candidate": 9450,
+        "deckHash": "83fa408280e647e2d9b7cbe1cf0102f25fcfe9f3559af888e7dff3b301e19d07"
+      }
+    },
+    {
+      "test": "Transactional checkpoints reject duplicates/mismatches",
+      "status": "PASS"
+    },
+    {
+      "test": "Persistence and interrupted-job recovery preserve committed pairs without duplication",
+      "status": "PASS"
+    },
+    {
+      "test": "Final dataset is frozen and retired before execution; independent split seeds",
+      "status": "PASS"
+    },
+    {
+      "test": "Resource settings are validated; no production deployment path",
+      "status": "PASS"
+    },
+    {
+      "test": "Real experiment completes; next experiment scheduled without AI or user input",
+      "status": "PASS",
+      "details": [
+        {
+          "id": "7a7dd393-37f0-4925-ab3f-4d74cb06db29",
+          "stage": "screening",
+          "status": "RUNNING",
+          "completed": 0,
+          "result": null
+        },
+        {
+          "id": "ae3dac48-92ee-4dcb-b302-256698c16a9a",
+          "stage": "screening",
+          "status": "COMPLETED",
+          "completed": 2,
+          "result": {
+            "baseline": {
+              "n": 2,
+              "mean": 9450,
+              "sd": 494.9747468305833,
+              "median": 9450,
+              "min": 9100,
+              "max": 9800,
+              "p01": 9107,
+              "p10": 9170,
+              "p25": 9275,
+              "p75": 9625,
+              "p90": 9730,
+              "p95": 9765,
+              "p99": 9793,
+              "worstDecileMean": 9100,
+              "below6000": 0,
+              "histogram": {
+                "9000": 1,
+                "9500": 1
+              }
+            },
+            "candidate": {
+              "n": 2,
+              "mean": 9450,
+              "sd": 494.9747468305833,
+              "median": 9450,
+              "min": 9100,
+              "max": 9800,
+              "p01": 9107,
+              "p10": 9170,
+              "p25": 9275,
+              "p75": 9625,
+              "p90": 9730,
+              "p95": 9765,
+              "p99": 9793,
+              "worstDecileMean": 9100,
+              "below6000": 0,
+              "histogram": {
+                "9000": 1,
+                "9500": 1
+              }
+            },
+            "comparison": {
+              "n": 2,
+              "mean": 0,
+              "sd": 0,
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "p01": 0,
+              "p10": 0,
+              "p25": 0,
+              "p75": 0,
+              "p90": 0,
+              "p95": 0,
+              "p99": 0,
+              "worstDecileMean": 0,
+              "below6000": 1,
+              "histogram": {
+                "0": 2
+              },
+              "ci": [
+                0,
+                0
+              ],
+              "confidence": 0.95,
+              "alpha": 0.05,
+              "bootstrapSeed": 520026,
+              "resamples": 10000,
+              "direction": "INCONCLUSIVE",
+              "wins": 0,
+              "losses": 0,
+              "ties": 1,
+              "effectSize": 0,
+              "standardError": 0
+            },
+            "latency": {
+              "n": 104,
+              "mean": 64.32856730769228,
+              "sd": 360.29208878606386,
+              "median": 4.53662500000064,
+              "min": 0.0013339999995878316,
+              "max": 3270.774208,
+              "p01": 0.0014782299995113135,
+              "p10": 0.00559610000000248,
+              "p25": 0.2704789999993409,
+              "p75": 17.085437249999814,
+              "p90": 37.734566899999855,
+              "p95": 51.39973754999994,
+              "p99": 1562.9439519699986,
+              "worstDecileMean": 0.004015272727304942,
+              "below6000": 1,
+              "histogram": {
+                "0": 101,
+                "500": 1,
+                "1500": 1,
+                "3000": 1
+              }
+            },
+            "safe": true,
+            "tails": true,
+            "decision": "INCONCLUSIVE",
+            "objective": "mean",
+            "runtimeMs": 13223.864584,
+            "replayVerified": 4,
+            "sourceCommit": "acceptance-source",
+            "dataset": "93b101d6-182c-4c59-9ed8-dafb3f08a7dc",
+            "seed": 2636369345,
+            "fixedSample": 2,
+            "warning": "Selection evidence only; not confirmation"
+          }
+        }
+      ]
+    },
+    {
+      "test": "Pause prevents new dispatch after in-flight pair finishes",
+      "status": "PASS"
+    },
+    {
+      "test": "Resume and graceful stop are functional",
+      "status": "PASS"
+    },
+    {
+      "test": "Backup and complete export",
+      "status": "PASS"
+    }
+  ],
+  "snapshot": {
+    "status": "STOPPED",
+    "settings": {
+      "workers": 1,
+      "cpuTarget": 100,
+      "ramMB": 2048,
+      "storageMB": 4096,
+      "maxTemperature": 85,
+      "lowPower": false,
+      "experimentSeconds": 1800,
+      "runMinutes": 0,
+      "checkpointSeconds": 30,
+      "autoResume": false
+    },
+    "campaigns": [
+      {
+        "id": "851f05c0-c3c2-41cd-9d29-5b086645d761",
+        "name": "Expected-score research",
+        "parent": "maze-lin-v1c",
+        "objective": "mean",
+        "method": "portfolio",
+        "games": 2,
+        "validationGames": 30,
+        "finalGames": 100,
+        "practical": 20,
+        "seed": 520000,
+        "next": 0,
+        "enabled": 0,
+        "created": "2026-10-29T19:10:55.171Z"
+      },
+      {
+        "id": "06c7cb29-3f98-4755-a194-e561f6a0d65f",
+        "name": "Acceptance automatic continuation",
+        "parent": "maze-lin-v1c",
+        "objective": "mean",
+        "method": "portfolio",
+        "games": 2,
+        "validationGames": 30,
+        "finalGames": 100,
+        "practical": 20,
+        "seed": 520000,
+        "next": 2,
+        "enabled": 1,
+        "created": "2026-10-29T19:10:57.078Z"
+      }
+    ],
+    "experiments": [
+      {
+        "id": "4770aaa0-c36e-463c-9c24-f5a6c7da7eb6",
+        "campaign": "06c7cb29-3f98-4755-a194-e561f6a0d65f",
+        "candidate": {
+          "parent": "maze-lin-v1c",
+          "model": "maze-lin-v1c",
+          "knobs": {
+            "four": -75,
+            "four18": 150,
+            "gamma": 0.98,
+            "cover": 175
+          },
+          "method": "bayesian",
+          "id": "lab-cde9b1a8d48028cb",
+          "hypothesis": "bayesian: improve score or cost under identical rules, production safety and fresh paired decks"
+        },
+        "stage": "validation",
+        "status": "QUEUED",
+        "dataset": "372e23a1-4a5b-42b7-83b7-e5a46f0c7d82",
+        "seed": 3002484023,
+        "budget": 30,
+        "completed": 0,
+        "attempt": 0,
+        "alpha": 0.05,
+        "sourceCommit": "acceptance-source",
+        "created": "2026-10-29T19:11:33.308Z",
+        "updated": "2026-10-29T19:11:33.308Z",
+        "result": null,
+        "error": null
+      },
+      {
+        "id": "7a7dd393-37f0-4925-ab3f-4d74cb06db29",
+        "campaign": "06c7cb29-3f98-4755-a194-e561f6a0d65f",
+        "candidate": {
+          "parent": "maze-lin-v1c",
+          "model": "maze-lin-v1c",
+          "knobs": {
+            "four": -75,
+            "four18": 150,
+            "gamma": 0.98,
+            "cover": 175
+          },
+          "method": "bayesian",
+          "id": "lab-cde9b1a8d48028cb",
+          "hypothesis": "bayesian: improve score or cost under identical rules, production safety and fresh paired decks"
+        },
+        "stage": "screening",
+        "status": "COMPLETED",
+        "dataset": "b2fb71d0-0f29-4e49-9dac-143df62aaef6",
+        "seed": 1252053446,
+        "budget": 2,
+        "completed": 2,
+        "attempt": 1,
+        "alpha": 0.05,
+        "sourceCommit": "acceptance-source",
+        "created": "2026-10-29T19:11:10.596Z",
+        "updated": "2026-10-29T19:11:33.308Z",
+        "result": {
+          "baseline": {
+            "n": 2,
+            "mean": 8950,
+            "sd": 424.26406871192853,
+            "median": 8950,
+            "min": 8650,
+            "max": 9250,
+            "p01": 8656,
+            "p10": 8710,
+            "p25": 8800,
+            "p75": 9100,
+            "p90": 9190,
+            "p95": 9220,
+            "p99": 9244,
+            "worstDecileMean": 8650,
+            "below6000": 0,
+            "histogram": {
+              "8500": 1,
+              "9000": 1
+            }
+          },
+          "candidate": {
+            "n": 2,
+            "mean": 9450,
+            "sd": 1131.370849898476,
+            "median": 9450,
+            "min": 8650,
+            "max": 10250,
+            "p01": 8666,
+            "p10": 8810,
+            "p25": 9050,
+            "p75": 9850,
+            "p90": 10090,
+            "p95": 10170,
+            "p99": 10234,
+            "worstDecileMean": 8650,
+            "below6000": 0,
+            "histogram": {
+              "8500": 1,
+              "10000": 1
+            }
+          },
+          "comparison": {
+            "n": 2,
+            "mean": 500,
+            "sd": 707.1067811865476,
+            "median": 500,
+            "min": 0,
+            "max": 1000,
+            "p01": 10,
+            "p10": 100,
+            "p25": 250,
+            "p75": 750,
+            "p90": 900,
+            "p95": 950,
+            "p99": 990,
+            "worstDecileMean": 0,
+            "below6000": 1,
+            "histogram": {
+              "0": 1,
+              "1000": 1
+            },
+            "ci": [
+              0,
+              1000
+            ],
+            "confidence": 0.95,
+            "alpha": 0.05,
+            "bootstrapSeed": 520026,
+            "resamples": 10000,
+            "direction": "INCONCLUSIVE",
+            "wins": 0.5,
+            "losses": 0,
+            "ties": 0.5,
+            "effectSize": 0.7071067811865475,
+            "standardError": 500
+          },
+          "latency": {
+            "n": 104,
+            "mean": 104.28900395192319,
+            "sd": 497.27346702611976,
+            "median": 6.411020500000632,
+            "min": 0.0003749999996216502,
+            "max": 3576.446458999999,
+            "p01": 0.0005607499997859122,
+            "p10": 0.005250199998044992,
+            "p25": 0.5416452499998741,
+            "p75": 28.20892699999922,
+            "p90": 50.04536230000031,
+            "p95": 67.60299554999997,
+            "p99": 3176.8781812400002,
+            "worstDecileMean": 0.002878909090544436,
+            "below6000": 1,
+            "histogram": {
+              "0": 100,
+              "1000": 2,
+              "3000": 1,
+              "3500": 1
+            }
+          },
+          "safe": true,
+          "tails": true,
+          "decision": "DEVELOPMENT_WINNER",
+          "objective": "mean",
+          "runtimeMs": 22164.99878999999,
+          "replayVerified": 4,
+          "sourceCommit": "acceptance-source",
+          "dataset": "b2fb71d0-0f29-4e49-9dac-143df62aaef6",
+          "seed": 1252053446,
+          "fixedSample": 2,
+          "warning": "Selection evidence only; not confirmation"
+        },
+        "error": null
+      },
+      {
+        "id": "ae3dac48-92ee-4dcb-b302-256698c16a9a",
+        "campaign": "06c7cb29-3f98-4755-a194-e561f6a0d65f",
+        "candidate": {
+          "parent": "maze-lin-v1c",
+          "model": "maze-lin-v1c",
+          "knobs": {
+            "four": 225,
+            "four18": 100,
+            "gamma": 0.85,
+            "cover": 50
+          },
+          "method": "random",
+          "id": "lab-dcf6751ed93dafc8",
+          "hypothesis": "random: improve score or cost under identical rules, production safety and fresh paired decks"
+        },
+        "stage": "screening",
+        "status": "COMPLETED",
+        "dataset": "93b101d6-182c-4c59-9ed8-dafb3f08a7dc",
+        "seed": 2636369345,
+        "budget": 2,
+        "completed": 2,
+        "attempt": 1,
+        "alpha": 0.05,
+        "sourceCommit": "acceptance-source",
+        "created": "2026-10-29T19:10:57.080Z",
+        "updated": "2026-10-29T19:11:10.584Z",
+        "result": {
+          "baseline": {
+            "n": 2,
+            "mean": 9450,
+            "sd": 494.9747468305833,
+            "median": 9450,
+            "min": 9100,
+            "max": 9800,
+            "p01": 9107,
+            "p10": 9170,
+            "p25": 9275,
+            "p75": 9625,
+            "p90": 9730,
+            "p95": 9765,
+            "p99": 9793,
+            "worstDecileMean": 9100,
+            "below6000": 0,
+            "histogram": {
+              "9000": 1,
+              "9500": 1
+            }
+          },
+          "candidate": {
+            "n": 2,
+            "mean": 9450,
+            "sd": 494.9747468305833,
+            "median": 9450,
+            "min": 9100,
+            "max": 9800,
+            "p01": 9107,
+            "p10": 9170,
+            "p25": 9275,
+            "p75": 9625,
+            "p90": 9730,
+            "p95": 9765,
+            "p99": 9793,
+            "worstDecileMean": 9100,
+            "below6000": 0,
+            "histogram": {
+              "9000": 1,
+              "9500": 1
+            }
+          },
+          "comparison": {
+            "n": 2,
+            "mean": 0,
+            "sd": 0,
+            "median": 0,
+            "min": 0,
+            "max": 0,
+            "p01": 0,
+            "p10": 0,
+            "p25": 0,
+            "p75": 0,
+            "p90": 0,
+            "p95": 0,
+            "p99": 0,
+            "worstDecileMean": 0,
+            "below6000": 1,
+            "histogram": {
+              "0": 2
+            },
+            "ci": [
+              0,
+              0
+            ],
+            "confidence": 0.95,
+            "alpha": 0.05,
+            "bootstrapSeed": 520026,
+            "resamples": 10000,
+            "direction": "INCONCLUSIVE",
+            "wins": 0,
+            "losses": 0,
+            "ties": 1,
+            "effectSize": 0,
+            "standardError": 0
+          },
+          "latency": {
+            "n": 104,
+            "mean": 64.32856730769228,
+            "sd": 360.29208878606386,
+            "median": 4.53662500000064,
+            "min": 0.0013339999995878316,
+            "max": 3270.774208,
+            "p01": 0.0014782299995113135,
+            "p10": 0.00559610000000248,
+            "p25": 0.2704789999993409,
+            "p75": 17.085437249999814,
+            "p90": 37.734566899999855,
+            "p95": 51.39973754999994,
+            "p99": 1562.9439519699986,
+            "worstDecileMean": 0.004015272727304942,
+            "below6000": 1,
+            "histogram": {
+              "0": 101,
+              "500": 1,
+              "1500": 1,
+              "3000": 1
+            }
+          },
+          "safe": true,
+          "tails": true,
+          "decision": "INCONCLUSIVE",
+          "objective": "mean",
+          "runtimeMs": 13223.864584,
+          "replayVerified": 4,
+          "sourceCommit": "acceptance-source",
+          "dataset": "93b101d6-182c-4c59-9ed8-dafb3f08a7dc",
+          "seed": 2636369345,
+          "fixedSample": 2,
+          "warning": "Selection evidence only; not confirmation"
+        },
+        "error": null
+      },
+      {
+        "id": "4c081cce-7c5d-4997-84f4-435f10820a9c",
+        "campaign": "851f05c0-c3c2-41cd-9d29-5b086645d761",
+        "candidate": {
+          "parent": "maze-lin-v1c",
+          "model": "maze-lin-v1c",
+          "knobs": {
+            "four": 50
+          },
+          "method": "coordinate",
+          "id": "lab-06e67cea098156db",
+          "hypothesis": "coordinate: improve score or cost under identical rules, production safety and fresh paired decks"
+        },
+        "stage": "final",
+        "status": "CANCELLED",
+        "dataset": "2c6944ae-840e-4e9e-bb8f-02990430d16a",
+        "seed": 425154741,
+        "budget": 100,
+        "completed": 0,
+        "attempt": 1,
+        "alpha": 0.025,
+        "sourceCommit": "acceptance-source",
+        "created": "2026-10-29T19:10:57.075Z",
+        "updated": "2026-10-29T19:10:57.076Z",
+        "result": null,
+        "error": null
+      },
+      {
+        "id": "cc73d1c7-cefa-404a-b1eb-266e90c3ea61",
+        "campaign": "851f05c0-c3c2-41cd-9d29-5b086645d761",
+        "candidate": {
+          "parent": "maze-lin-v1c",
+          "model": "maze-lin-v1c",
+          "knobs": {
+            "four": 50
+          },
+          "method": "coordinate",
+          "id": "lab-06e67cea098156db",
+          "hypothesis": "coordinate: improve score or cost under identical rules, production safety and fresh paired decks"
+        },
+        "stage": "screening",
+        "status": "CANCELLED",
+        "dataset": "bcd7f7de-3782-4bbf-80bc-1d0efcf599bd",
+        "seed": 2464395389,
+        "budget": 2,
+        "completed": 1,
+        "attempt": 1,
+        "alpha": 0.05,
+        "sourceCommit": "acceptance-source",
+        "created": "2026-10-29T19:10:55.171Z",
+        "updated": "2026-10-29T19:10:57.077Z",
+        "result": null,
+        "error": null
+      }
+    ],
+    "champion": {
+      "engine": "{\"id\":\"maze-lin-v1c\",\"parent\":\"maze-lin-v1c\",\"model\":\"maze-lin-v1c\",\"knobs\":{},\"method\":\"baseline\",\"hypothesis\":\"Source-backed frozen baseline replay\"}",
+      "experiment": null
+    },
+    "events": [
+      {
+        "id": 21,
+        "time": "2026-10-29T19:11:33.424Z",
+        "kind": "BACKUP",
+        "message": "Consistent SQLite backup created",
+        "experiment": null
+      },
+      {
+        "id": 20,
+        "time": "2026-10-29T19:11:33.308Z",
+        "kind": "PREREGISTERED",
+        "message": "validation: lab-cde9b1a8d48028cb, fixed N=30, dataset=372e23a1-4a5b-42b7-83b7-e5a46f0c7d82, alpha=0.05; bayesian: improve score or cost under identical rules, production safety and fresh paired decks",
+        "experiment": "4770aaa0-c36e-463c-9c24-f5a6c7da7eb6"
+      },
+      {
+        "id": 19,
+        "time": "2026-10-29T19:11:33.308Z",
+        "kind": "COMPLETED",
+        "message": "DEVELOPMENT_WINNER",
+        "experiment": "7a7dd393-37f0-4925-ab3f-4d74cb06db29"
+      },
+      {
+        "id": 18,
+        "time": "2026-10-29T19:11:15.043Z",
+        "kind": "CONTROL",
+        "message": "stop: STOPPING; in-flight paired game checkpoints finish on pause/stop",
+        "experiment": null
+      },
+      {
+        "id": 17,
+        "time": "2026-10-29T19:11:15.042Z",
+        "kind": "CONTROL",
+        "message": "resume: RUNNING; in-flight paired game checkpoints finish on pause/stop",
+        "experiment": null
+      },
+      {
+        "id": 16,
+        "time": "2026-10-29T19:11:10.598Z",
+        "kind": "CONTROL",
+        "message": "pause: PAUSED; in-flight paired game checkpoints finish on pause/stop",
+        "experiment": null
+      },
+      {
+        "id": 15,
+        "time": "2026-10-29T19:11:10.596Z",
+        "kind": "PREREGISTERED",
+        "message": "screening: lab-cde9b1a8d48028cb, fixed N=2, dataset=b2fb71d0-0f29-4e49-9dac-143df62aaef6, alpha=0.05; bayesian: improve score or cost under identical rules, production safety and fresh paired decks",
+        "experiment": "7a7dd393-37f0-4925-ab3f-4d74cb06db29"
+      },
+      {
+        "id": 14,
+        "time": "2026-10-29T19:11:10.596Z",
+        "kind": "SCHEDULER",
+        "message": "bayesian: Explore untested parameter region; exploit conservative fitness (mean minus uncertainty) when evidence exists",
+        "experiment": null
+      },
+      {
+        "id": 13,
+        "time": "2026-10-29T19:11:10.584Z",
+        "kind": "COMPLETED",
+        "message": "INCONCLUSIVE",
+        "experiment": "ae3dac48-92ee-4dcb-b302-256698c16a9a"
+      },
+      {
+        "id": 12,
+        "time": "2026-10-29T19:10:57.080Z",
+        "kind": "PREREGISTERED",
+        "message": "screening: lab-dcf6751ed93dafc8, fixed N=2, dataset=93b101d6-182c-4c59-9ed8-dafb3f08a7dc, alpha=0.05; random: improve score or cost under identical rules, production safety and fresh paired decks",
+        "experiment": "ae3dac48-92ee-4dcb-b302-256698c16a9a"
+      },
+      {
+        "id": 11,
+        "time": "2026-10-29T19:10:57.080Z",
+        "kind": "SCHEDULER",
+        "message": "random: Explore untested parameter region; exploit conservative fitness (mean minus uncertainty) when evidence exists",
+        "experiment": null
+      },
+      {
+        "id": 10,
+        "time": "2026-10-29T19:10:57.078Z",
+        "kind": "CONTROL",
+        "message": "start: RUNNING; in-flight paired game checkpoints finish on pause/stop",
+        "experiment": null
+      },
+      {
+        "id": 9,
+        "time": "2026-10-29T19:10:57.078Z",
+        "kind": "CAMPAIGN",
+        "message": "Created Acceptance automatic continuation; objective=mean, parent=maze-lin-v1c, practical threshold=20",
+        "experiment": null
+      },
+      {
+        "id": 8,
+        "time": "2026-10-29T19:10:57.077Z",
+        "kind": "SETTINGS",
+        "message": "{\"workers\":1,\"cpuTarget\":100,\"ramMB\":2048,\"storageMB\":4096,\"maxTemperature\":85,\"lowPower\":false,\"experimentSeconds\":1800,\"runMinutes\":0,\"checkpointSeconds\":30,\"autoResume\":false}",
+        "experiment": null
+      },
+      {
+        "id": 7,
+        "time": "2026-10-29T19:10:57.077Z",
+        "kind": "CANCELLED",
+        "message": "Experiment checkpoint retained",
+        "experiment": "cc73d1c7-cefa-404a-b1eb-266e90c3ea61"
+      },
+      {
+        "id": 6,
+        "time": "2026-10-29T19:10:57.076Z",
+        "kind": "CANCELLED",
+        "message": "Experiment checkpoint retained",
+        "experiment": "4c081cce-7c5d-4997-84f4-435f10820a9c"
+      },
+      {
+        "id": 5,
+        "time": "2026-10-29T19:10:57.075Z",
+        "kind": "PREREGISTERED",
+        "message": "final: lab-06e67cea098156db, fixed N=100, dataset=2c6944ae-840e-4e9e-bb8f-02990430d16a, alpha=0.025; coordinate: improve score or cost under identical rules, production safety and fresh paired decks",
+        "experiment": "4c081cce-7c5d-4997-84f4-435f10820a9c"
+      },
+      {
+        "id": 4,
+        "time": "2026-10-29T19:10:57.074Z",
+        "kind": "RECOVERY",
+        "message": "Restart: interrupted experiments requeued; committed paired games retained, primary keys prevent duplication.",
+        "experiment": null
+      },
+      {
+        "id": 3,
+        "time": "2026-10-29T19:10:55.172Z",
+        "kind": "PREREGISTERED",
+        "message": "screening: lab-06e67cea098156db, fixed N=2, dataset=bcd7f7de-3782-4bbf-80bc-1d0efcf599bd, alpha=0.05; coordinate: improve score or cost under identical rules, production safety and fresh paired decks",
+        "experiment": "cc73d1c7-cefa-404a-b1eb-266e90c3ea61"
+      },
+      {
+        "id": 2,
+        "time": "2026-10-29T19:10:55.171Z",
+        "kind": "CAMPAIGN",
+        "message": "Created Expected-score research; objective=mean, parent=maze-lin-v1c, practical threshold=20",
+        "experiment": null
+      },
+      {
+        "id": 1,
+        "time": "2026-10-29T19:10:55.169Z",
+        "kind": "RECOVERY",
+        "message": "Restart: interrupted experiments requeued; committed paired games retained, primary keys prevent duplication.",
+        "experiment": null
+      }
+    ],
+    "metrics": {
+      "pairedGames": 5,
+      "gamesPerSecond": 0.2200929767858128,
+      "elapsedSeconds": 36.348274792,
+      "cpuPercent": 48.286052009456256,
+      "processRamMB": 244.34375,
+      "systemUsedRamMB": 8113.453125,
+      "totalRamMB": 8192,
+      "temperature": null,
+      "temperatureSource": "Unavailable",
+      "storageMB": 0.47269439697265625,
+      "workers": 1,
+      "activeWorkers": 0,
+      "logicalCpus": 8,
+      "cpuModel": "Apple M1",
+      "platform": "darwin",
+      "lastCheckpoint": "2026-10-29T19:11:33.303Z",
+      "lastError": null
+    },
+    "limitations": [
+      "CPU target is best effort, measured system-wide; RSS is sampled after each pair, heap caps do not guarantee RSS cap.",
+      "Thermal/GPU provider is optional; no GPU acceleration implemented.",
+      "Objectives are campaign labels; current promotion always uses mean score with tail/latency constraints.",
+      "Training/RL and untrusted code execution are not enabled. No production write/deploy path exists."
+    ]
+  },
+  "limitations": [
+    "Native Tauri controls not executed on Windows; API controls tested directly here.",
+    "Worker timeout/disk-full/OS crash and weeks-long soak not fully covered by this smoke harness.",
+    "Tiny real samples are engineering evidence only, not engine superiority."
+  ]
+}

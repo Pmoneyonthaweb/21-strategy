@@ -1,0 +1,70 @@
+{
+  "repository": "Pmoneyonthaweb/21-strategy",
+  "baseCommit": "991da58654a025204afe3305139e4d71e0b30ef9",
+  "branch": "research/52-autonomous-lab",
+  "host": "macOS arm64, NOT Windows target",
+  "originalDirectoryIsGit": false,
+  "originalFilesModified": false,
+  "remoteBranches": [
+    "origin 991da58654a025204afe3305139e4d71e0b30ef9",
+    "origin/blackjack-arena 670360cf654c7adf9d0087e689b633d973d46c74",
+    "origin/claude/affectionate-lovelace-nph8by 160c0e407c165e69234880f396ab487e19b9aba5",
+    "origin/codex/opponent-video-replays-2026-10-26 76e8d2966ab69b08ee4d3d4aa4422faef211727e",
+    "origin/codex/optimal8-paired-experiment-20261004 6660c3933ecb8b1b81fac9ad073405157478e23f",
+    "origin/codex/private-owner-entry-20261020 b9331438e872670ccfaf7345ef84369783604637",
+    "origin/codex/promote-maze-model-2026-10-26 2405beef9abab731dfd7f40d0669421ed6cf1811",
+    "origin/hosted/52-private 76e8d2966ab69b08ee4d3d4aa4422faef211727e",
+    "origin/main 991da58654a025204afe3305139e4d71e0b30ef9",
+    "origin/optimal-5-restore-no-avoidable-bust 85fc8431cf6b61e24e64bae2fad16b0f40137b12",
+    "origin/phase-6-optimal-no-avoidable-bust 152232e0705d17ad46ae8f287aabc981ce1eb4c7",
+    "origin/phase7-history-fixes 5a9fa1e7a491c9c7c9f79a42c906ca18580eaed3",
+    "origin/research/blackjack-arena-core-20261028 9687d63604c806d9165bacdbc96550c3884d253b",
+    "origin/research/freebuff-maze-worker-1 666d2f08f29d8e51598daff661a4d16b68acaf0b",
+    "origin/research/freebuff-maze-worker-2 0887a9b0b73f973b1dd6e851f689f168e285547e",
+    "origin/research/freebuff-maze-worker-3 40fa9f39f845d45fa7f52f65592ffbfef847db07",
+    "origin/research/freebuff-maze-worker-4 5fb143507a03c3e56d4348f78bdb5f0fec8f190b",
+    "origin/research/freebuff-maze-worker-5 a4cf988ad639e69efafbe725a388b3c6ed6ef668",
+    "origin/research/independent-close-labels-20261028 6d3c9dd708998e69009a90ac28610120fdd13e71",
+    "origin/research/maze-loop-automation d57c3bb6078efe1b3ee48f0d48e01f31934a042f",
+    "origin/research/windows-v3 fffa41b47bd13661aabde537048783d438a7cfdd"
+  ],
+  "models": [
+    {
+      "id": "maze-lin-v1c",
+      "sourceCommit": "fffa41b47bd13661aabde537048783d438a7cfdd",
+      "sourcePath": "maze/artifacts/models/maze-lin-v1c/model.json",
+      "sha256": "b2c29f43a044cfe832fe09a53e7f6d7b203fdff776ba1685a6282380c35031c1",
+      "status": "historical-confirmed"
+    },
+    {
+      "id": "maze-lin-v2a",
+      "sourceCommit": "fffa41b47bd13661aabde537048783d438a7cfdd",
+      "sourcePath": "maze/artifacts/models/maze-lin-v2a/model.json",
+      "sha256": "06fc84e9be1a3791e261f6ebdae1128852e739b5db5863d832ca771cc58ce1e9",
+      "status": "experimental-not-promoted"
+    },
+    {
+      "id": "maze-lin-v3b",
+      "sourceCommit": "fffa41b47bd13661aabde537048783d438a7cfdd",
+      "sourcePath": "maze/artifacts/models/maze-lin-v3b/model.json",
+      "sha256": "4d7462c8c1e3d3bc866215c113ed23626a3273e8bd56937c20418a3ae2905811",
+      "status": "experimental-not-promoted"
+    }
+  ],
+  "baselineChecks": {
+    "command": "vitest run src/tests/compactGame.test.ts src/tests/scoring.test.ts src/tests/gameEngine.test.ts src/tests/phase14Safety.test.ts src/tests/simulator.test.ts",
+    "passed": 66
+  },
+  "reservedHistoricalFinals": "windows-v3 final5: 18/80 shards recorded; no final shard contents inspected; never used by lab",
+  "latestIndependentStudy": {
+    "commit": "6d3c9dd708998e69009a90ac28610120fdd13e71",
+    "result": "120 paired games: -45.8 CI [-131.7,+36.3], rejected; no confirmation played"
+  },
+  "sourceHashes": {
+    "src/engine/strategyEngineV2.ts": "4dd2e59535d84f9af1a2bdd470a8e151e14127c78d4d0b22e52d214681e55f4d",
+    "src/engine/endgameSolver.ts": "deae8228c94e368f1b3342fd8fefd2676da36c1ffa85139c08dbcb055d4fc211",
+    "src/engine/features.ts": "01315a62eabae7c092d562652089ef4b23cd011fde037c3e901df765397d860d",
+    "src/engine/simulator.ts": "c32cb74690243b2f04068885dcb69a21ad81742722b691a8de240d561f671fd1",
+    "src/strategies/generated/streak-full-v2.ts": "59ddfa02d401aea46806f486c577179a0ed883e4267a7a8dca144b9be4ffca1d"
+  }
+}
