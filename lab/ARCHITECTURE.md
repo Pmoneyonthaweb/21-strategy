@@ -1,27 +1,33 @@
-# Architecture
+# Architecture — 52 Research Lab
 
-## Isolation
+Local React dashboard → loopback JSON HTTP → exclusive SQLite/controller owner → bounded Node child-process workers → unchanged TypeScript simulator/search and immutable replay. Production paths are read-only imports. All implementation additions stay under `lab/` on `research/52-autonomous-lab`. No network inference, arbitrary code candidates or paid runtime integration.
 
-Separate companion under `lab/` on `research/52-autonomous-lab`, rooted at main `991da58654a025204afe3305139e4d71e0b30ef9`. No merge of historical research branches. Production `src/` and `scripts/` are imported read-only, not patched. Three research JSON models are imported with exact source hashes. Runtime never calls GitHub or a paid/local AI service.
+## Observation / trust
 
-## Process boundaries
+Private worker holds deck generator seed/order. Policy receives only a fresh/reused copied CompactState: visible board, current rank, observed unseen multiset, holds/lives/streak/score. A deck-independent policy stream cannot reconstruct the private shuffle. Seed/generator identities are recorded in evidence, not supplied as policy arguments. Training labels reshuffle observation-conditioned counts with their own streams. IPC is trusted evaluator work (includes private seed); it is not an adversarial policy sandbox. The computer owner can inspect files. Only supported declarative artifacts/configurations are accepted, not arbitrary executable uploads.
 
-React static dashboard → loopback HTTP JSON controller → SQLite owner → bounded Node child-process workers → existing compact simulator / engine. Every replay is rescored through the independent immutable UI game engine. Child process IPC carries only typed candidate configurations, seed/index and traces; no shell commands, model-written code or arbitrary file execution. Bundled backend and workers need only Node 24.15+. Node was chosen over Python because the entire validated engine is TypeScript and Node now supplies SQLite directly: avoids an extra interpreter, cross-language serialization and simulator rewrite.
+## Reproducibility
 
-Tauri v2 wrapper bundles static React, Node sidecar and backend. Rust starts sidecar via its documented API without frontend shell capabilities. Native build is not yet verified. Closing the native window terminates its owned backend; detached Windows launch is the independent background mode. Reopening recovers pair checkpoints.
+Build hashes lab/engine/source/script inputs and embeds a source fingerprint alongside Git commit and dirty flag. Effective candidate hashes normalize parameter ordering/defaults and strip nonbehavior metadata. Frozen experiments include candidate/comparator/evaluator hashes, source/machine, actual deck-content manifest and data role. Changed evaluator builds refuse old work rather than silently changing results. Solver memo resets each arm/deck; existing exact solver uses without-replacement expected continuations, not the known actual suffix. Exact-target objective includes banked-score target distance; budget-truncated root results are not certified exact. Existing engine reductions are reused, not rewritten.
 
-## Storage / scheduling
+## Storage / lifecycle
 
-Single SQLite writer, WAL, synchronous FULL, foreign keys, per-pair transaction and unique (experiment,index). Schema version 1 migration; unknown future schemas refused. Candidate and fixed sample registered before first dispatch. Final datasets retire at first dispatch; retries can only finish the same frozen experiment. Completion and follow-on scheduling form one transaction. The generator sees only screening summaries, not validation/final outcomes.
+SQLite WAL, FULL synchronous, foreign keys; schema v2. v1 migration takes a consistent pre-migration backup. Exclusive local-filesystem lease acquired before DB recovery; live/reused PIDs never stolen. Per-pair unique records, checkpoint validation and completion/follow-on transactions. Interrupted evaluation/training requeue immutable work. Bounded retries/quarantine and integrity/resource pauses preserve evidence. Checked SQLite backup API output atomically replaces rolling backup; exports include paired records, manifests, global confirmation spend and completed training content. No destructive retention policy is enabled.
 
-Each experiment's seeds are a salted SHA-256 domain-separated stream allocation; unique database seed constraint. This is logical holdout separation, not cryptographic access control against the owner: the PC owner can read the database. Existing historical final deck assets are never imported into generation. Collision checks against every historical deck hash are not yet implemented (documented limitation).
+Current deck registry separates development/validation/latency/final and source training groups; unavailable historical manifests remain explicitly unknown. Global alpha/attempt allowance is database-persistent, not a cross-installation external ledger. Finals retire at first dispatch and APIs seal partial outcomes; manual owner DB access is not blocked.
 
-Workers reset endgame solver memo between arms/decks, eliminating legacy cross-deck cache/layout dependence. This intentionally differs from historical worker-block memo persistence, so fresh small runs must not be presented as bit-for-bit reruns of old benchmark layouts.
+## Learning / scheduling
 
-## Resource controls
+Supported random/surrogate/evolutionary/coordinate/search/weight families plus actual residual ridge QR training. Whole-deck holdouts, noisy frozen safe-greedy continuation targets, consistent future-incremental semantics, folded preprocessing, full artifacts and full-game screens. Development probes filter apparent action inactivity with audit floor. Portfolio uses exploration plus development gain/completed CPU heuristic. Training and latency do not contend with evaluation. Frozen B remains champion unless a separate later reviewed decision changes it; auto promotion is locked.
 
-Configurable child count and V8 heap cap, OS below-normal priority best effort, post-pair RSS sampling, process.availableMemory() pressure guard, disk/statfs and storage cap, ACPI thermal pause when available. macOS free-page count is not an available-memory estimate, so resource checks use Node's availableMemory rather than os.freemem. CPU target controls dispatch and inter-pair duty cycle, not an exact OS quota. No GPU acceleration or guaranteed process RSS limit. Existing workers may finish a paired game after a safety pause. Worker timeout kills an incomplete pair and records failure; committed pairs remain.
+## Resources / operating modes
 
-## Security
+Balanced/Maximum/Custom settings are backend-enforced dispatch controls; defaults/presets are visible. M1 Balanced 1 worker, Maximum 2; 30-minute session caps and auto-resume off. CPU preference is duty-cycle/best-effort, not an OS hard quota. Per-child V8 heap limits are not hard RSS limits. Controller plus children RSS and available memory/disk are sampled; resource breaches stop new dispatch while active work drains. POSIX owned-child `ps` plus cooperative cumulative CPU includes startup and in-flight work, but the unsampled exit tail remains missing. Windows has only cooperative samples and is unverified. Full process-tree CPU is a labeled lower bound, never wall-time×workers. Temperature is unavailable without a verified CPU-die provider.
 
-127.0.0.1 bind, exact Host check, JSON-only mutations, Origin allowlist, frontend shell access disabled, per-launch Tauri API token. No production mutation/deployment endpoints. Filesystem writes limited by application code to data/export/build locations; this is not an OS sandbox. Untrusted AI-generated code execution is disabled. No third-party services or credentials.
+Lease/controller/worker heartbeats, last pair, queue ETA, training/evidence backlog, latency by phase and bounded exact-memo footprint are exposed. The fixed solver memo is 32 MiB in the measured configuration; auxiliary partitions/hit/eviction telemetry is not claimed complete.
+
+`manage launch` is detached and independent of the browser/AI session; Freebuff preview and Tauri-owned servers have different lifecycles. Sleep stops computation; clock gaps log interruption. Windows fallback remains documented, not executed. Native packaging and production deployment are outside current readiness.
+
+## HTTP security
+
+Loopback bind, exact Host, Origin allowlist, JSON-only mutations, bounded request bodies, optional launch token and no-store JSON. No shell/production-deploy route. Backups/exports are local files. This is local application discipline, not an OS sandbox or hostile-owner protection.

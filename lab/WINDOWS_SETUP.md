@@ -44,10 +44,33 @@ This builds bundled frontend/backend, copies the installed Node executable into 
 
 Official sources: https://v2.tauri.app/start/prerequisites/ · https://v2.tauri.app/develop/sidecar/ · https://v2.tauri.app/distribute/windows-installer/ · https://v2.tauri.app/develop/resources/
 
+## October 30 upgrade CLI (Windows execution still unverified)
+
+For the same workspace-local detached data directory used by the cross-platform management CLI:
+
+```powershell
+$env:LAB_DATA_DIR = 'lab/runtime-sol-20261030'
+node lab/manage.mjs launch
+node lab/manage.mjs preset Balanced
+node lab/manage.mjs campaign
+node lab/manage.mjs start
+node lab/manage.mjs status
+node lab/manage.mjs pause
+node lab/manage.mjs stop
+node lab/manage.mjs backup
+node lab/manage.mjs export lab/runtime-sol-20261030/review.json
+```
+
+Create a campaign only on first setup, not every resume. On the 48GiB Ryzen host Balanced starts 2 workers, Maximum-throughput up to4 (available parallelism capped); both set a 30-minute session limit and autoResume=false. These are starting limits, not measured Windows optima. The default CLI campaign permits no confirmation and two real training iterations. Runtime works offline after build/install. PowerShell quoting for custom JSON settings differs from Bash; use the dashboard or a campaign JSON file. Existing `windows.ps1 Detached` uses OS application data and is a different data path unless explicitly configured.
+
 ## Verify
 
 ```powershell
 node lab/build.mjs
+node lab/dist/upgrade.mjs checks
+node lab/operations.mjs
+node lab/dist/upgrade.mjs latency
+node lab/dist/upgrade.mjs scaling
 node lab/dist/verify.mjs acceptance
 node lab/dist/verify.mjs benchmark
 node lab/dist/verify.mjs soak 3600

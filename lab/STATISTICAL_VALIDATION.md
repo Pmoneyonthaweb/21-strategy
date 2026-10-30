@@ -1,25 +1,33 @@
-# Statistical validation
+# Statistical validation — October 30 upgrade
 
-## Fixed design
+## Frozen design and roles
 
-An experiment freezes candidate, parent, source commit, method, hypothesis, dataset ID, seed generator/seed, sample size, identity, rules and alpha before running. Each deck yields a baseline/candidate pair on identical ranks. No adaptive stopping within an experiment, no interim promotion. Any worker failure is recorded; only incomplete paired units are recomputed after explicit restart.
+Mean full-game score is the only implemented primary objective. A campaign freezes comparator, practical gain (default 20), sample counts, method, confirmation/training allowances, policy version, evaluator/build-source fingerprint and resource settings at creation. Supported runtime resource changes are visible and recorded; dispatch manifests record the actual machine. Do not interpret time-limited live results as deterministic across machines. Changed evaluator builds refuse frozen work; do not patch a stored hash to force continuation.
 
-Screening → development winner (positive point estimate; **selection only**) → independent validation (CI lower > practical threshold) → separate live-latency gate (p95 ≤78ms, max ≤150ms, source-backed windows-v3 contract) → fresh fixed final → research champion → manual production review. No production deployment path.
+Development stages: action probes → screening → larger development → validation → isolated live latency → eligible final. Positive screening means **DEVELOPMENT_WINNER / selection only**, including tiny samples; never established superiority. Candidate proposals and iteration parents use screening only, not validation/final outcomes. A revised candidate informed by held-out results needs fresh held-out data. No automatic source rewriting.
 
-Final is reserved for a frozen candidate, retired on first dispatch and never assigned to another candidate. API/export seals unfinished final outcomes. Owner can inspect local SQLite, so sealed means controller policy rather than encryption/OS access isolation. Final statistics do not feed parameter generation. Failed final candidates do not get sample extension. Restart uses exactly the same frozen incomplete experiment, not a second attempt.
+Dataset allocation stores actual shuffled-rank deck-content hashes, seed/generator, role, rules, candidate/comparator/evaluator identities. Content reuse within the current registry is refused. Training source groups are registered before the resulting candidate is screened. Historical manifests are not complete, so **historical independence remains unverified**; distinct seeds alone are not proof. Confirmation retires on first dispatch. Restart can finish only missing pairs for the same frozen experiment; committed rows are unique and cannot be discarded/recounted by normal APIs. Unfinished final outcomes are sealed by API policy, not encrypted from the owner.
 
-## Inference
+## Development inference
 
-Paired differences, 10000 deterministic bootstrap resamples, percentile interval. Reports n, mean/median/sample SD, percentiles/min/max/histogram, worst decile, below-6000 share, CI, alpha/confidence, effect size, standard error, paired wins/losses/ties. Each arm records per-decision times, score components, forced/avoidable busts, perfect status, holds, replay and cost.
+Fixed-sample paired percentile bootstrap (10,000 resamples, separate deterministic resampling stream). Report n, SD/SE, mean difference and interval; never promote from interim looks. N<30, unresolved bootstrap tail resolution (`resamples * alpha / 2 < 20`) and nonnegative degenerate samples remain inconclusive. Development bootstrap is descriptive/selection inference, not an anytime-valid or finite-sample coverage guarantee. Tail point diagnostics at development stages are filters, not confirmatory uncertainty bounds.
 
-Minimum practical mean gain defaults 20 points. No statistical promotion with n<30, even a constant positive tiny sample. CI crossing zero = INCONCLUSIVE. Entirely negative interval = REJECTED_WEAKER. Safety or latency failure blocks promotion. Candidate P10 must not fall >100 points; observed below-6000 increase ≤0.5 percentage points. **Tail guardrails currently use point estimates, not uncertainty bounds: this is a conservative release limitation and needs hardened independent-tail inference before production review.** No validated champion has been produced in this session. Automatic assignment is deliberately locked: a final candidate passing current gates becomes MANUAL_RESEARCH_REVIEW_REQUIRED, not champion, until uncertainty-aware tail/Perfect criteria, alpha-resolution safeguards and representative live checks are complete.
+## Persistent confirmation allowance
 
-Final attempt k spends alpha=0.05/[k(k+1)]; total allocation over infinite attempts ≤0.05 (union bound). Normal confidence intervals and low bootstrap resolution are limitations at extremely small alpha; retire/stop additional promotion attempts before required tail quantiles cannot be resolved. Reused screening observations are explicitly selection-biased; they are never final confirmation.
+Across campaigns in one database, attempt k spends `0.05/[k(k+1)]`. At most **three global attempts**, and each campaign has a frozen allowance 0–3. Spending is transactional at registration and is never refunded on cancel/restart. An additional dataset, campaign or restart does not reset the counter. The default conservative CLI campaign allows **zero** final attempts; development continues when final permission is exhausted. Copying/deleting databases manually is outside this owner-trust enforcement; separate installations do not provide a global external alpha ledger.
 
-## Historical evidence
+Final fixed-sample tests allocate alpha/3 to each required constraint:
 
-Archived 5000-game C-minus-B score CSV independently recalculated: mean +24.0, bootstrap 95% CI approximately [-2.211,+49.670] using lab RNG seed 20261006. Historical published interval [-1.84025,+50.2005] uses a different bootstrap stream. Both cross zero; **INCONCLUSIVE**, not proof of C superiority. This reanalysis is not a new simulation and is not pooled with new decks.
+1. Mean score gain: one-sided Hoeffding lower bound for paired differences in [-100000,+100000] must exceed practical gain. 100000 is a loose rule-audited score bound (at most 26 two-or-more-card clears plus Perfect). Out-of-range scores pause evaluation.
+2. Perfect non-inferiority: candidate-minus-reference Perfect probability lower bound >= -0.01.
+3. Lower-tail guard: candidate-minus-reference probability of score <6000 upper bound <= +0.005.
 
-## Outstanding
+Paired binary bounds count discordant outcomes. They deliberately discard uncertain benefits rather than treating observed ties as certainty. Zero adverse events uses exact one-sided binomial upper bound `1-alpha^(1/N)`; otherwise Hoeffding. Suballocation/union bounds protect the required constraints under independent identically generated deck pairs and fixed plans. This does **not** implement a P10 quantile uncertainty gate: the predeclared lower-tail guard is a threshold-event risk. P10/worst-decile are diagnostics.
 
-Exact overlap checks against every historical deck, uncertainty-aware downside/Perfect guardrails, rare-event bootstrap resolution control, exact seeded historical 1000/5000-game simulator reruns and two-machine replay comparison remain incomplete. Sequential repeated look safeguards prohibit early promotion; no statistical claim that tiny engineering smoke samples establish strength.
+The finite mean bound is deliberately very conservative and often impractical. The development normal sample-size estimate is explicitly an approximation, unreliable for tiny/zero-variance pilots, and does not certify feasibility for the finite final gates. No Gaussian shortcut or repeated-bootstrap stopping replaces the final rule. Tiny/degenerate samples cannot authorize final acceptance.
+
+**Automatic assignment remains locked.** Even all implemented final constraints passing yields `MANUAL_RESEARCH_REVIEW_REQUIRED`. No production promotion endpoint. Meaningful coverage/rejection tests, realistic power, historical independence, representative target-machine latency and long-run reliability still require work. The 100-trial deterministic null sanity check reported no false promotions; that is not broad statistical calibration or proof of useful power.
+
+## Historical evidence remains separate
+
+B/C historical 5000-deck paired means: 8858.19 / 8882.19, +24, recorded interval crossing zero. Previous lab reanalysis also crossed zero. Not a new simulation, not pooled with current lab data. D remains an unconfirmed finalist; old final5 stays sealed and untouched. Two-deck new screens and two-deck anchors are engineering checks only.

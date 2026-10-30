@@ -1,19 +1,36 @@
-# Research methods
+# Research methods — current implementation
 
-Common interface: propose(method,parent,sequence,screening observations,seed) → immutable candidate; identity validates model/rules/search bounds. No unrestricted model code, subprocess command or production write is accepted. Conservative fitness is screening mean minus standard error.
+Runtime accepts supported declarative model/search configurations only, never arbitrary uploaded code or source rewriting. All families use repository scoring and no-avoidable-bust safety. Optional AI is absent from the critical path; no paid inference.
 
-| Method | Implemented behavior | Limitations |
+| Family | Actual behavior | Limits |
 |---|---|---|
-| Random | seeded bounded leaf-parameter draws | simple reproducible control |
-| Model-based (`bayesian`) | Gaussian-kernel noisy fitness surrogate + exploration UCB; picks among 48 proposals | lightweight sequential surrogate, not a full Bayesian posterior, GP or Optuna; name retained in API but UI/docs disclose approximation |
-| Evolutionary | top-8 conservative population, crossover, bounded mutation | persistent population reconstructed from screening results; no proven improvement |
-| Coordinate | one parameter perturbation around conservative best | policy/leaf scaling, not game score changes |
-| Search | 4000/16000 node budgets, 11/13-card endgame and existing exact reductions | uses existing verified algorithms; no new MCTS invented |
-| Weights | bounded one-feature cross-phase weight perturbation | parameter search, **not** supervised value retraining |
-| TD/RL | explicitly disabled for campaigns | not implemented; deterministic perturbation is not called RL training |
+| Random | bounded seeded leaf-knob proposals | 20% portfolio proposal floor, not fixed CPU share |
+| `bayesian` | Gaussian-kernel noisy-fitness surrogate over 48 proposals + UCB heuristic | **not** a Bayesian posterior, GP or Optuna; legacy API label |
+| Evolutionary | top-8 conservative development population, crossover/mutation | no guarantee of improvement |
+| Coordinate | one bounded knob around conservative development best | apparent inactivity checked on probes |
+| Search | existing node-budget/endgame range/reduction variants | a changed budget is not an equal-compute strength claim |
+| Weights | one-feature cross-phase perturbation | parameter search, **not retraining** |
+| Training | complete development trajectory collection, independent continuation targets, grouped holdout, residual ridge QR, saved weights/report/data, full-budget screen | noisy policy-conditional safe-greedy labels; not optimal values, TD or RL |
+| TD/RL | campaign mode refused | not implemented |
 
-Portfolio cycles methods and retains diversity through candidate identity checks; stagnation (8 nonpositive screens) is logged and regions/methods rotate. New experiments have fresh datasets. Independent campaigns share bounded workers. Screening positive results get a larger independent validation budget; obvious losers/inconclusive results are archived rather than promoted. No inference at interim looks.
+## Actual learning
 
-Existing historical research opportunities inspected: policy-conditional bias, luck control variate, truncated labels, label precision, root reranker, model capacity, exact endgame speed. Latest independent-close study at 6d3c9dd rejected its candidate after -45.8 [-131.7,+36.3] on 120 paired development games. worker-1 K64 screen inconclusive; worker-4 tail correction failed; worker-5 budget/allocation did not bind B's move choice. These findings argue against blindly adding depth or treating policy-dependent targets as optimal values.
+20 complete source-deck trajectories per scheduler iteration; 50/50 frozen-reference/parent greedy behavior with bounded safe exploration on a subset. Reference data remain in each iteration. The behavior is the declared **greedy projection of the frozen source models**, not the full search policy; do not label these trajectories as production-search trajectories.
 
-Retraining can later reuse archived maze label generators only in separately registered training partitions. Historical windows-v3 final5 remains incomplete and sealed; this app does not resume it or inspect its partial scores. No advanced algorithm is claimed effective until independently measured. Optional local AI is not integrated; absence cannot affect the working scheduler.
+Post-action chance states retain counts/board/streak/holds/score plus feature/policy/group/stream lineage. Independent Fisher–Yates shuffles of the observation's remaining multiset generate two continuations per state under a frozen safe greedy reference. Target = future incremental score, no discount, terminal Perfect included. Realized labels have sampling variance; no real test suffix is used. Every source trajectory is independently replay checked.
+
+Whole source decks split 80/20 by deterministic group assignment; neighboring states never split randomly. Fit residuals to parent future values using standardized active columns and Givens QR with ridge pseudo-observations, unpenalized intercept and constant-column handling. Scaling/intercept fold into raw feature weights; preprocessing remains in the report. Six phases retain parent weights where training support is insufficient. NaN/infinite/unreasonable weights fail validation. Parent playing-strength validation metadata is removed from new artifacts.
+
+Reports include holdout bias/MAE/RMSE, parent RMSE, phase/holds/streak/score slices and up to eight noisy action-ranking probes with common random numbers across actions. Lower prediction error is not proof of a stronger policy. Full-budget paired deck evaluation is mandatory before larger development. Scheduler caps iterations 0–10 (default 2), queues training after every three screening observations, and only uses positive-development trained parents for subsequent mixtures. A positive tiny screen can select a parent but never validate it.
+
+## Scheduler and cheap checks
+
+Effective model/search/rules hashes prevent exact and default-equivalent duplicates within a campaign. Candidate metadata names do not create novel behavior. A fixed development probe set uses the same states for reference/challenger, depth 2 / 1000 nodes / endgame disabled. Sixteen or fewer sampled action decisions form a signature. Zero changes skips the expensive screen except every fifth proposal is audited. This is explicitly **low-fidelity apparent inactivity**, not global equivalence. Full trajectory agreement after full-game screening is also diagnostic, not a same-state equivalence proof.
+
+Portfolio: deterministic 20% random proposal floor; then under-sampled families; then positive (mean minus SE) development gain per completed task CPU plus diminishing-return exploration bonus. Missing CPU uses a conservative placeholder. This is a heuristic, not a full multi-armed-bandit probability model or exact CPU-time share allocator. Persistent proposal records/backlog link mechanism, action changes, evidence and next stage. Stagnation/exhaustion preserves B and pauses/diversifies supported regions; there is no guarantee of continual improvement.
+
+Stages: probes → screen → larger development → frozen validation → isolated latency → eligible untouched final. Full replay remains on every evaluated game. No sampled-replay throughput shortcut. Completion/follow-on enqueue is atomic. Transient workers retry twice, repeated failures quarantine, integrity discrepancies pause. Training serializes against evaluation; latency drains all active evaluation and only dispatches one task.
+
+## Next evidence-led work
+
+Evaluate whether the low-budget action filter misses full-budget changes using its audit records; the relationship is not established by smoke tests. Expand data/labels only after pilot diagnostics. No new nonlinear, TD/RL, WASM or GPU system is justified by the current evidence. Historical failed tail-offset/depth ideas should not be repeated without a changed mechanism and fresh development protocol. Historical confirmation outcomes are never fed into the scheduler.

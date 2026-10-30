@@ -1,0 +1,55 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.1 [39m[90m/Users/alexirafael/Downloads/21-strategy-main/research-workspace[39m
+
+ [32m✓[39m src/tests/endgameSolver.test.ts [2m([22m[2m32 tests[22m[2m)[22m[33m 128749[2mms[22m[39m
+   [32m✓[39m exact endgame solver = brute force [2m(16)[22m
+     [33m[2m✓[22m[39m configured rules (ON A ROLL 0/250/500, 4th+ repeats +500): 4 cards, pure brute force[33m 489[2mms[22m[39m
+     [33m[2m✓[22m[39m 4th+ consecutive score pays 0: 4 cards, pure brute force[33m 475[2mms[22m[39m
+     [33m[2m✓[22m[39m 4th+ restarts the table: 4 cards, pure brute force[33m 471[2mms[22m[39m
+     [33m[2m✓[22m[39m longer, increasing table 0/250/500/750/1000: 4 cards, pure brute force[33m 469[2mms[22m[39m
+     [33m[2m✓[22m[39m no streak bonus: 4 cards, pure brute force[33m 476[2mms[22m[39m
+     [33m[2m✓[22m[39m multiplier formula (depends on hand value and streak): 4 cards, pure brute force[33m 467[2mms[22m[39m
+     [33m[2m✓[22m[39m escalating formula (unbounded in the streak): 4 cards, pure brute force[33m 470[2mms[22m[39m
+     [33m[2m✓[22m[39m additive stacking: 4 cards, pure brute force[33m 467[2mms[22m[39m
+     [33m[2m✓[22m[39m Perfect bonus forfeited by a Hold: 4 cards, pure brute force[33m 469[2mms[22m[39m
+     [33m[2m✓[22m[39m a Hold resets the streak (dominance pruning must switch itself off): 4 cards, pure brute force[33m 500[2mms[22m[39m
+     [33m[2m✓[22m[39m busted lanes stay dead on the board: 4 cards, pure brute force[33m 509[2mms[22m[39m
+     [33m[2m✓[22m[39m configured rules: 5 cards, pure brute force[33m 2106[2mms[22m[39m
+     [33m[2m✓[22m[39m the naive full-state memo reference equals pure brute force (so it can stand in for it on bigger positions)[33m 672[2mms[22m[39m
+     [33m[2m✓[22m[39m configured rules (ON A ROLL 0/250/500, 4th+ repeats +500): 6 cards vs the full-state memo reference[33m 2531[2mms[22m[39m
+     [33m[2m✓[22m[39m a Hold resets the streak (dominance pruning must switch itself off): 6 cards vs the full-state memo reference[33m 2638[2mms[22m[39m
+   [32m✓[39m phase-15 research options (multiset lane partitions, streak-by-board) – exact, off by default [2m(5)[22m
+     [33m[2m✓[22m[39m match brute force under every rule variant (4 cards)[33m 1794[2mms[22m[39m
+     [33m[2m✓[22m[39m are bit-identical to the default solver on 8-card positions (persistent memos, every legal move)[33m 5925[2mms[22m[39m
+     [33m[2m✓[22m[39m the multiset partition cache is bounded (two generations) and a rebuilt partition is identical[33m 2155[2mms[22m[39m
+     [33m[2m✓[22m[39m SearchV2.solveEndgame with `endgame.reductions` gives the same values as without (10 positions of 9–11 cards)[33m 21950[2mms[22m[39m
+   [32m✓[39m generic V2 search – transposition values (bug found in phase 4) [2m(2)[22m
+     [33m[2m✓[22m[39m with relative node values the full-depth search equals brute force[33m 3383[2mms[22m[39m
+     [33m[2m✓[22m[39m the phase-3 behaviour (absolute values, banked score not in the key) is measurably wrong – kept only as a frozen baseline[33m 4161[2mms[22m[39m
+   [32m✓[39m memo: persistence, interruption, budget [2m(3)[22m
+     [33m[2m✓[22m[39m an interrupted solve reports incomplete, respects the budget, and resumes to the same exact values[33m 49448[2mms[22m[39m
+     [33m[2m✓[22m[39m after the first endgame decision the following ones are memo hits (warm solve expands almost nothing)[33m 26255[2mms[22m[39m
+ [32m✓[39m src/tests/phase14Safety.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 140007[2mms[22m[39m
+   [32m✓[39m thirteen tens: no bust-free line exists [2m(2)[22m
+     [33m[2m✓[22m[39m the production policy (safe everywhere) busts only when every legal action busts – the 13th ten[33m 1571[2mms[22m[39m
+   [32m✓[39m one safety policy on every path [2m(4)[22m
+     [33m[2m✓[22m[39m simulation chooser: no avoidable immediate bust on 12 full games (production configuration)[33m 104342[2mms[22m[39m
+   [32m✓[39m the policy only sees the visible state [2m(1)[22m
+     [33m[2m✓[22m[39m same prefix, different hidden suffix → identical decisions over the prefix[33m 33207[2mms[22m[39m
+ [32m✓[39m src/tests/compactGame.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1790[2mms[22m[39m
+   [32m✓[39m compact model ≡ game engine [2m(5)[22m
+     [33m[2m✓[22m[39m default rules, 400 random games[33m 417[2mms[22m[39m
+     [33m[2m✓[22m[39m hypothetical streak rules (pluggable)[33m 395[2mms[22m[39m
+   [32m✓[39m fast chooser ≡ recommendMove (same engine, same tie-breaks) [2m(1)[22m
+     [33m[2m✓[22m[39m agrees on every decision of 60 games[33m 431[2mms[22m[39m
+ [32m✓[39m src/tests/simulator.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 639[2mms[22m[39m
+   [32m✓[39m simulation statistics [2m(3)[22m
+     [33m[2m✓[22m[39m results are independent of how a run is split across workers (every policy incl. random)[33m 615[2mms[22m[39m
+ [32m✓[39m src/tests/gameEngine.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/tests/scoring.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m98 passed[39m[22m[90m (98)[39m
+[2m   Start at [22m 08:12:12
+[2m   Duration [22m 273.24s[2m (tests 100%)[22m
+

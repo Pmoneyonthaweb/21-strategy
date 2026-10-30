@@ -1,24 +1,38 @@
-# Recovery guide
+# Recovery and independent operation
 
-## Normal pause / stop
+## Pause, stop, shutdown
 
-Pause stops dispatch, lets current paired games finish, and persists each complete pair. Stop gracefully drains in-flight work and changes controller to STOPPED; it does not erase queued/running experiment progress. Resume continues missing indices. Stop current experiment kills its workers and records CANCELLED; explicit Restart retains its frozen dataset and committed pairs. No secret data is put into logs.
+`node lab/manage.mjs pause` or `stop` prevents new dispatch and lets in-flight pair/training tasks finish; each completed pair is committed. Stop reaches STOPPED after drain. Resume continues missing indices with a new configured session-duration window. `cancel` stops current game experiments and retains committed pairs. `shutdown` closes the owned backend, requeues incomplete work and takes a consistent backup. Auto-resume is opt-in and off in bounded presets.
 
-## Crash / power loss
+`manage launch` starts a detached controller with stdin detached and log files under the selected data directory. It does not depend on a browser or AI session. Closing a browser has no stop signal. Closing Freebuff may terminate its own preview process; use a separately launched terminal/CLI for reliable independence. The native wrapper kills its owned backend and relies on recovery; that differs from detached mode. Sleep/resume clock gaps are logged; no computation occurs while asleep. No OS power settings or keep-awake mechanism are changed.
 
-SQLite WAL + synchronous FULL and primary key (experiment,index) protect committed paired units. On launch, RUNNING → QUEUED. A partial in-memory pair is rerun whole; a committed pair is never inserted twice. If the final committed pair existed but result classification was interrupted, controller classifies it on resume without dispatching more games. Completion and follow-on enqueue are atomic. A final retry retains candidate/dataset/budget; it never grants another look on new final decks.
+## Single-controller lease
 
-1. Reopen controller or desktop app.
-2. Review Logs/Experiments, then Resume (or opt into automatic resume).
-3. Failed worker: inspect recorded error, fix environmental issue, Restart the failed experiment, Resume.
-4. Resource pause: free disk/reduce workers/increase appropriate budget and Resume. Thermal support can be absent; do not assume temperature is measured.
+Before opening/recovering the database, the controller atomically creates `controller.lock`, with host/PID/random owner token and heartbeat. A second live controller is refused. A demonstrably dead local PID can be reclaimed with serialized rename. Live/reused PID, foreign host, incomplete/corrupt owner or abandoned reclaim lock fails closed for manual review. This handles PID reuse conservatively (it may block legitimate recovery rather than steal a lock). Local filesystem only, not a network/distributed lock or hostile-owner sandbox. Do not delete a lock while its process may be alive.
 
-No historical research files are deleted. Export includes full configuration, datasets, seeds, decisions and traces for completed experiments; incomplete final traces remain sealed by API policy. Owner-level database access is not sandboxed.
+## Frozen restart
 
-## Backups
+SQLite WAL + synchronous FULL, primary key (experiment,index), and one transaction per pair retain exactly-once committed pairs. A partial in-memory pair reruns as a whole. On open, interrupted experiments/training requeue. Crash after the final pair but before classification is recovered by classifying the full existing sample, not adding data. Frozen candidate/comparator/evaluator/build fingerprints and deck hash must agree before dispatch/checkpoint. Older build/protocol work is retained but refused for silent resume; export it and review, or run it with its original version. **Never edit stored identities to bypass the check.**
 
-Consistent SQLite backup API writes `backup.sqlite` at startup/15-minute intervals/shutdown and on manual request. It is a rolling backup, not a versioned archive. Copy it elsewhere while controller is stopped for durable off-disk backup. On integrity-check failure controller refuses startup. Stop all owned backend processes; rename damaged research.sqlite and its WAL/SHM alongside it, then copy reviewed backup.sqlite to research.sqlite. Never restore a database under an active writer. Do not delete a database to fix an error.
+Transient game failures retry at most twice, then QUARANTINED. Scorer/replay/identity errors pause as FAILED; resource pressure becomes RESOURCE_LIMITED. Failed/cancelled experiment Restart retains its plan/dataset/count. Quarantine requires investigation. Training worker termination requeues the same plan with bounded retries; changed evaluator training becomes REVIEW_REQUIRED. No partial weights replace a completed artifact.
 
-## Verification limits
+## Migration and backup
 
-Acceptance checks cover restart after saved pair, duplicate rejection, integrity, pause/drain/resume/stop, queue continuation, backups and exports. The reliability script adds actual child crash and timeout checks. Abrupt OS power loss, actual disk-full/OOM, Windows reboot/startup, multi-week soak and native installer lifecycle must still be tested on the target PC. Do not claim those passed from a logical transaction test.
+v1→v2 takes a consistent `VACUUM INTO pre-v2-<time>.sqlite` before schema change. Newer unknown schemas refuse downgrade. Current tables include content registry and training metadata. Constructor failures release the lease.
+
+`node lab/manage.mjs backup` uses SQLite's backup API (not a copied live WAL database), verifies the temporary database, then replaces rolling `backup.sqlite`. Concurrent requests share one in-progress backup. Automatic startup/15-minute/shutdown backups do not replace an independently stored off-disk archive. Backups and evidence count toward the resource storage cap; no raw champion evidence is automatically removed.
+
+Restore only with all writers stopped:
+
+1. Shutdown the backend and confirm its PID exited.
+2. Keep existing `research.sqlite`, WAL and SHM together under a different name/directory; do not discard them.
+3. Verify the reviewed backup with SQLite integrity checks, then copy it as `research.sqlite` in a **new** data directory.
+4. Launch with that `LAB_DATA_DIR`, inspect status and frozen identities, then Resume explicitly.
+
+Exports include frozen manifests, paired traces except sealed incomplete finals, global allowance and completed training content, enabling a later review even if artifact paths are machine-specific. Exported candidate is a review artifact, not a production install.
+
+## Executed and unverified
+
+`node lab/operations.mjs` uses isolated data and a separate port. Executed checks: actual second-controller refusal; real SIGKILL/restart with retained pair; dead-PID lock recovery; opt-in resume remains off; HTTP controls/security; backup independently opened and integrity checked; actual interrupted training requeued identical payload. `upgrade faults` injects allocation/replay failures and a synthetic storage counter; it does not exhaust real RAM/disk. Focused checks inject transactional ENOSPC and verify rollback.
+
+Power loss, OS reboot, actual OOM/disk full, Windows native lifecycle and one-hour/overnight soak remain unverified. The bounded recovery test is not evidence of long unattended reliability.

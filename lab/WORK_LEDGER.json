@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "currentPhase": "Verified engineering-preview milestones; packaging/release blockers documented",
+  "currentPhase": "October 30 upgrade: tested offline training/evaluation/recovery vertical slice; stopped bounded research ready, long-soak/promotion/Windows incomplete",
   "branch": "research/52-autonomous-lab",
   "baseCommit": "991da58654a025204afe3305139e4d71e0b30ef9",
   "milestoneCommit": "Resolve with git log -- lab; ledger is committed with milestone to avoid self-hash recursion",
@@ -15,21 +15,28 @@
     "11 acceptance groups",
     "actual process kill/restart checks",
     "30-second soak",
-    "macOS Tauri cargo check"
+    "macOS Tauri cargo check",
+    "actual grouped residual QR training and full-game comparison",
+    "frozen build/comparator/deck identities and persistent global final allowance",
+    "single-controller lease and real interrupted-training recovery",
+    "development action probes/audits and cost-aware proposal heuristic",
+    "standalone management commands and bounded presets",
+    "98 conformance tests and repeated worker-layout/live latency checks"
   ],
   "active": [],
   "failedTasks": [
-    "Windows executable/install verification unavailable on macOS",
-    "full statistical champion gate incomplete: automatic assignment locked",
-    "advanced training/RL/local AI/GPU not implemented"
+    "Windows execution/native packaging unavailable",
+    "automatic promotion locked: practical power/calibration/historical independence unresolved",
+    "one-hour/overnight soak not executed",
+    "advanced TD/RL/native acceleration not implemented"
   ],
   "relevantFiles": [
+    "lab/UPGRADE_REPORT.md",
+    "lab/CONTINUATION.md",
     "lab/README.md",
-    "lab/RELEASE_CHECKLIST.md",
-    "lab/engine.ts",
-    "lab/controller.ts",
-    "lab/store.ts",
-    "lab/evidence/acceptance.json"
+    "lab/evidence/sol-upgrade-20261030.json",
+    "lab/evidence/sol-trained-candidate.json",
+    "lab/RELEASE_CHECKLIST.md"
   ],
   "commandsExecuted": [
     "git clone https://github.com/Pmoneyonthaweb/21-strategy.git research-workspace",
@@ -43,65 +50,43 @@
     "node lab/dist/verify.mjs benchmark",
     "node lab/dist/verify.mjs soak 30",
     "node lab/reliability.mjs",
-    "cargo check --manifest-path lab/desktop/Cargo.toml"
+    "cargo check --manifest-path lab/desktop/Cargo.toml",
+    "tsc --noEmit -p lab/tsconfig.json",
+    "node lab/build.mjs",
+    "node lab/dist/upgrade.mjs checks/demo/scheduler/latency/scaling/faults (separate runs)",
+    "node lab/operations.mjs",
+    "vitest run compactGame/scoring/gameEngine/phase14Safety/simulator/endgameSolver",
+    "node lab/manage.mjs launch/preset/campaign/status/shutdown"
   ],
   "testResults": {
-    "conformancePassed": 66,
-    "acceptance": [
-      {
-        "test": "Negative candidate rejected, zero/uncertain candidate not promoted",
-        "status": "PASS"
-      },
-      {
-        "test": "Automatic candidate generation is deterministic and safety constrained",
-        "status": "PASS"
-      },
-      {
-        "test": "Baseline/candidate deterministic replay on identical decks with independent UI rules",
-        "status": "PASS"
-      },
-      {
-        "test": "Transactional checkpoints reject duplicates/mismatches",
-        "status": "PASS"
-      },
-      {
-        "test": "Persistence and interrupted-job recovery preserve committed pairs without duplication",
-        "status": "PASS"
-      },
-      {
-        "test": "Final dataset is frozen and retired before execution; independent split seeds",
-        "status": "PASS"
-      },
-      {
-        "test": "Resource settings are validated; no production deployment path",
-        "status": "PASS"
-      },
-      {
-        "test": "Real experiment completes; next experiment scheduled without AI or user input",
-        "status": "PASS"
-      },
-      {
-        "test": "Pause prevents new dispatch after in-flight pair finishes",
-        "status": "PASS"
-      },
-      {
-        "test": "Resume and graceful stop are functional",
-        "status": "PASS"
-      },
-      {
-        "test": "Backup and complete export",
-        "status": "PASS"
-      }
-    ],
-    "recovery": "lab/evidence/reliability.json",
-    "soakSeconds": 30,
-    "native": "macOS cargo check PASS, Windows not run"
+    "conformancePassed": 98,
+    "conformanceFiles": 6,
+    "conformanceDurationSeconds": 273.24,
+    "strictLabCompile": "PASS",
+    "standaloneBuild": "PASS",
+    "focusedUpgradeGroups": 8,
+    "realCandidateCycles": 3,
+    "pairedDecksPerCycle": 2,
+    "processTrainingScreen": "PASS; initial three scheduler-history summaries synthetic and labeled",
+    "recovery": "PASS actual second owner/SIGKILL/retained pairs/interrupted training/backup independently opened",
+    "live": {
+      "decisions": 156,
+      "p50": 9.565146,
+      "p95": 49.221406,
+      "p99": 49.282761,
+      "max": 49.352375,
+      "over150": 0
+    },
+    "workerLayout": "1/2 workers, 2 repeats each, identical trace hashes",
+    "oneHourSoak": "NOT RUN",
+    "overnightSoak": "NOT RUN",
+    "windows": "NOT RUN"
   },
   "blockers": [
     "actual host Apple M1 macOS 8GiB, target Windows Ryzen not accessible",
     "full requested scope not complete; release checklist explicit"
   ],
-  "nextAction": "Run Windows fallback and acceptance on target PC, then finish uncertainty-aware final tail/Perfect gates, alpha-resolution safeguard and historical overlap checks before unlocking any automatic champion.",
+  "nextAction": "Use prepared STOPPED campaign with LAB_DATA_DIR=lab/runtime-sol-20261030 node lab/manage.mjs start, or run isolated one-hour soak with a unique LAB_VERIFY_DIR; never resume old final5 or patch frozen hashes.",
   "avoidRerunningExpensive": [
     "historical-final4 CSV reanalysis saved",
     "baseline-smoke.json saved",
@@ -109,5 +94,79 @@
   ],
   "productionModified": false,
   "originalDownloadedFilesModified": false,
-  "coreMilestoneCommit": "e0236a4"
+  "coreMilestoneCommit": "e0236a4",
+  "previousMilestone": {
+    "phase": "Verified engineering-preview milestones; packaging/release blockers documented",
+    "results": {
+      "conformancePassed": 66,
+      "acceptance": [
+        {
+          "test": "Negative candidate rejected, zero/uncertain candidate not promoted",
+          "status": "PASS"
+        },
+        {
+          "test": "Automatic candidate generation is deterministic and safety constrained",
+          "status": "PASS"
+        },
+        {
+          "test": "Baseline/candidate deterministic replay on identical decks with independent UI rules",
+          "status": "PASS"
+        },
+        {
+          "test": "Transactional checkpoints reject duplicates/mismatches",
+          "status": "PASS"
+        },
+        {
+          "test": "Persistence and interrupted-job recovery preserve committed pairs without duplication",
+          "status": "PASS"
+        },
+        {
+          "test": "Final dataset is frozen and retired before execution; independent split seeds",
+          "status": "PASS"
+        },
+        {
+          "test": "Resource settings are validated; no production deployment path",
+          "status": "PASS"
+        },
+        {
+          "test": "Real experiment completes; next experiment scheduled without AI or user input",
+          "status": "PASS"
+        },
+        {
+          "test": "Pause prevents new dispatch after in-flight pair finishes",
+          "status": "PASS"
+        },
+        {
+          "test": "Resume and graceful stop are functional",
+          "status": "PASS"
+        },
+        {
+          "test": "Backup and complete export",
+          "status": "PASS"
+        }
+      ],
+      "recovery": "lab/evidence/reliability.json",
+      "soakSeconds": 30,
+      "native": "macOS cargo check PASS, Windows not run"
+    },
+    "nextAction": "Run Windows fallback and acceptance on target PC, then finish uncertainty-aware final tail/Perfect gates, alpha-resolution safeguard and historical overlap checks before unlocking any automatic champion."
+  },
+  "upgradeCommit": "63c20fa98e4d44cb623e22fa1b055d633cbc8ac4",
+  "prepared": {
+    "data": "lab/runtime-sol-20261030",
+    "status": "STOPPED",
+    "campaign": "548fb531-33fb-4381-aa5d-f9c6aaec99e4",
+    "confirmationLimit": 0,
+    "workers": 1,
+    "runMinutes": 30,
+    "autoResume": false
+  },
+  "evaluatorFingerprint": "05e750ea250506325dd66a933df26e7dc8cfc6cd2384b8beb9c8c2386eb3db64",
+  "readiness": {
+    "supervised": "engineering preview ready",
+    "unattended": "bounded paths only; one-hour/overnight unverified",
+    "automaticPromotion": "LOCKED",
+    "windows": "UNVERIFIED",
+    "production": "UNCHANGED; not integrated"
+  }
 }

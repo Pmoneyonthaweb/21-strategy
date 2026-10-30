@@ -1,40 +1,79 @@
 # 52 Research Lab
 
-An isolated local companion to 21 Strategy. **Engineering preview, not a completed Windows release.** It reuses the existing Triumph/Hold rules, simulator and search engine without changing any production source files. Research runs without Freebuff, GitHub, internet, AI APIs or an LLM once dependencies/build assets are installed.
+**Local research engineering preview. No stronger engine, automatic promotion, Windows release or production integration is claimed.** Production `src/`, models and registry are unchanged. The October 29 work report remains preserved in the parent workspace. Current results: [UPGRADE_REPORT.md](UPGRADE_REPORT.md); remaining work: [CONTINUATION.md](CONTINUATION.md).
 
-## Launch
+## Install / build
 
-Requires Node **24.15+** (built-in SQLite) and the repository's npm dependencies. From the repository root:
+From this research repository (the `research-workspace` checkout in the supplied download):
 
 ```sh
 npm ci
-node lab/launch.mjs
+./node_modules/.bin/tsc --noEmit -p lab/tsconfig.json
+node lab/build.mjs
 ```
 
-Open http://127.0.0.1:52152. Click **Start**, or create a campaign and configure resources first. The Node process owns research; closing a browser/Freebuff does not stop it if launched independently. Keep the terminal running, or use the Windows detached launcher. Pause/Stop finish in-flight paired games. Closing the backend preserves committed pairs; reopening can resume missing pairs. Runtime data defaults to `%LOCALAPPDATA%\52ResearchLab` on Windows; set `LAB_DATA_DIR` to override.
+Node **24.15+** with built-in SQLite is required; executed here on Node 26.9.0 / Apple M1 / macOS arm64 / 8 GiB. Installed dependencies and bundled assets are enough for offline execution: no Freebuff, cloud inference, API keys, paid services, GitHub or internet in the runtime path.
+
+## Launch independently and prepare a conservative campaign
 
 ```sh
-node lab/build.mjs
-node lab/dist/server.mjs
-node lab/dist/verify.mjs acceptance
-node lab/dist/verify.mjs benchmark
-node lab/dist/verify.mjs historical
-node lab/dist/verify.mjs soak 3600
+node lab/manage.mjs launch
+node lab/manage.mjs preset Balanced
+node lab/manage.mjs campaign
+node lab/manage.mjs start
+node lab/manage.mjs status
 ```
 
-`LAB_VERIFY_DIR` overrides the verification output directory (default `lab/.verify`). Builds are bundled JavaScript with no Node module installation needed at runtime, provided Node itself is available.
+Open **http://127.0.0.1:52152**. `manage launch` starts a detached user-owned Node controller, writing `lab/runtime/controller.log`; it does not start research unless existing opt-in auto-resume applies. Set `LAB_DATA_DIR` and `LAB_PORT` consistently for all commands to select another database/port. Do not point a new build at frozen work expecting it to change protocol silently.
 
-## Real implemented core
+Balanced: M1/8 GiB **1 worker**, RAM budget 2048 MiB, CPU preference 60%, low-power duty cycle enabled, **30-minute session cap**, auto-resume off. Maximum-throughput: M1 2 workers / 90% / low-power off, still 30 minutes. Hosts >=12 GiB use 2 Balanced or up to 4 Maximum workers, capped by available parallelism. These are conservative starting points, not universal measured optima. Settings are visible and editable. Session limits drain an in-flight pair/training task, so actual stop can exceed the cap by its bounded task duration.
 
-- Frozen A/B/C/D model adapters, deterministic paired decks, per-arm/per-deck solver resets, independent immutable UI-engine replay of every game.
-- SQLite WAL/FULL transactions, schema migration, per-pair checkpoints, uniqueness constraints, backups, exports, interrupted-job recovery.
-- Autonomous queue refill; random, kernel-surrogate model-based, evolutionary, coordinate, search-configuration and weight-perturbation proposals.
-- Fixed-sample paired bootstrap intervals, inconclusive classification, validation and one-use final partitions; conservative candidate gates and research rollback. Automatic champion assignment is locked pending complete uncertainty-aware tail/Perfect and Windows live checks.
-- Child-process workers, low priority, configured worker cap/heap caps, sampled memory/disk safety pause, best-effort CPU duty cycle, optional Windows ACPI thermal zone.
-- Local React dashboard with real HTTP controls, campaign creation, settings, logs, results and distributions.
+Default CLI campaign: B comparator; mean-score objective; 32 screening / 256 validation / 2048 final decks; practical gain 20; **zero confirmation attempts**; up to two 20-trajectory ridge iterations. The final sample is a placeholder, not a powered claim. Continuous refill runs only while the bounded session is active; Resume starts another bounded session. Do not create a duplicate campaign when resuming an existing one. Use `campaign plan.json` for an explicit plan; campaign rules are frozen on creation.
 
-## Not complete / not claimed
+```sh
+node lab/manage.mjs pause
+node lab/manage.mjs stop
+node lab/manage.mjs resume
+node lab/manage.mjs settings '{"workers":1,"runMinutes":30,"autoResume":false}'
+node lab/manage.mjs campaign-control CAMPAIGN_ID disable
+node lab/manage.mjs campaign-control CAMPAIGN_ID enable
+node lab/manage.mjs restart FAILED_EXPERIMENT_ID
+node lab/manage.mjs backup
+node lab/manage.mjs export lab/runtime/review-export.json
+node lab/manage.mjs candidate EXPERIMENT_ID lab/runtime/candidate-review.json
+node lab/manage.mjs shutdown
+```
 
-Native Windows Tauri installer and Windows execution are unverified (Tauri Rust cargo check passes on macOS). This session runs on macOS, not the specified Ryzen Windows PC. No new strategy improvement has been established. Long historical benchmark simulations are not fully rerun; archived final4 statistics are independently recalculated. Kernel surrogate is not Optuna/GP Bayesian optimization. Weight perturbation is not retraining. TD/RL, optional local AI, GPU acceleration/detection and objective-specific optimizers are unfinished. No untrusted-code execution is enabled. No speedup is claimed. See the release checklist and evidence for exact executed checks.
+Pause/Stop prevent new dispatch and drain current tasks. `cancel` terminates current game experiments, preserving completed pairs. Settings/campaign enable changes require paused and drained work. Quarantined repeated failures require investigation rather than unlimited retries. Shutdown retains incomplete work for recovery. Never delete the database or lock to bypass a live owner.
 
-Production source/config/model registries are untouched. New research models live under `lab/models`; the new branch is `research/52-autonomous-lab`. Original downloaded files outside `research-workspace` were not edited.
+Foreground alternative: `node lab/launch.mjs` (default data path differs: OS application-data directory). Use `LAB_DATA_DIR` explicitly to avoid ambiguity. Existing Windows PowerShell launcher remains available; see [WINDOWS_SETUP.md](WINDOWS_SETUP.md). Windows has not been executed here.
+
+## Implemented research capability
+
+- Source-pinned A/B/C/D adapters; separate private deck and copied policy observation; independent policy/deck random streams. Every evaluation game fully rescored through the immutable game engine, with no-avoidable-bust enforcement.
+- Exact solver retained unchanged: without-replacement expectimax, not hindsight of the shuffled suffix; objective-specific target distance belongs in its key. Per-deck/per-arm memo reset; deterministic work budgets; live wall-clock mode separately labeled.
+- Canonical effective model/search hashes, including default-equivalent configurations; build-source fingerprint; frozen comparator, deck-content registry/manifests, independent data roles. Historical overlap remains unknown where original manifests are unavailable.
+- Development action probes skip apparently inactive proposals with every-fifth audits. Reduced-budget agreement is not global equivalence. Portfolio has a 20% random proposal floor, under-sampled-family rotation and positive conservative gain/completed-task CPU heuristic. Not a guarantee of useful discovery or exact CPU-share allocation.
+- Actual development training: complete replay-checked safe greedy/reference-parent mixture trajectories; independent shuffled remaining-count continuations; future incremental score including terminal Perfect; whole-source-deck holdouts; regularized Givens QR residual fit; scaling folded into raw weights; reproducible model, data and diagnostics. Labels are noisy policy-conditional values, not optimal targets. Full-budget trained-policy screens are separate.
+- Bounded training iterations and full-game stage progression; immutable lineage, training artifacts, sampled action diagnostics, evidence-linked backlog, retry/quarantine, single-controller lock, WAL/FULL pair transactions, checked backups and exports.
+- Conservative fixed-sample confirmation: global alpha spending, finite attempt allowance, bounded mean/paired Perfect/below-threshold risk checks, no zero-event certainty. **Automatic promotion remains locked**; finite-sample bounds are deliberately too loose for many practical budgets.
+- Real HTTP/UI controls, campaign toggle, presets, searchable recent evidence, training status, phase latency, game statistics, exact-memo footprint, process heartbeat/last pair, queue ETA and honest sampled CPU/RSS accounting.
+
+## Evidence and limits
+
+See [UPGRADE_REPORT.md](UPGRADE_REPORT.md), [BENCHMARKS.md](BENCHMARKS.md), [STATISTICAL_VALIDATION.md](STATISTICAL_VALIDATION.md), [RECOVERY_GUIDE.md](RECOVERY_GUIDE.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md). No arbitrary executable candidate uploads, LLM calls, source rewriting, GPU requirement, thermal claim, native release or production deployment path.
+
+Standalone verification (use unique output directories; do not rerun reserved historical finals):
+
+```sh
+LAB_VERIFY_DIR=lab/.verify/my-checks node lab/dist/upgrade.mjs checks
+LAB_VERIFY_DIR=lab/.verify/my-demo node lab/dist/upgrade.mjs demo
+LAB_VERIFY_DIR=lab/.verify/my-scheduler node lab/dist/upgrade.mjs scheduler
+LAB_VERIFY_DIR=lab/.verify/my-latency node lab/dist/upgrade.mjs latency
+LAB_VERIFY_DIR=lab/.verify/my-scaling node lab/dist/upgrade.mjs scaling
+LAB_VERIFY_DIR=lab/.verify/my-faults node lab/dist/upgrade.mjs faults
+LAB_VERIFY_DIR=lab/.verify/my-recovery node lab/operations.mjs
+LAB_VERIFY_DIR=lab/.verify/my-soak node lab/dist/verify.mjs soak 3600
+```
+
+The scheduler verifier labels its three initial summaries as synthetic fixtures; the subsequent fit and full games are real. One-hour/overnight commands are a continuation path, not passed evidence. Do not share confirmation/latency compute with a soak. Closing a browser does not stop an independently launched controller; a sleeping/off computer does no research. Closing a Freebuff-owned preview may kill its server. The Tauri wrapper owns and terminates its own backend; detached launch is a different lifecycle.
