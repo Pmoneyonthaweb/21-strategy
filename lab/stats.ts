@@ -19,26 +19,31 @@ export function describe(values: number[]) {
 }
 export function paired(base: number[], candidate: number[], alpha = .05, seed = 520026, resamples = 10000) {
   if (base.length !== candidate.length || base.length < 2 || !(alpha > 0 && alpha < 1)) throw new Error('Paired inference needs >=2 aligned games and valid alpha');
+  if (!Number.isInteger(resamples) || resamples < 100 || resamples > 1000000) throw new Error('Invalid bootstrap resample budget');
+  if ([...base, ...candidate].some(x => !Number.isFinite(x))) throw new Error('Nonfinite paired scores');
+  const resolutionSupported = resamples * alpha / 2 >= 20;
   const difference = candidate.map((x, i) => x - base[i]!);
   const summary = describe(difference), random = rng(seed), boot: number[] = [];
   for (let k = 0; k < resamples; k++) { let total = 0; for (let i = 0; i < difference.length; i++) total += difference[Math.floor(random() * difference.length)]!; boot.push(total / difference.length); }
   boot.sort((a, b) => a - b);
   const ci = [quantile(boot, alpha / 2), quantile(boot, 1 - alpha / 2)] as [number, number];
   // A sample of one, or a coincidentally constant nonzero tiny sample, cannot establish improvement.
-  const direction = base.length < 30 ? 'INCONCLUSIVE' : ci[0] > 0 ? 'POSITIVE' : ci[1] < 0 ? 'NEGATIVE' : 'INCONCLUSIVE';
-  return { ...summary, ci, confidence: 1 - alpha, alpha, bootstrapSeed: seed, resamples, direction, wins: difference.filter(x => x > 0).length / base.length, losses: difference.filter(x => x < 0).length / base.length, ties: difference.filter(x => x === 0).length / base.length, effectSize: summary.sd ? summary.mean / summary.sd : 0, standardError: summary.sd / Math.sqrt(base.length) };
+  const direction = base.length < 30 || !resolutionSupported || summary.sd === 0 ? 'INCONCLUSIVE' : ci[0] > 0 ? 'POSITIVE' : ci[1] < 0 ? 'NEGATIVE' : 'INCONCLUSIVE';
+  return { ...summary, ci, resolutionSupported, inference: 'development percentile bootstrap; not a finite-sample coverage guarantee', confidence: 1 - alpha, alpha, bootstrapSeed: seed, resamples, direction, wins: difference.filter(x => x > 0).length / base.length, losses: difference.filter(x => x < 0).length / base.length, ties: difference.filter(x => x === 0).length / base.length, effectSize: summary.sd ? summary.mean / summary.sd : 0, standardError: summary.sd / Math.sqrt(base.length) };
 }
 export type Comparison = ReturnType<typeof paired>;
 export function gate(result: Comparison, practical: number, safety: boolean, latency: boolean): string {
   if (!safety) return 'REJECTED_SAFETY';
   if (!latency) return 'REJECTED_LATENCY';
-  if (result.n < 30) return 'INCONCLUSIVE';
+  if (!Number.isFinite(practical) || practical < 0) throw new Error('Invalid practical margin');
+  if (result.n < 30 || !result.resolutionSupported) return 'INCONCLUSIVE';
+  if (result.sd === 0 && result.mean >= 0) return 'INCONCLUSIVE';
   if (result.ci[1] < 0) return 'REJECTED_WEAKER';
   if (result.ci[0] > practical) return 'QUALIFIED';
   return 'INCONCLUSIVE';
 }
 /** An infinite family of final attempts has total type-I allocation <= familyAlpha. */
 export function finalAlpha(attempt: number, familyAlpha = .05): number {
-  if (!Number.isInteger(attempt) || attempt < 1) throw new Error('Invalid final attempt');
+  if (!Number.isInteger(attempt) || attempt < 1 || !(familyAlpha > 0 && familyAlpha < 1)) throw new Error('Invalid final attempt/alpha');
   return familyAlpha / (attempt * (attempt + 1));
 }

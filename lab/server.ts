@@ -26,7 +26,7 @@ const server = createServer(async (req, res) => {
     if (requestOrigin) { res.setHeader('Access-Control-Allow-Origin', requestOrigin); res.setHeader('Vary', 'Origin'); }
     if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Headers': 'Content-Type, X-Lab-Token', 'Access-Control-Allow-Methods': 'GET,POST' }); return res.end(); }
     const url = new URL(req.url ?? '/', origin);
-    if (url.pathname === '/api/health') return json(res, 200, { app: '52 Research Lab', sourceCommit: metadata.sourceCommit, database: 'ok', platform: process.platform });
+    if (url.pathname === '/api/health') return json(res, 200, { app: '52 Research Lab', sourceCommit: metadata.sourceCommit, database: 'ok', platform: process.platform, pid: process.pid, sourceHash: metadata.sourceHash });
     if (url.pathname.startsWith('/api/')) {
       if (token && req.headers['x-lab-token'] !== token) return json(res, 403, { error: 'Session token required' });
       if (req.method === 'GET' && url.pathname === '/api/state') return json(res, 200, { ...controller.snapshot(), engines: registry, build: metadata });
@@ -42,8 +42,11 @@ const server = createServer(async (req, res) => {
       let bytes = 0, chunks: Buffer[] = [];
       for await (const chunk of req) { bytes += chunk.length; if (bytes > 65536) return json(res, 413, { error: 'Request too large' }); chunks.push(chunk); }
       const input = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      if (url.pathname === '/api/shutdown') { json(res, 200, { stopping: true, message: 'Committed work retained; incomplete pairs/training requeued on restart' }); setTimeout(() => void close(), 20); return; }
+      if (url.pathname === '/api/preset') return json(res, 200, controller.preset(String(input.name)));
       if (url.pathname === '/api/control') return json(res, 200, { status: controller.control(input.action) });
       if (url.pathname === '/api/settings') return json(res, 200, controller.configure(input));
+      if (url.pathname === '/api/campaign-control') { if (typeof input.enabled !== 'boolean') throw new Error('enabled must be boolean'); return json(res, 200, controller.campaignControl(String(input.id), input.enabled)); }
       if (url.pathname === '/api/campaigns') return json(res, 201, store.createCampaign(input));
       if (url.pathname === '/api/restart') { controller.restart(String(input.id)); return json(res, 200, { ok: true }); }
       if (url.pathname === '/api/rollback') { store.rollback(); return json(res, 200, store.champion()); }

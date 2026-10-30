@@ -1,8 +1,37 @@
-import { baseline, hash, specification, type Candidate } from './engine';
+import { baseline, candidateHash, hash, specification, type Candidate } from './engine';
 import { rng } from './stats';
+import { collect } from './training';
+import { createSearchV2 } from '../src/engine/strategyEngineV2';
+import { loadValueModel } from '../src/engine/valueModel';
+import { getCompactRules } from '../src/engine/compactGame';
+import { observation } from './engine';
 export const methods = ['random', 'bayesian', 'evolutionary', 'coordinate', 'search', 'weights', 'td'] as const;
 export type Method = typeof methods[number];
-export interface Observation { candidate: Candidate; fitness: number; uncertainty: number }
+export interface Observation { candidate: Candidate; fitness: number; uncertainty: number; cpuSeconds?: number }
+/** Deterministic 20% random floor; otherwise rotate under-sampled families or exploit
+ * positive conservative development gain / completed task CPU with diminishing returns. */
+export function chooseFamily(sequence: number, observations: Observation[]): Method {
+  const supported = methods.filter(m => m !== 'td');
+  if (sequence % 5 === 0) return 'random';
+  const counts = supported.map(method => ({ method, rows: observations.filter(o => o.candidate.method === method) }));
+  const unseen = counts.find(x => !x.rows.length); if (unseen) return unseen.method;
+  return counts.sort((a, b) => {
+    const utility = (x: typeof a) => x.rows.reduce((s, o) => s + Math.max(0, o.fitness - o.uncertainty), 0) / Math.max(1, x.rows.reduce((s, o) => s + (o.cpuSeconds ?? 1), 0)) + 1 / Math.sqrt(x.rows.length);
+    return utility(b) - utility(a);
+  })[0]!.method;
+}
+let probes: ReturnType<typeof collect> | undefined;
+/** Same frozen development states for both policies; short deterministic search only.
+ * Agreement is an apparent duplicate, NOT proof of full-policy equivalence. */
+export function actionProbe(candidate: Candidate) {
+  probes ??= collect({ seed: 520260030, games: 10, rollouts: 2, sampleEvery: 8, lambda: 10, iteration: 1, parent: baseline() }).filter((_, i) => i % 3 === 0).slice(0, 16);
+  const compare = (c: Candidate) => {
+    const spec = specification(c), search = createSearchV2(loadValueModel(spec.model), getCompactRules(), { ...spec.search, nodeBudget: 1000, depthSchedule: [[52, 2]], endgame: undefined });
+    return probes!.map(row => { const s = observation(row.observation), rank = s.deck.findIndex(n => n > 0); s.deck[rank]!--; s.n--; return search.chooseForSimulation(s, rank); });
+  };
+  const reference = compare(baseline(candidate.parent)), actions = compare(candidate);
+  return { version: 'development-probe-v1', candidateHash: candidateHash(candidate), stateHash: hash(probes.map(p => p.observation)), signature: hash(actions), count: actions.length, changed: actions.filter((m, i) => m !== reference[i]).length, reducedBudget: true, limitation: '16 or fewer reference-greedy development states; 1000-node depth-2 probe, endgame disabled. Low-fidelity agreement can miss real full-budget differences; every fifth proposal is audited.' };
+}
 const bounds: Record<string, [number, number]> = { four: [-100, 300], four18: [-100, 200], gamma: [.8, 1], cover: [0, 200] };
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 /** Deterministic candidate interfaces: no inference, network or generated executable code. */

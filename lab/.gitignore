@@ -1,6 +1,7 @@
 dist/
 .verify/
 runtime/
+runtime-*/
 desktop/target/
 desktop/gen/
 desktop/backend/*
