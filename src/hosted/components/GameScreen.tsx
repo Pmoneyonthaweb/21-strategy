@@ -11,6 +11,7 @@ import { useAuth } from '../authStore';
 import { navigate } from '../router';
 import { HBoard, HCardPad, HControls, HRecommendation, HStats } from './GameParts';
 import { SubscriptionTimer } from './SubscriptionTimer';
+import { Lobby } from './Lobby';
 import { replayDocument, replayFileName } from '../../replay/exportBundle';
 import { downloadFile } from '../../lib/download';
 import type { HistoryStatus } from '../hostedHistory';
@@ -200,6 +201,7 @@ export function GameScreen({ onMenu }: { onMenu: () => void }) {
           }
         />
         <EngineTabs engines={snap.engines} current={snap.engine} />
+        <Lobby compact />
         {!snap.ready && <div className="sp-banner">Loading your game…</div>}
         {snap.ready && !snap.engine && <div className="sp-banner is-warn">No engine is available to your account right now.</div>}
         <HRecommendation
@@ -251,3 +253,4 @@ export function GameScreen({ onMenu }: { onMenu: () => void }) {
     </div>
   );
 }
+

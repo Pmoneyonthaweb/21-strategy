@@ -81,6 +81,7 @@ export function LoginScreen() {
         <div className="sp-login__foot">
           <p className="sp-muted">No account, or need to renew? Accounts are created by hand after you message us.</p>
           <InstagramLink className="btn sp-wide" />
+          <button type="button" className="sp-link" onClick={() => navigate('lobby')}>Player lobby</button>
           <button type="button" className="sp-link" onClick={() => navigate('privacy')}>
             Privacy
           </button>
@@ -89,3 +90,4 @@ export function LoginScreen() {
     </div>
   );
 }
+

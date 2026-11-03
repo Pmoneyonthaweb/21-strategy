@@ -53,7 +53,7 @@ export function PrivacyPage({ onBack }: { onBack: () => void }) {
               <b>Logins and sessions</b>: when you sign in, the server records the time, the network address it saw the request come from, the session id and a coarse browser/device label (for example “Chrome · Android · phone”). Network addresses are removed automatically after {days} days; the login time and device label are kept. The address is what the hosting proxy reports, never anything the app reads from your device, and it is not a precise location.
             </li>
             <li>
-              <b>Connection status</b>: while the app is open it sends a small heartbeat about every half minute saying that a tab is open, whether it is in the foreground and which screen it shows (game or history). This is used to show the owner whether an account is connected. It is a hint from your browser, not proof of what you are doing, and it says nothing about any other app or website.
+              <b>Connection status</b>: while the app is open it sends a small heartbeat about every half minute saying that a tab is open, whether it is in the foreground and which screen it shows. The owner can see connection status. The public player lobby shows connected members by a separate public alias, plus any games and denominations they explicitly mark as Playing. You can choose a public nickname; your private login name is not published automatically. Playing entries expire when their updates stop. These are browser hints and self-reported selections, not proof of activity in another app or a guarantee about matchmaking.
             </li>
             <li>
               <b>Game history</b>: the cards you enter, the recommendations and the results are saved to your account so they survive reloads, new devices and renewals. Only you and the owner can read them. Expired accounts keep their history.
@@ -63,7 +63,7 @@ export function PrivacyPage({ onBack }: { onBack: () => void }) {
         <section className="lab__card">
           <h3>Who can see it</h3>
           <p>
-            The owner of {siteName} can see account status, login records, connection status and your saved games through a protected dashboard. The owner may consult connection status when deciding their own playing times. Other customers can never see your records. Nothing is shared with third parties; the data is stored with the hosting providers the site runs on.
+            The owner of {siteName} can see account status, login records, connection status and your saved games through a protected dashboard. Other visitors can see only your public lobby alias, current online status, and the games and denominations you publish there. They cannot see your private account records, login details, network addresses or saved game history. The site stores data with its hosting providers.
           </p>
         </section>
         <section className="lab__card">
@@ -78,3 +78,4 @@ export function PrivacyPage({ onBack }: { onBack: () => void }) {
     </div>
   );
 }
+

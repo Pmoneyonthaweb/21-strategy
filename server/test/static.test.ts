@@ -45,6 +45,7 @@ afterAll(() => close());
 describe('static serving', () => {
   it('serves the shell and hashed assets for known app routes', async () => {
     expect((await fetch(`${base}/`)).status).toBe(200);
+    expect((await fetch(`${base}/lobby`)).status).toBe(200);
     expect(await (await fetch(`${base}/assets/app.js`)).text()).toBe('console.log(1)');
     const r = await fetch(`${base}/history`);
     expect(r.status).toBe(200);
@@ -81,3 +82,4 @@ describe('static serving', () => {
     expect(r.headers.get('x-content-type-options')).toBe('nosniff');
   });
 });
+

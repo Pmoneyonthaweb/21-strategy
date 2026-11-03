@@ -7,6 +7,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { HeartbeatResponse } from '../../../../shared/api';
 import { accessState } from '../../access/entitlement';
+import { LobbyRepo } from '../../db/lobby';
 import { HttpError, type ServerContext } from '../../services/context';
 import { auth, rateLimited, requireCsrf, requireSession } from '../middleware';
 
@@ -19,7 +20,10 @@ export function presenceRoutes(ctx: ServerContext): Router {
     const a = auth(res);
     const body = Body.safeParse(req.body);
     if (!body.success) throw new HttpError(400, 'INVALID_REQUEST', 'bad heartbeat');
-    if (a.account.enabled) await ctx.repo.heartbeat({ sessionId: a.session.id, tabId: body.data.tabId, accountId: a.account.id, visible: body.data.visible, view: body.data.view });
+    if (a.account.enabled) {
+      await new LobbyRepo(ctx.repo.pool, [], 90).ensureProfile(a.account.id);
+      await ctx.repo.heartbeat({ sessionId: a.session.id, tabId: body.data.tabId, accountId: a.account.id, visible: body.data.visible, view: body.data.view });
+    }
     const now = await ctx.repo.now();
     const reply: HeartbeatResponse = { access: a.account.role === 'owner' ? { status: 'active', activatedAt: null, expiresAt: null, serverNow: now.toISOString() } : accessState(a.account, now) };
     res.json(reply);
@@ -43,3 +47,4 @@ function safeJson(s: string): unknown {
     return null;
   }
 }
+
