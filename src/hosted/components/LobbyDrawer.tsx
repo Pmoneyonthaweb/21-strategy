@@ -37,7 +37,7 @@ export function LobbyDrawer({ open, onToggle }: { open: boolean; onToggle: () =>
       aria-label={open ? 'Close player lobby' : 'Open player lobby'} aria-expanded={open} aria-controls="player-lobby-panel"
       title={overlap ? 'Another player is using one of your denominations' : connected ? 'Online players and denominations' : 'Lobby connection is updating'}
       onClick={onToggle}>
-      <span aria-hidden="true">{open ? '›' : '‹'}</span><span>Players</span>
+      <span className="lobby-edge-chevron" aria-hidden="true">{open ? '›' : '‹'}</span><span>Players</span>
       <span className="lobby-edge-count">{snapshot?.players.length ?? '…'}</span>
       {overlap && <span className="lobby-edge-alert" aria-label="Denomination overlap">!</span>}
     </button>
