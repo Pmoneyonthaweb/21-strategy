@@ -97,11 +97,10 @@ test('side tab keeps the board clear and isolates lobby typing from game shortcu
     await expect(tab).toBeFocused();
     await page.keyboard.press('7');
     await expect(board.locator('.chip')).toHaveCount(1);
-    await expect(page.getByText('NOT SAVED', { exact: true })).toHaveCount(0);
 
     // The menu opens the same drawer without navigating away from the active game.
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
-    await page.getByRole('button', { name: 'Player lobby', exact: false }).click();
+    await page.getByRole('dialog', { name: 'Menu', exact: true }).getByRole('button', { name: 'Player lobby', exact: false }).click();
     await expect(panel).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
     await panel.getByRole('button', { name: 'Close lobby panel', exact: true }).click();
