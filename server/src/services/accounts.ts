@@ -148,3 +148,19 @@ export async function resetPassword(ctx: ServerContext, accountId: string, reque
   await ctx.repo.audit(actorId, 'account.password_reset', account.id, { generated: !requested });
   return password;
 }
+
+
+/** Disable and revoke first. An external Auth failure leaves a retryable, disabled account, never a usable orphan. */
+export async function deleteCustomer(ctx: ServerContext, id: string, username: string, actorId: string): Promise<void> {
+  const account=await ctx.repo.getAccount(id);
+  if(!account)throw new HttpError(404,'NOT_FOUND','No such account');
+  if(account.role==='owner'||account.id===actorId)throw new HttpError(403,'FORBIDDEN','Owner accounts cannot be deleted');
+  if(account.username!==username)throw new HttpError(400,'INVALID_REQUEST','Type the exact username to confirm deletion');
+  await ctx.repo.updateAccount(id,{enabled:false,disabledReason:'Deletion requested'});
+  await ctx.repo.revokeAllSessions(id,'account deleted');
+  await ctx.repo.audit(actorId,'account.delete_requested',id,{username});
+  try { await ctx.auth.deleteUser(id); }
+  catch { throw new HttpError(502,'INTERNAL','Account disabled and signed out. Authentication deletion failed; retry Delete account.'); }
+  await ctx.repo.deleteAccount(id);
+  await ctx.repo.audit(actorId,'account.delete',id,{username});
+}

@@ -106,7 +106,7 @@ onApiError((error) => {
   if (snap.phase !== 'signed_in') return;
   if (error.code === 'UNAUTHENTICATED' || error.code === 'SESSION_REVOKED') {
     publish({ ...snap, phase: 'anonymous', me: null, notice: error.code === 'SESSION_REVOKED' ? 'You were signed out of this session.' : 'Please sign in again.' });
-  } else if (error.code === 'ACCESS_EXPIRED' || error.code === 'ACCESS_DISABLED' || error.code === 'ACCESS_PENDING') {
+  } else if (error.code === 'ACCESS_TIMER_OFFLINE' || error.code === 'ACCESS_EXPIRED' || error.code === 'ACCESS_DISABLED' || error.code === 'ACCESS_PENDING') {
     void authStore.refresh();
   }
 });
@@ -114,3 +114,4 @@ onApiError((error) => {
 export function useAuth(): AuthSnapshot {
   return useSyncExternalStore(authStore.subscribe, authStore.get, authStore.get);
 }
+

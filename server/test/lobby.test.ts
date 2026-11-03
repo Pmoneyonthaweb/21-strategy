@@ -147,9 +147,9 @@ describe('live player lobby', () => {
     await h.db.pool.query('update app.accounts set enabled=false where id=$1',[a.id]);
     expect((await snapshot()).players).toEqual([]);
     expect((await start(a.client,'blitz',1200)).status).toBe(403);
-    await h.db.pool.query("update app.accounts set enabled=true, expires_at=now()-interval '1 second' where id=$1",[a.id]);
+    await h.db.pool.query("update app.accounts set enabled=true, remaining_ms=0, expires_at=now()-interval '1 second' where id=$1",[a.id]);
     expect((await snapshot()).players).toEqual([]);
-    await h.db.pool.query("update app.accounts set expires_at=now()+interval '1 day' where id=$1",[a.id]);
+    await h.db.pool.query("update app.accounts set remaining_ms=86400000, usage_updated_at=now(), expires_at=now()+interval '1 day' where id=$1",[a.id]);
     await h.db.pool.query("update app.presence set last_heartbeat_at=now()-interval '91 seconds' where account_id=$1",[a.id]);
     expect((await snapshot()).players).toEqual([]);
     await a.client.post('/api/presence/heartbeat',{tabId:'tab_still_here',visible:true,view:'lobby'});

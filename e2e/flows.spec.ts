@@ -109,17 +109,15 @@ test.describe('owner', () => {
     await expect(customer.getByRole('timer')).toBeVisible();
     await expect(customer.locator('.sp-engine')).toHaveText('Premium');
 
-    // the owner sets the expiration to the past: the already-open customer tab locks on its next contact
+    // Remove the remaining online balance; the open customer page locks on its next contact.
     await page.getByRole('row', { name: new RegExp(username) }).getByRole('button', { name: 'Open' }).click();
-    const past = new Date(Date.now() - 60_000);
-    const local = new Date(past.getTime() - past.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-    await page.locator('input[type="datetime-local"]').fill(local);
-    await page.getByRole('button', { name: 'Set expiration' }).click();
+    await page.getByLabel('Hours to adjust').fill('100');
+    await page.getByRole('button', { name: 'Remove hours', exact: true }).click();
     await expect(page.locator('.sp-detail .lab__sub')).toContainText('expired');
 
-    await customer.getByRole('button', { name: /^7 – \d+ left$/ }).click();
     await expect(customer.getByText('Your access has expired.')).toBeVisible({ timeout: 20_000 });
     await expect(customer.getByText('DM us on Instagram to renew.')).toBeVisible();
     await ctx.close();
   });
 });
+

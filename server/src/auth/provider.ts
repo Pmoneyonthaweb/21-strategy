@@ -80,7 +80,7 @@ export class SupabaseAuthProvider implements AuthProvider {
 
   async deleteUser(id: string): Promise<void> {
     const { error } = await this.admin.auth.admin.deleteUser(id);
-    if (error) throw new Error(`auth deleteUser failed: ${error.message}`);
+    if (error && error.status !== 404) throw new Error(`auth deleteUser failed: ${error.message}`);
   }
 
   async signIn(email: string, password: string): Promise<AuthSession | null> {
@@ -201,3 +201,4 @@ export class MemoryAuthProvider implements AuthProvider {
     u.factors = u.factors.filter((x) => x.id !== factorId);
   }
 }
+

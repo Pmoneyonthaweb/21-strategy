@@ -6,6 +6,7 @@
 import type pg from 'pg';
 import type { EngineId, GameKind } from '../../../shared/api';
 import { withTransaction, type Pool, type Queryable } from './pool';
+import { UsageRepo } from './usage';
 import { renewedExpiry } from '../access/entitlement';
 
 export type Role = 'customer' | 'owner';
@@ -25,6 +26,9 @@ export interface AccountRow {
   readonly pending_hours: number | null;
   readonly activated_at: Date | null;
   readonly expires_at: Date | null;
+  readonly remaining_ms: number;
+  readonly usage_updated_at: Date;
+  readonly usage_lease_until: Date | null;
   readonly max_sessions: number | null;
   readonly payment_ref: string | null;
   readonly note: string | null;
@@ -152,10 +156,10 @@ function num(v: unknown): number | null {
 }
 
 function account(r: Record<string, unknown>): AccountRow {
-  return { ...(r as unknown as AccountRow), pending_hours: num(r['pending_hours']) };
+  return { ...(r as unknown as AccountRow), pending_hours: num(r['pending_hours']), remaining_ms: Number(r['remaining_ms']) };
 }
 
-const ACCOUNT_COLS = 'id, username, identity_email, role, enabled, disabled_reason, plan_preset, duration_kind, activation_mode, pending_hours, activated_at, expires_at, max_sessions, payment_ref, note, created_by, created_at, updated_at';
+const ACCOUNT_COLS = 'id, username, identity_email, role, enabled, disabled_reason, plan_preset, duration_kind, activation_mode, pending_hours, activated_at, expires_at, remaining_ms, usage_updated_at, usage_lease_until, max_sessions, payment_ref, note, created_by, created_at, updated_at';
 
 export class Repo {
   constructor(readonly pool: Pool) {}
@@ -170,12 +174,12 @@ export class Repo {
     return withTransaction(this.pool, async (c) => {
       const immediate = input.activationMode === 'immediate';
       const res = await c.query(
-        `insert into app.accounts (id, username, identity_email, role, plan_preset, duration_kind, activation_mode, pending_hours, activated_at, expires_at, max_sessions, payment_ref, note, created_by)
+        `insert into app.accounts (id, username, identity_email, role, plan_preset, duration_kind, activation_mode, pending_hours, activated_at, expires_at, remaining_ms, max_sessions, payment_ref, note, created_by)
          values ($1, $2, $13, $3, $4, $5, $6,
                  case when $7::boolean then null else $8::numeric end,
                  case when $7::boolean then now() else null end,
                  case when $7::boolean then now() + ($8::numeric * interval '1 hour') else null end,
-                 $9, $10, $11, $12)
+                 round($8::numeric * 3600000), $9, $10, $11, $12)
          returning ${ACCOUNT_COLS}`,
         [input.id, input.username, input.role, input.planPreset, input.durationKind, input.activationMode, immediate, input.hours, input.maxSessions, input.paymentRef, input.note, input.createdBy, input.identityEmail],
       );
@@ -253,8 +257,14 @@ export class Repo {
     if (patch.planPreset !== undefined) add('plan_preset', patch.planPreset);
     if (patch.durationKind !== undefined) add('duration_kind', patch.durationKind);
     if (patch.activationMode !== undefined) add('activation_mode', patch.activationMode);
-    const r = await this.pool.query(`update app.accounts set ${sets.join(', ')} where id = $1 returning ${ACCOUNT_COLS}`, params);
-    return r.rows[0] ? account(r.rows[0] as Record<string, unknown>) : null;
+    return new UsageRepo(this.pool).locked(id, async (c) => {
+      if (patch.enabled === false) {
+        await c.query('delete from app.usage_connections where account_id=$1', [id]);
+        sets.push('usage_lease_until = null');
+      }
+      const r = await c.query(`update app.accounts set ${sets.join(', ')} where id = $1 returning ${ACCOUNT_COLS}`, params);
+      return r.rows[0] ? account(r.rows[0] as Record<string, unknown>) : null;
+    });
   }
 
   async deleteAccount(id: string): Promise<void> {
@@ -336,24 +346,21 @@ export class Repo {
    * gets the hours added to its pending grant. Disabled accounts stay disabled.
    */
   async renew(id: string, input: RenewInput): Promise<RenewResult> {
-    return withTransaction(this.pool, async (c) => {
+    return new UsageRepo(this.pool).locked(id, async (c, acc, now) => {
+      await c.query('select pg_advisory_xact_lock(hashtextextended($1,0))', [input.idempotencyKey]);
       const existing = await c.query('select 1 from app.renewals where idempotency_key = $1', [input.idempotencyKey]);
       if (existing.rows.length > 0) {
         const acc = await this.getAccount(id, c);
         if (!acc) throw new Error('no such account');
         return { account: acc, applied: false };
       }
-      const locked = await c.query(`select ${ACCOUNT_COLS} from app.accounts where id = $1 for update`, [id]);
-      if (!locked.rows[0]) throw new Error('no such account');
-      const acc = account(locked.rows[0] as Record<string, unknown>);
-      const now = (await c.query<{ now: Date }>('select now() as now')).rows[0]!.now;
       let updated: AccountRow;
       if (acc.activated_at === null) {
-        const r = await c.query(`update app.accounts set pending_hours = coalesce(pending_hours, 0) + $2::numeric, updated_at = now() where id = $1 returning ${ACCOUNT_COLS}`, [id, input.hours]);
+        const r = await c.query(`update app.accounts set pending_hours = coalesce(pending_hours, 0) + $2::numeric, remaining_ms = remaining_ms + round($2::numeric * 3600000), updated_at = now() where id = $1 returning ${ACCOUNT_COLS}`, [id, input.hours]);
         updated = account(r.rows[0] as Record<string, unknown>);
       } else {
         const next = renewedExpiry(acc.expires_at, now, input.hours);
-        const r = await c.query(`update app.accounts set expires_at = $2, updated_at = now() where id = $1 returning ${ACCOUNT_COLS}`, [id, next]);
+        const r = await c.query(`update app.accounts set expires_at = $2, remaining_ms = remaining_ms + $3, updated_at = now() where id = $1 returning ${ACCOUNT_COLS}`, [id, next, Math.round(input.hours * 3_600_000)]);
         updated = account(r.rows[0] as Record<string, unknown>);
       }
       await c.query(`insert into app.renewals (account_id, idempotency_key, kind, hours, previous_expires_at, new_expires_at, actor_id, reference, note) values ($1, $2, 'renewal', $3, $4, $5, $6, $7, $8)`, [
@@ -382,7 +389,7 @@ export class Repo {
       const locked = await c.query(`select ${ACCOUNT_COLS} from app.accounts where id = $1 for update`, [id]);
       if (!locked.rows[0]) throw new Error('no such account');
       const acc = account(locked.rows[0] as Record<string, unknown>);
-      const r = await c.query(`update app.accounts set activated_at = coalesce(activated_at, now()), expires_at = $2, pending_hours = null, updated_at = now() where id = $1 returning ${ACCOUNT_COLS}`, [id, input.expiresAt]);
+      const r = await c.query(`update app.accounts set activated_at = coalesce(activated_at, now()), expires_at = $2, remaining_ms = greatest(0, extract(epoch from ($2::timestamptz - clock_timestamp()))*1000), usage_updated_at=clock_timestamp(), pending_hours = null, updated_at = now() where id = $1 returning ${ACCOUNT_COLS}`, [id, input.expiresAt]);
       const updated = account(r.rows[0] as Record<string, unknown>);
       await c.query(`insert into app.renewals (account_id, idempotency_key, kind, hours, previous_expires_at, new_expires_at, actor_id, note) values ($1, $2, 'set_expiration', null, $3, $4, $5, $6)`, [
         id,
@@ -419,7 +426,7 @@ export class Repo {
    * the password / MFA checks are done before. The limit is read from the locked row (the authoritative value).
    */
   async openSession(input: { id: string; accountId: string; tokenHash: string; aal: 'aal1' | 'aal2'; ip: string | null; userAgent: string | null; deviceLabel: string | null; absoluteHours: number; idleHours: number }): Promise<{ session: SessionRow; revoked: number }> {
-    return withTransaction(this.pool, async (c) => {
+    return new UsageRepo(this.pool).locked(input.accountId, async (c) => {
       const locked = await c.query<{ max_sessions: number | null }>('select max_sessions from app.accounts where id = $1 for update', [input.accountId]);
       if (!locked.rows[0]) throw new Error('no such account');
       const limit = locked.rows[0].max_sessions;
@@ -431,6 +438,7 @@ export class Repo {
           const id = live.rows[i]!.id;
           await c.query(`update app.sessions set revoked_at = now(), revoked_reason = 'device limit' where id = $1 and revoked_at is null`, [id]);
           await c.query('delete from app.presence where session_id = $1', [id]);
+          await c.query('delete from app.usage_connections where session_id = $1', [id]);
           revoked++;
         }
       }
@@ -440,6 +448,7 @@ export class Repo {
          returning *`,
         [input.id, input.accountId, input.tokenHash, input.aal, input.ip, input.userAgent, input.deviceLabel, input.absoluteHours, input.idleHours],
       );
+      await new UsageRepo(this.pool).refreshLease(c,input.accountId);
       return { session: r.rows[0]!, revoked };
     });
   }
@@ -464,14 +473,23 @@ export class Repo {
   }
 
   async revokeSession(id: string, reason: string): Promise<void> {
-    await this.pool.query('update app.sessions set revoked_at = now(), revoked_reason = $2 where id = $1 and revoked_at is null', [id, reason]);
-    await this.pool.query('delete from app.presence where session_id = $1', [id]);
+    const session = await this.findSession(id);
+    if (!session) return;
+    await new UsageRepo(this.pool).locked(session.account_id, async c => {
+      await c.query('update app.sessions set revoked_at=clock_timestamp(), revoked_reason=$2 where id=$1 and revoked_at is null',[id,reason]);
+      await c.query('delete from app.presence where session_id=$1',[id]);
+      await c.query('delete from app.usage_connections where session_id=$1',[id]);
+      await new UsageRepo(this.pool).refreshLease(c,session.account_id);
+    });
   }
-
   async revokeAllSessions(accountId: string, reason: string, exceptId: string | null = null): Promise<number> {
-    const r = await this.pool.query('update app.sessions set revoked_at = now(), revoked_reason = $2 where account_id = $1 and revoked_at is null and ($3::uuid is null or id <> $3::uuid)', [accountId, reason, exceptId]);
-    await this.pool.query('delete from app.presence where account_id = $1 and ($2::uuid is null or session_id <> $2::uuid)', [accountId, exceptId]);
-    return r.rowCount ?? 0;
+    return new UsageRepo(this.pool).locked(accountId, async c => {
+      const r=await c.query('update app.sessions set revoked_at=clock_timestamp(), revoked_reason=$2 where account_id=$1 and revoked_at is null and ($3::uuid is null or id<>$3::uuid)',[accountId,reason,exceptId]);
+      await c.query('delete from app.presence where account_id=$1 and ($2::uuid is null or session_id<>$2::uuid)',[accountId,exceptId]);
+      await c.query('delete from app.usage_connections where account_id=$1 and ($2::uuid is null or session_id<>$2::uuid)',[accountId,exceptId]);
+      await new UsageRepo(this.pool).refreshLease(c,accountId);
+      return r.rowCount??0;
+    });
   }
 
   async listLiveSessions(accountId: string): Promise<SessionRow[]> {
@@ -664,3 +682,4 @@ export class Repo {
 }
 
 export type { pg };
+

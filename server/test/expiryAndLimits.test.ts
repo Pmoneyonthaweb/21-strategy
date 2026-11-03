@@ -47,7 +47,7 @@ describe('expired access: history is read-only, everything else stops', () => {
     await cl.login('lapsed', c.password);
     const rec = bigRecord('game_exp_000001', 51, 10);
     expect((await cl.put('/api/games/game_exp_000001', { revision: 1, record: rec })).status).toBe(200);
-    await h.db.pool.query(`update app.accounts set expires_at = now() - interval '1 minute' where username = 'lapsed'`);
+    await h.db.pool.query(`update app.accounts set remaining_ms=0, expires_at = now() - interval '1 minute' where username = 'lapsed'`);
   });
 
   it('reads and export still work', async () => {
@@ -79,7 +79,7 @@ describe('expired access: history is read-only, everything else stops', () => {
   });
 
   it('after a renewal the same session saves again and the history is intact', async () => {
-    await h.db.pool.query(`update app.accounts set expires_at = now() + interval '1 day' where username = 'lapsed'`);
+    await h.db.pool.query(`update app.accounts set remaining_ms=3600000, usage_updated_at=now(), expires_at = now() + interval '1 day' where username = 'lapsed'`);
     const put = await cl.put('/api/games/game_exp_000001', { revision: 2, record: bigRecord('game_exp_000001', 51, 10) });
     expect(put.status).toBe(200);
     expect((await cl.get('/api/games')).body['games']).toHaveLength(1);
@@ -150,3 +150,4 @@ describe('diagnostics are private', () => {
     expect((d.body['engines'] as { inline: boolean }).inline).toBe(true);
   });
 });
+

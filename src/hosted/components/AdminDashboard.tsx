@@ -4,7 +4,7 @@
  * server/site settings sit behind their own tabs. Never a customer's board or live game.
  * Credentials appear once, in the response of the action that set them, with a Copy button, then vanish.
  */
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, randomId } from '../api';
 import { authStore, useAuth } from '../authStore';
 
@@ -22,6 +22,7 @@ type AccountView = {
   expiresAt: string | null;
   access: string;
   remainingMs: number | null;
+  counting: boolean;
   note: string | null;
   createdAt: string;
   engines: string[];
@@ -191,8 +192,8 @@ function CreateAccount({ engines, names, identityEmailRequired, onCreated }: { e
         <span>Engines</span>
         <EngineChecks value={engineIds} onChange={setEngineIds} engines={engines} names={names} />
         <label>
-          Hours of access <small>(the clock starts at the first successful login)</small>
-          <input type="number" min={1} step={1} value={hours} onChange={(e) => setHours(e.target.value)} required />
+          Hours of access <small>(used only while the website is open, including background tabs)</small>
+          <input type="number" min={0.01} step="any" value={hours} onChange={(e) => setHours(e.target.value)} required />
         </label>
         {error && <p className="lab__error">{error}</p>}
         <button type="submit" className="btn btn--primary" disabled={busy}>
@@ -219,8 +220,10 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
   const [secret, setSecret] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [engineSel, setEngineSel] = useState<string[]>([]);
-  const [addHours, setAddHours] = useState('24');
-  const [expiresAt, setExpiresAt] = useState('');
+  const [addHours, setAddHours] = useState('1');
+  const adjustment = useRef<{delta:number;key:string}|null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteName, setDeleteName] = useState('');
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [more, setMore] = useState(false);
@@ -237,6 +240,7 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
     }
   }, [id]);
   useEffect(() => void load(), [load]);
+  useEffect(()=>{const timer=setInterval(()=>{void api.get<Detail>(`/api/admin/accounts/${id}`).then(setD,()=>undefined);},15000);return()=>clearInterval(timer);},[id]);
 
   const act = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -287,35 +291,21 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
                 <td>Started</td>
                 <td>{a.activatedAt ? fmt(a.activatedAt) : `not yet – ${a.pendingHours ?? 0} h start at the first login`}</td>
               </tr>
-              <tr>
-                <td>Expires</td>
-                <td>
-                  {fmt(a.expiresAt)} {a.remainingMs !== null && a.access === 'active' && <small>({remaining(a.remainingMs)} left)</small>}
-                </td>
-              </tr>
+              <tr><td>Hours remaining</td><td><b>{a.role === 'owner' ? 'Unlimited' : remaining(a.remainingMs)}</b>{a.role !== 'owner' && <small> · {a.counting ? 'counting while connected' : 'paused'}</small>}</td></tr>
             </tbody>
           </table>
-          <div className="sp-form sp-form--inline">
-            <label>
-              Add hours
-              <input type="number" min={1} step={1} value={addHours} onChange={(e) => setAddHours(e.target.value)} aria-label="Hours to add" />
-            </label>
-            <button type="button" className="btn btn--sm btn--primary" disabled={busy || !(Number(addHours) > 0)} onClick={() => void act(() => api.post(`/api/admin/accounts/${id}/renew`, { idempotencyKey: randomId('renew_'), durationKind: 'custom', hours: Number(addHours) }))}>
-              Add time
-            </button>
-          </div>
-          <div className="sp-form sp-form--inline">
-            <input type="datetime-local" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} aria-label="New expiration" />
-            <button type="button" className="btn btn--sm" disabled={busy || !expiresAt} onClick={() => void act(() => api.post(`/api/admin/accounts/${id}/expiration`, { idempotencyKey: randomId('exp_'), expiresAt: new Date(expiresAt).toISOString() }))}>
-              Set expiration
-            </button>
-            {a.activatedAt === null && (
-              <button type="button" className="btn btn--sm" disabled={busy} onClick={() => void act(() => api.post(`/api/admin/accounts/${id}/activate-now`, { idempotencyKey: randomId('act_') }))}>
-                Start now
-              </button>
-            )}
-          </div>
-          <p className="lab__hint">Added hours extend the later of the current expiration and now. A repeated click never adds the time twice.</p>
+          {a.role !== 'owner' && <>
+            <div className="sp-form sp-form--inline">
+              <label>Hours to adjust<input type="number" min="0.01" max="87600" step="any" value={addHours} onChange={e=>{setAddHours(e.target.value);adjustment.current=null;}} /></label>
+              {[1,-1].map(sign=><button key={sign} type="button" className={`btn btn--sm${sign===1?' btn--primary':''}`} disabled={busy || !(Number(addHours)>0) || Number(addHours)>87600}
+                onClick={()=>{const delta=sign*Number(addHours);if(adjustment.current?.delta!==delta)adjustment.current={delta,key:randomId('hours_')};const request=adjustment.current;
+                  void act(async()=>{await api.post(`/api/admin/accounts/${id}/hours`,{deltaHours:request.delta,idempotencyKey:request.key});adjustment.current=null;});}}>
+                {sign===1?'Add hours':'Remove hours'}
+              </button>)}
+            </div>
+            {a.activatedAt===null && <button type="button" className="btn btn--sm" disabled={busy} onClick={()=>void act(()=>api.post(`/api/admin/accounts/${id}/activate-now`,{idempotencyKey:randomId('act_')}))}>Enable now</button>}
+            <p className="lab__hint">Time counts while any signed-in page is connected, including background tabs. Closing all pages pauses it. Multiple tabs use the balance once. Removing more than the balance sets it to zero.</p>
+          </>}
 
           <h4>Engines</h4>
           <EngineChecks value={engineSel} onChange={setEngineSel} engines={engines} names={names} />
@@ -363,6 +353,18 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
                 </button>
               ))}
           </div>
+
+          {a.role !== 'owner' && <div className="sp-form">
+            {!confirmDelete ? <button type="button" className="btn btn--sm sp-danger" disabled={busy} onClick={()=>setConfirmDelete(true)}>Delete account</button> : <div role="group" aria-label="Confirm account deletion">
+              <p>Delete <b>{a.username}</b> permanently? This signs them out and deletes their account, remaining hours and saved games.</p>
+              <label>Type username to delete<input value={deleteName} onChange={e=>setDeleteName(e.target.value)} autoComplete="off" /></label>
+              <button type="button" className="btn btn--sm sp-danger" disabled={busy||deleteName!==a.username} onClick={()=>{
+                setBusy(true);setError(null);
+                void api.post(`/api/admin/accounts/${id}/delete`,{username:deleteName}).then(()=>{onChanged();onClose();},e=>setError(errorText(e))).finally(()=>setBusy(false));
+              }}>Permanently delete account</button>
+              <button type="button" className="btn btn--sm" disabled={busy} onClick={()=>{setConfirmDelete(false);setDeleteName('');}}>Cancel deletion</button>
+            </div>}
+          </div>}
 
           <button type="button" className="sp-link" onClick={() => setMore((v) => !v)}>
             {more ? 'Hide records' : 'Show records (logins, connection, changes)'}
@@ -730,3 +732,4 @@ export function AdminDashboard({ onBack }: { onBack: () => void }) {
     </div>
   );
 }
+
