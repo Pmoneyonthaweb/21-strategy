@@ -1,0 +1,147 @@
+{
+ "policy": "optimal@nodes=2000+eg=8",
+ "engine": "optimal",
+ "rollouts": 1000,
+ "divergences": [
+  {
+   "deck": 4,
+   "card": 13,
+   "cardsLeft": 40,
+   "streak": 0,
+   "holdsLeft": 2,
+   "board": [
+    "T",
+    "·",
+    "88",
+    "6"
+   ],
+   "his": "PLAY C1",
+   "ours": "PLAY C2",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": -30.5,
+   "se": 29.82749452148855,
+   "hisWins": 250,
+   "oursWins": 285,
+   "ties": 465,
+   "hindsightDiff": 0
+  },
+  {
+   "deck": 4,
+   "card": 14,
+   "cardsLeft": 39,
+   "streak": 0,
+   "holdsLeft": 2,
+   "board": [
+    "TT",
+    "·",
+    "88",
+    "6"
+   ],
+   "his": "PLAY C4",
+   "ours": "PLAY C2",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": 61.25,
+   "se": 41.144851881326986,
+   "hisWins": 443,
+   "oursWins": 394,
+   "ties": 163,
+   "hindsightDiff": 0
+  },
+  {
+   "deck": 4,
+   "card": 16,
+   "cardsLeft": 37,
+   "streak": 0,
+   "holdsLeft": 2,
+   "board": [
+    "TT",
+    "T",
+    "88",
+    "69"
+   ],
+   "his": "PLAY C2",
+   "ours": "HOLD C1 → PLAY C1",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": 10.5,
+   "se": 29.031923852934767,
+   "hisWins": 251,
+   "oursWins": 255,
+   "ties": 494,
+   "hindsightDiff": 0
+  },
+  {
+   "deck": 4,
+   "card": 25,
+   "cardsLeft": 28,
+   "streak": 0,
+   "holdsLeft": 1,
+   "board": [
+    "·",
+    "·",
+    "5",
+    "T"
+   ],
+   "his": "PLAY C2",
+   "ours": "PLAY C4",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": 0.65,
+   "se": 16.27119630910206,
+   "hisWins": 188,
+   "oursWins": 175,
+   "ties": 637,
+   "hindsightDiff": 200
+  },
+  {
+   "deck": 4,
+   "card": 26,
+   "cardsLeft": 27,
+   "streak": 0,
+   "holdsLeft": 1,
+   "board": [
+    "·",
+    "4",
+    "5",
+    "T"
+   ],
+   "his": "PLAY C1",
+   "ours": "PLAY C4",
+   "hisScoresNow": false,
+   "oursScoresNow": false,
+   "meanDiff": 14.35,
+   "se": 20.68839256895268,
+   "hisWins": 271,
+   "oursWins": 248,
+   "ties": 481,
+   "hindsightDiff": 0
+  },
+  {
+   "deck": 4,
+   "card": 40,
+   "cardsLeft": 13,
+   "streak": 0,
+   "holdsLeft": 0,
+   "board": [
+    "5T",
+    "4543",
+    "83",
+    "8"
+   ],
+   "his": "PLAY C2",
+   "ours": "PLAY C4",
+   "hisScoresNow": true,
+   "oursScoresNow": false,
+   "meanDiff": -77,
+   "se": 22.847494567413907,
+   "hisWins": 397,
+   "oursWins": 518,
+   "ties": 85,
+   "hindsightDiff": -800
+  }
+ ],
+ "total": -20.75,
+ "hindsight": -600
+}

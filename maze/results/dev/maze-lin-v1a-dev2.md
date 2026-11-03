@@ -1,0 +1,23 @@
+# optimal vs optimal@m=maze-lin-v1a – 400 decks (maze-dev2, set sha256 57545aaf7d499028…, decks 0–399)
+
+Result file(s) `maze/results/dev/optimal-dev2-400-t1.json + maze/results/dev/maze-lin-v1a-dev2-400-t1.json` · commit 924d279 · 1 threads · Intel(R) Xeon(R) Processor @ 2.10GHz · rules r130489e2. Untimed score benchmark (no game clock); latency below is simulator decision time.
+
+| metric | old | new |
+|---|---|---|
+| Mean score | 8,728 | 8,811 |
+| Median score | 8,900 | 9,000 |
+| 10th percentile | 7,045 | 7,200 |
+| Standard deviation | 1,323 | 1,331 |
+| Minimum / maximum | 800 / 11,800 | 800 / 12,650 |
+| Games ≥ 9,000 | 48.5 % | 50.5 % |
+| Deck completion | 99.3 % | 99.0 % |
+| Perfect (no-bust) games | 76.0 % | 80.8 % |
+| Busts / game (forced · avoidable) | 0.30 (0.30 · 0.00) | 0.26 (0.26 · 0.00) |
+| Holds used / game | 1.75 | 1.75 |
+| Longest streak (avg) | 2.83 | 2.80 |
+| ms per decision, per-game mean: p50 / p95 | 63.9 / 226.1 | 71.0 / 228.8 |
+| Slowest single decision (ms) | 5,052 | 6,018 |
+| Depth-0 fallbacks / game · failed games | 0.00 · 0 | 0.00 · 0 |
+
+**Paired difference (new − old):** mean 82.6, 95 % bootstrap interval [-25.3, 189.3] (10,000 resamples) · median 0.0 · new higher on 181, tied 75, lower 144 of 400 decks.
+Low tail: decks below 6,000 – old 7, new 7.

@@ -1,0 +1,54 @@
+
+=== train "safe-b-v1" · profile SAFE-B (floor 7k ×2) · base score-v2 · iteration 2
+games 4000 · sample 0.25 · rollouts/state 48 · ε 0.1 · rollout policy v1 · behaviour search · threads 11 · rules streak=NONE stacking=HIGHEST_ONLY
+dataset: 49,786 states × 86 features in 160s  (14922 rollouts/s)
+fit: hold-out R² 0.8949 · RMSE 701.4 points
+  phase 0 (≤6 cards): rows 5443  train R² 0.910  hold-out R² 0.907  RMSE 654
+  phase 1 (≤12 cards): rows 5741  train R² 0.890  hold-out R² 0.884  RMSE 804
+  phase 2 (≤20 cards): rows 7842  train R² 0.892  hold-out R² 0.892  RMSE 806
+  phase 3 (≤30 cards): rows 9889  train R² 0.913  hold-out R² 0.905  RMSE 789
+  phase 4 (≤40 cards): rows 9884  train R² 0.908  hold-out R² 0.910  RMSE 656
+  phase 5 (≤52 cards): rows 10987  train R² 0.818  hold-out R² 0.818  RMSE 519
+
+validation on 10,000 VALIDATION decks (one-ply greedy over the new model)…
+  Games                 10,000
+  Average score         6661.8  (±21.1 95% CI, sd 1078.7)
+  Median score          7,000
+  P10 / P25 / P75 / P90 5,400 / 6,000 / 7,400 / 7,800
+  P95 / P99             8,000 / 8,200
+  Highest / lowest      8,400 / 0
+  Score ≥ 7k/8k/9k      52.66% / 6.78% / 0.00%
+  Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+  Perfect runs          57.11%
+  Deck completed        95.47%   (avg deck processed 99.45%)
+  Games with a bust     42.89%   (busts/game 0.675)
+  Holds/game            1.998
+  21s / 5-card / 5c-21 / 777 per game   12.41 / 0.66 / 0.57 / 0.04
+  Avg longest streak    2.31
+  Composition /game     21: 4,963  777: 27  5-card: 531  5c-21: 570  streak: 0  perfect: 571
+  Speed                 11,009 games/s
+
+  safe-b-v1 greedy vs V1 fast heuristic: -74.1 points/game (SE 12.9, 95% CI [-99.3, -48.8]) · wins 41.90% ties 10.00% losses 48.10% on 10,000 paired decks
+  safe-b-v1 greedy vs score-v2 greedy: -125.3 points/game (SE 11.5, 95% CI [-147.9, -102.7]) · wins 37.85% ties 12.88% losses 49.27% on 10,000 paired decks
+
+search validation on 2,000 VALIDATION decks (value-search, node budget 8000)…
+  Games                 2,000
+  Average score         7315.7  (±36.7 95% CI, sd 838.1)
+  Median score          7,600
+  P10 / P25 / P75 / P90 6,200 / 6,800 / 8,000 / 8,000
+  P95 / P99             8,200 / 8,400
+  Highest / lowest      8,400 / 800
+  Score ≥ 7k/8k/9k      72.95% / 27.75% / 0.00%
+  Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+  Perfect runs          73.15%
+  Deck completed        98.60%   (avg deck processed 99.84%)
+  Games with a bust     26.85%   (busts/game 0.411)
+  Holds/game            1.969
+  21s / 5-card / 5c-21 / 777 per game   12.81 / 0.70 / 0.87 / 0.06
+  Avg longest streak    2.35
+  Composition /game     21: 5,125  777: 37  5-card: 556  5c-21: 866  streak: 0  perfect: 732
+  Speed                 10 games/s
+  safe-b-v1 search vs V1 expectimax d2 (old live): +142.2 points/game (SE 22.4, 95% CI [+98.3, +186.1]) · wins 52.65% ties 12.90% losses 34.45% on 2,000 paired decks
+  safe-b-v1 search vs score-v2 search: -35.8 points/game (SE 18.8, 95% CI [-72.7, +1.1]) · wins 36.95% ties 23.30% losses 39.75% on 2,000 paired decks
+
+Saved model → src/strategies/generated/safe-b-v1.ts   (registry updated: safe-b-v1, score-v2, score-v3, score-v3-d1, score-v4)

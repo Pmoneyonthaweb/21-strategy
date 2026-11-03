@@ -1,0 +1,78 @@
+{
+ "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz · 4 cores · 16 GB · Node v22.22.2 · linux",
+ "engine": "optimal",
+ "model": "streak-full-v2",
+ "ponder": true,
+ "thinkMs": 1500,
+ "games": 30,
+ "ponderHitRate": 0.9394,
+ "decisions": 1560,
+ "decisionMs": {
+  "n": 1560,
+  "mean": 0.8,
+  "p50": 0.16,
+  "p95": 1.67,
+  "p99": 29.57,
+  "max": 49.05
+ },
+ "enterCardWallMs": {
+  "n": 1560,
+  "mean": 0.86,
+  "p50": 0.22,
+  "p95": 1.71,
+  "p99": 29.65,
+  "max": 49.13
+ },
+ "bySource": {
+  "instant": {
+   "n": 139,
+   "mean": 0.06,
+   "p50": 0.03,
+   "p95": 0.13,
+   "p99": 0.14,
+   "max": 1.27
+  },
+  "ponder": {
+   "n": 1123,
+   "mean": 0.79,
+   "p50": 0.16,
+   "p95": 0.25,
+   "p99": 29.58,
+   "max": 29.63
+  },
+  "endgame": {
+   "n": 298,
+   "mean": 1.17,
+   "p50": 0.08,
+   "p95": 4.27,
+   "p99": 16.79,
+   "max": 49.05
+  }
+ },
+ "timeoutRate": 0,
+ "fallbackRate": 0,
+ "backgroundPonderMsPerPosition": {
+  "n": 1230,
+  "mean": 122.7,
+  "p50": 99.66,
+  "p95": 303.06,
+  "p99": 395.06,
+  "max": 501.21
+ },
+ "endgamePonderMsPerPosition": {
+  "n": 360,
+  "mean": 89.96,
+  "p50": 0.01,
+  "p95": 946.72,
+  "p99": 946.76,
+  "max": 946.79
+ },
+ "memoryMB": {
+  "ponderTable": 3.5,
+  "liveTable": 3.5,
+  "endgameMemo": 32,
+  "rss": 200,
+  "heapUsed": 21
+ },
+ "seconds": 191.4
+}

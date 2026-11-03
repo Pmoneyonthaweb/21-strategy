@@ -1,0 +1,9 @@
+257 positions (132 games) · 512 paired rollouts per candidate · reproducibility vs the labeller's first 32: 19520/19520 rollouts identical
+vote on continuations [0, V) of the first half, evaluate chosen − production on the second half [256, 512) (independent):
+  vote of   8 rollouts: -21.7 ± 5.3 per close decision · switches 50 %
+  vote of  16 rollouts: -15.2 ± 4.5 per close decision · switches 47 %
+  vote of  32 rollouts: -6.3 ± 4.5 per close decision · switches 48 %
+  vote of  64 rollouts: +1.7 ± 3.9 per close decision · switches 45 %
+  vote of 128 rollouts: +4.7 ± 3.8 per close decision · switches 42 %
+  vote of 256 rollouts: +8.0 ± 3.5 per close decision · switches 37 %
+alternatives 353: mean (alternative − production) over all 512 rollouts -76.5

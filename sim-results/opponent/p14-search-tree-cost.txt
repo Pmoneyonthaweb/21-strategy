@@ -1,0 +1,13 @@
+tree cost · 30 TRAIN decks (0…29) · decisions with more than 12 cards left only
+optimal                          tree decisions 1170  mean 19.45 ms  median 14.79 ms  p95 63.3 ms  max 110.4 ms  x first 1.00  |  22.8 s total  score before window 4838
+optimal@nodes=16000              tree decisions 1170  mean 40.50 ms  median 23.51 ms  p95 176.0 ms  max 250.1 ms  x first 2.08  |  47.4 s total  score before window 4803
+optimal@holdsPly=2               tree decisions 1170  mean 21.33 ms  median 15.43 ms  p95 69.5 ms  max 116.5 ms  x first 1.10  |  25.0 s total  score before window 4800
+optimal@tactical=3               tree decisions 1170  mean 23.77 ms  median 15.13 ms  p95 88.9 ms  max 169.7 ms  x first 1.22  |  27.8 s total  score before window 4817
+optimal@close=200+boost=4        tree decisions 1170  mean 40.01 ms  median 22.14 ms  p95 167.3 ms  max 247.8 ms  x first 2.06  |  46.8 s total  score before window 4833
+optimal@tie=0                    tree decisions 1170  mean 18.55 ms  median 13.19 ms  p95 61.0 ms  max 100.1 ms  x first 0.95  |  21.7 s total  score before window 4882
+optimal@keep=6+margin=600        tree decisions 1170  mean 20.68 ms  median 14.41 ms  p95 66.7 ms  max 113.6 ms  x first 1.06  |  24.2 s total  score before window 4913
+optimal@deep=1                   tree decisions 1170  mean 19.13 ms  median 14.21 ms  p95 61.5 ms  max 104.8 ms  x first 0.98  |  22.4 s total  score before window 4838
+optimal@easy=inf                 tree decisions 1170  mean 22.04 ms  median 17.91 ms  p95 58.4 ms  max 124.3 ms  x first 1.13  |  25.8 s total  score before window 4838
+optimal@egp=4000000              tree decisions 1170  mean 17.39 ms  median 12.59 ms  p95 56.5 ms  max 95.3 ms  x first 0.89  |  20.3 s total  score before window 4838
+optimal@ext=3                    tree decisions 1170  mean 17.19 ms  median 12.43 ms  p95 53.9 ms  max 91.5 ms  x first 0.88  |  20.1 s total  score before window 4783
+optimal                          tree decisions 1170  mean 14.09 ms  median 9.97 ms  p95 45.7 ms  max 85.3 ms  x first 1.00  |  16.5 s total  score before window 4838

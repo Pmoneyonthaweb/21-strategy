@@ -1,0 +1,77 @@
+.lobby{max-width:960px;margin:24px auto;padding:24px;border:1px solid #334155;border-radius:18px;background:#111820;color:#f1f5f9;font-size:14px;line-height:1.5}.lobby-header{display:flex;align-items:center;justify-content:space-between;gap:16px}.lobby h1{font-size:24px;margin:0}.lobby-header p{margin:4px 0;color:#b8c7d7}.lobby h2{font-size:18px}.lobby h2 small{display:block;font-size:12px;font-weight:400;color:#b8c7d7;overflow-wrap:anywhere}.lobby-connection{font-size:12px;margin:12px 0}.lobby .is-live{color:#83e5ac}.lobby .is-stale,.lobby-warning{color:#ffce86}.lobby-mine{padding:16px;background:#192330;border-radius:12px;margin:18px 0}.lobby-current{display:block;font-size:13px;margin-top:4px;color:#b8c7d7}.lobby-control{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px;padding:14px 0;border-top:1px solid #334155}.lobby-control label,.lobby-filters label{display:flex;flex-direction:column;gap:4px}.lobby select{border:1px solid #607185;border-radius:8px;padding:10px;background:#0f1722;color:#fff;font:inherit;min-width:0;width:100%}.lobby select:focus-visible,.lobby button:focus-visible{outline:3px solid #85bfff;outline-offset:3px}.lobby-actions,.lobby-filters{display:flex;gap:8px;flex-wrap:wrap}.lobby-filters{margin:18px 0;gap:16px}.lobby-filters label{flex:1;min-width:160px}.lobby-control>.lobby-warning,.lobby-confirm{grid-column:1/-1;margin:0}.lobby-confirm{padding:12px;border:1px solid #ffce86;border-radius:8px}.lobby-confirm .btn{margin-right:8px}.lobby-players{display:grid;gap:12px}.lobby-player{padding:16px;border:1px solid #334155;border-radius:12px}.lobby-player strong{overflow-wrap:anywhere}.lobby-player ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}.lobby-player li{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.lobby-player li>b{margin-left:auto;padding:4px 10px;background:#243448;border-radius:6px}.lobby-player li>.lobby-warning{flex-basis:100%;font-size:12px;overflow-wrap:anywhere}.lobby-empty{padding:24px;text-align:center;color:#b8c7d7}.lobby .btn:disabled{opacity:.45;cursor:not-allowed}@media(max-width:640px){.lobby{margin:12px 8px;padding:16px}.lobby-control{grid-template-columns:1fr 1fr}.lobby-actions{grid-column:1/-1}.lobby-header{align-items:flex-start}.lobby h1{font-size:21px}}
+.lobby-nickname{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}.lobby-nickname label{display:flex;flex-direction:column;gap:4px}.lobby-nickname input{background:#0f1722;color:#fff;border:1px solid #607185;border-radius:8px;padding:10px;font:inherit}.lobby-nickname input:focus-visible{outline:3px solid #85bfff;outline-offset:3px}
+.has-lobby-drawer {
+  --lobby-panel-width: clamp(300px, 32vw, 380px);
+  --lobby-tab-width: 36px;
+}
+.lobby-edge-tab {
+  position: fixed;
+  right: 0;
+  top: 38%;
+  z-index: 31;
+  width: var(--lobby-tab-width);
+  min-height: 128px;
+  padding: 10px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  writing-mode: vertical-rl;
+  border: 1px solid #3e6057;
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  background: #13251f;
+  color: #b9f6d5;
+  box-shadow: 0 5px 18px #0005;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  touch-action: manipulation;
+}
+.lobby-edge-count, .lobby-edge-alert {
+  writing-mode: horizontal-tb;
+  min-width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #294a3b;
+  font-size: 11px;
+}
+.lobby-edge-chevron { writing-mode: horizontal-tb; font-size: 18px; line-height: 1; }
+.lobby-edge-tab.has-overlap { border-color: #ffce86; color: #ffce86; }
+.lobby-edge-alert { background: #65491f; color: #ffe3b5; }
+.lobby-edge-tab.is-stale { color: #b6c2ce; background: #202a35; border-color: #53677b; }
+.lobby-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 30;
+  width: var(--lobby-panel-width);
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #111820;
+  border-inline-start: 1px solid #334155;
+  box-shadow: -10px 0 24px #0004;
+  animation: lobby-pull-out 160ms ease-out;
+}
+.lobby-drawer > .lobby { margin: 0; padding: 20px 16px; border: 0; border-radius: 0; max-width: none; }
+.lobby-drawer .lobby-header { align-items: flex-start; }
+.lobby-drawer .lobby-header h1 { font-size: 20px; }
+.lobby-drawer .lobby-control { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.lobby-drawer .lobby-actions { grid-column: 1; }
+.lobby-drawer .lobby-mine { padding: 12px; }
+.lobby-drawer .lobby-nickname { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lobby-drawer .lobby-nickname input { min-width: 0; width: 100%; }
+.lobby-drawer .lobby-filters label { flex-basis: 100%; min-width: 0; }
+@keyframes lobby-pull-out { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@media (min-width: 900px) {
+  .has-lobby-drawer.is-lobby-open { padding-inline-end: calc(var(--lobby-panel-width) + var(--lobby-tab-width)); }
+  .lobby-edge-tab.is-open { right: var(--lobby-panel-width); }
+}
+@media (max-width: 899px) {
+  /* A reserved edge gutter keeps the tab off the cards. An open panel follows the board, never overlays it. */
+  .has-lobby-drawer { padding-inline-end: var(--lobby-tab-width); }
+  .lobby-drawer { position: relative; inset: auto; width: 100%; height: auto; min-height: 100dvh; overflow: visible; border: 0; border-top: 1px solid #334155; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lobby-drawer { animation: none; } }

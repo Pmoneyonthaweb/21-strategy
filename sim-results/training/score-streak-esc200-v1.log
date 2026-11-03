@@ -1,0 +1,52 @@
+
+=== train "score-streak-esc200-v1" · profile SCORE · base V1 heuristic · iteration 1
+games 3000 · sample 0.25 · rollouts/state 32 · ε 0.1 · rollout policy V1 · behaviour V1 · threads 6 · rules streak=HYPOTHETICAL_ESCALATING_200 stacking=HIGHEST_ONLY
+dataset: 36,991 states × 86 features in 78s  (15120 rollouts/s)
+fit: hold-out R² 0.8311 · RMSE 331.0 points
+  phase 0 (≤6 cards): rows 3912  train R² 0.818  hold-out R² 0.788  RMSE 312
+  phase 1 (≤12 cards): rows 4155  train R² 0.777  hold-out R² 0.798  RMSE 346
+  phase 2 (≤20 cards): rows 5766  train R² 0.829  hold-out R² 0.813  RMSE 371
+  phase 3 (≤30 cards): rows 7458  train R² 0.865  hold-out R² 0.861  RMSE 358
+  phase 4 (≤40 cards): rows 7529  train R² 0.870  hold-out R² 0.854  RMSE 336
+  phase 5 (≤52 cards): rows 8171  train R² 0.794  hold-out R² 0.795  RMSE 266
+
+validation on 10,000 VALIDATION decks (one-ply greedy over the new model)…
+  Games                 10,000
+  Average score         7541.4  (±25.1 95% CI, sd 1281.7)
+  Median score          7,800
+  P10 / P25 / P75 / P90 6,000 / 6,600 / 8,400 / 9,000
+  P95 / P99             9,200 / 9,800
+  Highest / lowest      10,800 / 0
+  Score ≥ 7k/8k/9k      70.28% / 45.51% / 11.29%
+  Score ≥ 10k/11k/12k   0.67% / 0.00% / 0.00%
+  Perfect runs          60.33%
+  Deck completed        95.88%   (avg deck processed 99.48%)
+  Games with a bust     39.67%   (busts/game 0.634)
+  Holds/game            1.856
+  21s / 5-card / 5c-21 / 777 per game   12.61 / 0.66 / 0.51 / 0.03
+  Avg longest streak    2.52
+  Composition /game     21: 5,043  777: 19  5-card: 527  5c-21: 514  streak: 836  perfect: 603
+  Speed                 2,735 games/s
+
+  score-streak-esc200-v1 greedy vs V1 fast heuristic: +166.8 points/game (SE 15.6, 95% CI [+136.2, +197.4]) · wins 51.38% ties 5.82% losses 42.80% on 10,000 paired decks
+
+search validation on 2,000 VALIDATION decks (value-search, node budget 8000)…
+  Games                 2,000
+  Average score         8262.7  (±44.4 95% CI, sd 1012.6)
+  Median score          8,400
+  P10 / P25 / P75 / P90 6,800 / 7,600 / 9,000 / 9,400
+  P95 / P99             9,600 / 10,000
+  Highest / lowest      10,600 / 2,600
+  Score ≥ 7k/8k/9k      88.35% / 68.45% / 29.30%
+  Score ≥ 10k/11k/12k   2.20% / 0.00% / 0.00%
+  Perfect runs          72.95%
+  Deck completed        98.65%   (avg deck processed 99.93%)
+  Games with a bust     27.05%   (busts/game 0.411)
+  Holds/game            1.844
+  21s / 5-card / 5c-21 / 777 per game   13.00 / 0.74 / 0.71 / 0.04
+  Avg longest streak    2.71
+  Composition /game     21: 5,200  777: 22  5-card: 594  5c-21: 713  streak: 1,005  perfect: 730
+  Speed                 4 games/s
+  score-streak-esc200-v1 search vs V1 expectimax d2 (old live): +327.7 points/game (SE 28.0, 95% CI [+272.8, +382.6]) · wins 58.85% ties 7.15% losses 34.00% on 2,000 paired decks
+
+Saved model → src/strategies/generated/score-streak-esc200-v1.ts   (registry updated: highroll-b-v1, safe-b-v1, score-streak-esc200-v1, score-v2, score-v3, score-v3-d1, score-v4)

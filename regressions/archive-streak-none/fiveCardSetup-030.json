@@ -1,0 +1,53 @@
+{
+ "description": "fiveCardSetup: policy v2 chose PLAY C1 (EV 6200.0), oracle prefers PLAY C2 (EV 6270.0), regret 70.0",
+ "category": "fiveCardSetup",
+ "cardsRemainingIncludingIncoming": 8,
+ "incomingCard": "4",
+ "columnCodes": [
+  388,
+  49,
+  0,
+  130
+ ],
+ "deckAfterIncoming": [
+  1,
+  1,
+  0,
+  0,
+  1,
+  1,
+  0,
+  0,
+  0,
+  3
+ ],
+ "holdsRemaining": 0,
+ "bustsUsed": 1,
+ "streak": 1,
+ "bankedScore": 4600,
+ "oracle": [
+  {
+   "move": "PLAY C1",
+   "encoded": 0,
+   "exactExpectedFinalScore": 6200
+  },
+  {
+   "move": "PLAY C2",
+   "encoded": 1,
+   "exactExpectedFinalScore": 6270
+  },
+  {
+   "move": "PLAY C3",
+   "encoded": 2,
+   "exactExpectedFinalScore": 6200
+  },
+  {
+   "move": "PLAY C4",
+   "encoded": 3,
+   "exactExpectedFinalScore": 6200
+  }
+ ],
+ "policy": "v2",
+ "policyChoice": "PLAY C1",
+ "regret": 70
+}

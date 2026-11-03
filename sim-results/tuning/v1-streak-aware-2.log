@@ -1,0 +1,17 @@
+[start] obj 12048.3  mean 7752.9  median 8050  ≥9k 15.7%  perfect 70.56%  streak 889  busts 0.415  holds 1.50
+[r1] pairOfSevens 270 → 420   obj 12051.8  mean 7755.8  median 8050  ≥9k 15.7%  perfect 70.67%  streak 890  busts 0.414  holds 1.50
+[r1] safeBreadth 286 → 186   obj 12054.5  mean 7756.9  median 8050  ≥9k 16.0%  perfect 70.58%  streak 889  busts 0.415  holds 1.48
+[r1] streakBonusAhead 0.85 → 1.1   obj 12067.2  mean 7767.4  median 8050  ≥9k 16.3%  perfect 70.79%  streak 897  busts 0.412  holds 1.48
+[r1]   streakBonusAhead → 1.35   obj 12077.3  mean 7775.8  median 8050  ≥9k 16.5%  perfect 71.01%  streak 903  busts 0.409  holds 1.48
+[r1]   streakBonusAhead → 1.6   obj 12110.8  mean 7783.2  median 8100  ≥9k 16.7%  perfect 71.07%  streak 910  busts 0.407  holds 1.48
+[r1]   streakBonusAhead → 1.85   obj 12127.0  mean 7797.3  median 8100  ≥9k 16.9%  perfect 71.45%  streak 917  busts 0.401  holds 1.48
+[r1]   streakBonusAhead → 2.1   obj 12135.2  mean 7803.1  median 8100  ≥9k 17.3%  perfect 71.43%  streak 925  busts 0.400  holds 1.48
+[r1] chainPoints23 0.15 → 0.25   obj 12143.1  mean 7810.7  median 8100  ≥9k 17.3%  perfect 71.46%  streak 930  busts 0.400  holds 1.49
+[r1]   chainPoints23 → 0.35   obj 12148.9  mean 7815.2  median 8100  ≥9k 17.5%  perfect 71.50%  streak 934  busts 0.400  holds 1.49
+[r1]   chainPoints23 → 0.45   obj 12151.1  mean 7817.1  median 8100  ≥9k 17.5%  perfect 71.47%  streak 937  busts 0.401  holds 1.49
+[r1] deadLane -180 → -140   obj 12152.5  mean 7818.0  median 8100  ≥9k 17.6%  perfect 71.53%  streak 937  busts 0.401  holds 1.47
+[r1] totalHard[11] 320 → 400   obj 12160.3  mean 7824.8  median 8100  ≥9k 17.8%  perfect 71.61%  streak 941  busts 0.399  holds 1.47
+[r1]   totalHard[11] → 480   obj 12163.9  mean 7827.7  median 8100  ≥9k 17.8%  perfect 71.71%  streak 944  busts 0.398  holds 1.47
+[r1]   totalHard[11] → 560   obj 12171.9  mean 7834.1  median 8100  ≥9k 18.0%  perfect 71.83%  streak 950  busts 0.396  holds 1.47
+[r1]   totalHard[11] → 640   obj 12181.8  mean 7841.7  median 8100  ≥9k 18.4%  perfect 71.90%  streak 957  busts 0.394  holds 1.47
+[r1]   totalHard[11] → 720   obj 12223.4  mean 7854.8  median 8150  ≥9k 19.0%  perfect 71.88%  streak 972  busts 0.394  holds 1.47

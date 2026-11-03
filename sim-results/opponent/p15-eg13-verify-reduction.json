@@ -1,0 +1,21 @@
+{
+ "commandLine": "C:\\Users\\rania\\Desktop\\game\\.claude\\worktrees\\wf_f30699f3-e8c-3\\scripts\\p15VerifyReduction.ts --positions 200 --seed 15 --configured 1 --variants 0 --out sim-results/opponent/p15-eg13-verify-reduction.json",
+ "seed": 15,
+ "results": {
+  "configured rules": {
+   "positions": 200,
+   "cards": "6-10",
+   "moves": 5662,
+   "states": 680,
+   "mismatches": 0,
+   "ms": {
+    "base": 411212,
+    "multiset": 208511,
+    "streakByBoard": 315226,
+    "multiset+streak": 155441,
+    "multiset+streak, tiny memo": 16649
+   }
+  }
+ },
+ "totalMismatches": 0
+}

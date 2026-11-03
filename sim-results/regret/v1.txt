@@ -1,0 +1,10 @@
+
+Oracle regret · policy v1 · 160 states · exact solves 240 (80 skipped over the 15000 ms cap) avg 2089 ms · total 504s
+   8 cards left: n=80  avg regret 12.1  median 0.0  p90 0.0  worst 400.0  mistakes (>0.5) 9%
+  10 cards left: n=80  avg regret 14.3  median 0.0  p90 88.4  worst 201.3  mistakes (>0.5) 11%
+
+  mistakes by type (regret > 0.5):
+    other          count    7  total regret    837.0  avg  119.6  worst 201.3
+    fiveCardSetup  count    5  total regret    810.6  avg  162.1  worst 400.0
+    lifeUsage      count    2  total regret    256.7  avg  128.4  worst 168.3
+    ace            count    2  total regret    205.3  avg  102.6  worst 179.2

@@ -1,0 +1,142 @@
+# REPORT – maze knowledge vs Optimal-8 on the reserved 1,000 decks
+
+## Part 1 – PREDECLARED (written 2026-10-05, before any maze model was trained; committed before the final run)
+
+**Decks.** `maze/decks/final-1000.json` (set SHA-256 `75f8da6bdb47808db5c1f65dfadcf9774bd0504d57bd19cd1c109c5b035985bc`):
+1,000 unique shuffles of the 52-card rank deck (4 × A–9, 16 ten-value), `shuffledDeckIndices(createRng(deriveSeed(8000001, i)))`
+– the app's own generator. Whether the real game shuffles the same way is unknown; uniform shuffles are assumed.
+Never used for training, tuning or model selection.
+
+**Engines.** OLD = `optimal` (frozen Optimal-8, docs/BASELINE.md). NEW = `optimal@m=<frozen candidate>` – the same search,
+settings, safety restriction and endgame, only the leaf value model replaced. Both use `OPTIMAL_SIM_SEARCH`
+(deterministic 8,000-node budget). Because the candidate is the same model class (same 103 features, same inference
+code), the cost per node is the same; the equal-budget comparison (A) and the practical-settings comparison (B)
+therefore coincide in the simulator, and app-facing latency is measured separately for both models with the app's
+live path (28 ms budget). Untimed score benchmark: the game clock is not modelled.
+
+**Run.** `scripts/pairedBenchmark.ts --engines optimal,<new> --decks maze/decks/final-1000.json --games 1000 --threads 3`
+(both engines in one invocation, same thread partition), then `maze/scripts/compare.ts` (paired bootstrap, 10,000
+resamples, fixed seed), per-deck CSV, replays and the difference study.
+
+**Acceptance criteria – ALL must hold to call NEW stronger and make it the app's default engine:**
+1. Correctness: maze tests, app tests and the Rust parity check pass on the committed code; 0 avoidable busts and
+   0 failed games for NEW on the final decks.
+2. Improvement: the **lower bound of the 95 % paired bootstrap interval of the mean score difference (NEW − OLD) > 0**.
+3. Latency / resources (app live path, same machine, idle): NEW's p95 decision time ≤ OLD's p95 + 5 ms and NEW's
+   maximum ≤ 100 ms; model artifact ≤ 1 MB; first-recommendation (load) time ≤ OLD's + 50 ms.
+4. Low tail: NEW's 10th-percentile score ≥ OLD's − 100 points, and NEW's number of games below 6,000 ≤ OLD's × 1.2 + 2.
+
+If 2 fails, the result is reported as inconclusive (or worse), NEW stays an experimental, explicitly selected engine,
+and the final decks are spent: a revised candidate needs fresh held-out decks. No tuning on these results.
+
+**Frozen candidate (recorded before the final run):** `maze-lin-v1c` – prior-regularised refit of streak-full-v2
+(λ 30, β 1, α 0) on gen-v2 + gen-v3; `src/strategies/generated/maze-lin-v1c.ts` sha256
+`9c3cfc932472a8b2ce5b3c8032b13457d8adf7324ea603a27ee5f1397061a50a`, model.json
+`b2c29f43a044cfe832fe09a53e7f6d7b203fdff776ba1685a6282380c35031c1`. Chosen on the dev decks only (EXPERIMENTS E10 – E11).
+
+## Part 2 – results (run 2026-10-05 17:25 – 18:15 UTC, cloud container, commit c7e2195, 3 threads, one invocation)
+
+Files: `maze/results/final/final.json` (both engines), `final-compare.{md,csv,summary.json}` (per-deck table, paired
+bootstrap 10,000 resamples), `replays/*.jsonl` (every card and move), `diff-study.md`.
+
+| metric | OLD optimal | NEW optimal@m=maze-lin-v1c |
+|---|---|---|
+| Mean score | 8,800 | 8,850 |
+| Median | 9,050 | 9,050 |
+| 10th percentile | 7,045 | 7,200 |
+| Games ≥ 9,000 | 51.2 % | 53.2 % |
+| Games < 6,000 | 14 | 18 |
+| Perfect (no-bust) games | 78.5 % | 80.9 % |
+| Busts / game (forced · avoidable) | 0.28 (0.28 · 0) | 0.26 (0.26 · 0) |
+| Holds used / game | 1.81 | 1.75 |
+| Failed games / depth-0 fallbacks | 0 / 0 | 0 / 0 |
+
+**Paired difference NEW − OLD: +49.8 points, 95 % bootstrap interval [−23.9, +118.7]**; median 0; NEW higher on 403,
+tied 255, lower 342 decks. Per-deck SD of the difference 1,170 (SE 37).
+
+### Criteria
+| # | criterion | measured | verdict |
+|---|---|---|---|
+| 1 | tests / parity; 0 avoidable busts, 0 failed games | app 636 + 1 expected fail, maze 10/10, Rust 6/6, parity |Δ| = 0; NEW 0 avoidable busts, 0 failed | **pass** |
+| 2 | lower 95 % bound > 0 | −23.9 | **FAIL** |
+| 3 | live p95 ≤ old + 5 ms, max ≤ 100 ms, artifact ≤ 1 MB, load ≤ old + 50 ms | `latency.ts`, 30 dev games, idle CPU, two alternating runs each: p95 49.2 / 47.6 ms vs 48.9 / 47.2 ms; max 50.0 ms; 9.2 kB; load 32 – 36 ms vs 34 – 35 ms | **pass** |
+| 4 | P10 ≥ old − 100; games < 6,000 ≤ old × 1.2 + 2 | 7,200 vs 7,045; 18 ≤ 18.8 | **pass** (the second only just) |
+
+**Verdict: INCONCLUSIVE.** The point estimate favours the maze model (+50, also +74 on the 800 dev decks), but the
+interval includes zero, so by the rule fixed in Part 1 NEW is **not** called stronger. Optimal-8 remains the app's
+default; `maze-lin-v1c` stays available as the explicitly selected experimental engine. The final decks are spent:
+any revised candidate needs fresh held-out decks.
+
+### What the difference study shows (`diff-study.md`, 13 decks selected by rule)
+* The engines first diverge EARLY: median at card 7 (10 % by card 3, 90 % by card 27); 75 of 1,000 games are identical.
+  At that first divergence the two moves are typically within 1 – 15 points of each other in BOTH engines' own search
+  values – near-ties that the refit breaks the other way.
+* From that card the boards differ, so the deck's cards fall differently; per-deck swings of ±4,000 – 7,500 points (the
+  largest gains and losses) follow from near-tie choices whose independent estimates (64 shared futures from the visible
+  counts) are within noise (e.g. −108 ± 167, +12 ± 182). These swings are luck after divergence, not decisive moves.
+* Consequence: the paired design removes the deck's luck only until the first divergence; the remaining per-deck SD
+  (1,170) means a true +50 needs ≈ 2,100 decks to reach the bound with 50 % power and ≈ 4,300 for 80 %.
+* NEW's style: fewer busts (0.26 vs 0.28 / game; Perfect +2.4 pp), slightly fewer Holds, a little less streak score
+  (−19 points / game) – a more conservative game, unlike the phase-5 failure (optimal-lin-v1, −89.9) that over-risked.
+
+### Honest limits
+Untimed simulator, uniform shuffles assumed, the app's generator for decks; all runs on the cloud container (Xeon 2.1 GHz
+× 4), none on the desktop. Labels are values of the continuation policy π_c or n-step bootstrapped (`trunc`), not
+optimal values, except the exact small endings.
+
+## Part 3 – CONFIRMATION, PREDECLARED (written 2026-10-05 18:25 UTC, after Part 2, before the confirmation run)
+
+Why: Part 2 was inconclusive with a positive point estimate; at the measured per-deck SD (1,170) a true +50 needs
+≈ 4,300 decks for 80 % power. Nothing is re-trained or re-selected: the candidate stays **maze-lin-v1c exactly as frozen**
+(hashes above).
+
+**Decks.** `maze/decks/final2-5000.json` – 5,000 fresh decks, seed 8,100,001, set SHA-256
+`e16c8871669b07461112765231c24c1471414695f699c7714a8afba400d1d54d`; no overlap with dev / dev2 / final or with any
+training source game (`checkLeakage.ts`, 6,800 reserved decks, 0 overlaps). Disclosure: decks 0 – 3 were played once
+in a smoke test of the shard runner (after the freeze); they stay in the set, nothing depended on them.
+
+**Run.** `maze/scripts/confirmShards.ts --engines "optimal,optimal@m=maze-lin-v1c" --decks maze/decks/final2-5000.json
+--games 5000 --shard 250 --out maze/results/final2` (resumable shards of 250; both engines in one invocation per shard,
+so every deck is paired whatever machine or thread count ran it), then `compare.ts --result maze/results/final2/merged.json`.
+
+**Criteria (all must hold to make maze-lin-v1c the app's DEFAULT engine), judged on final2 ALONE** (the 1,000-deck
+final is reported, not pooled):
+1. 0 avoidable busts and 0 failed games for NEW; tests and parity pass on the committed code.
+2. Lower bound of the 95 % paired bootstrap interval of the mean difference (NEW − OLD) > 0.
+3. Latency / resources: as measured in Part 2 for the same model file (unchanged).
+4. NEW P10 ≥ OLD P10 − 100, and NEW games below 6,000 ≤ OLD × 1.2 + 2.
+
+If 2 fails: Optimal-8 stays the default and the maze engine stays experimental; final2 is then spent too.
+
+## Part 4 – confirmation results (2026-10-05 18:24 – 22:30 UTC, cloud container, 20 shards of 250, 4 threads)
+
+The container was restarted once (≈ 21:30 UTC) during shard 3,250; the 13 finished shards were kept and the interrupted
+shard re-ran from its start (shard files are written only when complete). Files: `maze/results/final2/` – `shards/`,
+`replays/`, `merged.json`, `final2-compare.{md,csv,summary.json}`.
+
+| metric | OLD optimal | NEW optimal@m=maze-lin-v1c |
+|---|---|---|
+| Mean score | 8,782 | 8,841 |
+| Median | 9,000 | 9,000 |
+| 10th percentile | 7,050 | 7,150 |
+| Games ≥ 9,000 | 50.2 % | 51.6 % |
+| Games < 6,000 | 126 | 113 |
+| Perfect (no-bust) games | 77.4 % | 79.1 % |
+| Busts / game (forced · avoidable) | 0.29 (0.29 · 0) | 0.27 (0.27 · 0) |
+| Failed games / depth-0 fallbacks | 0 / 0 | 0 / 0 |
+
+**Paired difference NEW − OLD: +58.8 points, 95 % bootstrap interval [+28.1, +91.0]** (10,000 resamples); NEW higher on
+1,845, tied 1,387, lower 1,768 of 5,000 decks.
+
+| # | criterion (Part 3) | measured | verdict |
+|---|---|---|---|
+| 1 | 0 avoidable busts, 0 failed; tests / parity on committed code | 0 and 0; app code (`src/`, `scripts/`) byte-identical to the frozen commit c7e2195, on which app 636 + 1 expected fail, maze 10/10, Rust 6/6, parity |Δ| = 0 passed | **pass** |
+| 2 | lower 95 % bound > 0 | +28.1 | **pass** |
+| 3 | latency / resources (same model file) | Part 2: p95 +0.3 – 0.4 ms, max 50 ms, 9.2 kB, load unchanged | **pass** |
+| 4 | P10 ≥ old − 100; games < 6,000 ≤ old × 1.2 + 2 | 7,150 vs 7,050; 113 ≤ 153.2 | **pass** |
+
+**Verdict: maze-lin-v1c is STRONGER than Optimal-8 by every predeclared criterion** – by about +59 points a game
+(≈ 0.7 %), with fewer busts and a better low tail. Consistent with the earlier runs: dev +74 (800 decks,
+selection-biased), final +50 (1,000 decks, inconclusive). Per Part 3 it qualifies as the app's default engine; that
+switch is a product change left to the owner (`src/config/presets.ts` `DEFAULT_PRESET`, see HANDOFF).
+Limits unchanged: untimed simulator, uniform shuffles, cloud machine only.

@@ -1,0 +1,34 @@
+
+=== train "score-v3" · profile SCORE · base score-v2 · iteration 2
+games 3000 · sample 0.25 · rollouts/state 32 · ε 0.1 · threads 11 · rules streak=NONE stacking=HIGHEST_ONLY
+dataset: 37,003 states × 86 features in 44s  (26652 rollouts/s)
+fit: hold-out R² 0.8521 · RMSE 264.0 points
+  phase 0 (≤6 cards): rows 3834  train R² 0.865  hold-out R² 0.858  RMSE 232
+  phase 1 (≤12 cards): rows 4142  train R² 0.821  hold-out R² 0.819  RMSE 290
+  phase 2 (≤20 cards): rows 5795  train R² 0.834  hold-out R² 0.834  RMSE 298
+  phase 3 (≤30 cards): rows 7453  train R² 0.873  hold-out R² 0.882  RMSE 285
+  phase 4 (≤40 cards): rows 7562  train R² 0.877  hold-out R² 0.867  RMSE 266
+  phase 5 (≤52 cards): rows 8217  train R² 0.799  hold-out R² 0.796  RMSE 211
+
+validation on 20,000 VALIDATION decks (one-ply greedy over the new model)…
+  Games                 20,000
+  Average score         6688.1  (±15.0 95% CI, sd 1080.3)
+  Median score          7,000
+  P10 / P25 / P75 / P90 5,400 / 6,000 / 7,600 / 7,800
+  P95 / P99             8,000 / 8,200
+  Highest / lowest      8,600 / 0
+  Score ≥ 7k/8k/9k      52.99% / 7.31% / 0.00%
+  Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+  Perfect runs          57.56%
+  Deck completed        94.05%   (avg deck processed 99.37%)
+  Games with a bust     42.44%   (busts/game 0.737)
+  Holds/game            1.994
+  21s / 5-card / 5c-21 / 777 per game   12.28 / 0.62 / 0.66 / 0.08
+  Avg longest streak    2.31
+  Composition /game     21: 4,914  777: 51  5-card: 493  5c-21: 655  streak: 0  perfect: 576
+  Speed                 10,340 games/s
+
+  score-v3 greedy vs V1 fast heuristic: -46.7 points/game (SE 9.1, 95% CI [-64.5, -28.8]) · wins 43.32% ties 9.78% losses 46.90% on 20,000 paired decks
+  score-v3 greedy vs score-v2 greedy: -93.8 points/game (SE 8.2, 95% CI [-110.0, -77.7]) · wins 39.93% ties 12.81% losses 47.26% on 20,000 paired decks
+
+Saved model → src/strategies/generated/score-v3.ts   (registry updated: score-v2, score-v3)

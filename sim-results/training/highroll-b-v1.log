@@ -1,0 +1,54 @@
+
+=== train "highroll-b-v1" · profile HIGH-ROLL-B · base score-v2 · iteration 2
+games 4000 · sample 0.25 · rollouts/state 48 · ε 0.1 · rollout policy v1 · behaviour search · threads 11 · rules streak=NONE stacking=HIGHEST_ONLY
+dataset: 49,786 states × 86 features in 209s  (11450 rollouts/s)
+fit: hold-out R² 0.8961 · RMSE 279.2 points
+  phase 0 (≤6 cards): rows 5443  train R² 0.900  hold-out R² 0.893  RMSE 300
+  phase 1 (≤12 cards): rows 5741  train R² 0.878  hold-out R² 0.878  RMSE 347
+  phase 2 (≤20 cards): rows 7842  train R² 0.891  hold-out R² 0.891  RMSE 319
+  phase 3 (≤30 cards): rows 9889  train R² 0.919  hold-out R² 0.911  RMSE 295
+  phase 4 (≤40 cards): rows 9884  train R² 0.919  hold-out R² 0.923  RMSE 240
+  phase 5 (≤52 cards): rows 10987  train R² 0.825  hold-out R² 0.827  RMSE 208
+
+validation on 10,000 VALIDATION decks (one-ply greedy over the new model)…
+  Games                 10,000
+  Average score         6741.8  (±21.2 95% CI, sd 1081.0)
+  Median score          7,000
+  P10 / P25 / P75 / P90 5,400 / 6,000 / 7,600 / 7,800
+  P95 / P99             8,000 / 8,200
+  Highest / lowest      8,600 / 0
+  Score ≥ 7k/8k/9k      55.75% / 8.59% / 0.00%
+  Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+  Perfect runs          62.18%
+  Deck completed        95.04%   (avg deck processed 99.45%)
+  Games with a bust     37.82%   (busts/game 0.637)
+  Holds/game            1.754
+  21s / 5-card / 5c-21 / 777 per game   12.34 / 0.65 / 0.62 / 0.08
+  Avg longest streak    2.32
+  Composition /game     21: 4,936  777: 49  5-card: 516  5c-21: 619  streak: 0  perfect: 622
+  Speed                 7,856 games/s
+
+  highroll-b-v1 greedy vs V1 fast heuristic: +5.9 points/game (SE 12.9, 95% CI [-19.3, +31.1]) · wins 44.85% ties 10.41% losses 44.74% on 10,000 paired decks
+  highroll-b-v1 greedy vs score-v2 greedy: -45.3 points/game (SE 11.7, 95% CI [-68.2, -22.4]) · wins 41.62% ties 13.04% losses 45.34% on 10,000 paired decks
+
+search validation on 2,000 VALIDATION decks (value-search, node budget 8000)…
+  Games                 2,000
+  Average score         7318.1  (±36.6 95% CI, sd 835.4)
+  Median score          7,600
+  P10 / P25 / P75 / P90 6,200 / 6,800 / 8,000 / 8,200
+  P95 / P99             8,200 / 8,400
+  Highest / lowest      8,600 / 2,000
+  Score ≥ 7k/8k/9k      74.30% / 27.95% / 0.00%
+  Score ≥ 10k/11k/12k   0.00% / 0.00% / 0.00%
+  Perfect runs          75.45%
+  Deck completed        98.70%   (avg deck processed 99.86%)
+  Games with a bust     24.55%   (busts/game 0.386)
+  Holds/game            1.603
+  21s / 5-card / 5c-21 / 777 per game   12.76 / 0.67 / 0.86 / 0.11
+  Avg longest streak    2.37
+  Composition /game     21: 5,103  777: 65  5-card: 536  5c-21: 860  streak: 0  perfect: 755
+  Speed                 11 games/s
+  highroll-b-v1 search vs V1 expectimax d2 (old live): +144.6 points/game (SE 22.3, 95% CI [+100.9, +188.3]) · wins 53.50% ties 12.50% losses 34.00% on 2,000 paired decks
+  highroll-b-v1 search vs score-v2 search: -33.4 points/game (SE 18.6, 95% CI [-69.8, +3.0]) · wins 36.90% ties 24.10% losses 39.00% on 2,000 paired decks
+
+Saved model → src/strategies/generated/highroll-b-v1.ts   (registry updated: highroll-b-v1, safe-b-v1, score-v2, score-v3, score-v3-d1, score-v4)

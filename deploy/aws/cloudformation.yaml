@@ -1,0 +1,177 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  52 Private - one small EC2 instance (Amazon Linux 2023, arm64) running the Node server + engine worker threads
+  behind Caddy (automatic HTTPS). Secrets come from SSM Parameter Store (SecureString), never from this template.
+  No inbound SSH: shell access through SSM Session Manager. Supabase (external) holds auth + data.
+
+Parameters:
+  InstanceType:
+    Type: String
+    Default: t4g.small
+    AllowedValues: [t4g.micro, t4g.small, t4g.medium, t3.micro, t3.small, t3.medium]
+    Description: t4g.* = arm64 (Graviton, cheapest); t3.* = x86. Check your Free plan / Free Tier allowance before choosing.
+  DomainName:
+    Type: String
+    Default: ''
+    Description: >-
+      Public host name for HTTPS (e.g. play.example.com, already pointed at the Elastic IP). Leave EMPTY to use
+      <elastic-ip-with-dashes>.sslip.io (free wildcard DNS, no domain needed; Let's Encrypt issues for it).
+  RepoUrl:
+    Type: String
+    Default: https://github.com/Pmoneyonthaweb/21-strategy.git
+  Branch:
+    Type: String
+    Default: hosted/52-private
+  SsmPrefix:
+    Type: String
+    Default: /52private
+    Description: Parameter Store prefix. Required parameters - <prefix>/env (SecureString, the production environment file) and <prefix>/github_token (SecureString, read-only token for the private repo).
+  VolumeGb:
+    Type: Number
+    Default: 16
+    MinValue: 8
+    MaxValue: 30
+  AlertEmail:
+    Type: String
+    Default: ''
+    Description: Optional - e-mail for the instance health alarm (SNS subscription confirmation is sent).
+
+Conditions:
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, '']]
+  HasDomainName: !Not [!Equals [!Ref DomainName, '']]
+  IsArm: !Or [!Equals [!Ref InstanceType, t4g.micro], !Equals [!Ref InstanceType, t4g.small], !Equals [!Ref InstanceType, t4g.medium]]
+
+Mappings:
+  # resolved at deploy time through the public SSM AMI parameters (always the latest AL2023)
+  Amis:
+    arm64: { Param: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 }
+    x86: { Param: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 }
+
+Resources:
+  SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: 52 Private - HTTPS and HTTP (ACME redirect) only; no SSH
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIpv6: '::/0', Description: HTTPS v6 }
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP (ACME + redirect to HTTPS) }
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIpv6: '::/0', Description: HTTP v6 }
+      SecurityGroupEgress:
+        - { IpProtocol: '-1', CidrIp: 0.0.0.0/0, Description: outbound (Supabase, package repos, ACME) }
+      Tags: [{ Key: Name, Value: 52private }]
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{ Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: sts:AssumeRole }]
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore   # Session Manager shell, no SSH port
+      Policies:
+        - PolicyName: read-52private-parameters
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [ssm:GetParameter, ssm:GetParameters, ssm:GetParametersByPath]
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SsmPrefix}/*
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: '*'
+                Condition: { StringEquals: { 'kms:ViaService': !Sub 'ssm.${AWS::Region}.amazonaws.com' } }
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  ElasticIp:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags: [{ Key: Name, Value: 52private }]
+
+  Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !Ref InstanceType
+      ImageId: !Sub
+        - '{{resolve:ssm:${Param}}}'
+        - Param: !If [IsArm, !FindInMap [Amis, arm64, Param], !FindInMap [Amis, x86, Param]]
+      IamInstanceProfile: !Ref InstanceProfile
+      SecurityGroupIds: [!Ref SecurityGroup]
+      Monitoring: false
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: !Ref VolumeGb, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      MetadataOptions: { HttpTokens: required, HttpEndpoint: enabled }
+      Tags: [{ Key: Name, Value: 52private }]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          # First boot: install tools, fetch the private repo with a read-only token from SSM, run deploy/aws/bootstrap.sh.
+          set -euo pipefail
+          exec > >(tee -a /var/log/52private-bootstrap.log) 2>&1
+          export AWS_DEFAULT_REGION=${AWS::Region}
+          echo "== 52 Private bootstrap $(date -u +%FT%TZ)"
+          dnf -y update
+          dnf -y install git jq tar gzip
+          # Node 22 LTS (AL2023 package; NodeSource as fallback)
+          dnf -y install nodejs22 || (curl -fsSL https://rpm.nodesource.com/setup_22.x | bash - && dnf -y install nodejs)
+          node -v; npm -v
+          TOKEN=$(aws ssm get-parameter --name "${SsmPrefix}/github_token" --with-decryption --query Parameter.Value --output text)
+          mkdir -p /opt/52private && cd /opt/52private
+          if [ ! -d repo ]; then git clone --branch "${Branch}" "$(echo "${RepoUrl}" | sed "s#https://#https://x-access-token:$TOKEN@#")" repo; fi
+          unset TOKEN
+          cd repo && git config --local --unset-all remote.origin.url || true
+          git remote set-url origin "${RepoUrl}"
+          # everything else (service user, env file from SSM, Caddy, first release) lives in the repo so it is versioned
+          DOMAIN="${DomainName}" SSM_PREFIX="${SsmPrefix}" REPO_URL="${RepoUrl}" BRANCH="${Branch}" bash deploy/aws/bootstrap.sh
+          echo "== bootstrap finished $(date -u +%FT%TZ)"
+
+  EipAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt ElasticIp.AllocationId
+      InstanceId: !Ref Instance
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlertEmail
+    Properties:
+      Subscription: [{ Endpoint: !Ref AlertEmail, Protocol: email }]
+
+  # automatic recovery of the instance on hardware failure (no charge for the alarm action itself)
+  RecoveryAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: 52 Private - recover the instance when the system status check fails
+      Namespace: AWS/EC2
+      MetricName: StatusCheckFailed_System
+      Dimensions: [{ Name: InstanceId, Value: !Ref Instance }]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Sub arn:aws:automate:${AWS::Region}:ec2:recover
+        - !If [HasAlertEmail, !Ref AlertTopic, !Ref 'AWS::NoValue']
+
+Outputs:
+  PublicIp:
+    Value: !Ref ElasticIp
+  SiteUrl:
+    Value: !If
+      - HasDomainName
+      - !Sub https://${DomainName}
+      - !Sub
+        - https://${Dashed}.sslip.io
+        - Dashed: !Join ['-', !Split ['.', !Ref ElasticIp]]
+  InstanceId:
+    Value: !Ref Instance
+  Shell:
+    Description: Open a shell without SSH
+    Value: !Sub aws ssm start-session --region ${AWS::Region} --target ${Instance}
