@@ -32,24 +32,20 @@ function GameControl({ game, name }: { game: GameKind; name: string }) {
   </div>;
 }
 
-export function Lobby({ compact = false }: { compact?: boolean }) {
+export function Lobby({ onClose }: { onClose?: () => void } = {}) {
   const { snapshot, mine, connected, error, busy, lastUpdated } = useLobby();
   const auth = useAuth();
-  const [expanded, setExpanded] = useState(false);
   const [gameFilter, setGameFilter] = useState('');
   const [denomFilter, setDenomFilter] = useState('');
   const [nickname, setNickname] = useState('');
   const playable = auth.phase === 'signed_in' && auth.me?.access.status === 'active';
   const playing = snapshot?.players.filter(p => p.games.length).length ?? 0;
   const players = snapshot?.players.filter(p => (!gameFilter && !denomFilter) || p.games.some(g => (!gameFilter || g.game === gameFilter) && (!denomFilter || g.denomination === Number(denomFilter)))) ?? [];
-  const show = !compact || expanded;
-  return <section className={`lobby${compact ? ' lobby--compact' : ''}`} aria-label="Live player lobby" data-lobby-controls>
-    <header className="lobby-header"><div><h1>{compact ? 'Player lobby' : 'Live player lobby'}</h1><p>{snapshot ? `${snapshot.players.length} online · ${playing} playing` : 'Connecting…'}</p></div>
-      {compact ? <button className="btn btn--ghost" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? 'Hide' : 'Show lobby'}</button> : <button className="btn btn--ghost" type="button" onClick={() => navigate('game')}>{auth.phase === 'signed_in' ? 'Back to game' : 'Sign in'}</button>}
+  return <section className="lobby" aria-label="Live player lobby" data-lobby-controls>
+    <header className="lobby-header"><div><h1>Live player lobby</h1><p>{snapshot ? `${snapshot.players.length} online · ${playing} playing` : 'Connecting…'}</p></div>
+      {onClose ? <button className="btn btn--ghost" type="button" onClick={onClose} aria-label="Close lobby panel">Close</button> : <button className="btn btn--ghost" type="button" onClick={() => navigate('game')}>{auth.phase === 'signed_in' ? 'Back to game' : 'Sign in'}</button>}
     </header>
     <p className={`lobby-connection ${connected ? 'is-live' : 'is-stale'}`} role="status">{connected ? '● Live · refreshes every 5 seconds' : lastUpdated ? 'Connection lost · displayed players may be out of date' : 'Waiting for live data…'}</p>
-    {compact && !expanded && mine?.entries.map(e => <p className="lobby-current" key={e.game}>You · {LOBBY_GAMES.find(g => g.id === e.game)?.name} · {denominationLabel(e.denomination)}{snapshot && overlappingPlayers(snapshot, mine.alias, e).length > 0 && <strong className="lobby-warning"> · Overlap with {overlappingPlayers(snapshot, mine.alias, e).join(', ')}</strong>}</p>)}
-    {show && <>
       <p className="sp-muted">Choose a denomination separately for each game you are playing. Status is self-reported and does not guarantee who you will match with.</p>
       {playable && mine ? <div className="lobby-mine"><h2>Your games <small>Public alias: {mine.alias}</small></h2><p className="sp-muted">Your alias, online status, games, and denominations are visible to anyone with this link.</p>
         <form className="lobby-nickname" onSubmit={e => { e.preventDefault(); void lobbyStore.rename(nickname).then(ok => { if (ok) setNickname(''); }); }}><label>Public nickname<input aria-label="Public nickname" placeholder={mine.alias} value={nickname} minLength={3} maxLength={24} required pattern="[A-Za-z0-9][A-Za-z0-9 _\\-]{2,23}" onChange={e => setNickname(e.target.value)} /></label><button className="btn btn--ghost" type="submit" disabled={busy || !nickname.trim() || !connected}>Save nickname</button></form>
@@ -66,6 +62,5 @@ export function Lobby({ compact = false }: { compact?: boolean }) {
       })}</ul></article>)}</div>
       {snapshot && !players.length && <p className="lobby-empty">{snapshot.players.length ? 'No players match these filters.' : 'No players are online right now.'}</p>}
       {!snapshot && !connected && <p className="lobby-empty">The lobby will reconnect automatically.</p>}
-    </>}
   </section>;
 }

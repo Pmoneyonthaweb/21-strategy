@@ -55,3 +55,59 @@ test('public lobby and two signed-in players share per-game denominations and ov
     await other.close();
   }
 });
+
+test('side tab keeps the board clear and isolates lobby typing from game shortcuts', async ({ page }) => {
+  try {
+    await login(page, 'demo', 'e2e-demo-password-123');
+    await page.goto('/');
+    const board = page.locator('.game');
+    const pad = page.locator('.pad');
+    const tab = page.getByRole('button', { name: 'Open player lobby', exact: true });
+    await expect(pad).toBeVisible();
+    await expect(board.locator('.lobby')).toHaveCount(0);
+    await expect(tab).toHaveAttribute('aria-expanded', 'false');
+    const closedBoard = (await board.boundingBox())!;
+    const closedTab = (await tab.boundingBox())!;
+    const controls = (await page.locator('.controls').boundingBox())!;
+    expect(closedBoard.x + closedBoard.width).toBeLessThanOrEqual(closedTab.x + 1);
+    expect(controls.y + controls.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
+
+    await tab.click();
+    const panel = page.getByRole('complementary', { name: 'Player lobby panel' });
+    await expect(panel).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Close player lobby', exact: true })).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel.getByLabel('Public nickname')).toBeVisible();
+    // Wait for the cosmetic opening animation before checking the final geometry.
+    await expect.poll(async () => panel.evaluate(el => el.getAnimations().length)).toBe(0);
+    const openBoard = (await board.boundingBox())!;
+    const openPanel = (await panel.boundingBox())!;
+    if (page.viewportSize()!.width >= 900) {
+      expect(openBoard.x + openBoard.width).toBeLessThanOrEqual(openPanel.x);
+      expect(openBoard.y).toBe(closedBoard.y);
+      expect(openBoard.height).toBe(closedBoard.height);
+    } else {
+      expect(openPanel.y).toBeGreaterThanOrEqual(openBoard.y + openBoard.height - 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+    await panel.getByLabel('Public nickname').pressSequentially('7q9h');
+    await expect(board.locator('.chip')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(tab).toBeFocused();
+    await page.keyboard.press('7');
+    await expect(board.locator('.chip')).toHaveCount(1);
+    await expect(page.getByText('NOT SAVED', { exact: true })).toHaveCount(0);
+
+    // The menu opens the same drawer without navigating away from the active game.
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('button', { name: 'Player lobby', exact: false }).click();
+    await expect(panel).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await panel.getByRole('button', { name: 'Close lobby panel', exact: true }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(board.locator('.chip')).toHaveCount(1);
+  } finally {
+    await page.request.post('/api/auth/logout', { headers: { 'X-Requested-With': '52private', origin: 'http://127.0.0.1:3200' } });
+  }
+});

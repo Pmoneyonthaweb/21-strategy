@@ -15,7 +15,7 @@ import { Lobby } from './components/Lobby';
 import { useLobbyLifecycle } from './lobbyStore';
 import './lobby.css';
 
-function MenuSheet({ onClose, blitz }: { onClose: () => void; blitz: boolean }) {
+function MenuSheet({ onClose, blitz, onLobby }: { onClose: () => void; blitz: boolean; onLobby: () => void }) {
   const go = (fn: () => void) => () => {
     fn();
     onClose();
@@ -36,7 +36,7 @@ function MenuSheet({ onClose, blitz }: { onClose: () => void; blitz: boolean }) 
           <button type="button" onClick={go(() => navigate('history'))}>
             History<small>your saved games</small>
           </button>
-          <button type="button" onClick={go(() => navigate('lobby'))}>Player lobby<small>online players and denominations</small></button>
+          <button type="button" onClick={go(onLobby)}>Player lobby<small>open the side panel</small></button>
           <button type="button" onClick={go(() => navigate('privacy'))}>
             Privacy
           </button>
@@ -77,6 +77,7 @@ export function HostedApp() {
   const auth = useAuth();
   const route = useRoute(auth.me?.account.role === 'owner' ? (auth.me.adminPath ?? null) : null);
   const [menu, setMenu] = useState(false);
+  const [lobbyOpen, setLobbyOpen] = useState(false);
 
   useEffect(() => {
     void authStore.boot();
@@ -158,8 +159,8 @@ export function HostedApp() {
   }
   return (
     <>
-      <GameScreen onMenu={() => setMenu(true)} />
-      {menu && <MenuSheet onClose={() => setMenu(false)} blitz={blitz} />}
+      <GameScreen onMenu={() => { setLobbyOpen(false); setMenu(true); }} lobbyOpen={lobbyOpen} onLobbyToggle={() => setLobbyOpen(open => !open)} />
+      {menu && <MenuSheet onClose={() => setMenu(false)} blitz={blitz} onLobby={() => setLobbyOpen(true)} />}
     </>
   );
 }
