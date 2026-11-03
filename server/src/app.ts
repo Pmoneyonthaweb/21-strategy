@@ -12,6 +12,7 @@ import { authRoutes } from './http/routes/auth';
 import { engineRoutes } from './http/routes/engine';
 import { gameRoutes, IMPORT_MAX_RECORDS } from './http/routes/games';
 import { presenceRoutes } from './http/routes/presence';
+import { lobbyRoutes } from './http/routes/lobby';
 import { adminRoutes } from './http/routes/admin';
 import { healthRoutes } from './http/routes/health';
 
@@ -65,6 +66,7 @@ export function createApp(ctx: ServerContext, options: AppOptions = {}): Express
   api.use('/engine', engineRoutes(ctx));
   api.use('/games', gameRoutes(ctx));
   api.use('/presence', presenceRoutes(ctx));
+  api.use('/lobby', lobbyRoutes(ctx));
   api.use('/admin', adminRoutes(ctx));
   api.use((_req, res) => {
     res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' });
@@ -79,7 +81,7 @@ export function createApp(ctx: ServerContext, options: AppOptions = {}): Express
       res.setHeader('Cache-Control', 'no-store');
       // Only the exact owner bookmark serves the login/app shell. /admin, guesses and suffixes get no alias.
       // The shell contains no privileged data; /api/admin still independently enforces owner + MFA.
-      if (!['/', '/history', '/privacy', ctx.config.adminPath].includes(req.path)) {
+      if (!['/', '/history', '/privacy', '/lobby', ctx.config.adminPath].includes(req.path)) {
         res.status(404).type('text/plain').send('Not found');
         return;
       }
@@ -93,3 +95,4 @@ export function createApp(ctx: ServerContext, options: AppOptions = {}): Express
 }
 
 export { IMPORT_MAX_RECORDS };
+

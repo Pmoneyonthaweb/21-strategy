@@ -1,7 +1,7 @@
 /** Public screens plus an exact owner route supplied only by the signed-in owner's session response. */
 import { useSyncExternalStore } from 'react';
 
-export type PublicRoute = 'game' | 'history' | 'privacy';
+export type PublicRoute = 'game' | 'history' | 'privacy' | 'lobby';
 export type Route = PublicRoute | 'admin' | 'not_found';
 
 const listeners = new Set<() => void>();
@@ -10,6 +10,7 @@ export function routeFromPath(path: string, adminPath: string | null = null): Ro
   if (path === '/') return 'game';
   if (path === '/history') return 'history';
   if (path === '/privacy') return 'privacy';
+  if (path === '/lobby') return 'lobby';
   if (adminPath && path === adminPath) return 'admin';
   return 'not_found';
 }
@@ -40,3 +41,4 @@ export function useRoute(adminPath: string | null = null): Route {
     () => 'game' as Route,
   );
 }
+

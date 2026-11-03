@@ -11,6 +11,9 @@ import { LoginScreen } from './components/LoginScreen';
 import { ExpiredScreen, PrivacyPage } from './components/StatusScreens';
 import { HistoryScreen } from './components/HistoryScreen';
 import { AdminDashboard } from './components/AdminDashboard';
+import { Lobby } from './components/Lobby';
+import { useLobbyLifecycle } from './lobbyStore';
+import './lobby.css';
 
 function MenuSheet({ onClose, blitz }: { onClose: () => void; blitz: boolean }) {
   const go = (fn: () => void) => () => {
@@ -33,6 +36,7 @@ function MenuSheet({ onClose, blitz }: { onClose: () => void; blitz: boolean }) 
           <button type="button" onClick={go(() => navigate('history'))}>
             History<small>your saved games</small>
           </button>
+          <button type="button" onClick={go(() => navigate('lobby'))}>Player lobby<small>online players and denominations</small></button>
           <button type="button" onClick={go(() => navigate('privacy'))}>
             Privacy
           </button>
@@ -81,6 +85,7 @@ export function HostedApp() {
   // sign-in / sign-out side effects: configure the game store, start / stop presence
   const signedIn = auth.phase === 'signed_in';
   const accountId = auth.me?.account.id ?? null;
+  useLobbyLifecycle(accountId, signedIn, route === 'game' || route === 'lobby', route === 'lobby' || (signedIn && route === 'game' && auth.me?.access.status === 'active'));
   const enginesKey = auth.me ? auth.me.engines.map((e) => e.id).join(',') : '';
   useEffect(() => {
     if (!signedIn || !accountId || !auth.me) return;
@@ -93,7 +98,7 @@ export function HostedApp() {
     if (auth.phase === 'anonymous') hostedStore.signOut();
   }, [auth.phase]);
   useEffect(() => {
-    setPresenceView(route === 'game' ? 'game' : route === 'history' ? 'history' : route === 'admin' ? 'dashboard' : 'privacy');
+    setPresenceView(route === 'game' ? 'game' : route === 'history' ? 'history' : route === 'admin' ? 'dashboard' : route === 'lobby' ? 'lobby' : 'privacy');
   }, [route]);
   useEffect(() => {
     const onFocus = () => {
@@ -104,6 +109,7 @@ export function HostedApp() {
   }, []);
 
   if (route === 'privacy') return <PrivacyPage onBack={() => navigate('game')} />;
+  if (route === 'lobby') return <div className="page"><Lobby /></div>;
   if (auth.phase === 'loading') return <div className="sp-center sp-muted">Loading…</div>;
   if (auth.phase !== 'signed_in' || !auth.me) return <LoginScreen />;
 
@@ -157,3 +163,4 @@ export function HostedApp() {
     </>
   );
 }
+

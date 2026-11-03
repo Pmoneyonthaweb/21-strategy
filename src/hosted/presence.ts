@@ -1,23 +1,15 @@
 /**
  * One heartbeat per open tab while signed in: every `heartbeatSeconds`, on visibility changes and on focus. The
- * tab id lives in sessionStorage (one per tab, survives a reload of that tab). On pagehide a beacon removes the tab's
+ * tab id is unique per document (including duplicated tabs). On pagehide a beacon removes the tab's
  * row, so a closed tab does not linger as "connected" for the stale window. Visibility is a hint, nothing more.
  */
 import { api, randomId } from './api';
 import { authStore } from './authStore';
 import type { HeartbeatResponse } from '../../shared/api';
 
-function tabId(): string {
-  try {
-    const existing = sessionStorage.getItem('sp.tab');
-    if (existing && /^[A-Za-z0-9_-]{4,64}$/.test(existing)) return existing;
-    const id = randomId('tab_');
-    sessionStorage.setItem('sp.tab', id);
-    return id;
-  } catch {
-    return randomId('tab_');
-  }
-}
+// Per-document identity also distinguishes duplicated tabs (sessionStorage can be cloned by the browser).
+const currentTabId = randomId('tab_');
+export function presenceTabId(): string { return currentTabId; }
 
 let currentView = 'game';
 let timer: number | null = null;
@@ -36,7 +28,7 @@ async function beat(): Promise<void> {
   if (auth.phase !== 'signed_in') return;
   inFlight = true;
   try {
-    const r = await api.post<HeartbeatResponse>('/api/presence/heartbeat', { tabId: tabId(), visible: document.visibilityState === 'visible', view: currentView }, { timeoutMs: 10_000 });
+    const r = await api.post<HeartbeatResponse>('/api/presence/heartbeat', { tabId: presenceTabId(), visible: document.visibilityState === 'visible', view: currentView }, { timeoutMs: 10_000 });
     authStore.applyAccess(r.access);
   } catch {
     /* network trouble: the server marks us stale after its window; nothing to do here */
@@ -54,7 +46,7 @@ function schedule(): void {
 const onVisibility = (): void => void beat();
 const onPageHide = (): void => {
   try {
-    navigator.sendBeacon('/api/presence/leave', new Blob([JSON.stringify({ tabId: tabId() })], { type: 'text/plain' }));
+    navigator.sendBeacon('/api/presence/leave', new Blob([JSON.stringify({ tabId: presenceTabId() })], { type: 'text/plain' }));
   } catch {
     /* best effort */
   }
@@ -79,3 +71,4 @@ export function stopPresence(): void {
   if (timer !== null) window.clearInterval(timer);
   timer = null;
 }
+

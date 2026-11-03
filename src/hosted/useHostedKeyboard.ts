@@ -21,6 +21,7 @@ export function useHostedKeyboard(enabled: boolean): void {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (isTypingTarget(e.target)) return;
+      if (e.target instanceof HTMLElement && e.target.closest('[data-lobby-controls]')) return;
       if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof HTMLElement && e.target.closest('button, a[href], [role="button"]')) return;
       const features = hostedStore.getSnapshot().kindInfo.features;
       const rank = keyToRankFor(e.key, features.wild);
@@ -42,3 +43,4 @@ export function useHostedKeyboard(enabled: boolean): void {
     return () => window.removeEventListener('keydown', onKey);
   }, [enabled]);
 }
+
