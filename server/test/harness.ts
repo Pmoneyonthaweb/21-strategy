@@ -1,3 +1,4 @@
+import { closeUsageStreams } from '../src/http/routes/usage';
 /**
  * Test harness: a real Express app on a random port, a fresh migrated embedded-Postgres database, the in-memory
  * credential store, the engine pool running inline. `client()` is a tiny fetch wrapper with a cookie jar and the
@@ -154,6 +155,7 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
     },
     async close() {
       for(const stream of streams)stream.abort();
+      await closeUsageStreams(ctx);
       await new Promise<void>((resolve) => server.close(() => resolve()));
       await engines.close();
       if (ownsDb) await db.close();

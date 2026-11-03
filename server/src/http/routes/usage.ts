@@ -7,6 +7,11 @@ import type { ServerContext } from '../../services/context';
 import { HttpError } from '../../services/context';
 import { auth, requireSession, requireCsrf, rateLimited } from '../middleware';
 
+const activeStreams=new WeakMap<ServerContext,Set<()=>Promise<void>>>();
+export async function closeUsageStreams(ctx:ServerContext):Promise<void>{
+  await Promise.allSettled([...(activeStreams.get(ctx)??[])].map(close=>close()));
+}
+
 export function usageRoutes(ctx: ServerContext): Router {
   const router=Router();
   router.post('/usage', requireSession, requireCsrf(ctx), rateLimited(ctx,(_req,res)=>`usage:${auth(res).session.id}`,30,60_000),async(req,res)=>{
@@ -17,14 +22,18 @@ export function usageRoutes(ctx: ServerContext): Router {
     if(res.destroyed){await meter.close(a.account.id,id);return;}
     let stopped=false, ticking=false;
     let timer:ReturnType<typeof setInterval>|undefined;
-    const stop=()=>{
-      if(stopped)return;
+    const streams=activeStreams.get(ctx)??new Set<()=>Promise<void>>();activeStreams.set(ctx,streams);
+    let cleanup:Promise<void>|null=null;
+    const stop=():Promise<void>=>{
+      if(stopped)return cleanup??Promise.resolve();
       stopped=true;
       if(timer)clearInterval(timer);
-      void meter.close(a.account.id,id).catch(e=>ctx.log.error('usage close failed',{message:String(e)}));
+      cleanup=meter.close(a.account.id,id).finally(()=>streams.delete(stop));
       res.end();
+      return cleanup;
     };
-    res.on('close',stop);
+    streams.add(stop);
+    res.on('close',()=>{void stop().catch(e=>ctx.log.error('usage close failed',{message:String(e)}));});
     res.setHeader('Content-Type','text/event-stream');
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Accel-Buffering','no');
@@ -39,11 +48,11 @@ export function usageRoutes(ctx: ServerContext): Router {
         if(!account){
           const latest=await ctx.repo.getAccount(a.account.id);
           if(latest)res.write(`data: ${JSON.stringify(accessState(latest,await ctx.repo.now()))}\n\n`);
-          stop();return;
+          await stop();return;
         }
         // Backpressure means the client is no longer reading; don't retain a billable orphan indefinitely.
-        if(!res.write(`data: ${JSON.stringify(accessState(account,await ctx.repo.now()))}\n\n`))stop();
-      }catch(e){ctx.log.error('usage stream failed',{message:String(e)});stop();}
+        if(!res.write(`data: ${JSON.stringify(accessState(account,await ctx.repo.now()))}\n\n`))await stop();
+      }catch(e){ctx.log.error('usage stream failed',{message:String(e)});await stop().catch(()=>undefined);}
       finally{ticking=false;}
     };
     timer=setInterval(()=>void send(),USAGE_TICK_MS);

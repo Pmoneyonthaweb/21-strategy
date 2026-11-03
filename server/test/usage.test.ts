@@ -1,3 +1,4 @@
+import { closeUsageStreams } from '../src/http/routes/usage';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { createHarness, type Harness, type Client } from './harness';
 import { UsageRepo, USAGE_LEASE_MS } from '../src/db/usage';
@@ -142,4 +143,19 @@ it('the usage stream requires a session and CSRF protection, and engine calls re
   expect(csrf.status).toBe(403);
   const response=await fetch(h.baseUrl+'/api/engine/recommend',{method:'POST',headers:{cookie,'Content-Type':'application/json','X-Requested-With':'52private',origin:h.baseUrl},body:'{}'});
   expect(response.status).toBe(409);expect((await response.json()).code).toBe('ACCESS_TIMER_OFFLINE');
+});
+
+it('graceful server shutdown closes the stream and settles the last connected interval',async()=>{
+  const u=await customer('shutdown_hours');
+  const controller=new AbortController();
+  try{
+    const response=await fetch(h.baseUrl+'/api/presence/usage',{method:'POST',signal:controller.signal,headers:{cookie:[...u.cl.jar].map(([k,v])=>`${k}=${v}`).join('; '),'Content-Type':'application/json','X-Requested-With':'52private',origin:h.baseUrl},body:JSON.stringify({tabId:'shutdown_tab'})});
+    expect(response.status).toBe(200);
+    const reader=response.body!.getReader();await reader.read();
+    await closeUsageStreams(h.ctx);
+    const paused=(await h.repo.getAccount(u.id))!;
+    expect(paused.usage_lease_until).toBeNull();
+    expect(Number((await h.db.pool.query('select count(*) as n from app.usage_connections where account_id=$1',[u.id])).rows[0].n)).toBe(0);
+    expect((await reader.read()).done).toBe(true);
+  }finally{controller.abort();}
 });
