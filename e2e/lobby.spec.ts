@@ -64,6 +64,14 @@ test('side tab keeps the board clear and isolates lobby typing from game shortcu
     const pad = page.locator('.pad');
     const tab = page.getByRole('button', { name: 'Open player lobby', exact: true });
     await expect(pad).toBeVisible();
+    await expect(page.getByText('Loading your game…', { exact: true })).toHaveCount(0);
+    // The account resumes its saved round across browser projects. Start a fresh test round.
+    const newGame = page.locator('.ctl--new');
+    await newGame.click();
+    await expect(newGame).toHaveClass(/is-armed/);
+    await newGame.click();
+    await expect(newGame).not.toHaveClass(/is-armed/);
+    await expect(board.locator('.chip')).toHaveCount(0);
     await expect(board.locator('.lobby')).toHaveCount(0);
     await expect(tab).toHaveAttribute('aria-expanded', 'false');
     const closedBoard = (await board.boundingBox())!;
