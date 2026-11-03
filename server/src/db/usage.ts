@@ -24,8 +24,8 @@ export class UsageRepo {
       const now = this.clock?.() ?? (await c.query<{ now: Date }>('select clock_timestamp() as now')).rows[0]!.now;
       const account = row(result.rows[0] as Record<string, unknown>);
       const left = remainingMs(account, now);
-      await c.query('update app.accounts set remaining_ms=$2, usage_updated_at=$3 where id=$1', [id, left, now]);
-      return fn(c, { ...account, remaining_ms: left, usage_updated_at: now }, now);
+      await c.query('update app.accounts set remaining_ms=$2, usage_updated_at=$3, usage_version=usage_version+1 where id=$1', [id, left, now]);
+      return fn(c, { ...account, remaining_ms: left, usage_updated_at: now, usage_version: account.usage_version+1 }, now);
     });
   }
 

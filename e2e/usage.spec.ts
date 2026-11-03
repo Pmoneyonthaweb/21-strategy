@@ -21,7 +21,19 @@ test('owner edits online hours and confirms account deletion; closing all custom
   let customer=await context.newPage();
   const balance=async()=>((await (await page.request.get(`/api/admin/accounts/${id}`)).json()).account);
   try{
+    let staleHeartbeatHandled=false;
+    await customer.route('**/api/presence/heartbeat',async route=>{
+      const response=await route.fetch();
+      if(!staleHeartbeatHandled){
+        const body=await response.json();
+        await expect(customer.locator('.pad button').first()).toBeEnabled();
+        await route.fulfill({response,json:{...body,access:{...body.access,version:0,counting:false,countingUntil:null,serverNow:new Date(Date.now()+1000).toISOString()}}});
+        staleHeartbeatHandled=true;
+      }else await route.fulfill({response});
+    });
     await login(customer,username,password);
+    await expect.poll(()=>staleHeartbeatHandled).toBe(true);
+    await expect(customer.locator('.pad button').first()).toBeEnabled();
     await expect(customer.getByRole('timer')).toBeVisible();
     await expect.poll(async()=>(await balance()).counting).toBe(true);
     const before=(await balance()).remainingMs;

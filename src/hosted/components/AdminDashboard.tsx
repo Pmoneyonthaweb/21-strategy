@@ -289,7 +289,7 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
               </tr>
               <tr>
                 <td>Started</td>
-                <td>{a.activatedAt ? fmt(a.activatedAt) : `not yet – ${a.pendingHours ?? 0} h start at the first login`}</td>
+                <td>{a.activatedAt ? fmt(a.activatedAt) : `not yet – ${a.pendingHours ?? 0} h available at the first login`}</td>
               </tr>
               <tr><td>Hours remaining</td><td><b>{a.role === 'owner' ? 'Unlimited' : remaining(a.remainingMs)}</b>{a.role !== 'owner' && <small> · {a.counting ? 'counting while connected' : 'paused'}</small>}</td></tr>
             </tbody>

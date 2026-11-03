@@ -23,6 +23,7 @@ export type AccessStatus = 'active' | 'expired' | 'pending_activation' | 'disabl
 
 export interface AccessState {
   readonly billingMode?: 'online';
+  readonly version?: number;
   readonly remainingMs?: number | null;
   readonly counting?: boolean;
   readonly countingUntil?: string | null;

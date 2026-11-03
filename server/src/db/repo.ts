@@ -7,6 +7,7 @@ import type pg from 'pg';
 import type { EngineId, GameKind } from '../../../shared/api';
 import { withTransaction, type Pool, type Queryable } from './pool';
 import { UsageRepo } from './usage';
+import { HttpError } from '../services/context';
 import { renewedExpiry } from '../access/entitlement';
 
 export type Role = 'customer' | 'owner';
@@ -27,6 +28,7 @@ export interface AccountRow {
   readonly activated_at: Date | null;
   readonly expires_at: Date | null;
   readonly remaining_ms: number;
+  readonly usage_version: number;
   readonly usage_updated_at: Date;
   readonly usage_lease_until: Date | null;
   readonly max_sessions: number | null;
@@ -159,7 +161,7 @@ function account(r: Record<string, unknown>): AccountRow {
   return { ...(r as unknown as AccountRow), pending_hours: num(r['pending_hours']), remaining_ms: Number(r['remaining_ms']) };
 }
 
-const ACCOUNT_COLS = 'id, username, identity_email, role, enabled, disabled_reason, plan_preset, duration_kind, activation_mode, pending_hours, activated_at, expires_at, remaining_ms, usage_updated_at, usage_lease_until, max_sessions, payment_ref, note, created_by, created_at, updated_at';
+const ACCOUNT_COLS = 'id, username, identity_email, role, enabled, disabled_reason, plan_preset, duration_kind, activation_mode, pending_hours, activated_at, expires_at, remaining_ms, usage_updated_at, usage_lease_until, usage_version, max_sessions, payment_ref, note, created_by, created_at, updated_at';
 
 export class Repo {
   constructor(readonly pool: Pool) {}
@@ -348,12 +350,14 @@ export class Repo {
   async renew(id: string, input: RenewInput): Promise<RenewResult> {
     return new UsageRepo(this.pool).locked(id, async (c, acc, now) => {
       await c.query('select pg_advisory_xact_lock(hashtextextended($1,0))', [input.idempotencyKey]);
-      const existing = await c.query('select 1 from app.renewals where idempotency_key = $1', [input.idempotencyKey]);
+      const existing = await c.query('select account_id,hours from app.renewals where idempotency_key = $1', [input.idempotencyKey]);
       if (existing.rows.length > 0) {
+        if(existing.rows[0].account_id!==id || Number(existing.rows[0].hours)!==input.hours)throw new HttpError(409,'CONFLICT','Renewal key already used for a different change');
         const acc = await this.getAccount(id, c);
         if (!acc) throw new Error('no such account');
         return { account: acc, applied: false };
       }
+      if(acc.remaining_ms+Math.round(input.hours*3600000)>315360000000)throw new HttpError(400,'INVALID_REQUEST','The hour balance is too large');
       let updated: AccountRow;
       if (acc.activated_at === null) {
         const r = await c.query(`update app.accounts set pending_hours = coalesce(pending_hours, 0) + $2::numeric, remaining_ms = remaining_ms + round($2::numeric * 3600000), updated_at = now() where id = $1 returning ${ACCOUNT_COLS}`, [id, input.hours]);
@@ -379,16 +383,14 @@ export class Repo {
 
   /** Set an explicit expiration timestamp (activating the account if needed). Idempotent per key. */
   async setExpiration(id: string, input: { idempotencyKey: string; expiresAt: Date; actorId: string | null; note: string | null }): Promise<RenewResult> {
-    return withTransaction(this.pool, async (c) => {
+    return new UsageRepo(this.pool).locked(id, async (c, acc) => {
+      await c.query('select pg_advisory_xact_lock(hashtextextended($1,0))',[input.idempotencyKey]);
       const existing = await c.query('select 1 from app.renewals where idempotency_key = $1', [input.idempotencyKey]);
       if (existing.rows.length > 0) {
         const acc = await this.getAccount(id, c);
         if (!acc) throw new Error('no such account');
         return { account: acc, applied: false };
       }
-      const locked = await c.query(`select ${ACCOUNT_COLS} from app.accounts where id = $1 for update`, [id]);
-      if (!locked.rows[0]) throw new Error('no such account');
-      const acc = account(locked.rows[0] as Record<string, unknown>);
       const r = await c.query(`update app.accounts set activated_at = coalesce(activated_at, now()), expires_at = $2, remaining_ms = greatest(0, extract(epoch from ($2::timestamptz - clock_timestamp()))*1000), usage_updated_at=clock_timestamp(), pending_hours = null, updated_at = now() where id = $1 returning ${ACCOUNT_COLS}`, [id, input.expiresAt]);
       const updated = account(r.rows[0] as Record<string, unknown>);
       await c.query(`insert into app.renewals (account_id, idempotency_key, kind, hours, previous_expires_at, new_expires_at, actor_id, note) values ($1, $2, 'set_expiration', null, $3, $4, $5, $6)`, [

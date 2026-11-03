@@ -103,6 +103,7 @@ test('side tab keeps the board clear and isolates lobby typing from game shortcu
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
     await expect(tab).toBeFocused();
+    await expect(page.locator('.pad button').first()).toBeEnabled();
     await page.keyboard.press('7');
     await expect(board.locator('.chip')).toHaveCount(1);
 

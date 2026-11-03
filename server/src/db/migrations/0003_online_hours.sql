@@ -3,6 +3,7 @@
 alter table app.accounts add column remaining_ms double precision not null default 0 check (remaining_ms >= 0 and remaining_ms <= 315360000000);
 alter table app.accounts add column usage_updated_at timestamptz not null default now();
 alter table app.accounts add column usage_lease_until timestamptz;
+alter table app.accounts add column usage_version integer not null default 0;
 update app.accounts set remaining_ms = least(315360000000, greatest(0,
   case when activated_at is null then coalesce(pending_hours, 0) * 3600000
        else extract(epoch from (expires_at - now())) * 1000 end));
@@ -36,3 +37,5 @@ do $$ begin
     revoke all on app.usage_connections, app.hour_adjustments from authenticated;
   end if;
 end $$;
+
+insert into app.site_config(key,value) values('access_billing_mode','"online"') on conflict(key) do update set value=excluded.value;

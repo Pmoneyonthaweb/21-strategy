@@ -287,14 +287,15 @@ export function adminRoutes(ctx: ServerContext): Router {
     const id = Uuid.safeParse(req.params['id']);
     const body = z.object({ idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{8,80}$/) }).safeParse(req.body);
     if (!id.success || !body.success) throw new HttpError(400, 'INVALID_REQUEST', 'bad request');
-    const acc = await ctx.repo.getAccount(id.data);
-    if (!acc) throw new HttpError(404, 'NOT_FOUND', 'no such account');
-    if (acc.activated_at !== null) throw new HttpError(409, 'CONFLICT', 'already activated');
-    const now = await ctx.repo.now();
-    const expiresAt = new Date(now.getTime() + Math.round((acc.pending_hours ?? 0) * 3_600_000));
-    const result = await ctx.repo.setExpiration(id.data, { idempotencyKey: body.data.idempotencyKey, expiresAt, actorId: a.account.id, note: 'activated by the owner' });
-    if (result.applied) await ctx.repo.audit(a.account.id, 'account.activate_now', id.data, { expiresAt: expiresAt.toISOString() });
-    res.json({ applied: result.applied, account: accountView(result.account, now) });
+    const result = await new UsageRepo(ctx.repo.pool).locked(id.data, async (c, account, now) => {
+      if(account.activated_at!==null)throw new HttpError(409,'CONFLICT','already activated');
+      const expiresAt=new Date(now.getTime()+account.remaining_ms);
+      await c.query('update app.accounts set activated_at=$2,expires_at=$3,pending_hours=null where id=$1',[id.data,now,expiresAt]);
+      await c.query("insert into app.renewals(account_id,idempotency_key,kind,hours,new_expires_at,actor_id) values($1,$2,'activation',$3,$4,$5)",[id.data,body.data.idempotencyKey,account.remaining_ms/3600000,expiresAt,a.account.id]);
+      return (await ctx.repo.getAccount(id.data,c))!;
+    });
+    await ctx.repo.audit(a.account.id,'account.activate_now',id.data,{});
+    res.json({applied:true,account:accountView(result,await ctx.repo.now())});
   });
 
   r.post('/accounts/:id/password', ...mutate, async (req, res) => {

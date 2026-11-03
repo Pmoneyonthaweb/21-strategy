@@ -10,6 +10,7 @@ export interface AccessRow {
   readonly usage_updated_at?: Date;
   readonly usage_lease_until?: Date | null;
   readonly role?: string;
+  readonly usage_version?: number;
 }
 export function remainingMs(row: AccessRow, now: Date): number {
   if (row.remaining_ms === undefined) return Math.max(0, row.expires_at ? row.expires_at.getTime()-now.getTime() : (row.pending_hours??0)*3_600_000);
@@ -28,7 +29,7 @@ export function accessState(row: AccessRow, now: Date): AccessState {
   return { status:accessStatus(row,now), activatedAt:row.activated_at?.toISOString()??null,
     expiresAt:counting ? new Date(now.getTime()+left).toISOString() : null,
     remainingMs:left, counting, countingUntil:counting ? row.usage_lease_until!.toISOString() : null,
-    billingMode:'online', serverNow:now.toISOString() };
+    billingMode:'online', version:row.usage_version ?? 0, serverNow:now.toISOString() };
 }
 export function durationHours(kind: 'daily'|'weekly'|'custom', customHours:number|null):number {
   if(kind==='daily')return 24;

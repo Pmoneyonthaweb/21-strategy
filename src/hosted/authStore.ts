@@ -36,6 +36,18 @@ function offsetFrom(iso: string): number {
   return Number.isFinite(t) ? t - Date.now() : snap.clockOffsetMs;
 }
 
+/** A heartbeat that started before a meter update must not overwrite the newer balance/counting state. */
+function latestAccess(candidate: MeResponse['access'], accountId?: string): MeResponse['access'] {
+  const current = snap.me?.access;
+  if (accountId && accountId !== snap.me?.account.id) return candidate;
+  if (!current || current.billingMode !== 'online' || candidate.billingMode !== 'online') return candidate;
+  if ((candidate.version ?? 0) < (current.version ?? 0) || ((candidate.version ?? 0) === (current.version ?? 0) && Date.parse(candidate.serverNow)<Date.parse(current.serverNow))) return current;
+  return candidate;
+}
+function latestMe(candidate: MeResponse): MeResponse {
+  return {...candidate, access:latestAccess(candidate.access,candidate.account.id)};
+}
+
 export const authStore = {
   get: (): AuthSnapshot => snap,
   subscribe(l: () => void): () => void {
@@ -52,8 +64,8 @@ export const authStore = {
       site = null;
     }
     try {
-      const me = await api.get<MeResponse>('/api/me');
-      publish({ phase: 'signed_in', me, site: me.site, clockOffsetMs: offsetFrom(me.access.serverNow), notice: null });
+      const me = latestMe(await api.get<MeResponse>('/api/me'));
+      publish({ phase: 'signed_in', me, site: me.site, clockOffsetMs: me.access === snap.me?.access ? snap.clockOffsetMs : offsetFrom(me.access.serverNow), notice: null });
     } catch (error) {
       const notice = error instanceof ApiError && error.code === 'SESSION_REVOKED' ? 'You were signed out of this session.' : null;
       publish({ ...snap, phase: 'anonymous', me: null, site, notice });
@@ -78,8 +90,8 @@ export const authStore = {
   /** Re-read /api/me (after a renewal, on focus, or when a countdown reaches zero). */
   async refresh(): Promise<MeResponse | null> {
     try {
-      const me = await api.get<MeResponse>('/api/me');
-      publish({ ...snap, phase: 'signed_in', me, site: me.site, clockOffsetMs: offsetFrom(me.access.serverNow) });
+      const me = latestMe(await api.get<MeResponse>('/api/me'));
+      publish({ ...snap, phase: 'signed_in', me, site: me.site, clockOffsetMs: me.access === snap.me?.access ? snap.clockOffsetMs : offsetFrom(me.access.serverNow) });
       return me;
     } catch (error) {
       if (error instanceof ApiError && (error.code === 'UNAUTHENTICATED' || error.code === 'SESSION_REVOKED')) {
@@ -92,6 +104,8 @@ export const authStore = {
   /** A heartbeat or engine answer told us the access state changed. */
   applyAccess(access: MeResponse['access']): void {
     if (!snap.me) return;
+    access = latestAccess(access);
+    if(access === snap.me.access) return;
     publish({ ...snap, me: { ...snap.me, access }, clockOffsetMs: offsetFrom(access.serverNow) });
   },
 
