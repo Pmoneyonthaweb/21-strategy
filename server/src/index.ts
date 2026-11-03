@@ -1,3 +1,4 @@
+import { closeUsageStreams } from './http/routes/usage';
 /**
  * Process entry: configuration → database (migrated) → auth provider → engine workers → HTTP. One Render web
  * service serves the built frontend (dist/) and the API from the same origin.
@@ -83,6 +84,7 @@ async function main(): Promise<void> {
     log.info('shutting down', { signal });
     stopCleanup();
     server.close();
+    await closeUsageStreams(ctx);
     await engines.close();
     await pool.end().catch(() => undefined);
     if (stopDev) await stopDev();
@@ -98,3 +100,4 @@ main().catch((error: unknown) => {
 });
 
 export { MemoryAuthProvider };
+

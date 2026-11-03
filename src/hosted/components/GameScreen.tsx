@@ -7,7 +7,7 @@ import type { GameState } from '../../types/game';
 import type { EngineInfo } from '../../../shared/api';
 import { hostedStore, useHostedGame, useHostedHistoryStatus } from '../hostedGameStore';
 import { useHostedKeyboard } from '../useHostedKeyboard';
-import { useAuth } from '../authStore';
+import { serverNow, useAuth } from '../authStore';
 import { navigate } from '../router';
 import { HBoard, HCardPad, HControls, HRecommendation, HStats } from './GameParts';
 import { SubscriptionTimer } from './SubscriptionTimer';
@@ -136,8 +136,9 @@ export function GameScreen({ onMenu, lobbyOpen, onLobbyToggle }: { onMenu: () =>
   const game = session.game;
   const resultOpen = game.gameOver && !resultHidden;
   const drawerOpen = lobbyOpen && !resultOpen;
+  const usageReady = auth.me?.account.role === 'owner' || !!(auth.me?.access.counting && auth.me.access.countingUntil && Date.parse(auth.me.access.countingUntil) > serverNow());
 
-  useHostedKeyboard(!resultOpen && snap.ready);
+  useHostedKeyboard(!resultOpen && snap.ready && usageReady);
 
   useEffect(() => {
     if (!game.gameOver) setResultHidden(false);
@@ -173,7 +174,6 @@ export function GameScreen({ onMenu, lobbyOpen, onLobbyToggle }: { onMenu: () =>
   const recMove = last?.kind === 'CARD' && last.followedRecommendation !== false ? (last.recommendedMove ?? lastMove) : null;
   const deckLeft = game.remainingDeck.reduce((a, b) => a + b, 0);
   const siteName = auth.me?.site.name ?? '52 Private';
-  const expiresAt = auth.me?.access.expiresAt ?? null;
   const saveLabel = saveStatus.phase === 'pending' ? 'Saving…' : saveStatus.phase === 'saved' ? 'Saved' : saveStatus.phase === 'failed' || saveStatus.phase === 'unavailable' ? 'Not saved' : '';
 
   return (
@@ -192,7 +192,7 @@ export function GameScreen({ onMenu, lobbyOpen, onLobbyToggle }: { onMenu: () =>
           maxHolds={kindInfo.rules.maxHolds}
           knownNext={session.knownNext ?? null}
           nextCardMode={snap.nextCardMode}
-          timer={<SubscriptionTimer expiresAt={expiresAt} compact />}
+          timer={<SubscriptionTimer compact />}
           menu={
             <button type="button" className="menu-btn" aria-label="Menu" onClick={onMenu}>
               <span />
@@ -202,6 +202,7 @@ export function GameScreen({ onMenu, lobbyOpen, onLobbyToggle }: { onMenu: () =>
           }
         />
         <EngineTabs engines={snap.engines} current={snap.engine} />
+        {snap.ready && !usageReady && <div className="sp-banner">Connecting access timer…</div>}
         {!snap.ready && <div className="sp-banner">Loading your game…</div>}
         {snap.ready && !snap.engine && <div className="sp-banner is-warn">No engine is available to your account right now.</div>}
         <HRecommendation
@@ -216,7 +217,7 @@ export function GameScreen({ onMenu, lobbyOpen, onLobbyToggle }: { onMenu: () =>
           recoveryOffer={session.recoveryOffer ?? null}
           blitz={kindInfo.features.wild}
         />
-        <HCardPad remaining={game.remainingDeck} rankCount={kindInfo.rules.deckComposition.length} tenLabel={kindInfo.tenLabel} nextCardMode={snap.nextCardMode} waiting={snap.pending !== null || !snap.ready} />
+        <HCardPad remaining={game.remainingDeck} rankCount={kindInfo.rules.deckComposition.length} tenLabel={kindInfo.tenLabel} nextCardMode={snap.nextCardMode} waiting={snap.pending !== null || !snap.ready || !usageReady} />
         <HBoard columns={game.columns} deck={game.remainingDeck} lastMove={lastMove} recommendedMove={snap.holdMode ? null : recMove} holdMode={snap.holdMode} flashes={snap.flashes} />
         <div className="sp-statusline" aria-live="polite">
           <span className={`sp-save sp-save--${saveStatus.phase}`} title={saveStatus.message ?? ''}>

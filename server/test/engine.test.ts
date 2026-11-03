@@ -92,7 +92,7 @@ describe('engine access', () => {
     await cl.login('exp3', c.password);
     const state = createInitialState(GAME_RULES);
     expect((await cl.post('/api/engine/recommend', request('engine_a', state, '7'))).status).toBe(200);
-    await h.db.pool.query(`update app.accounts set expires_at = now() - interval '1 second' where username = 'exp3'`);
+    await h.db.pool.query(`update app.accounts set remaining_ms=0, expires_at = now() - interval '1 second' where username = 'exp3'`);
     const r = await cl.post('/api/engine/recommend', request('engine_a', state, '7'));
     expect(r.status).toBe(403);
     expect(r.body['code']).toBe('ACCESS_EXPIRED');
@@ -120,14 +120,14 @@ describe('engine access', () => {
       const state = createInitialState(GAME_RULES);
       const pending = cl.post('/api/engine/recommend', request('engine_a', state, '7'));
       await new Promise((r) => setTimeout(r, 50));
-      await h2.db.pool.query(`update app.accounts set expires_at = now() - interval '1 second' where username = 'slowpoke'`);
+      await h2.db.pool.query(`update app.accounts set remaining_ms=0, expires_at = now() - interval '1 second' where username = 'slowpoke'`);
       release();
       const r = await pending;
       expect(r.status).toBe(403);
       expect(r.body['code']).toBe('ACCESS_EXPIRED');
 
       // same with a revoked session
-      await h2.db.pool.query(`update app.accounts set expires_at = now() + interval '1 hour' where username = 'slowpoke'`);
+      await h2.db.pool.query(`update app.accounts set remaining_ms=3600000, usage_updated_at=now(), expires_at = now() + interval '1 hour' where username = 'slowpoke'`);
       let release2: () => void = () => undefined;
       const gate2 = new Promise<void>((resolve) => (release2 = resolve));
       slow.run = async (job, key) => {
@@ -174,3 +174,4 @@ describe('equivalence with the in-process engine', () => {
 });
 
 export type { Client };
+

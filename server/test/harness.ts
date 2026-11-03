@@ -1,3 +1,4 @@
+import { closeUsageStreams } from '../src/http/routes/usage';
 /**
  * Test harness: a real Express app on a random port, a fresh migrated embedded-Postgres database, the in-memory
  * credential store, the engine pool running inline. `client()` is a tiny fetch wrapper with a cookie jar and the
@@ -78,9 +79,21 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
   });
   const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
+  const streams = new Set<AbortController>();
   const client = (): Client => {
+    let stream:AbortController|null=null;
     const jar = new Map<string, string>();
     const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Res> => {
+      if(method === 'POST' && path === '/api/engine/recommend' && !stream && jar.size>0){
+        const me=await call('GET','/api/me');
+        const account=me.body['account'] as {role?:string}|undefined;
+        const access=me.body['access'] as {status?:string}|undefined;
+        if(account?.role==='customer' && access?.status==='active'){
+          stream=new AbortController();streams.add(stream);
+          const response=await fetch(baseUrl+'/api/presence/usage',{method:'POST',headers:{'Content-Type':'application/json',[CSRF_HEADER]:CSRF_VALUE,origin:baseUrl,cookie:[...jar].map(([k,v])=>`${k}=${v}`).join('; ')},body:JSON.stringify({tabId:'test_engine_tab'}),signal:stream.signal});
+          if(response.ok)await response.body!.getReader().read();
+        }
+      }
       const h: Record<string, string> = { [CSRF_HEADER]: CSRF_VALUE, origin: baseUrl, ...headers };
       if (jar.size > 0) h['cookie'] = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
       if (body !== undefined && !('content-type' in h)) h['content-type'] = 'application/json';
@@ -141,9 +154,12 @@ export async function createHarness(options: HarnessOptions = {}): Promise<Harne
       return { id: created.account.id, username: created.account.username, password: created.password };
     },
     async close() {
+      for(const stream of streams)stream.abort();
+      await closeUsageStreams(ctx);
       await new Promise<void>((resolve) => server.close(() => resolve()));
       await engines.close();
       if (ownsDb) await db.close();
     },
   };
 }
+

@@ -5,7 +5,7 @@ import { HttpError } from '../services/context';
 import type { AccountRow, SessionRow } from './repo';
 import { withTransaction, type Pool, type Queryable } from './pool';
 
-const liveAccount = `a.enabled and (a.role = 'owner' or (a.activated_at is not null and a.expires_at > now()))`;
+const liveAccount = `a.enabled and (a.role = 'owner' or (a.activated_at is not null and a.remaining_ms > greatest(0, extract(epoch from (least(now(),coalesce(a.usage_lease_until,a.usage_updated_at))-a.usage_updated_at))*1000)))`;
 const liveSession = `s.revoked_at is null and s.absolute_expires_at > now() and s.idle_expires_at > now()`;
 // Both account grants AND current engine availability are required. Callers supply available engine IDs.
 const granted = `exists(select 1 from app.account_engines ae where ae.account_id = a.id and ae.engine_id = any($2::text[])

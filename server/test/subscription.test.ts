@@ -59,7 +59,7 @@ describe('admin renewals', () => {
   it('renewing an expired account starts from now; renewing a suspended account does not un-suspend it', async () => {
     const created = await admin.post('/api/admin/accounts', { username: 'lapsed', planPreset: 'regular', durationKind: 'daily', activationMode: 'immediate' });
     const id = (created.body['account'] as { id: string }).id;
-    await h.db.pool.query(`update app.accounts set expires_at = now() - interval '10 days' where id = $1`, [id]);
+    await h.db.pool.query(`update app.accounts set remaining_ms=0, expires_at = now() - interval '10 days' where id = $1`, [id]);
     const r = await admin.post(`/api/admin/accounts/${id}/renew`, { idempotencyKey: 'renew_key_0003', durationKind: 'daily' });
     const acc = (await h.repo.getAccount(id))!;
     const now = await h.repo.now();
@@ -149,3 +149,4 @@ describe('admin renewals', () => {
     expect(ownerPassword.length).toBeGreaterThan(10);
   });
 });
+

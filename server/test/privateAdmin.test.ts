@@ -30,7 +30,7 @@ function fixture(role: 'owner' | 'customer', aal: 'aal1' | 'aal2', id = randomUU
   const expires = new Date(now.getTime() + 86_400_000);
   accounts.set(id, { id, username: role, role, enabled: true, identity_email: 'unused', disabled_reason: null,
     plan_preset: 'regular', duration_kind: 'daily', activation_mode: 'immediate', pending_hours: null,
-    activated_at: now, expires_at: expires, max_sessions: null, payment_ref: null, note: null,
+    activated_at: now, expires_at: expires, remaining_ms: 86400000, usage_version: 0, usage_updated_at: now, usage_lease_until: null, max_sessions: null, payment_ref: null, note: null,
     created_by: null, created_at: now, updated_at: now });
   const token = issueToken(config.SESSION_SECRET!, randomUUID());
   sessions.set(token.sessionId, { id: token.sessionId, account_id: id, token_hash: token.tokenHash, aal,
@@ -108,3 +108,4 @@ describe('private owner entry over HTTP', () => {
     }
   });
 });
+

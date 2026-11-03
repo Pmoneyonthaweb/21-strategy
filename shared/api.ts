@@ -22,6 +22,11 @@ export interface EngineInfo {
 export type AccessStatus = 'active' | 'expired' | 'pending_activation' | 'disabled';
 
 export interface AccessState {
+  readonly billingMode?: 'online';
+  readonly version?: number;
+  readonly remainingMs?: number | null;
+  readonly counting?: boolean;
+  readonly countingUntil?: string | null;
   readonly status: AccessStatus;
   readonly activatedAt: string | null;
   readonly expiresAt: string | null;
@@ -143,6 +148,7 @@ export type ApiErrorCode =
   | 'UNAUTHENTICATED'
   | 'SESSION_REVOKED'
   | 'ACCESS_EXPIRED'
+  | 'ACCESS_TIMER_OFFLINE'
   | 'ACCESS_DISABLED'
   | 'ACCESS_PENDING'
   | 'ENGINE_FORBIDDEN'
@@ -160,3 +166,4 @@ export type ApiErrorCode =
 
 /** Game-over reasons the record may carry (re-exported for the client's convenience). */
 export type { GameOverReason };
+

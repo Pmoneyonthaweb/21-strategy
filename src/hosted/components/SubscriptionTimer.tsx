@@ -1,56 +1,30 @@
-/**
- * The small red countdown: HHH:MM:SS to the subscription's expiry, counted against the SERVER clock. A display only –
- * when it reaches zero the app re-asks the server, which is the authority; a device clock that is wrong changes
- * nothing because the offset to the server clock is measured on every response.
- */
+/** Display of the server-owned balance. Stops projecting at the connection's lease boundary. */
 import { useEffect, useState } from 'react';
-import { authStore, serverNow } from '../authStore';
-
-function parts(ms: number): { h: string; m: string; s: string } {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  return { h: String(h).padStart(3, '0'), m: String(m).padStart(2, '0'), s: String(s).padStart(2, '0') };
-}
-
-export function SubscriptionTimer({ expiresAt, compact = false }: { expiresAt: string | null; compact?: boolean }) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    if (!expiresAt) return;
-    const id = setInterval(() => tick((x) => x + 1), 1000);
-    return () => clearInterval(id);
-  }, [expiresAt]);
-  useEffect(() => {
-    if (!expiresAt) return;
-    const left = Date.parse(expiresAt) - serverNow();
-    if (left <= 0) {
-      void authStore.refresh();
-      return;
-    }
-    const id = setTimeout(() => void authStore.refresh(), left + 250);
-    return () => clearTimeout(id);
-  }, [expiresAt]);
-  if (!expiresAt) return null;
-  const left = Date.parse(expiresAt) - serverNow();
-  const t = parts(left);
-  const low = left < 3_600_000;
-  return (
-    <div className={`sp-timer${low ? ' is-low' : ''}${compact ? ' is-compact' : ''}`} role="timer" aria-label={`Access remaining: ${Number(t.h)} hours, ${Number(t.m)} minutes, ${Number(t.s)} seconds`} title="Time left on your access">
-      <span className="sp-timer__part">
-        <b>{t.h}</b>
-        <small>Hours</small>
-      </span>
-      <span className="sp-timer__sep">:</span>
-      <span className="sp-timer__part">
-        <b>{t.m}</b>
-        <small>Minutes</small>
-      </span>
-      <span className="sp-timer__sep">:</span>
-      <span className="sp-timer__part">
-        <b>{t.s}</b>
-        <small>Seconds</small>
-      </span>
-    </div>
-  );
+import { authStore, serverNow, useAuth } from '../authStore';
+export function SubscriptionTimer({ compact = false }: { compact?: boolean }) {
+  const {me}=useAuth();
+  const access=me?.access;
+  const [,tick]=useState(0);
+  useEffect(()=>{const id=setInterval(()=>tick(n=>n+1),1000);return()=>clearInterval(id);},[]);
+  const base=access?.remainingMs;
+  const until=access?.countingUntil ? Date.parse(access.countingUntil) : 0;
+  const elapsed=access?.counting ? Math.max(0,Math.min(serverNow(),until)-Date.parse(access.serverNow)) : 0;
+  const left=Math.max(0,(base??0)-elapsed);
+  useEffect(()=>{
+    if(base===undefined || base===null || !access?.counting)return;
+    const ms=Math.min(base,Math.max(0,until-Date.parse(access.serverNow)));
+    const timer=setTimeout(()=>void authStore.refresh(),Math.max(250,ms-(serverNow()-Date.parse(access.serverNow))+250));
+    return()=>clearTimeout(timer);
+  },[base,access?.serverNow,access?.counting,until]);
+  if(!me || me.account.role==='owner' || base===undefined || base===null)return null;
+  const total=Math.floor(left/1000),h=Math.floor(total/3600),m=Math.floor(total%3600/60),s=total%60;
+  const counting=!!access?.counting && serverNow()<until;
+  return <div className={`sp-timer${left<3600000?' is-low':''}${compact?' is-compact':''}`} role="timer"
+    aria-label={`Access remaining: ${h} hours, ${m} minutes, ${s} seconds${counting?'':'; paused'}`}
+    title={counting?'Hours remaining — counts while this site is open, including background tabs':'Hours remaining — paused while disconnected'}>
+    {[['Hours',h],['Minutes',m],['Seconds',s]].map(([label,value],i)=><span key={label} style={{display:'contents'}}>
+      {i>0 && <span className="sp-timer__sep">:</span>}
+      <span className="sp-timer__part"><b>{String(value).padStart(i===0?3:2,'0')}</b><small>{label}</small></span>
+    </span>)}
+  </div>;
 }

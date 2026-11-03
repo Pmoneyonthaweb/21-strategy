@@ -5,6 +5,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { isEngineId, type EngineId } from '../../../../shared/api';
+import { UsageRepo } from '../../db/usage';
+import { deleteCustomer } from '../../services/accounts';
 import { accessState, durationHours } from '../../access/entitlement';
 import { changeUsername, createCustomer, resetPassword, validateEngineIds } from '../../services/accounts';
 import { HttpError, type ServerContext } from '../../services/context';
@@ -66,7 +68,7 @@ const MfaPassword = z.object({ password: z.string().min(1).max(256) });
 
 function accountView<E extends Record<string, unknown>>(a: AccountRow, now: Date, extra: E = {} as E) {
   const access = accessState(a, now);
-  const remainingMs = a.expires_at ? Math.max(0, a.expires_at.getTime() - now.getTime()) : null;
+  const remainingMs = a.role === 'owner' ? null : access.remainingMs ?? 0;
   return {
     id: a.id,
     username: a.username,
@@ -81,6 +83,7 @@ function accountView<E extends Record<string, unknown>>(a: AccountRow, now: Date
     expiresAt: a.expires_at ? a.expires_at.toISOString() : null,
     access: access.status,
     remainingMs,
+    counting: access.counting ?? false,
     maxSessions: a.max_sessions,
     paymentRef: a.payment_ref,
     note: a.note,
@@ -240,6 +243,21 @@ export function adminRoutes(ctx: ServerContext): Router {
     res.json({ planPreset: preset.id, engines });
   });
 
+  r.post('/accounts/:id/hours', ...mutate, async (req,res) => {
+    const id=Uuid.safeParse(req.params['id']);
+    const body=z.object({deltaHours:z.number().finite().refine(n=>n!==0 && Math.abs(n)<=24*3650),idempotencyKey:z.string().regex(/^[A-Za-z0-9_-]{8,80}$/)}).safeParse(req.body);
+    if(!id.success||!body.success)throw new HttpError(400,'INVALID_REQUEST','Enter hours to add or remove');
+    const result=await new UsageRepo(ctx.repo.pool).adjust(id.data,body.data.deltaHours,body.data.idempotencyKey,auth(res).account.id);
+    res.json({applied:result.applied,account:accountView(result.account,await ctx.repo.now())});
+  });
+  r.post('/accounts/:id/delete', ...mutate, async (req,res) => {
+    const id=Uuid.safeParse(req.params['id']);
+    const body=z.object({username:z.string().min(1).max(32)}).safeParse(req.body);
+    if(!id.success||!body.success)throw new HttpError(400,'INVALID_REQUEST','Confirm the account username');
+    await deleteCustomer(ctx,id.data,body.data.username,auth(res).account.id);
+    res.json({ok:true});
+  });
+
   r.post('/accounts/:id/renew', ...mutate, async (req, res) => {
     const a = auth(res);
     const id = Uuid.safeParse(req.params['id']);
@@ -269,14 +287,15 @@ export function adminRoutes(ctx: ServerContext): Router {
     const id = Uuid.safeParse(req.params['id']);
     const body = z.object({ idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{8,80}$/) }).safeParse(req.body);
     if (!id.success || !body.success) throw new HttpError(400, 'INVALID_REQUEST', 'bad request');
-    const acc = await ctx.repo.getAccount(id.data);
-    if (!acc) throw new HttpError(404, 'NOT_FOUND', 'no such account');
-    if (acc.activated_at !== null) throw new HttpError(409, 'CONFLICT', 'already activated');
-    const now = await ctx.repo.now();
-    const expiresAt = new Date(now.getTime() + Math.round((acc.pending_hours ?? 0) * 3_600_000));
-    const result = await ctx.repo.setExpiration(id.data, { idempotencyKey: body.data.idempotencyKey, expiresAt, actorId: a.account.id, note: 'activated by the owner' });
-    if (result.applied) await ctx.repo.audit(a.account.id, 'account.activate_now', id.data, { expiresAt: expiresAt.toISOString() });
-    res.json({ applied: result.applied, account: accountView(result.account, now) });
+    const result = await new UsageRepo(ctx.repo.pool).locked(id.data, async (c, account, now) => {
+      if(account.activated_at!==null)throw new HttpError(409,'CONFLICT','already activated');
+      const expiresAt=new Date(now.getTime()+account.remaining_ms);
+      await c.query('update app.accounts set activated_at=$2,expires_at=$3,pending_hours=null where id=$1',[id.data,now,expiresAt]);
+      await c.query("insert into app.renewals(account_id,idempotency_key,kind,hours,new_expires_at,actor_id) values($1,$2,'activation',$3,$4,$5)",[id.data,body.data.idempotencyKey,account.remaining_ms/3600000,expiresAt,a.account.id]);
+      return (await ctx.repo.getAccount(id.data,c))!;
+    });
+    await ctx.repo.audit(a.account.id,'account.activate_now',id.data,{});
+    res.json({applied:true,account:accountView(result,await ctx.repo.now())});
   });
 
   r.post('/accounts/:id/password', ...mutate, async (req, res) => {
@@ -415,3 +434,4 @@ export function adminRoutes(ctx: ServerContext): Router {
 
   return r;
 }
+

@@ -2,6 +2,7 @@
  * The shell: boot the session, pick a screen by access state and route, keep presence alive while signed in.
  */
 import { useEffect, useState } from 'react';
+import { startUsage, stopUsage } from './usage';
 import { authStore, useAuth } from './authStore';
 import { hostedStore } from './hostedGameStore';
 import { startPresence, stopPresence, setPresenceView } from './presence';
@@ -95,6 +96,10 @@ export function HostedApp() {
     return () => stopPresence();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, accountId, enginesKey]);
+  useEffect(() => {
+    if (signedIn && auth.me?.account.role !== 'owner' && auth.me?.access.status === 'active') startUsage();
+    return () => stopUsage();
+  }, [signedIn, accountId, auth.me?.access.status]);
   useEffect(() => {
     if (auth.phase === 'anonymous') hostedStore.signOut();
   }, [auth.phase]);

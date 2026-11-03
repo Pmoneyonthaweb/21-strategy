@@ -1,3 +1,4 @@
+import { usageRoutes } from './http/routes/usage';
 /**
  * The Express application (no listening, no process state) – built from a ServerContext so tests can run it against
  * an in-memory auth store and an embedded database.
@@ -66,6 +67,7 @@ export function createApp(ctx: ServerContext, options: AppOptions = {}): Express
   api.use('/engine', engineRoutes(ctx));
   api.use('/games', gameRoutes(ctx));
   api.use('/presence', presenceRoutes(ctx));
+  api.use('/presence', usageRoutes(ctx));
   api.use('/lobby', lobbyRoutes(ctx));
   api.use('/admin', adminRoutes(ctx));
   api.use((_req, res) => {

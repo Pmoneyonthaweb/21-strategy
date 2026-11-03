@@ -9,7 +9,7 @@ import { z } from 'zod';
 import type { RecommendResponse } from '../../../../shared/api';
 import { isEngineId } from '../../../../shared/api';
 import { RANKS } from '../../../../src/types/game';
-import { accessStatus } from '../../access/entitlement';
+import { accessState, accessStatus } from '../../access/entitlement';
 import { EngineFailure } from '../../engine/pool';
 import { engineRegistry } from '../../engine/registry';
 import { HttpError, type ServerContext } from '../../services/context';
@@ -55,6 +55,7 @@ export function engineRoutes(ctx: ServerContext): Router {
     rateLimited(ctx, (_req, res) => `engine:${res.locals.auth!.account.id}`, 240, 60_000),
     async (req, res) => {
       const a = auth(res);
+      if (a.account.role !== 'owner' && !accessState(a.account, await ctx.repo.now()).counting) throw new HttpError(409, 'ACCESS_TIMER_OFFLINE', 'Reconnect the access timer before playing; refresh this page if needed');
       const body = Body.safeParse(req.body);
       if (!body.success) throw new HttpError(400, 'INVALID_REQUEST', 'malformed recommendation request');
       const { engine } = body.data;
@@ -94,6 +95,7 @@ export function engineRoutes(ctx: ServerContext): Router {
       const [fresh, liveSession] = await Promise.all([ctx.repo.getAccount(a.account.id), ctx.repo.findLiveSession(a.session.id)]);
       if (!liveSession) throw new HttpError(401, 'SESSION_REVOKED', 'This session was signed out');
       if (!fresh || !fresh.enabled) throw new HttpError(403, 'ACCESS_DISABLED', 'This account is suspended');
+      if (fresh.role !== 'owner' && !accessState(fresh, await ctx.repo.now()).counting && accessStatus(fresh, await ctx.repo.now()) === 'active') throw new HttpError(409, 'ACCESS_TIMER_OFFLINE', 'Reconnect the access timer before playing');
       if (fresh.role !== 'owner' && accessStatus(fresh, await ctx.repo.now()) !== 'active') throw new HttpError(403, 'ACCESS_EXPIRED', 'Your access has expired');
       if (!(await ctx.repo.getEngines(fresh.id)).includes(engine)) throw new HttpError(403, 'ENGINE_FORBIDDEN', 'that engine is not available to this account');
 
@@ -114,3 +116,4 @@ export function engineRoutes(ctx: ServerContext): Router {
 
   return r;
 }
+
