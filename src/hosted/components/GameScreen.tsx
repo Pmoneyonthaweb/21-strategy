@@ -11,7 +11,7 @@ import { useAuth } from '../authStore';
 import { navigate } from '../router';
 import { HBoard, HCardPad, HControls, HRecommendation, HStats } from './GameParts';
 import { SubscriptionTimer } from './SubscriptionTimer';
-import { Lobby } from './Lobby';
+import { LobbyDrawer } from './LobbyDrawer';
 import { replayDocument, replayFileName } from '../../replay/exportBundle';
 import { downloadFile } from '../../lib/download';
 import type { HistoryStatus } from '../hostedHistory';
@@ -125,7 +125,7 @@ function GameOverSheet({ game, blitz, saveStatus, onHide }: { game: GameState; b
   );
 }
 
-export function GameScreen({ onMenu }: { onMenu: () => void }) {
+export function GameScreen({ onMenu, lobbyOpen, onLobbyToggle }: { onMenu: () => void; lobbyOpen: boolean; onLobbyToggle: () => void }) {
   const snap = useHostedGame();
   const auth = useAuth();
   const saveStatus = useHostedHistoryStatus();
@@ -135,6 +135,7 @@ export function GameScreen({ onMenu }: { onMenu: () => void }) {
   const { session, kindInfo } = snap;
   const game = session.game;
   const resultOpen = game.gameOver && !resultHidden;
+  const drawerOpen = lobbyOpen && !resultOpen;
 
   useHostedKeyboard(!resultOpen && snap.ready);
 
@@ -176,7 +177,7 @@ export function GameScreen({ onMenu }: { onMenu: () => void }) {
   const saveLabel = saveStatus.phase === 'pending' ? 'Saving…' : saveStatus.phase === 'saved' ? 'Saved' : saveStatus.phase === 'failed' || saveStatus.phase === 'unavailable' ? 'Not saved' : '';
 
   return (
-    <div className={`app sp-game${!snap.holdMode && recMove?.type === 'HOLD_AND_PLAY' ? ' is-hold-alert' : ''}`}>
+    <div className={`app sp-game has-lobby-drawer${drawerOpen ? ' is-lobby-open' : ''}${!snap.holdMode && recMove?.type === 'HOLD_AND_PLAY' ? ' is-hold-alert' : ''}`}>
       <main className="game">
         <HStats
           siteName={siteName}
@@ -201,7 +202,6 @@ export function GameScreen({ onMenu }: { onMenu: () => void }) {
           }
         />
         <EngineTabs engines={snap.engines} current={snap.engine} />
-        <Lobby compact />
         {!snap.ready && <div className="sp-banner">Loading your game…</div>}
         {snap.ready && !snap.engine && <div className="sp-banner is-warn">No engine is available to your account right now.</div>}
         <HRecommendation
@@ -244,6 +244,7 @@ export function GameScreen({ onMenu }: { onMenu: () => void }) {
           onNewGame={onNewGame}
         />
       </main>
+      <LobbyDrawer open={drawerOpen} onToggle={onLobbyToggle} />
       {resultOpen && <GameOverSheet game={game} blitz={kindInfo.features.wild} saveStatus={saveStatus} onHide={() => setResultHidden(true)} />}
       {game.gameOver && resultHidden && (
         <button type="button" className="result-pill sp-result-pill" onClick={() => setResultHidden(false)}>

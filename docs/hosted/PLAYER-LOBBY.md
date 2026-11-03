@@ -1,6 +1,6 @@
 # Live player lobby
 
-The public read-only page is `/lobby` on the existing website origin. Signed-in members can publish a required denomination for each permitted game independently. The game screen also has a collapsible lobby panel, and the menu links to the full page. No second host, login provider, or new secret is needed.
+The public read-only page is `/lobby` on the existing website origin. Signed-in members can publish a required denomination for each permitted game independently. The game screen has a Players tab at the right edge showing the online count and any denomination overlap. It opens a nonmodal panel beside the board on screens at least 900px wide, reserving space so the cards remain clear. On narrower screens it opens below the board and returns to the game when closed. Escape closes the panel; typing or selecting inside it does not trigger game shortcuts. The menu opens the same panel without leaving the active game. No second host, login provider, or new secret is needed.
 
 Supported games on this branch are 52 Card (`triumph`) and 21 Blitz (`blitz`). Regular/Premium/Experimental engines share the underlying 52 Card entry. Solitaire is not present on the base hosted branch and is not advertised by this change. When integrating a new supported game, update the shared game registry, API game type/validation, entitlement matching, and database game constraint together.
 
