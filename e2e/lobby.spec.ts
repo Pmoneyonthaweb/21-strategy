@@ -22,7 +22,10 @@ test('public lobby and two signed-in players share per-game denominations and ov
     // Clear any self-reported status left by an earlier test on the shared dev accounts.
     for (const p of [page, player]) {
       const stop = p.getByRole('button', { name: 'Stop All Games', exact: true });
-      if (await stop.count()) await stop.click();
+      if (await stop.count()) {
+        await stop.click();
+        await expect(stop).toHaveCount(0);
+      }
     }
     const own52 = page.locator('.lobby-control').filter({ has: page.getByText('52 Card', { exact: true }) });
     await own52.locator('select').selectOption('480');
@@ -43,5 +46,12 @@ test('public lobby and two signed-in players share per-game denominations and ov
     await expect(own52.getByText('Not Playing', { exact: true })).toBeVisible();
     await expect(blitz.getByText('Playing · $12', { exact: true })).toBeVisible();
     expect(await own52.locator('select option').count()).toBe(13);
-  } finally { await other.close(); }
+  } finally {
+    // The seeded accounts are shared across desktop/mobile projects. Closing a browser is only a
+    // best-effort presence leave, so explicitly revoke both test sessions before the next project.
+    const headers = { 'X-Requested-With': '52private', origin: 'http://127.0.0.1:3200' };
+    await page.request.post('/api/auth/logout', { headers });
+    await player.request.post('/api/auth/logout', { headers });
+    await other.close();
+  }
 });
