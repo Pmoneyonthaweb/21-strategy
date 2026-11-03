@@ -1,3 +1,0 @@
-optimal@holdsPly=2	47.1	0
-optimal@easy=inf	46.8	0
-optimal@close=200+boost=4	53.7	0

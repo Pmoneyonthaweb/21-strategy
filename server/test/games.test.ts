@@ -114,14 +114,14 @@ describe('history API', () => {
   });
 
   it('after expiry records stay readable and exportable but not writable; after a renewal they are intact and writable again', async () => {
-    await h.db.pool.query(`update app.accounts set expires_at = now() - interval '1 minute' where username = 'alice'`);
+    await h.db.pool.query(`update app.accounts set remaining_ms=0, expires_at = now() - interval '1 minute' where username = 'alice'`);
     expect((await alice.get('/api/games')).status).toBe(200);
     expect((await alice.get('/api/games/export')).status).toBe(200);
     const save = await alice.put('/api/games/game_rev_00001', { revision: 5, record: researchRecord('game_rev_00001', 21) });
     expect(save.status).toBe(403);
     expect(save.body['code']).toBe('ACCESS_EXPIRED');
     expect((await alice.del('/api/games/game_rev_00001')).status).toBe(403);
-    await h.db.pool.query(`update app.accounts set expires_at = now() + interval '1 day' where username = 'alice'`);
+    await h.db.pool.query(`update app.accounts set remaining_ms=86400000, usage_updated_at=now(), expires_at = now() + interval '1 day' where username = 'alice'`);
     const list = await alice.get('/api/games');
     expect((list.body['games'] as { gameId: string; revision: number }[]).find((g) => g.gameId === 'game_rev_00001')!.revision).toBe(4);
     expect((await alice.put('/api/games/game_rev_00001', { revision: 5, record: researchRecord('game_rev_00001', 21) })).status).toBe(200);
@@ -134,3 +134,4 @@ describe('history API', () => {
     expect([400, 413]).toContain(r.status);
   });
 });
+

@@ -1,4 +1,0 @@
-optimal	42.3	0
-optimal@nodes=16000	44	0
-optimal@ext=3	53.9	0
-optimal@tie=0	48.9	0

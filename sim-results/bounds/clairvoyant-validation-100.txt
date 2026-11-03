@@ -1,3 +1,0 @@
-  1/100 decks · clairvoyant avg 8400 · v1 avg 7600 · largest layer 881,725 states · 5s
-  10/100 decks · clairvoyant avg 8420 · v1 avg 7260 · largest layer 2,219,842 states · 473s
-  20/100 decks · clairvoyant avg 8420 · v1 avg 7360 · largest layer 3,800,326 states · 1014s

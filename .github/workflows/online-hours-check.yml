@@ -26,7 +26,9 @@ jobs:
       - run: npm ci
       - run: npm run build:hosted
       - name: Native PostgreSQL, access, account and engine tests
-        run: node node_modules/vitest/vitest.mjs run --config server/vitest.config.ts
+        run: node node_modules/vitest/vitest.mjs run --config server/vitest.config.ts --reporter=default --reporter=json --outputFile=/tmp/online-hours-tests.json
+      - name: Verify native test report
+        run: node -e "const r=require('/tmp/online-hours-tests.json'); if(!r.success || r.numFailedTests || r.numFailedTestSuites || !r.numTotalTests) process.exit(1); console.log(r.numPassedTests+' native tests passed');"
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Desktop and phone account, hours, game and lobby flows
