@@ -84,6 +84,7 @@ export async function login(ctx: ServerContext, input: LoginInput): Promise<Logi
     idleHours: ctx.config.SESSION_IDLE_HOURS,
   });
   await ctx.repo.recordLogin({ accountId: current.id, sessionId: session.id, ip: input.ip, userAgent, deviceLabel: label, region: input.region ?? null });
+  await ctx.repo.audit(current.id, 'session.opened', current.id, { sessionId: session.id, device: label, aal, activatedNow, revokedByLimit: revoked }).catch(e => ctx.log.error('session audit write failed', { accountId: current.id, message: String(e) }));
   ctx.log.info('login', { accountId: current.id, sessionId: session.id, aal, activatedNow, revokedByLimit: revoked });
   return { kind: 'ok', account: current, session, cookieValue: token.cookieValue, activatedNow, revokedByLimit: revoked };
 }

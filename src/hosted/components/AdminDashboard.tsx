@@ -211,7 +211,9 @@ type Detail = {
   account: AccountView;
   presence: Presence | null;
   logins: { at: string; ip: string | null; ipRedactedAt: string | null; device: string | null; region: string | null }[];
-  audit: { at: string; action: string; details: unknown }[];
+  sessions: { id: string; createdAt: string; lastSeenAt: string; live: boolean; revokedAt: string | null; revokedReason: string | null; device: string | null }[];
+  tabs: { sessionId: string; tabId: string; visible: boolean; view: string; lastHeartbeatAt: string }[];
+  audit: { id: number | string; at: string; actorId: string | null; action: string; details: unknown }[];
 };
 
 function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string; engines: EngineAvail[]; names: Record<string, string>; onClose: () => void; onChanged: () => void }) {
@@ -227,6 +229,7 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
   const [newUsername, setNewUsername] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [more, setMore] = useState(false);
+  const [activityFilter, setActivityFilter] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -258,6 +261,8 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
 
   if (!d) return <section className="lab__card">{error ? <p className="lab__error">{error}</p> : <p className="lab__hint">Loading…</p>}</section>;
   const a = d.account;
+  const activityQuery = activityFilter.trim().toLowerCase();
+  const activityRows = d.audit.filter((event) => !activityQuery || `${event.action} ${JSON.stringify(event.details)}`.toLowerCase().includes(activityQuery));
   return (
     <section className="lab__card sp-detail">
       <div className="lab__head">
@@ -400,11 +405,31 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
                 </tbody>
               </table>
               <p className="lab__hint">Addresses are what the tunnel reported at login. Different addresses do not prove account sharing.</p>
-              <h4>Changes</h4>
+              <h4>Live tabs</h4>
+              {d.tabs.length ? <table className="lab__table">
+                <thead><tr><th>Last signal</th><th>State</th><th>Page</th><th>Tab</th></tr></thead>
+                <tbody>{d.tabs.map((tab) => <tr key={tab.tabId}>
+                  <td>{fmt(tab.lastHeartbeatAt)}</td><td>{tab.visible ? 'Visible' : 'Background'}</td><td>{tab.view}</td><td><code>{tab.tabId}</code></td>
+                </tr>)}</tbody>
+              </table> : <p className="lab__hint">No live tab heartbeats.</p>}
+
+              <h4>Sessions</h4>
+              <table className="lab__table">
+                <thead><tr><th>Started</th><th>Last seen</th><th>Status</th><th>Device</th></tr></thead>
+                <tbody>{d.sessions.map((session) => <tr key={session.id}>
+                  <td>{fmt(session.createdAt)}</td><td>{fmt(session.lastSeenAt)}</td>
+                  <td>{session.live ? 'Live' : session.revokedReason ? `Ended · ${session.revokedReason}` : 'Expired'}</td>
+                  <td>{session.device ?? '—'}</td>
+                </tr>)}</tbody>
+              </table>
+
+              <h4>Activity timeline <small>({activityRows.length} shown · up to 500 recent records)</small></h4>
+              <label>Filter activity<input type="search" value={activityFilter} onChange={(e) => setActivityFilter(e.target.value)} placeholder="Filter by event, game, session, or usage" /></label>
+              <p className="lab__hint">Includes login/logout, game saves, timer connection starts/stops and balance snapshots, tab visibility changes, and admin adjustments. Visibility and page-leave signals are browser-reported; a missing leave signal cannot prove a tab stayed open.</p>
               <ul className="sp-audit">
-                {d.audit.map((x, i) => (
-                  <li key={i}>
-                    <small>{fmt(x.at)}</small> {x.action} <code>{JSON.stringify(x.details)}</code>
+                {activityRows.map((x, i) => (
+                  <li key={x.id ?? i}>
+                    <small>{fmt(x.at)}</small> <b>{x.action}</b> <small>{x.actorId === a.id ? ' · user' : x.actorId ? ' · admin' : ' · system'}</small> <code>{JSON.stringify(x.details)}</code>
                   </li>
                 ))}
               </ul>

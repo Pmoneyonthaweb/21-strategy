@@ -22,7 +22,13 @@ export function presenceRoutes(ctx: ServerContext): Router {
     if (!body.success) throw new HttpError(400, 'INVALID_REQUEST', 'bad heartbeat');
     if (a.account.enabled) {
       await new LobbyRepo(ctx.repo.pool, [], 90).ensureProfile(a.account.id);
+      const previous = (await ctx.repo.presenceTabs([a.account.id])).find((tab) => tab.session_id === a.session.id && tab.tab_id === body.data.tabId);
       await ctx.repo.heartbeat({ sessionId: a.session.id, tabId: body.data.tabId, accountId: a.account.id, visible: body.data.visible, view: body.data.view });
+      if (!previous) {
+        await ctx.repo.audit(null, 'tab.heartbeat_started', a.account.id, { sessionId: a.session.id, tabId: body.data.tabId, visible: body.data.visible, view: body.data.view });
+      } else if (previous.visible !== body.data.visible || previous.view !== body.data.view) {
+        await ctx.repo.audit(null, 'tab.state_changed', a.account.id, { sessionId: a.session.id, tabId: body.data.tabId, wasVisible: previous.visible, visible: body.data.visible, previousView: previous.view, view: body.data.view });
+      }
     }
     const now = await ctx.repo.now();
     const reply: HeartbeatResponse = { access: a.account.role === 'owner' ? { status: 'active', activatedAt: null, expiresAt: null, serverNow: now.toISOString() } : accessState(a.account, now) };
@@ -33,7 +39,17 @@ export function presenceRoutes(ctx: ServerContext): Router {
     const a = auth(res);
     const raw = typeof req.body === 'string' ? safeJson(req.body) : req.body;
     const body = z.object({ tabId: z.string().regex(/^[A-Za-z0-9_-]{4,64}$/) }).safeParse(raw);
-    if (body.success) await ctx.repo.removePresenceTab(a.session.id, body.data.tabId);
+    if (body.success) {
+      const previous = (await ctx.repo.presenceTabs([a.account.id])).find((tab) => tab.session_id === a.session.id && tab.tab_id === body.data.tabId);
+      await ctx.repo.removePresenceTab(a.session.id, body.data.tabId);
+      await ctx.repo.audit(null, 'tab.leave_beacon_received', a.account.id, {
+        sessionId: a.session.id,
+        tabId: body.data.tabId,
+        knownTab: Boolean(previous),
+        visible: previous?.visible ?? null,
+        view: previous?.view ?? null,
+      });
+    }
     res.status(204).end();
   });
 

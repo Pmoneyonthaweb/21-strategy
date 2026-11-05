@@ -37,7 +37,10 @@ export function authRoutes(ctx: ServerContext): Router {
 
   r.post('/logout', requireCsrf(ctx), async (_req, res) => {
     const a = res.locals.auth;
-    if (a) await ctx.repo.revokeSession(a.session.id, 'logout');
+    if (a) {
+      await ctx.repo.revokeSession(a.session.id, 'logout');
+      await ctx.repo.audit(a.account.id, 'session.logged_out', a.account.id, { sessionId: a.session.id, reason: 'logout', device: a.session.device_label }).catch(e => ctx.log.error('logout audit write failed', { accountId: a.account.id, message: String(e) }));
+    }
     res.setHeader('Set-Cookie', cookieHeader(ctx, null));
     res.json({ ok: true });
   });
