@@ -405,13 +405,14 @@ function AccountDetail({ id, engines, names, onClose, onChanged }: { id: string;
                 </tbody>
               </table>
               <p className="lab__hint">Addresses are what the tunnel reported at login. Different addresses do not prove account sharing.</p>
-              <h4>Live tabs</h4>
+              <h4>Reported tabs</h4>
               {d.tabs.length ? <table className="lab__table">
                 <thead><tr><th>Last signal</th><th>State</th><th>Page</th><th>Tab</th></tr></thead>
                 <tbody>{d.tabs.map((tab) => <tr key={tab.tabId}>
                   <td>{fmt(tab.lastHeartbeatAt)}</td><td>{tab.visible ? 'Visible' : 'Background'}</td><td>{tab.view}</td><td><code>{tab.tabId}</code></td>
                 </tr>)}</tbody>
-              </table> : <p className="lab__hint">No live tab heartbeats.</p>}
+              </table> : <p className="lab__hint">No recent tab heartbeats.</p>}
+              <p className="lab__hint">Tab state is browser-reported and the last heartbeat can be stale; it does not prove a page was physically open.</p>
 
               <h4>Sessions</h4>
               <table className="lab__table">
