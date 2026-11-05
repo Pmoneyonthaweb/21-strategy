@@ -81,6 +81,13 @@ export function engineRoutes(ctx: ServerContext): Router {
         );
       } catch (error) {
         if (error instanceof EngineFailure) {
+          await ctx.repo.audit(null, 'engine.recommendation_failed', a.account.id, {
+            engine,
+            gameId: body.data.gameId,
+            requestId: body.data.requestId,
+            revision: body.data.revision,
+            failureCode: error.code,
+          }).catch(e => ctx.log.error('engine failure audit write failed', { accountId: a.account.id, message: String(e) }));
           if (error.code === 'INVALID_STATE') throw new HttpError(400, 'INVALID_REQUEST', `impossible position: ${error.message}`);
           if (error.code === 'ENGINE_UNAVAILABLE') throw new HttpError(503, 'ENGINE_UNAVAILABLE', 'that engine is currently unavailable');
           if (error.code === 'ENGINE_BUSY') throw new HttpError(503, 'ENGINE_BUSY', error.message);

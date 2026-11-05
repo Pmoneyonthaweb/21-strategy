@@ -79,6 +79,7 @@ export function gameRoutes(ctx: ServerContext): Router {
     const clean = sanitiseRecord(body.data.record, { engineNames: await engineNames(ctx), maxBytes: ctx.config.MAX_GAME_RECORD_BYTES });
     if (!clean || clean.record.gameId !== id.data) throw new HttpError(400, 'INVALID_REQUEST', 'the record is not a usable replay');
     const rec = clean.record;
+    const previous = await ctx.repo.getGame(a.account.id, id.data);
     const result = await ctx.repo.putGame({
       accountId: a.account.id,
       gameId: id.data,
@@ -93,6 +94,20 @@ export function gameRoutes(ctx: ServerContext): Router {
       endedAt: rec.endedAt ? new Date(rec.endedAt) : null,
       record: { ...rec, revision: body.data.revision },
     });
+    if (result.ok && (!previous || previous.outcome !== rec.outcome)) {
+      await ctx.repo.audit(null, 'game.recorded', a.account.id, {
+        gameId: id.data,
+        revision: result.revision,
+        engineId: clean.engineId,
+        gameKind: clean.gameKind,
+        outcome: rec.outcome,
+        source: rec.source,
+        finalScore: Math.round(rec.summary.finalScore),
+        cardsPlayed: Math.round(rec.summary.cardsPlayed),
+        startedAt: rec.startedAt ?? null,
+        endedAt: rec.endedAt ?? null,
+      });
+    }
     const reply: PutGameResponse = result.ok ? { ok: true, revision: result.revision, savedAt: result.savedAt.toISOString() } : { ok: false, conflict: true, storedRevision: result.storedRevision };
     res.status(result.ok ? 200 : 409).json(reply);
   });
@@ -101,7 +116,10 @@ export function gameRoutes(ctx: ServerContext): Router {
     const a = auth(res);
     const id = GameId.safeParse(req.params['id']);
     if (!id.success) throw new HttpError(400, 'INVALID_REQUEST', 'bad game id');
-    res.json({ ok: await ctx.repo.deleteGame(a.account.id, id.data) });
+    const existing = await ctx.repo.getGame(a.account.id, id.data);
+    const deleted = await ctx.repo.deleteGame(a.account.id, id.data);
+    if (deleted) await ctx.repo.audit(null, 'game.deleted', a.account.id, { gameId: id.data, outcome: existing?.outcome ?? null, finalScore: existing?.final_score ?? null, cardsPlayed: existing?.cards_played ?? null });
+    res.json({ ok: deleted });
   });
 
   /** Import replay files (the app's own JSON export or ZIP contents, parsed in the browser). Owner = the session. */
@@ -141,6 +159,7 @@ export function gameRoutes(ctx: ServerContext): Router {
       });
       imported++;
     }
+    if (imported || skipped || rejected.length) await ctx.repo.audit(null, 'games.imported', a.account.id, { imported, skipped, rejected: rejected.length });
     res.json({ imported, skipped, rejected });
   });
 

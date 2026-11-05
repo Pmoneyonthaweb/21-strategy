@@ -171,7 +171,7 @@ export function adminRoutes(ctx: ServerContext): Router {
       ctx.repo.listLoginEvents(acc.id, 50),
       ctx.repo.listRenewals(acc.id, 50),
       ctx.repo.presenceSummary([acc.id], site.staleSeconds),
-      ctx.repo.listAudit({ targetId: acc.id, limit: 100 }),
+      ctx.repo.listAudit({ targetId: acc.id, limit: 500 }),
       ctx.repo.countGames([acc.id]),
     ]);
     const tabs = await ctx.repo.presenceTabs([acc.id]);
@@ -194,7 +194,7 @@ export function adminRoutes(ctx: ServerContext): Router {
       })),
       logins: logins.map((l) => ({ at: l.at.toISOString(), ip: l.ip, ipRedactedAt: l.ip_redacted_at ? l.ip_redacted_at.toISOString() : null, device: l.device_label, region: l.region, sessionId: l.session_id })),
       renewals,
-      audit: audit.map((x) => ({ at: x.at.toISOString(), actorId: x.actor_id, action: x.action, details: x.details })),
+      audit: audit.map((x) => ({ id: x.id, at: x.at.toISOString(), actorId: x.actor_id, action: x.action, details: x.details })),
     });
   });
 
