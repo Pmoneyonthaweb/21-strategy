@@ -1,0 +1,26 @@
+{
+  "id": "setup-round-v1",
+  "purpose": "screen",
+  "role": "setup-tuning",
+  "pairs": 400,
+  "shards": 4,
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 400,
+    "confidence": 0.95
+  },
+  "candidateIds": [
+    "setup-completion-300",
+    "setup-completion-1000",
+    "setup-flex-300"
+  ],
+  "primaryComparison": "setup-completion-300 (predeclared primary); setup-completion-1000 is the band ablation, setup-flex-300 is the feature-based alternative",
+  "notes": [
+    "Fresh setup-tuning decks (seed 2111021), disjoint from setup discovery (2111020), setup confirmation (2111022), and every decision-lab role.",
+    "A candidate advances only if all 400 pairs are complete, both guardrails pass, and its paired mean is positive. If several advance, the finalist is the highest paired mean.",
+    "Both candidates use the same production search budget as the baseline; the only change is a root re-rank inside the search's own 300/100-point band.",
+    "This is screening only; it cannot promote or change the default engine."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "decision-lab-v1",
+  "purpose": "screen",
+  "role": "tuning",
+  "pairs": 400,
+  "shards": 4,
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 400,
+    "confidence": 0.95
+  },
+  "candidateIds": [
+    "hold-reset-300",
+    "hold-any-300",
+    "pure-mean-endgame",
+    "deep-search-32k"
+  ],
+  "primaryComparison": "hold-any-300 (predeclared primary; hold-reset, pure-mean and deep-search are labelled secondary)",
+  "notes": [
+    "Predeclared before any tuning result: a candidate advances only if all 400 pairs are complete, both guardrails pass, and its paired mean difference is positive.",
+    "If several candidates advance, the finalist is the one with the highest paired mean on this tuning set. If none advances, no validation run is started.",
+    "These decks are disjoint from discovery, validation and holdout by seed; see lab/research/decks.ts. They are selection data only and cannot promote anything.",
+    "Secondary candidates are reported with their own intervals and are not used to rescue a failed primary comparison."
+  ]
+}

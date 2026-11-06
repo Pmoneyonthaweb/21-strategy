@@ -1,0 +1,23 @@
+{
+  "id": "decision-lab-baseline-check",
+  "purpose": "smoke",
+  "role": "smoke",
+  "pairs": 100,
+  "shards": 4,
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 100,
+    "confidence": 0.95
+  },
+  "candidateIds": [
+    "baseline-A",
+    "baseline-C"
+  ],
+  "primaryComparison": "small baseline check only; no promotion",
+  "notes": [
+    "Compares the shipped production model A and the historically inconclusive C with the frozen reference B on 100 smoke-role decks.",
+    "This is a baseline-identity check, not screening: only tuning-role screening may select a finalist, and smoke decks are never used for selection or promotion."
+  ]
+}

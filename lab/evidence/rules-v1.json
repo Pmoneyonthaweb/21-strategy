@@ -1,0 +1,232 @@
+{
+  "checks": [
+    {
+      "id": "21",
+      "description": "10 + 6 + 5 scores 21",
+      "expected": "400",
+      "observed": "400",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "777",
+      "description": "three sevens score their own award",
+      "expected": "600",
+      "observed": "600",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "five-card",
+      "description": "2+3+4+5+6 (20) scores the five-card award",
+      "expected": "800",
+      "observed": "800",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "five-card-21-stacking",
+      "description": "2+3+4+5+7 (21 in five cards) pays the five-card-21 award only, not 1000+800",
+      "expected": "1000",
+      "observed": "1000",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "streak-1",
+      "description": "first consecutive clear has no bonus",
+      "expected": "400",
+      "observed": "400",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "streak-2",
+      "description": "second consecutive clear pays +250",
+      "expected": "650",
+      "observed": "650",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "streak-3",
+      "description": "third consecutive clear pays +500",
+      "expected": "900",
+      "observed": "900",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "streak-4",
+      "description": "fourth consecutive clear pays +1000",
+      "expected": "1400",
+      "observed": "1400",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "streak-reset-card",
+      "description": "a non-scoring card resets the chain",
+      "expected": "400",
+      "observed": "400",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "streak-hold",
+      "description": "a Hold does not reset the chain; the held lane is cleared",
+      "expected": "650",
+      "observed": "650",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "hold-score",
+      "description": "holding a lane awards no points itself",
+      "expected": "0",
+      "observed": "0",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "bust",
+      "description": "a bust scores nothing",
+      "expected": "0",
+      "observed": "0",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "bust-life",
+      "description": "a bust consumes one life",
+      "expected": "2",
+      "observed": "2",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "bust-clears",
+      "description": "a bust clears the lane",
+      "expected": "0",
+      "observed": "0",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "streak-reset-bust",
+      "description": "a bust resets the chain",
+      "expected": "400",
+      "observed": "400",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "third-bust-over",
+      "description": "the third bust ends the game",
+      "expected": "true",
+      "observed": "true",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "third-bust-perfect",
+      "description": "a busted deck never pays Perfect",
+      "expected": "false",
+      "observed": "false",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "empty-hold-illegal",
+      "description": "a Hold needs a non-empty lane",
+      "expected": "false",
+      "observed": "false",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "deck-size",
+      "description": "the deck holds 52 cards",
+      "expected": "52",
+      "observed": "52",
+      "pass": true,
+      "classification": "CONFIRMED"
+    },
+    {
+      "id": "perfect-value",
+      "description": "Perfect deck bonus is 1,000",
+      "expected": "1000",
+      "observed": "1000",
+      "pass": true,
+      "classification": "CONFIRMED"
+    }
+  ],
+  "table": [
+    {
+      "rule": "21",
+      "value": "400 points; lane clears",
+      "source": "GAME_RULES.score21 + scoringEngine.resolveColumnSummary"
+    },
+    {
+      "rule": "3 consecutive sevens (7-7-7)",
+      "value": "600 points; lane clears",
+      "source": "GAME_RULES.scoreThreeSevens"
+    },
+    {
+      "rule": "five cards under 21",
+      "value": "800 points; lane clears",
+      "source": "GAME_RULES.scoreFiveCard"
+    },
+    {
+      "rule": "five-card 21",
+      "value": "1000 points (highest only)",
+      "source": "GAME_RULES.scoreFiveCard21 + stacking.mode HIGHEST_ONLY"
+    },
+    {
+      "rule": "combination stacking",
+      "value": "HIGHEST_ONLY (777+21 false, five-card-21+five-card false, five-card-21+21 false)",
+      "source": "GAME_RULES.stacking"
+    },
+    {
+      "rule": "consecutive scoring clears",
+      "value": "0 / 250 / 500 / 1000 per consecutive clear (index 0..3)",
+      "source": "GAME_RULES.streakBonusTable"
+    },
+    {
+      "rule": "streak reset",
+      "value": "non-scoring card=true, bust=true, hold=false",
+      "source": "GAME_RULES.streak"
+    },
+    {
+      "rule": "bust",
+      "value": "no points, one life, lane cleared",
+      "source": "gameEngine.applyCard BUST branch"
+    },
+    {
+      "rule": "lives / holds",
+      "value": "3 lives, 2 holds",
+      "source": "GAME_RULES.maxLives / maxHolds"
+    },
+    {
+      "rule": "Perfect deck",
+      "value": "1000 only when the deck is exhausted with zero busts",
+      "source": "gameEngine terminal scoring"
+    },
+    {
+      "rule": "stranded cards",
+      "value": "count nothing",
+      "source": "compact simulator cardsStranded, gameEngine end-of-deck score"
+    },
+    {
+      "rule": "deck",
+      "value": "A-9 four copies each, ten-value 16 copies (52 cards)",
+      "source": "GAME_RULES.deckComposition"
+    },
+    {
+      "rule": "decision information",
+      "value": "board, banked score, lives, holds, streak, current rank, unseen counts; never the shuffled suffix",
+      "source": "lab observation copy + simulator chooser signature"
+    }
+  ],
+  "rulesVersion": "r130489e2"
+}

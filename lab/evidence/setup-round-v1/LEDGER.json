@@ -1,0 +1,31 @@
+{
+  "schema": "decision-lab-round-ledger-v1",
+  "round": "setup-round-v1",
+  "updatedAt": "2026-11-06T21:50:00Z",
+  "status": "screening-complete-no-finalist",
+  "completed": [
+    "v1 four-candidate 400-pair screen finished and archived (deep-search-32k screening finalist, not promoted)",
+    "setup path enumeration and exact 1/2-draw board event diagnostic implemented",
+    "24-deck setup diagnosis over fresh discovery seed 2111020",
+    "S1 completion, S1b ablation and S2 deck-aware setup candidates implemented",
+    "smoke checks: 100/50/20 decks; S2 rejected for safety, S1b rejected for clear weakness",
+    "400/400 paired setup screen for S1 on setup-tuning seed 2111021",
+    "help/hurt and local-diagnosis replays saved",
+    "lab typecheck, setup path tests and rule checks passed"
+  ],
+  "checks": {
+    "labTypecheck": "PASS (tsc --noEmit -p lab/tsconfig.json)",
+    "tests": "PASS 25 tests: src/tests/setupPaths.test.ts (11), src/tests/scoring.test.ts (14)",
+    "rules": "PASS 20 hand-calculated checks, rules r130489e2",
+    "screen": "400/400 complete, paired mean -79.0, 95% CI -151.0..-3.5, NEGATIVE",
+    "confirmation": "0/1000, untouched"
+  },
+  "evidence": {
+    "report": "lab/evidence/setup-round-v1/REPORT.md",
+    "manifest": "lab/experiments/setup-round-v1-manifest.json",
+    "screenReport": "lab/evidence/runs-setup-v1/setup-round-v1-screen-setup-completion-300-report.md",
+    "v1Report": "lab/evidence/runs-v1/SCREEN_REPORT.md",
+    "diagnosis": "lab/evidence/setup-diagnosis-24/setup-diagnosis.md"
+  },
+  "nextAction": "Screen a budget-matched adaptive root search (extra nodes only on close top-two root values) on fresh tuning decks; do not open setup-confirm or change the default."
+}

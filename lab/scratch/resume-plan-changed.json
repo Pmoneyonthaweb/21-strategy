@@ -1,0 +1,21 @@
+{
+  "id": "resume-test",
+  "purpose": "smoke",
+  "role": "smoke",
+  "pairs": 12,
+  "shards": 2,
+  "acceptance": {
+    "minimumGain": 30,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 12,
+    "confidence": 0.95
+  },
+  "candidateIds": [
+    "pure-mean-endgame"
+  ],
+  "primaryComparison": "resume plumbing only",
+  "notes": [
+    "temporary resume test"
+  ]
+}

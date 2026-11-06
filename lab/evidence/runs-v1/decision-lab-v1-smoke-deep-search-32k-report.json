@@ -1,0 +1,130 @@
+{
+  "kind": "paired-experiment-report",
+  "generatedAt": "2026-11-06T19:45:54.878Z",
+  "experimentId": "decision-lab-v1",
+  "purpose": "smoke",
+  "role": "smoke",
+  "candidate": {
+    "id": "deep-search-32k",
+    "label": "C3 · 32k-node search + close boost 4 (compute test)",
+    "hash": "1513da57f957666cc10d396b4ff88c594bdc57ef981cad9d01b11eb69b60fd2c",
+    "switch": "deep-search",
+    "params": {
+      "nodeBudget": 32000,
+      "closeBoost": 4
+    }
+  },
+  "baseline": {
+    "id": "baseline-B",
+    "label": "B · optimal-8 search + maze-lin-v1c (frozen reference)",
+    "hash": "95126ced9cac1da78e4eaa11db89d0462cc9f06fe4e92a91843f5a9afbc9453a"
+  },
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 20,
+    "confidence": 0.95
+  },
+  "shards": [
+    {
+      "path": "lab/evidence/runs-v1/decision-lab-v1-smoke-deep-search-32k-s0of2.jsonl",
+      "pairs": 10,
+      "completedAt": ""
+    },
+    {
+      "path": "lab/evidence/runs-v1/decision-lab-v1-smoke-deep-search-32k-s1of2.jsonl",
+      "pairs": 10,
+      "completedAt": ""
+    }
+  ],
+  "base": {
+    "games": 20,
+    "mean": 8640,
+    "sd": 1011.4606426247872,
+    "median": 8575,
+    "p01": 6819,
+    "p05": 6895,
+    "p10": 7440,
+    "p90": 9825.000000000002,
+    "below6000": 0,
+    "below8000": 0.25,
+    "above9000": 0.35,
+    "bustGames": 0.1,
+    "bustsPerGame": 0.15,
+    "holdsPerGame": 1.75,
+    "twentyOnesPerGame": 13.2,
+    "threeSevensPerGame": 0.05,
+    "fiveCardsPerGame": 1.1,
+    "fiveCard21sPerGame": 0.3,
+    "completedRate": 1,
+    "perfectRate": 0.9,
+    "avgLongestStreak": 2.65,
+    "latencyP50": 3.4795,
+    "latencyP95": 40.48799999999999,
+    "latencyP99": 2330.689559999995,
+    "latencyMax": 3067.567,
+    "runtimeMsPerGame": 2969.7476,
+    "policyMsPerGame": 2968.7829
+  },
+  "cand": {
+    "games": 20,
+    "mean": 9017.5,
+    "sd": 1258.1602065171026,
+    "median": 9225,
+    "p01": 6495,
+    "p05": 6875,
+    "p10": 7260,
+    "p90": 10750,
+    "below6000": 0,
+    "below8000": 0.2,
+    "above9000": 0.55,
+    "bustGames": 0.15,
+    "bustsPerGame": 0.2,
+    "holdsPerGame": 1.55,
+    "twentyOnesPerGame": 13.55,
+    "threeSevensPerGame": 0.05,
+    "fiveCardsPerGame": 0.85,
+    "fiveCard21sPerGame": 0.45,
+    "completedRate": 1,
+    "perfectRate": 0.85,
+    "avgLongestStreak": 2.85,
+    "latencyP50": 12.974499999999999,
+    "latencyP95": 430.3661999999999,
+    "latencyP99": 2361.043239999997,
+    "latencyMax": 3086.338,
+    "runtimeMsPerGame": 5729.653600000001,
+    "policyMsPerGame": 5728.69915
+  },
+  "paired": {
+    "pairs": 20,
+    "plannedPairs": 20,
+    "complete": true,
+    "meanDifference": 377.5,
+    "ci95": [
+      110,
+      685
+    ],
+    "se": 152.71555085741664,
+    "wins": 9,
+    "ties": 8,
+    "losses": 3,
+    "winRate": 0.45,
+    "direction": "INCONCLUSIVE",
+    "guardrails": {
+      "p10Loss": 180,
+      "p10Pass": false,
+      "below6000IncreasePp": 0,
+      "below6000Pass": true,
+      "pass": false
+    },
+    "decision": "GUARDRAIL_FAIL",
+    "screenAdvance": false
+  },
+  "notes": [
+    "Screening/validation/holdout deck roles are disjoint by seed; see lab/research/decks.ts and the run manifest.",
+    "The paired interval is a percentile bootstrap over deck pairs (10,000 resamples); it is an interval, not a proof.",
+    "The production engine uses a node budget, not a clock: parallel shards cannot change the moves, only wall time.",
+    "Runtime is wall time per game measured on this host while other shards may have been running; use the single-process latency check for latency claims."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "setup-round-v1",
+  "purpose": "holdout",
+  "role": "setup-confirm",
+  "pairs": 1000,
+  "shards": 4,
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 1000,
+    "confidence": 0.95
+  },
+  "candidateIds": [],
+  "primaryComparison": "one frozen screening finalist; no other candidate is opened on this set",
+  "notes": [
+    "Fresh setup-confirmation decks (seed 2111022) never used for setup diagnosis, tuning, candidate selection or training.",
+    "Frozen before opening: all 1000 pairs complete; P10 loss <= 150; below-6,000 share increase <= 1.5 pp; paired mean >= +25 points/game; 95% paired interval entirely above zero.",
+    "The finalist is written here only after the setup screen selects it; changing it after opening invalidates this confirmation set.",
+    "A failure is reported as negative or inconclusive; no default, production or live engine is changed."
+  ]
+}

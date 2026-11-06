@@ -1,0 +1,22 @@
+{
+  "id": "decision-lab-v1",
+  "purpose": "holdout",
+  "role": "holdout",
+  "pairs": 2000,
+  "shards": 4,
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 2000,
+    "confidence": 0.95
+  },
+  "candidateIds": [],
+  "primaryComparison": "one frozen finalist, one predeclared comparison",
+  "notes": [
+    "This stage stays frozen (empty candidateIds) until the validation report names the finalist and the research lead freezes it here.",
+    "Holdout decks have never been used for diagnosis, training, tuning, candidate selection or validation.",
+    "Promotion rule, fixed before opening the holdout: all 2000 pairs complete; both guardrails pass; paired mean at least +25 points/game; 95% paired bootstrap interval entirely above zero.",
+    "If that rule fails, the result is reported as negative or inconclusive and no engine or default is changed. The holdout is then retired; a new finalist needs a fresh holdout role."
+  ]
+}

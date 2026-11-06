@@ -1,0 +1,22 @@
+{
+  "id": "decision-lab-v1",
+  "purpose": "validate",
+  "role": "validation",
+  "pairs": 800,
+  "shards": 4,
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 800,
+    "confidence": 0.95
+  },
+  "candidateIds": [],
+  "primaryComparison": "frozen finalist from screening only",
+  "notes": [
+    "This stage stays frozen (empty candidateIds) until the screening report names the finalist.",
+    "A finalist is frozen for this stage only if the screening rule selected it and its screening report is complete.",
+    "Validation advances the same candidate to holdout only if all 800 pairs are complete, both guardrails pass, the paired mean is at least +25 points/game, and the 95% interval excludes zero.",
+    "Changing the candidate after seeing validation results invalidates this stage; a new validation deck role would be required."
+  ]
+}

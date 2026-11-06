@@ -1,0 +1,25 @@
+{
+  "id": "decision-lab-v1",
+  "purpose": "smoke",
+  "role": "smoke",
+  "pairs": 20,
+  "shards": 2,
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 20,
+    "confidence": 0.95
+  },
+  "candidateIds": [
+    "hold-reset-300",
+    "hold-any-300",
+    "pure-mean-endgame",
+    "deep-search-32k"
+  ],
+  "primaryComparison": "smoke only: correctness, replay and runtime; not evidence of improvement",
+  "notes": [
+    "Smoke decks are used once for correctness and runtime. Their scores are never used to select or promote a candidate.",
+    "Every pair is played by the baseline and the candidate on the same deck hash; playDeck independently replays every move through the immutable engine."
+  ]
+}

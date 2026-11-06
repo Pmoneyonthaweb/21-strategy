@@ -1,0 +1,12 @@
+import { BASELINE } from '../research/candidates';
+import { playDeck } from '../research/play';
+import { analyseDecision } from '../research/analysis';
+import { runRuleChecks } from '../research/rules';
+const checks = runRuleChecks();
+console.log('rules ok', checks.checks.length, checks.rulesVersion);
+const rec = playDeck(BASELINE, 2111011, 0, true);
+console.log('game', rec.result.score, 'decisions', rec.decisions.length, 'replay', rec.replayVerified, 'ms', rec.elapsedMs.toFixed(0));
+const d = rec.decisions[10]!;
+console.log('decision', d.turn, 'rank', d.rank, 'root?', !!d.root, 'chosen', d.move, 'engine values', d.root?.values.length);
+const a = analyseDecision(d, rec.seed, rec.index, BASELINE, { rollouts: 8, sampleSeed: 1, hindsight: rec.cards.slice(d.turn) });
+console.log('analysis: chosen', a.chosenValue.toFixed(0), 'best', a.bestValue.toFixed(0), 'regret', a.regret.toFixed(0), '+/-', a.regretSe.toFixed(0), 'exact', a.exact, 'actions', a.actions.length, 'hindsight', a.hindsightChosen, a.hindsightBest);

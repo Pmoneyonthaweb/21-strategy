@@ -1238,6 +1238,16 @@ export class SearchV2 {
     return this.endgameSolver.planNextCard(s, (st, r, out) => this.rootMoveList(st, r, out), deadlineMs);
   }
 
+  /**
+   * RESEARCH HOOK (decision lab): pre-solve the position after `m` exactly like
+   * the simulation path. A root re-ranker that does not go through
+   * `chooseForSimulation` must call this so its candidate gets the same
+   * pondering work as the production pick. No existing path calls it.
+   */
+  ponderMove(s: CompactState, r: number, m: number): number {
+    return this.ponder(s, r, m);
+  }
+
   /** Simulated "thinking between cards": pre-solve the position after move `m` (returns `m`). */
   private ponder(s: CompactState, r: number, m: number): number {
     const eg = this.cfg.endgame;

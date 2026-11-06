@@ -1,0 +1,1062 @@
+{
+  "kind": "decision-diagnosis",
+  "generatedAt": "2026-11-06T19:23:28.604Z",
+  "engine": {
+    "id": "baseline-B",
+    "label": "B · optimal-8 search + maze-lin-v1c (frozen reference)",
+    "hash": "95126ced9cac1da78e4eaa11db89d0462cc9f06fe4e92a91843f5a9afbc9453a",
+    "identity": "d40b9abb5e349222c9bad1f7d951d947ea6bc8576397fc987afc875f945f4854"
+  },
+  "deckSet": {
+    "role": "discovery",
+    "seed": 2111011,
+    "startIndex": 0,
+    "count": 6
+  },
+  "deckHashRoot": "63715978e84a01680bedf16317195e3bcd5c28174f397c22e763c48cab59c89c",
+  "settings": {
+    "rollouts": 24,
+    "every": 1,
+    "maxDecisionsPerGame": null,
+    "clearMargin": 50,
+    "sampleSeed": 20261106
+  },
+  "games": 6,
+  "decisions": 312,
+  "analysedDecisions": 10,
+  "baseStats": {
+    "n": 6,
+    "mean": 8933.333333333334,
+    "sd": 824.4189873278433,
+    "median": 8875,
+    "min": 7600,
+    "max": 10100,
+    "p01": 7657.5,
+    "p10": 8175,
+    "p25": 8775,
+    "p75": 9275,
+    "p90": 9750,
+    "p95": 9925,
+    "p99": 10065,
+    "worstDecileMean": 7600,
+    "below6000": 0,
+    "histogram": {
+      "7500": 1,
+      "8500": 3,
+      "9000": 1,
+      "10000": 1
+    }
+  },
+  "patterns": [
+    {
+      "id": "root-ordering",
+      "decisions": 8,
+      "games": 4,
+      "perGame": 1.3333333333333333,
+      "meanRegret": 553.125,
+      "medianRegret": 557.291666666667,
+      "impactPerGame": 737.5,
+      "impactLower": 418.75,
+      "impactUpper": 1124.9999999999998,
+      "evidence": "weak",
+      "examples": [
+        {
+          "seed": 2111011,
+          "index": 0,
+          "turn": 32,
+          "pattern": "root-ordering",
+          "secondary": [],
+          "regret": 702.0833333333321,
+          "regretSe": 184.58431478130805,
+          "regretLower": 340.29807636196836,
+          "exact": false,
+          "chosen": 0,
+          "best": 2,
+          "chosenLabel": "A → col 1",
+          "bestLabel": "A → col 3",
+          "columns": [
+            [
+              "2",
+              "2"
+            ],
+            [
+              "5",
+              "T"
+            ],
+            [
+              "5",
+              "5",
+              "7"
+            ],
+            [
+              "A"
+            ]
+          ],
+          "rank": "A",
+          "streak": 0,
+          "holds": 2,
+          "score": 3700,
+          "cardsLeft": 20,
+          "bestMean": 8910.416666666666,
+          "chosenMean": 8208.333333333334,
+          "engineGap": 0,
+          "hindsightChosen": 8650,
+          "hindsightBest": 8150,
+          "features": {
+            "forcedBust": false,
+            "chosenBust": false,
+            "chosenScored": false,
+            "scoringAvailable": false,
+            "fiveCardAvailable": false,
+            "fiveCardChosen": false,
+            "holdChosen": false,
+            "holdAlternative": true,
+            "bestHold": false,
+            "bestScored": false,
+            "bestFive": false,
+            "streakBefore": 0,
+            "complementAvailable": true,
+            "tenComplementAvailable": true,
+            "coverChosen": 1,
+            "coverBest": 1,
+            "cloggedChosen": 0,
+            "cloggedBest": 1,
+            "late": false,
+            "targetTradeoff": false
+          }
+        },
+        {
+          "seed": 2111011,
+          "index": 4,
+          "turn": 11,
+          "pattern": "root-ordering",
+          "secondary": [],
+          "regret": 681.25,
+          "regretSe": 307.7032217005983,
+          "regretLower": 78.1516854668273,
+          "exact": false,
+          "chosen": 2,
+          "best": 17,
+          "chosenLabel": "8 → col 3",
+          "bestLabel": "STAY col 2, 8 → col 2",
+          "columns": [
+            [
+              "9",
+              "2"
+            ],
+            [
+              "4",
+              "T"
+            ],
+            [
+              "T"
+            ],
+            [
+              "3",
+              "9"
+            ]
+          ],
+          "rank": "8",
+          "streak": 0,
+          "holds": 2,
+          "score": 400,
+          "cardsLeft": 41,
+          "bestMean": 8375,
+          "chosenMean": 7693.75,
+          "engineGap": 0,
+          "hindsightChosen": 9150,
+          "hindsightBest": 7550,
+          "features": {
+            "forcedBust": false,
+            "chosenBust": false,
+            "chosenScored": false,
+            "scoringAvailable": false,
+            "fiveCardAvailable": false,
+            "fiveCardChosen": false,
+            "holdChosen": false,
+            "holdAlternative": true,
+            "bestHold": true,
+            "bestScored": false,
+            "bestFive": false,
+            "streakBefore": 0,
+            "complementAvailable": true,
+            "tenComplementAvailable": true,
+            "coverChosen": 1,
+            "coverBest": 1,
+            "cloggedChosen": 0,
+            "cloggedBest": 0,
+            "late": false,
+            "targetTradeoff": false
+          }
+        },
+        {
+          "seed": 2111011,
+          "index": 1,
+          "turn": 18,
+          "pattern": "root-ordering",
+          "secondary": [],
+          "regret": 606.25,
+          "regretSe": 269.76762175319857,
+          "regretLower": 77.50546136373077,
+          "exact": false,
+          "chosen": 1,
+          "best": 19,
+          "chosenLabel": "T → col 2",
+          "bestLabel": "STAY col 2, T → col 4",
+          "columns": [
+            [
+              "T",
+              "5"
+            ],
+            [
+              "9"
+            ],
+            [
+              "4",
+              "T"
+            ],
+            [
+              "3"
+            ]
+          ],
+          "rank": "10",
+          "streak": 0,
+          "holds": 2,
+          "score": 1850,
+          "cardsLeft": 34,
+          "bestMean": 8750,
+          "chosenMean": 8143.75,
+          "engineGap": 0,
+          "hindsightChosen": 9000,
+          "hindsightBest": 8400,
+          "features": {
+            "forcedBust": false,
+            "chosenBust": false,
+            "chosenScored": false,
+            "scoringAvailable": false,
+            "fiveCardAvailable": false,
+            "fiveCardChosen": false,
+            "holdChosen": false,
+            "holdAlternative": true,
+            "bestHold": true,
+            "bestScored": false,
+            "bestFive": false,
+            "streakBefore": 0,
+            "complementAvailable": true,
+            "tenComplementAvailable": false,
+            "coverChosen": 1,
+            "coverBest": 1,
+            "cloggedChosen": 0,
+            "cloggedBest": 0,
+            "late": false,
+            "targetTradeoff": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "endgame-ordering",
+      "decisions": 1,
+      "games": 1,
+      "perGame": 0.16666666666666666,
+      "meanRegret": 57.31718474426998,
+      "medianRegret": 57.31718474426998,
+      "impactPerGame": 9.552864124044996,
+      "impactLower": 9.552864124044996,
+      "impactUpper": 9.552864124044996,
+      "evidence": "weak",
+      "examples": [
+        {
+          "seed": 2111011,
+          "index": 1,
+          "turn": 42,
+          "pattern": "endgame-ordering",
+          "secondary": [],
+          "regret": 57.31718474426998,
+          "regretSe": 0,
+          "regretLower": 57.31718474426998,
+          "exact": true,
+          "chosen": 2,
+          "best": 1,
+          "chosenLabel": "7 → col 3",
+          "bestLabel": "7 → col 2",
+          "columns": [
+            [
+              "9",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "A"
+            ],
+            [
+              "6"
+            ],
+            [
+              "A",
+              "4"
+            ]
+          ],
+          "rank": "7",
+          "streak": 0,
+          "holds": 0,
+          "score": 4500,
+          "cardsLeft": 10,
+          "bestMean": 9476.057264109348,
+          "chosenMean": 9418.740079365078,
+          "engineGap": 0,
+          "hindsightChosen": 7300,
+          "hindsightBest": 8350,
+          "features": {
+            "forcedBust": false,
+            "chosenBust": false,
+            "chosenScored": false,
+            "scoringAvailable": false,
+            "fiveCardAvailable": false,
+            "fiveCardChosen": false,
+            "holdChosen": false,
+            "holdAlternative": true,
+            "bestHold": false,
+            "bestScored": false,
+            "bestFive": false,
+            "streakBefore": 0,
+            "complementAvailable": true,
+            "tenComplementAvailable": true,
+            "coverChosen": 1,
+            "coverBest": 1,
+            "cloggedChosen": 0,
+            "cloggedBest": 0,
+            "late": true,
+            "targetTradeoff": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "endgame-target-tradeoff",
+      "decisions": 1,
+      "games": 1,
+      "perGame": 0.16666666666666666,
+      "meanRegret": 25.90043290043286,
+      "medianRegret": 25.90043290043286,
+      "impactPerGame": 4.31673881673881,
+      "impactLower": 4.31673881673881,
+      "impactUpper": 4.31673881673881,
+      "evidence": "weak",
+      "examples": [
+        {
+          "seed": 2111011,
+          "index": 4,
+          "turn": 41,
+          "pattern": "endgame-target-tradeoff",
+          "secondary": [],
+          "regret": 25.90043290043286,
+          "regretSe": 0,
+          "regretLower": 25.90043290043286,
+          "exact": true,
+          "chosen": 1,
+          "best": 3,
+          "chosenLabel": "2 → col 2",
+          "bestLabel": "2 → col 4",
+          "columns": [
+            [
+              "5",
+              "T"
+            ],
+            [
+              "2"
+            ],
+            [
+              "8"
+            ],
+            []
+          ],
+          "rank": "2",
+          "streak": 0,
+          "holds": 0,
+          "score": 5400,
+          "cardsLeft": 11,
+          "bestMean": 9053.333333333334,
+          "chosenMean": 9027.432900432901,
+          "engineGap": 0,
+          "hindsightChosen": 8850,
+          "hindsightBest": 8350,
+          "features": {
+            "forcedBust": false,
+            "chosenBust": false,
+            "chosenScored": false,
+            "scoringAvailable": false,
+            "fiveCardAvailable": false,
+            "fiveCardChosen": false,
+            "holdChosen": false,
+            "holdAlternative": true,
+            "bestHold": false,
+            "bestScored": false,
+            "bestFive": false,
+            "streakBefore": 0,
+            "complementAvailable": true,
+            "tenComplementAvailable": false,
+            "coverChosen": 1,
+            "coverBest": 1,
+            "cloggedChosen": 0,
+            "cloggedBest": 0,
+            "late": true,
+            "targetTradeoff": true
+          }
+        }
+      ]
+    }
+  ],
+  "observed": {
+    "root-ordering": {
+      "decisions": 308,
+      "games": 6
+    },
+    "endgame-ordering": {
+      "decisions": 2,
+      "games": 2
+    },
+    "endgame-target-tradeoff": {
+      "decisions": 1,
+      "games": 1
+    },
+    "late-forced-bust": {
+      "decisions": 1,
+      "games": 1
+    }
+  },
+  "all": [
+    {
+      "seed": 2111011,
+      "index": 0,
+      "turn": 16,
+      "pattern": "root-ordering",
+      "secondary": [],
+      "regret": 437.5,
+      "regretSe": 217.659028984673,
+      "regretLower": 10.888303190040915,
+      "exact": false,
+      "chosen": 2,
+      "best": 0,
+      "chosenLabel": "T → col 3",
+      "bestLabel": "T → col 1",
+      "columns": [
+        [
+          "7"
+        ],
+        [
+          "7",
+          "T"
+        ],
+        [
+          "5",
+          "6"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "rank": "10",
+      "streak": 0,
+      "holds": 2,
+      "score": 1450,
+      "cardsLeft": 36,
+      "bestMean": 8900,
+      "chosenMean": 8462.5,
+      "engineGap": 0,
+      "hindsightChosen": 6350,
+      "hindsightBest": 6350,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": true,
+        "scoringAvailable": true,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": false,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 0,
+        "complementAvailable": true,
+        "tenComplementAvailable": true,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 0,
+        "late": false,
+        "targetTradeoff": false
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 0,
+      "turn": 29,
+      "pattern": "root-ordering",
+      "secondary": [],
+      "regret": 489.58333333333394,
+      "regretSe": 197.7907685001116,
+      "regretLower": 101.9134270731152,
+      "exact": false,
+      "chosen": 0,
+      "best": 35,
+      "chosenLabel": "2 → col 1",
+      "bestLabel": "STAY col 4, 2 → col 4",
+      "columns": [
+        [
+          "2"
+        ],
+        [
+          "5",
+          "T"
+        ],
+        [
+          "5",
+          "5",
+          "7"
+        ],
+        [
+          "T",
+          "T"
+        ]
+      ],
+      "rank": "2",
+      "streak": 0,
+      "holds": 2,
+      "score": 3300,
+      "cardsLeft": 23,
+      "bestMean": 9020.833333333334,
+      "chosenMean": 8531.25,
+      "engineGap": 0,
+      "hindsightChosen": 8650,
+      "hindsightBest": 7350,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": true,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 0,
+        "complementAvailable": true,
+        "tenComplementAvailable": false,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 0,
+        "late": false,
+        "targetTradeoff": false
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 0,
+      "turn": 31,
+      "pattern": "root-ordering",
+      "secondary": [],
+      "regret": 393.75,
+      "regretSe": 190.02079644004797,
+      "regretLower": 21.30923897750597,
+      "exact": false,
+      "chosen": 3,
+      "best": 2,
+      "chosenLabel": "A → col 4",
+      "bestLabel": "A → col 3",
+      "columns": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "5",
+          "T"
+        ],
+        [
+          "5",
+          "5",
+          "7"
+        ],
+        []
+      ],
+      "rank": "A",
+      "streak": 1,
+      "holds": 2,
+      "score": 3700,
+      "cardsLeft": 21,
+      "bestMean": 8766.666666666666,
+      "chosenMean": 8372.916666666666,
+      "engineGap": 0,
+      "hindsightChosen": 8650,
+      "hindsightBest": 7150,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": false,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 1,
+        "complementAvailable": true,
+        "tenComplementAvailable": false,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 1,
+        "late": false,
+        "targetTradeoff": false
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 0,
+      "turn": 32,
+      "pattern": "root-ordering",
+      "secondary": [],
+      "regret": 702.0833333333321,
+      "regretSe": 184.58431478130805,
+      "regretLower": 340.29807636196836,
+      "exact": false,
+      "chosen": 0,
+      "best": 2,
+      "chosenLabel": "A → col 1",
+      "bestLabel": "A → col 3",
+      "columns": [
+        [
+          "2",
+          "2"
+        ],
+        [
+          "5",
+          "T"
+        ],
+        [
+          "5",
+          "5",
+          "7"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "rank": "A",
+      "streak": 0,
+      "holds": 2,
+      "score": 3700,
+      "cardsLeft": 20,
+      "bestMean": 8910.416666666666,
+      "chosenMean": 8208.333333333334,
+      "engineGap": 0,
+      "hindsightChosen": 8650,
+      "hindsightBest": 8150,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": false,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 0,
+        "complementAvailable": true,
+        "tenComplementAvailable": true,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 1,
+        "late": false,
+        "targetTradeoff": false
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 1,
+      "turn": 18,
+      "pattern": "root-ordering",
+      "secondary": [],
+      "regret": 606.25,
+      "regretSe": 269.76762175319857,
+      "regretLower": 77.50546136373077,
+      "exact": false,
+      "chosen": 1,
+      "best": 19,
+      "chosenLabel": "T → col 2",
+      "bestLabel": "STAY col 2, T → col 4",
+      "columns": [
+        [
+          "T",
+          "5"
+        ],
+        [
+          "9"
+        ],
+        [
+          "4",
+          "T"
+        ],
+        [
+          "3"
+        ]
+      ],
+      "rank": "10",
+      "streak": 0,
+      "holds": 2,
+      "score": 1850,
+      "cardsLeft": 34,
+      "bestMean": 8750,
+      "chosenMean": 8143.75,
+      "engineGap": 0,
+      "hindsightChosen": 9000,
+      "hindsightBest": 8400,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": true,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 0,
+        "complementAvailable": true,
+        "tenComplementAvailable": false,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 0,
+        "late": false,
+        "targetTradeoff": false
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 1,
+      "turn": 38,
+      "pattern": "root-ordering",
+      "secondary": [],
+      "regret": 539.5833333333339,
+      "regretSe": 144.21134747843493,
+      "regretLower": 256.9290922756015,
+      "exact": false,
+      "chosen": 1,
+      "best": 3,
+      "chosenLabel": "A → col 2",
+      "bestLabel": "A → col 4",
+      "columns": [
+        [
+          "9"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "6"
+        ],
+        []
+      ],
+      "rank": "A",
+      "streak": 0,
+      "holds": 0,
+      "score": 4500,
+      "cardsLeft": 14,
+      "bestMean": 8577.083333333334,
+      "chosenMean": 8037.5,
+      "engineGap": 0,
+      "hindsightChosen": 8300,
+      "hindsightBest": 8650,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": false,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 0,
+        "complementAvailable": false,
+        "tenComplementAvailable": false,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 0,
+        "late": false,
+        "targetTradeoff": false
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 1,
+      "turn": 42,
+      "pattern": "endgame-ordering",
+      "secondary": [],
+      "regret": 57.31718474426998,
+      "regretSe": 0,
+      "regretLower": 57.31718474426998,
+      "exact": true,
+      "chosen": 2,
+      "best": 1,
+      "chosenLabel": "7 → col 3",
+      "bestLabel": "7 → col 2",
+      "columns": [
+        [
+          "9",
+          "2"
+        ],
+        [
+          "2",
+          "2",
+          "A"
+        ],
+        [
+          "6"
+        ],
+        [
+          "A",
+          "4"
+        ]
+      ],
+      "rank": "7",
+      "streak": 0,
+      "holds": 0,
+      "score": 4500,
+      "cardsLeft": 10,
+      "bestMean": 9476.057264109348,
+      "chosenMean": 9418.740079365078,
+      "engineGap": 0,
+      "hindsightChosen": 7300,
+      "hindsightBest": 8350,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": false,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 0,
+        "complementAvailable": true,
+        "tenComplementAvailable": true,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 0,
+        "late": true,
+        "targetTradeoff": false
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 4,
+      "turn": 11,
+      "pattern": "root-ordering",
+      "secondary": [],
+      "regret": 681.25,
+      "regretSe": 307.7032217005983,
+      "regretLower": 78.1516854668273,
+      "exact": false,
+      "chosen": 2,
+      "best": 17,
+      "chosenLabel": "8 → col 3",
+      "bestLabel": "STAY col 2, 8 → col 2",
+      "columns": [
+        [
+          "9",
+          "2"
+        ],
+        [
+          "4",
+          "T"
+        ],
+        [
+          "T"
+        ],
+        [
+          "3",
+          "9"
+        ]
+      ],
+      "rank": "8",
+      "streak": 0,
+      "holds": 2,
+      "score": 400,
+      "cardsLeft": 41,
+      "bestMean": 8375,
+      "chosenMean": 7693.75,
+      "engineGap": 0,
+      "hindsightChosen": 9150,
+      "hindsightBest": 7550,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": true,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 0,
+        "complementAvailable": true,
+        "tenComplementAvailable": true,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 0,
+        "late": false,
+        "targetTradeoff": false
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 4,
+      "turn": 41,
+      "pattern": "endgame-target-tradeoff",
+      "secondary": [],
+      "regret": 25.90043290043286,
+      "regretSe": 0,
+      "regretLower": 25.90043290043286,
+      "exact": true,
+      "chosen": 1,
+      "best": 3,
+      "chosenLabel": "2 → col 2",
+      "bestLabel": "2 → col 4",
+      "columns": [
+        [
+          "5",
+          "T"
+        ],
+        [
+          "2"
+        ],
+        [
+          "8"
+        ],
+        []
+      ],
+      "rank": "2",
+      "streak": 0,
+      "holds": 0,
+      "score": 5400,
+      "cardsLeft": 11,
+      "bestMean": 9053.333333333334,
+      "chosenMean": 9027.432900432901,
+      "engineGap": 0,
+      "hindsightChosen": 8850,
+      "hindsightBest": 8350,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": false,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 0,
+        "complementAvailable": true,
+        "tenComplementAvailable": false,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 0,
+        "late": true,
+        "targetTradeoff": true
+      }
+    },
+    {
+      "seed": 2111011,
+      "index": 5,
+      "turn": 5,
+      "pattern": "root-ordering",
+      "secondary": [],
+      "regret": 575,
+      "regretSe": 197.85992703081055,
+      "regretLower": 187.19454301961133,
+      "exact": false,
+      "chosen": 1,
+      "best": 2,
+      "chosenLabel": "T → col 2",
+      "bestLabel": "T → col 3",
+      "columns": [
+        [
+          "9"
+        ],
+        [],
+        [
+          "7"
+        ],
+        []
+      ],
+      "rank": "10",
+      "streak": 1,
+      "holds": 2,
+      "score": 400,
+      "cardsLeft": 47,
+      "bestMean": 8110.416666666667,
+      "chosenMean": 7535.416666666667,
+      "engineGap": 0,
+      "hindsightChosen": 8750,
+      "hindsightBest": 8750,
+      "features": {
+        "forcedBust": false,
+        "chosenBust": false,
+        "chosenScored": false,
+        "scoringAvailable": false,
+        "fiveCardAvailable": false,
+        "fiveCardChosen": false,
+        "holdChosen": false,
+        "holdAlternative": true,
+        "bestHold": false,
+        "bestScored": false,
+        "bestFive": false,
+        "streakBefore": 1,
+        "complementAvailable": false,
+        "tenComplementAvailable": false,
+        "coverChosen": 1,
+        "coverBest": 1,
+        "cloggedChosen": 0,
+        "cloggedBest": 0,
+        "late": false,
+        "targetTradeoff": false
+      }
+    }
+  ],
+  "notes": [
+    "Values are paired common-random-continuation estimates under the fixed safe-greedy continuation policy, or exact expected scores inside the 12-card window.",
+    "A positive regret on one decision is not proof of a bad move; patterns are ranked by clustered per-game impact over all analysed discovery decks.",
+    "The production endgame objective includes 1,500 × P(final >= 9,000), so a lower pure-mean move that the target solver also chooses is labelled endgame-target-tradeoff, not an error.",
+    "Diagnosis finished in 55.9 s on 6 decks."
+  ]
+}

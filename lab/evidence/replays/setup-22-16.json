@@ -1,0 +1,5531 @@
+{
+  "kind": "setup-replay",
+  "seed": 2111020,
+  "index": 22,
+  "turn": 16,
+  "board": {
+    "columns": [
+      {
+        "code": 25,
+        "cards": 1,
+        "total": 3,
+        "soft": false,
+        "maxDepth": 3,
+        "nodes": 998,
+        "truncated": false,
+        "targets": [
+          {
+            "ranks": [
+              0,
+              0,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              1,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              2,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717086,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              3,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717088,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              4,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              5,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              0,
+              7,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              8,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              9,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              0,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              4,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              5,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              6,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              7,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00004668534080298786,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              8,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              9,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              0,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717086,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              3,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717086,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              4,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00273109243697479,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              5,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              6,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              7,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              8,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              9,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0027310924369747898,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              0,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717088,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              2,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717086,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              3,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.003641456582633053,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              4,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              5,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              6,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              7,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              8,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              9,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0036414565826330533,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              0,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              1,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              2,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00273109243697479,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              3,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              4,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              5,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              6,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              7,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              8,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              9,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0027310924369747898,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              0,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              1,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              2,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              3,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              4,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              6,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              7,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              8,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              9,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              6,
+              1,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              2,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              3,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              4,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              5,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              6,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              7,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              8,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              9,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              0,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              1,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00004668534080298786,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              2,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              3,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              4,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              5,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              6,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              7,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00004668534080298786,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              8,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.020634920634920634,
+            "length": 2
+          },
+          {
+            "ranks": [
+              8,
+              0,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              1,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              2,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              3,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              4,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              5,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              6,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              7,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              9,
+              0,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              1,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              2,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0027310924369747898,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              3,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0036414565826330533,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              4,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0027310924369747898,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              5,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              6,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.020634920634920634,
+            "length": 2
+          }
+        ],
+        "immediate": [],
+        "routes2": [
+          {
+            "ranks": [
+              0,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              6,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              7,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.020634920634920634,
+            "length": 2
+          },
+          {
+            "ranks": [
+              8,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              9,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.020634920634920634,
+            "length": 2
+          }
+        ],
+        "routes3": [
+          {
+            "ranks": [
+              0,
+              0,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              1,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              2,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717086,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              3,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717088,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              4,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              5,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              7,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              8,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              9,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              0,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              4,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              5,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              6,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              7,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00004668534080298786,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              8,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              9,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              0,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717086,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              3,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717086,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              4,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00273109243697479,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              5,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              6,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              7,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              8,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              9,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0027310924369747898,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              0,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717088,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              2,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0011204481792717086,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              3,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.003641456582633053,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              4,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              5,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              6,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              7,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              8,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              9,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0036414565826330533,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              0,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              1,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              2,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00273109243697479,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              3,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              4,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              5,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              6,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              7,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              8,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              9,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0027310924369747898,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              0,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              1,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              2,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              3,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              4,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              6,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              7,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              8,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              9,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              1,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              2,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              3,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              4,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              5,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              6,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              7,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              8,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              9,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              0,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              1,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00004668534080298786,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              2,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              3,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              4,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              5,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              6,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              7,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00004668534080298786,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              8,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              0,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              1,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              2,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              3,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              4,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              5,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              6,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              7,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              0,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              1,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              2,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0027310924369747898,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              3,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0036414565826330533,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              4,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0027310924369747898,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              5,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              6,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          }
+        ],
+        "deeper": [],
+        "fallbacks": [],
+        "currentCard": null,
+        "immediateFinishers": [],
+        "finishers": [
+          {
+            "rank": 9,
+            "copies": 13,
+            "probability": 0.030952380952380953,
+            "paths": 6
+          },
+          {
+            "rank": 7,
+            "copies": 2,
+            "probability": 0.023062558356676,
+            "paths": 10
+          },
+          {
+            "rank": 0,
+            "copies": 4,
+            "probability": 0.015873015873015872,
+            "paths": 11
+          },
+          {
+            "rank": 6,
+            "copies": 2,
+            "probability": 0.012885154061624651,
+            "paths": 11
+          },
+          {
+            "rank": 3,
+            "copies": 4,
+            "probability": 0.01157796451914099,
+            "paths": 9
+          },
+          {
+            "rank": 2,
+            "copies": 3,
+            "probability": 0.008823529411764706,
+            "paths": 8
+          },
+          {
+            "rank": 4,
+            "copies": 3,
+            "probability": 0.00826330532212885,
+            "paths": 10
+          },
+          {
+            "rank": 8,
+            "copies": 2,
+            "probability": 0.004201680672268907,
+            "paths": 9
+          },
+          {
+            "rank": 5,
+            "copies": 2,
+            "probability": 0.003641456582633053,
+            "paths": 9
+          },
+          {
+            "rank": 1,
+            "copies": 1,
+            "probability": 0.002007469654528478,
+            "paths": 7
+          }
+        ],
+        "targetProbability": 0.12128851540616241,
+        "immediateProbability": 0,
+        "fallbackProbability": 0,
+        "distinctFinishers": 10,
+        "distinctImmediateFinishers": 0,
+        "topFinisherShare": 0.25519630484988465,
+        "topImmediateShare": 0,
+        "expectedTargetPoints": 48.51540616246496,
+        "bestTarget": {
+          "ranks": [
+            7,
+            9
+          ],
+          "kind": "TWENTY_ONE",
+          "points": 400,
+          "probability": 0.020634920634920634,
+          "length": 2
+        }
+      },
+      {
+        "code": 91,
+        "cards": 3,
+        "total": 11,
+        "soft": false,
+        "maxDepth": 3,
+        "nodes": 99,
+        "truncated": false,
+        "targets": [
+          {
+            "ranks": [
+              0,
+              8
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              7
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              6
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              3,
+              5
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              4,
+              4
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              5,
+              3
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              6,
+              2
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              7,
+              1
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              8,
+              0
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.3611111111111111,
+            "length": 1
+          }
+        ],
+        "immediate": [
+          {
+            "ranks": [
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.3611111111111111,
+            "length": 1
+          }
+        ],
+        "routes2": [
+          {
+            "ranks": [
+              0,
+              8
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              7
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              6
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              3,
+              5
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              4,
+              4
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              5,
+              3
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              6,
+              2
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              7,
+              1
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              8,
+              0
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.006349206349206349,
+            "length": 2
+          }
+        ],
+        "routes3": [],
+        "deeper": [],
+        "fallbacks": [
+          {
+            "ranks": [
+              0,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              0,
+              1
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0031746031746031746,
+            "length": 2
+          },
+          {
+            "ranks": [
+              0,
+              2
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              0,
+              3
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.012698412698412698,
+            "length": 2
+          },
+          {
+            "ranks": [
+              0,
+              4
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              0,
+              5
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              0,
+              6
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              0,
+              7
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0031746031746031746,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              2
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0023809523809523807,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              3
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0031746031746031746,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              4
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0023809523809523807,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              5
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              6
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              1
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0023809523809523807,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              2
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              3
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              4
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.007142857142857143,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              5
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              3,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.012698412698412698,
+            "length": 2
+          },
+          {
+            "ranks": [
+              3,
+              1
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0031746031746031746,
+            "length": 2
+          },
+          {
+            "ranks": [
+              3,
+              2
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              3,
+              3
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              3,
+              4
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              4,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              4,
+              1
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0023809523809523807,
+            "length": 2
+          },
+          {
+            "ranks": [
+              4,
+              2
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.007142857142857143,
+            "length": 2
+          },
+          {
+            "ranks": [
+              4,
+              3
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              5,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              5,
+              1
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              5,
+              2
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0047619047619047615,
+            "length": 2
+          },
+          {
+            "ranks": [
+              6,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.006349206349206349,
+            "length": 2
+          },
+          {
+            "ranks": [
+              6,
+              1
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0015873015873015873,
+            "length": 2
+          },
+          {
+            "ranks": [
+              7,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.006349206349206349,
+            "length": 2
+          }
+        ],
+        "currentCard": {
+          "ranks": [
+            9
+          ],
+          "kind": "TWENTY_ONE",
+          "points": 400,
+          "probability": 1,
+          "length": 1
+        },
+        "immediateFinishers": [
+          {
+            "rank": 9,
+            "copies": 13,
+            "probability": 0.3611111111111111,
+            "paths": 1
+          }
+        ],
+        "finishers": [
+          {
+            "rank": 9,
+            "copies": 13,
+            "probability": 0.3611111111111111,
+            "paths": 1
+          },
+          {
+            "rank": 0,
+            "copies": 4,
+            "probability": 0.006349206349206349,
+            "paths": 1
+          },
+          {
+            "rank": 3,
+            "copies": 4,
+            "probability": 0.006349206349206349,
+            "paths": 1
+          },
+          {
+            "rank": 5,
+            "copies": 2,
+            "probability": 0.006349206349206349,
+            "paths": 1
+          },
+          {
+            "rank": 8,
+            "copies": 2,
+            "probability": 0.006349206349206349,
+            "paths": 1
+          },
+          {
+            "rank": 2,
+            "copies": 3,
+            "probability": 0.0047619047619047615,
+            "paths": 1
+          },
+          {
+            "rank": 4,
+            "copies": 3,
+            "probability": 0.0047619047619047615,
+            "paths": 1
+          },
+          {
+            "rank": 6,
+            "copies": 2,
+            "probability": 0.0047619047619047615,
+            "paths": 1
+          },
+          {
+            "rank": 1,
+            "copies": 1,
+            "probability": 0.0015873015873015873,
+            "paths": 1
+          },
+          {
+            "rank": 7,
+            "copies": 2,
+            "probability": 0.0015873015873015873,
+            "paths": 1
+          }
+        ],
+        "targetProbability": 0.403968253968254,
+        "immediateProbability": 0.3611111111111111,
+        "fallbackProbability": 0.21587301587301583,
+        "distinctFinishers": 10,
+        "distinctImmediateFinishers": 1,
+        "topFinisherShare": 0.8939096267190569,
+        "topImmediateShare": 1,
+        "expectedTargetPoints": 187.3015873015873,
+        "bestTarget": {
+          "ranks": [
+            9
+          ],
+          "kind": "TWENTY_ONE",
+          "points": 400,
+          "probability": 0.3611111111111111,
+          "length": 1
+        }
+      },
+      {
+        "code": 138,
+        "cards": 2,
+        "total": 17,
+        "soft": false,
+        "maxDepth": 3,
+        "nodes": 67,
+        "truncated": false,
+        "targets": [
+          {
+            "ranks": [
+              0,
+              0,
+              1
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              1,
+              0
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              0,
+              0
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.1111111111111111,
+            "length": 1
+          }
+        ],
+        "immediate": [
+          {
+            "ranks": [
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.1111111111111111,
+            "length": 1
+          }
+        ],
+        "routes2": [
+          {
+            "ranks": [
+              0,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.009523809523809523,
+            "length": 2
+          },
+          {
+            "ranks": [
+              2,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.009523809523809523,
+            "length": 2
+          }
+        ],
+        "routes3": [
+          {
+            "ranks": [
+              0,
+              0,
+              1
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              1,
+              0
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              0,
+              0
+            ],
+            "kind": "FIVE_CARD_21",
+            "points": 1000,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          }
+        ],
+        "deeper": [],
+        "fallbacks": [
+          {
+            "ranks": [
+              0,
+              0,
+              0
+            ],
+            "kind": "FIVE_CARD",
+            "points": 800,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          }
+        ],
+        "currentCard": null,
+        "immediateFinishers": [
+          {
+            "rank": 3,
+            "copies": 4,
+            "probability": 0.1111111111111111,
+            "paths": 1
+          }
+        ],
+        "finishers": [
+          {
+            "rank": 3,
+            "copies": 4,
+            "probability": 0.1111111111111111,
+            "paths": 1
+          },
+          {
+            "rank": 0,
+            "copies": 4,
+            "probability": 0.010084033613445377,
+            "paths": 3
+          },
+          {
+            "rank": 2,
+            "copies": 3,
+            "probability": 0.009523809523809523,
+            "paths": 1
+          },
+          {
+            "rank": 1,
+            "copies": 1,
+            "probability": 0.00028011204481792715,
+            "paths": 1
+          }
+        ],
+        "targetProbability": 0.13099906629318392,
+        "immediateProbability": 0.1111111111111111,
+        "fallbackProbability": 0.0005602240896358543,
+        "distinctFinishers": 4,
+        "distinctImmediateFinishers": 1,
+        "topFinisherShare": 0.8481824661439773,
+        "topImmediateShare": 1,
+        "expectedTargetPoints": 52.90382819794584,
+        "bestTarget": {
+          "ranks": [
+            3
+          ],
+          "kind": "TWENTY_ONE",
+          "points": 400,
+          "probability": 0.1111111111111111,
+          "length": 1
+        }
+      },
+      {
+        "code": 0,
+        "cards": 0,
+        "total": 0,
+        "soft": false,
+        "maxDepth": 3,
+        "nodes": 1057,
+        "truncated": false,
+        "targets": [
+          {
+            "ranks": [
+              0,
+              0,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              1,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              2,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              3,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              4,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              5,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              6,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              7,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              8,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.04126984126984127,
+            "length": 2
+          },
+          {
+            "ranks": [
+              1,
+              0,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              7,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              8,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              9,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              0,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              6,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              7,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              8,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00014005602240896358,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              9,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              0,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              5,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              6,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              7,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              8,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              9,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              0,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              4,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              5,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              6,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              7,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00014005602240896358,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              8,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              9,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              0,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              3,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              4,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              5,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              6,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              7,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              8,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              9,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165266,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              0,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              2,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              3,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              4,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              5,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              7,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              8,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              9,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              0,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              1,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              2,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              3,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              4,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00014005602240896358,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              5,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              6,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              7,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0001400560224089636,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              8,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              9,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165266,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              0,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              1,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              2,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00014005602240896358,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              3,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              4,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              5,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              6,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              7,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              8,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0001400560224089636,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              9,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.04126984126984127,
+            "length": 2
+          },
+          {
+            "ranks": [
+              9,
+              1,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              2,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              3,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              4,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              5,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165266,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              6,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              7,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165266,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              8,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              9,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.014565826330532211,
+            "length": 3
+          }
+        ],
+        "immediate": [],
+        "routes2": [
+          {
+            "ranks": [
+              0,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.04126984126984127,
+            "length": 2
+          },
+          {
+            "ranks": [
+              9,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.04126984126984127,
+            "length": 2
+          }
+        ],
+        "routes3": [
+          {
+            "ranks": [
+              0,
+              0,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              1,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              2,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              3,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              4,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              5,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              6,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              7,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              0,
+              8,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              0,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              7,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              8,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              1,
+              9,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              0,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              6,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              7,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              8,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00014005602240896358,
+            "length": 3
+          },
+          {
+            "ranks": [
+              2,
+              9,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              0,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              5,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              6,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              7,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              8,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              3,
+              9,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              0,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              4,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              5,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              6,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              7,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00014005602240896358,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              8,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              4,
+              9,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              0,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              3,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0007469654528478057,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              4,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              5,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              6,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              7,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              8,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              5,
+              9,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165266,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              0,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              2,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358543,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              3,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              4,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              5,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              7,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              8,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              6,
+              9,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              0,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              1,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              2,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              3,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              4,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00014005602240896358,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              5,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              6,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00018674136321195143,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              7,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0001400560224089636,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              8,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              7,
+              9,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165266,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              0,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0005602240896358544,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              1,
+              9
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              2,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00014005602240896358,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              3,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              4,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00028011204481792715,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              5,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00009337068160597572,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              6,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0002801120448179272,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              7,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.00037348272642390287,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              8,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0001400560224089636,
+            "length": 3
+          },
+          {
+            "ranks": [
+              8,
+              9,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              1,
+              8
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              2,
+              7
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              3,
+              6
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              4,
+              5
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165264,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              5,
+              4
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165266,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              6,
+              3
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.002427637721755369,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              7,
+              2
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0018207282913165266,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              8,
+              1
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.0006069094304388422,
+            "length": 3
+          },
+          {
+            "ranks": [
+              9,
+              9,
+              0
+            ],
+            "kind": "TWENTY_ONE",
+            "points": 400,
+            "probability": 0.014565826330532211,
+            "length": 3
+          }
+        ],
+        "deeper": [],
+        "fallbacks": [],
+        "currentCard": null,
+        "immediateFinishers": [],
+        "finishers": [
+          {
+            "rank": 0,
+            "copies": 4,
+            "probability": 0.06050420168067226,
+            "paths": 11
+          },
+          {
+            "rank": 9,
+            "copies": 13,
+            "probability": 0.05462184873949579,
+            "paths": 9
+          },
+          {
+            "rank": 3,
+            "copies": 4,
+            "probability": 0.007096171802054156,
+            "paths": 6
+          },
+          {
+            "rank": 6,
+            "copies": 2,
+            "probability": 0.006909430438842203,
+            "paths": 8
+          },
+          {
+            "rank": 5,
+            "copies": 2,
+            "probability": 0.005695611577964519,
+            "paths": 8
+          },
+          {
+            "rank": 4,
+            "copies": 3,
+            "probability": 0.0054621848739495795,
+            "paths": 7
+          },
+          {
+            "rank": 7,
+            "copies": 2,
+            "probability": 0.005415499533146592,
+            "paths": 10
+          },
+          {
+            "rank": 2,
+            "copies": 3,
+            "probability": 0.004901960784313725,
+            "paths": 5
+          },
+          {
+            "rank": 8,
+            "copies": 2,
+            "probability": 0.0034547152194211016,
+            "paths": 10
+          },
+          {
+            "rank": 1,
+            "copies": 1,
+            "probability": 0.0015873015873015873,
+            "paths": 4
+          }
+        ],
+        "targetProbability": 0.1556489262371614,
+        "immediateProbability": 0,
+        "fallbackProbability": 0,
+        "distinctFinishers": 10,
+        "distinctImmediateFinishers": 0,
+        "topFinisherShare": 0.3887222555488905,
+        "topImmediateShare": 0,
+        "expectedTargetPoints": 62.259570494864576,
+        "bestTarget": {
+          "ranks": [
+            0,
+            9
+          ],
+          "kind": "TWENTY_ONE",
+          "points": 400,
+          "probability": 0.04126984126984127,
+          "length": 2
+        }
+      }
+    ],
+    "targetLanes": 4,
+    "five21Ready": 0,
+    "regular21Ready": 2,
+    "targetProbabilitySum": 0.8119047619047617,
+    "maxTargetProbability": 0.403968253968254,
+    "flexibility": 10,
+    "deadLanes": 0,
+    "truncated": false
+  },
+  "analysis": {
+    "seed": 2111020,
+    "index": 22,
+    "turn": 16,
+    "rank": 9,
+    "cardsLeft": 36,
+    "streak": 1,
+    "holds": 2,
+    "lives": 0,
+    "score": 1200,
+    "chosen": 3,
+    "chosenValue": 7282.8125,
+    "best": 1,
+    "bestValue": 8112.5,
+    "regret": 829.6875,
+    "regretSe": 257.8100561956512,
+    "regretLower": 324.37978985652364,
+    "exact": false,
+    "sampleCount": 32,
+    "actions": [
+      {
+        "move": 0,
+        "hold": -1,
+        "target": 0,
+        "reward": 0,
+        "scored": false,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 7453.125,
+        "se": 258.3674074605836,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          8400,
+          6900,
+          8000,
+          9900,
+          7700,
+          7850,
+          3200,
+          5650,
+          8550,
+          7500,
+          10350,
+          7500,
+          7600,
+          7500,
+          8250,
+          7950,
+          8200,
+          5700,
+          5850,
+          6300,
+          6300,
+          7600,
+          5650,
+          8750,
+          7700,
+          9900,
+          5650,
+          7600,
+          6050,
+          8200,
+          7900,
+          8350
+        ]
+      },
+      {
+        "move": 1,
+        "hold": -1,
+        "target": 1,
+        "reward": 650,
+        "scored": true,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 8112.5,
+        "se": 195.42396013167982,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          8150,
+          7100,
+          9000,
+          8000,
+          8900,
+          7300,
+          7600,
+          8500,
+          10100,
+          8350,
+          9500,
+          8750,
+          8450,
+          5550,
+          8100,
+          7350,
+          8500,
+          5950,
+          5900,
+          7600,
+          8000,
+          9600,
+          8000,
+          8650,
+          8500,
+          7350,
+          6350,
+          9750,
+          8400,
+          8900,
+          8350,
+          9100
+        ]
+      },
+      {
+        "move": 2,
+        "hold": -1,
+        "target": 2,
+        "reward": 0,
+        "scored": false,
+        "bust": true,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": false,
+        "mean": 6457.8125,
+        "se": 268.6783416751009,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          7800,
+          5650,
+          5450,
+          8500,
+          6550,
+          5650,
+          8750,
+          6600,
+          8500,
+          7550,
+          7750,
+          6600,
+          5450,
+          3800,
+          8100,
+          6150,
+          6300,
+          7600,
+          2000,
+          6200,
+          5450,
+          7700,
+          3450,
+          7150,
+          5450,
+          6300,
+          6800,
+          6600,
+          5050,
+          6350,
+          7200,
+          8200
+        ]
+      },
+      {
+        "move": 3,
+        "hold": -1,
+        "target": 3,
+        "reward": 0,
+        "scored": false,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 7282.8125,
+        "se": 248.71250502588325,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          8150,
+          6900,
+          8000,
+          9900,
+          7700,
+          7850,
+          3200,
+          5650,
+          8550,
+          7500,
+          7850,
+          7750,
+          7050,
+          6750,
+          7800,
+          7950,
+          8200,
+          5700,
+          5850,
+          6300,
+          6300,
+          5650,
+          5650,
+          8750,
+          7700,
+          9900,
+          5650,
+          7850,
+          6050,
+          8200,
+          7900,
+          8850
+        ]
+      },
+      {
+        "move": 8,
+        "hold": 0,
+        "target": 0,
+        "reward": 0,
+        "scored": false,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 7014.0625,
+        "se": 287.834958932492,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          6500,
+          7500,
+          6850,
+          9550,
+          6100,
+          7700,
+          9400,
+          5700,
+          8650,
+          7750,
+          8650,
+          4650,
+          6300,
+          3850,
+          8200,
+          8100,
+          7350,
+          7250,
+          2800,
+          8600,
+          7000,
+          8250,
+          4100,
+          6250,
+          6850,
+          5450,
+          6350,
+          6150,
+          9300,
+          7750,
+          8150,
+          7400
+        ]
+      },
+      {
+        "move": 9,
+        "hold": 0,
+        "target": 1,
+        "reward": 650,
+        "scored": true,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 7723.4375,
+        "se": 282.369942005493,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          8900,
+          7750,
+          8400,
+          9300,
+          7900,
+          5700,
+          8400,
+          6350,
+          10800,
+          9000,
+          11800,
+          8900,
+          5250,
+          3650,
+          7200,
+          8750,
+          7700,
+          5900,
+          6700,
+          6550,
+          7250,
+          8650,
+          7100,
+          7700,
+          6750,
+          7150,
+          6600,
+          6650,
+          9300,
+          8000,
+          8150,
+          8950
+        ]
+      },
+      {
+        "move": 10,
+        "hold": 0,
+        "target": 2,
+        "reward": 0,
+        "scored": false,
+        "bust": true,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": false,
+        "mean": 6367.1875,
+        "se": 155.86014873180898,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          7250,
+          6550,
+          6100,
+          6500,
+          7200,
+          5900,
+          8000,
+          6600,
+          7400,
+          6200,
+          5600,
+          6600,
+          6100,
+          4450,
+          6850,
+          7850,
+          5250,
+          5700,
+          6150,
+          6350,
+          7200,
+          6550,
+          3700,
+          5650,
+          5850,
+          6800,
+          7250,
+          6400,
+          6150,
+          6200,
+          6600,
+          6800
+        ]
+      },
+      {
+        "move": 17,
+        "hold": 1,
+        "target": 1,
+        "reward": 0,
+        "scored": false,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 6890.625,
+        "se": 203.91131922693984,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          6100,
+          7200,
+          8350,
+          7750,
+          7900,
+          6850,
+          6100,
+          4900,
+          8750,
+          7350,
+          8250,
+          5700,
+          6250,
+          3850,
+          8250,
+          6850,
+          6550,
+          5500,
+          5450,
+          7800,
+          7350,
+          7500,
+          5950,
+          7350,
+          7100,
+          5700,
+          5700,
+          7600,
+          8600,
+          7250,
+          7600,
+          7100
+        ]
+      },
+      {
+        "move": 16,
+        "hold": 1,
+        "target": 0,
+        "reward": 0,
+        "scored": false,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 6914.0625,
+        "se": 220.21381626499263,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          6100,
+          7200,
+          8350,
+          7750,
+          9250,
+          6850,
+          6100,
+          4900,
+          8750,
+          7350,
+          8250,
+          5700,
+          6250,
+          3850,
+          8250,
+          6850,
+          6550,
+          5500,
+          5450,
+          7800,
+          7350,
+          8250,
+          5950,
+          7350,
+          7100,
+          5700,
+          5900,
+          7600,
+          8600,
+          5700,
+          7600,
+          7100
+        ]
+      },
+      {
+        "move": 18,
+        "hold": 1,
+        "target": 2,
+        "reward": 0,
+        "scored": false,
+        "bust": true,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": false,
+        "mean": 5892.1875,
+        "se": 225.25869285032508,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          5450,
+          5650,
+          5450,
+          5850,
+          8350,
+          5950,
+          6750,
+          5700,
+          6750,
+          5500,
+          6950,
+          6350,
+          6800,
+          4050,
+          6200,
+          5950,
+          5450,
+          5300,
+          2000,
+          4000,
+          3250,
+          7100,
+          5900,
+          7350,
+          6150,
+          6050,
+          7250,
+          6350,
+          6000,
+          5300,
+          7900,
+          5500
+        ]
+      },
+      {
+        "move": 26,
+        "hold": 2,
+        "target": 2,
+        "reward": 0,
+        "scored": false,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 6807.8125,
+        "se": 236.62944625229835,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          8150,
+          7750,
+          5400,
+          8650,
+          8650,
+          6150,
+          3200,
+          5650,
+          5600,
+          7750,
+          8350,
+          7700,
+          5650,
+          6750,
+          9000,
+          6850,
+          6800,
+          5650,
+          6550,
+          7300,
+          5450,
+          8900,
+          6300,
+          7700,
+          6650,
+          5300,
+          6100,
+          6450,
+          5900,
+          7950,
+          8150,
+          5450
+        ]
+      },
+      {
+        "move": 24,
+        "hold": 2,
+        "target": 0,
+        "reward": 0,
+        "scored": false,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 6770.3125,
+        "se": 228.73093273917692,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          8150,
+          7750,
+          6850,
+          8650,
+          8650,
+          5650,
+          3200,
+          5650,
+          5600,
+          7750,
+          7750,
+          6300,
+          5650,
+          6750,
+          9000,
+          6850,
+          6900,
+          5650,
+          6550,
+          7300,
+          5450,
+          8900,
+          6300,
+          7700,
+          6650,
+          5300,
+          6100,
+          6450,
+          5900,
+          7700,
+          8150,
+          5450
+        ]
+      },
+      {
+        "move": 25,
+        "hold": 2,
+        "target": 1,
+        "reward": 650,
+        "scored": true,
+        "bust": false,
+        "fiveCard": false,
+        "fiveCard21": false,
+        "gameOver": false,
+        "safe": true,
+        "mean": 7265.625,
+        "se": 207.7437052635119,
+        "exact": false,
+        "cover": 1,
+        "clogged": 0,
+        "deadLanes": 0,
+        "heldWeak": false,
+        "hindsight": null,
+        "samples": [
+          6100,
+          6300,
+          7100,
+          7500,
+          9000,
+          6600,
+          8400,
+          6350,
+          8400,
+          6150,
+          8600,
+          8000,
+          8450,
+          6150,
+          7850,
+          7600,
+          6100,
+          5950,
+          5800,
+          6600,
+          5500,
+          8750,
+          6550,
+          9000,
+          7800,
+          6700,
+          8900,
+          8000,
+          6650,
+          5950,
+          9550,
+          6150
+        ]
+      }
+    ],
+    "features": {
+      "forcedBust": false,
+      "chosenBust": false,
+      "chosenScored": false,
+      "scoringAvailable": true,
+      "fiveCardAvailable": false,
+      "fiveCardChosen": false,
+      "holdChosen": false,
+      "holdAlternative": true,
+      "bestHold": false,
+      "bestScored": true,
+      "bestFive": false,
+      "streakBefore": 1,
+      "complementAvailable": true,
+      "tenComplementAvailable": true,
+      "coverChosen": 1,
+      "coverBest": 1,
+      "cloggedChosen": 0,
+      "cloggedBest": 0,
+      "deadLanesChosen": 0,
+      "deadLanesBest": 0,
+      "weakHoldAvailable": false,
+      "bestHoldWeak": false,
+      "late": false,
+      "targetTradeoff": false
+    },
+    "engine": {
+      "chosen": 8274.709493915321,
+      "best": 8274.709493915321,
+      "gap": 0,
+      "exact": false,
+      "depth": 2,
+      "nodes": 7427
+    },
+    "targetBest": null,
+    "hindsightChosen": null,
+    "hindsightBest": null
+  }
+}

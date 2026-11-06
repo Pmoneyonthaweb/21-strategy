@@ -1,0 +1,151 @@
+{
+  "schema": "decision-lab-setup-round-v1",
+  "generatedAt": "2026-11-06T21:45:00Z",
+  "status": "setup-screening-complete-no-finalist",
+  "promotion": false,
+  "confirmationOpened": false,
+  "branch": "research/decision-lab",
+  "baseCommit": "69f1f0acac82aa4896178f92f45264b00cdab276",
+  "gitDirtyAtFreeze": true,
+  "sourceFilesHash": "75a522d6517d5ef14c3be1fdac4b1e112c3cb79cbaa1d708ee0dfb907f779cd9",
+  "setupFlexSha256": "a6c3c5089fe750187a2a07f4935fb748b4c6fc84bac9c96b115e0ca2b163a1ac",
+  "setupPathsSha256": "2ba1dffaa32388e9f83dea31c18eb819d04bd64b1e3ff989fe29c85cba92c724",
+  "rulesVersion": "r130489e2",
+  "baseline": {
+    "id": "baseline-B",
+    "label": "B · optimal-8 search + maze-lin-v1c (frozen reference)",
+    "hash": "95126ced9cac1da78e4eaa11db89d0462cc9f06fe4e92a91843f5a9afbc9453a",
+    "note": "Research control. The shipped production default A is untouched; B is the lab's frozen reference with the strongest archived verification."
+  },
+  "deckRoles": {
+    "setup-discovery": { "seed": 2111020, "usedFor": "setup diagnosis only" },
+    "setup-tuning": { "seed": 2111021, "usedFor": "smoke and 400-pair screening" },
+    "setup-confirm": { "seed": 2111022, "usedFor": "reserved; never opened in this round" }
+  },
+  "v1Screen": {
+    "status": "complete-frozen",
+    "pairsPerCandidate": 400,
+    "report": "lab/evidence/runs-v1/SCREEN_REPORT.md",
+    "selection": "lab/evidence/runs-v1/screen-selection.json",
+    "finalist": "deep-search-32k",
+    "promotion": false,
+    "reason": "paired mean +57.6, 95% CI -37.3..+151.1; p95 632 ms; simulation-only compute probe"
+  },
+  "setupDiagnosis": {
+    "report": "lab/evidence/setup-diagnosis-24/setup-diagnosis.md",
+    "decks": 24,
+    "decisions": 1248,
+    "setupDecisions": 1131,
+    "patterns": [
+      {
+        "id": "setup-completion-missed",
+        "decisions": 2,
+        "games": 1,
+        "meanRegret": 742.97,
+        "impactPerGame": 34.57,
+        "impactCi95": [-33.19, 102.33],
+        "evidence": "moderate-local"
+      },
+      {
+        "id": "setup-flexibility-lost",
+        "decisions": 1,
+        "games": 1,
+        "meanRegret": 281.25,
+        "impactPerGame": 11.72,
+        "impactCi95": [-11.25, 34.69],
+        "evidence": "weak"
+      }
+    ],
+    "correctChoices": {
+      "regular21Taken": 221,
+      "five21Taken": 12,
+      "five21ClearTaken": 3
+    }
+  },
+  "candidates": [
+    {
+      "id": "setup-completion-300",
+      "hash": "b6fadcadbb13535a2d193d11eb20e655dc78aff9e40f26e76fe30bc3b743bb14",
+      "switch": "setup-completion",
+      "params": { "epsilon": 300 },
+      "smoke": { "decks": 100, "meanBase": 8905.5, "meanCandidate": 8823.5, "difference": -82.0, "evidence": "lab/evidence/setup-smoke-completion-100.json" },
+      "screen": {
+        "pairs": 400,
+        "complete": true,
+        "meanBase": 8931.375,
+        "meanCandidate": 8852.375,
+        "meanDifference": -79.0,
+        "ci95": [-151.0, -3.5],
+        "se": 36.97,
+        "medianDifference": 0,
+        "sdDifference": 739.4,
+        "wins": 90,
+        "ties": 135,
+        "losses": 175,
+        "decision": "NEGATIVE",
+        "guardrailsPass": true,
+        "report": "lab/evidence/runs-setup-v1/setup-round-v1-screen-setup-completion-300-report.md"
+      }
+    },
+    {
+      "id": "setup-completion-1000",
+      "hash": "dbc586bbe181f68ef828e49abcca935206a5fc427444376c4b1890c0f0193eb1",
+      "switch": "setup-completion",
+      "params": { "epsilon": 1000 },
+      "smoke": { "decks": 50, "meanBase": 8939, "meanCandidate": 8607, "difference": -332.0, "evidence": "lab/evidence/setup-smoke-completion-1000-50.json" },
+      "screen": null,
+      "decision": "REJECTED_AT_SMOKE",
+      "reason": "Large negative point estimate and 3.79 s/game vs 3.10 s; not opened as a 400-pair screen because the smoke is a broken/weak-candidate filter, not evidence of improvement."
+    },
+    {
+      "id": "setup-flex-300",
+      "hash": "3ea994deb04c004b4a6c34d792b092cccbd117debf8a203913101e32e1ad3445",
+      "switch": "setup-flex",
+      "params": { "epsilon": 300 },
+      "smoke": { "decks": 20, "meanBase": 8990, "meanCandidate": 7142.5, "difference": -1847.5, "bustGamesBase": 0.25, "bustGamesCandidate": 0.60, "perfectBase": 0.75, "perfectCandidate": 0.40, "evidence": "lab/evidence/setup-smoke-flex-20.json" },
+      "screen": null,
+      "decision": "REJECTED_AT_SMOKE",
+      "reason": "Catastrophic safety/Perfect regression; the heuristic double-counts setup potential already present in the leaf evaluator."
+    }
+  ],
+  "replays": [
+    {
+      "id": "setup-discovery-22-16",
+      "seed": 2111020,
+      "index": 22,
+      "turn": 16,
+      "observation": "Board [3], [2,2,7], [9,8], empty; current T. The engine plays T to the empty column; the forced-action best is T to the 3-card 11 for a regular 21. Local sampled regret 830 (lower bound 324).",
+      "command": "npx tsx lab/research/cli.ts setup --seed 2111020 --index 22 --turn 16 --out lab/evidence/setup-replay-22-16.json"
+    },
+    {
+      "id": "setup-tuning-249-3-helped",
+      "seed": 2111021,
+      "index": 249,
+      "turn": 3,
+      "observation": "Candidate takes T to the lone Ace for 21 and wins the deck 10,550 to 6,300 (+4,250), finishing with a 4-streak and 15 regular 21s and no bust.",
+      "command": "npx tsx lab/research/cli.ts replay --seed 2111021 --index 249 --turn 3 --candidate setup-completion-300 --rollouts 32 --out lab/evidence/runs-setup-v1/replay-249-3-cand.json"
+    },
+    {
+      "id": "setup-tuning-354-7-hurt",
+      "seed": 2111021,
+      "index": 354,
+      "turn": 7,
+      "observation": "Board [9], empty, [T], [7,4]; current T. Baseline plays T to [9] (value 8,034.5); candidate takes the 7-4-T 21 for 400 (value 8,027.5, gap 7). The candidate loses the deck 5,800 to 9,250 (-3,450), with two unavoidable busts and zero streak points; baseline keeps the three-card lane, finishes with a five-card 21 and a 3-streak.",
+      "command": "npx tsx lab/research/cli.ts replay --seed 2111021 --index 354 --turn 7 --candidate setup-completion-300 --rollouts 32 --out lab/evidence/runs-setup-v1/replay-354-7-cand.json"
+    }
+  ],
+  "screeningRun": {
+    "plan": "lab/experiments/setup-round-v1-screening.json",
+    "outDir": "lab/evidence/runs-setup-v1",
+    "pairs": 400,
+    "complete": true,
+    "resumeCommand": "npx tsx lab/research/cli.ts run --plan lab/experiments/setup-round-v1-screening.json --candidate setup-completion-300 --out lab/evidence/runs-setup-v1"
+  },
+  "confirmation": {
+    "plan": "lab/experiments/setup-round-v1-confirm.json",
+    "candidateIds": [],
+    "status": "untouched",
+    "reason": "No candidate advanced from screening."
+  },
+  "identityLimitation": "lab/research/setupPaths.ts and lab/research/setupFlex.ts are not listed in lab/research/hash.ts IDENTITY_FILES at this commit. The run manifest pins the candidate switch/params and the engine/rules/source hash; the SHA-256 of those two files at freeze is recorded here so the exact diagnostic/candidate code remains identifiable. Do not add them to IDENTITY_FILES before a frozen checkpoint is archived; doing so would invalidate replay of the checkpoint by design."
+}

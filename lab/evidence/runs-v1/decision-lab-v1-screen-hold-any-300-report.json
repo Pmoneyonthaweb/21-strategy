@@ -1,0 +1,140 @@
+{
+  "kind": "paired-experiment-report",
+  "generatedAt": "2026-11-06T19:56:35.845Z",
+  "experimentId": "decision-lab-v1",
+  "purpose": "screen",
+  "role": "tuning",
+  "candidate": {
+    "id": "hold-any-300",
+    "label": "C1b · any-lane hold-reset within 300 points",
+    "hash": "a2a9c0c631f363afee89fe7f5abb0460fa8b63adfca507445cf4455ed0be2989",
+    "switch": "hold-reset",
+    "params": {
+      "epsilon": 300,
+      "anyLane": 1
+    }
+  },
+  "baseline": {
+    "id": "baseline-B",
+    "label": "B · optimal-8 search + maze-lin-v1c (frozen reference)",
+    "hash": "95126ced9cac1da78e4eaa11db89d0462cc9f06fe4e92a91843f5a9afbc9453a"
+  },
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 400,
+    "confidence": 0.95
+  },
+  "shards": [
+    {
+      "path": "lab/evidence/runs-v1/decision-lab-v1-screen-hold-any-300-s0of4.jsonl",
+      "pairs": 100,
+      "completedAt": ""
+    },
+    {
+      "path": "lab/evidence/runs-v1/decision-lab-v1-screen-hold-any-300-s1of4.jsonl",
+      "pairs": 100,
+      "completedAt": ""
+    },
+    {
+      "path": "lab/evidence/runs-v1/decision-lab-v1-screen-hold-any-300-s2of4.jsonl",
+      "pairs": 100,
+      "completedAt": ""
+    },
+    {
+      "path": "lab/evidence/runs-v1/decision-lab-v1-screen-hold-any-300-s3of4.jsonl",
+      "pairs": 100,
+      "completedAt": ""
+    }
+  ],
+  "base": {
+    "games": 400,
+    "mean": 8807,
+    "sd": 1410.722810164277,
+    "median": 9050,
+    "p01": 4180,
+    "p05": 6450,
+    "p10": 7145,
+    "p90": 10305.000000000002,
+    "below6000": 0.025,
+    "below8000": 0.22,
+    "above9000": 0.535,
+    "bustGames": 0.205,
+    "bustsPerGame": 0.28,
+    "holdsPerGame": 1.7275,
+    "twentyOnesPerGame": 13.215,
+    "threeSevensPerGame": 0.035,
+    "fiveCardsPerGame": 0.7375,
+    "fiveCard21sPerGame": 0.635,
+    "completedRate": 0.9875,
+    "perfectRate": 0.795,
+    "avgLongestStreak": 2.8575,
+    "latencyP50": 3.8335,
+    "latencyP95": 47.52439999999995,
+    "latencyP99": 2965.9850799999986,
+    "latencyMax": 4515.747,
+    "runtimeMsPerGame": 3603.2554100000016,
+    "policyMsPerGame": 3602.569622500002
+  },
+  "cand": {
+    "games": 400,
+    "mean": 8450.625,
+    "sd": 1335.7034170881846,
+    "median": 8600,
+    "p01": 4449.5,
+    "p05": 6100,
+    "p10": 6700,
+    "p90": 10005.000000000002,
+    "below6000": 0.0475,
+    "below8000": 0.3125,
+    "above9000": 0.39,
+    "bustGames": 0.3625,
+    "bustsPerGame": 0.4825,
+    "holdsPerGame": 1.9775,
+    "twentyOnesPerGame": 12.94,
+    "threeSevensPerGame": 0.03,
+    "fiveCardsPerGame": 0.8075,
+    "fiveCard21sPerGame": 0.6375,
+    "completedRate": 0.9825,
+    "perfectRate": 0.6375,
+    "avgLongestStreak": 2.73,
+    "latencyP50": 3.4895,
+    "latencyP95": 46.368700000000004,
+    "latencyP99": 1490.198030000079,
+    "latencyMax": 4827.599,
+    "runtimeMsPerGame": 2276.9123024999994,
+    "policyMsPerGame": 2276.2903425000004
+  },
+  "paired": {
+    "pairs": 400,
+    "plannedPairs": 400,
+    "complete": true,
+    "meanDifference": -356.375,
+    "ci95": [
+      -498.378125,
+      -205.125
+    ],
+    "se": 74.60763043909678,
+    "wins": 128,
+    "ties": 40,
+    "losses": 232,
+    "winRate": 0.32,
+    "direction": "NEGATIVE",
+    "guardrails": {
+      "p10Loss": 445,
+      "p10Pass": false,
+      "below6000IncreasePp": 2.25,
+      "below6000Pass": false,
+      "pass": false
+    },
+    "decision": "GUARDRAIL_FAIL",
+    "screenAdvance": false
+  },
+  "notes": [
+    "Screening/validation/holdout deck roles are disjoint by seed; see lab/research/decks.ts and the run manifest.",
+    "The paired interval is a percentile bootstrap over deck pairs (10,000 resamples); it is an interval, not a proof.",
+    "The production engine uses a node budget, not a clock: parallel shards cannot change the moves, only wall time.",
+    "Runtime is wall time per game measured on this host while other shards may have been running; use the single-process latency check for latency claims."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "baseline-check",
+  "generatedAt": "2026-11-06T19:32:11.210Z",
+  "engine": {
+    "id": "baseline-B",
+    "label": "B · optimal-8 search + maze-lin-v1c (frozen reference)",
+    "engine": "optimal",
+    "model": "maze-lin-v1c"
+  },
+  "deckSet": {
+    "role": "smoke",
+    "seed": 2111010,
+    "startIndex": 0,
+    "count": 3
+  },
+  "deckRoot": "fef1df96da180502928a1748fe03b559c593012fc8b51d2965cae1cdfea7dba8",
+  "scores": [
+    8600,
+    7900,
+    8400
+  ],
+  "stats": {
+    "n": 3,
+    "mean": 8300,
+    "sd": 360.5551275463989,
+    "median": 8400,
+    "min": 7900,
+    "max": 8600,
+    "p01": 7910,
+    "p10": 8000,
+    "p25": 8150,
+    "p75": 8500,
+    "p90": 8560,
+    "p95": 8580,
+    "p99": 8596,
+    "worstDecileMean": 7900,
+    "below6000": 0,
+    "histogram": {
+      "7500": 1,
+      "8000": 1,
+      "8500": 1
+    }
+  },
+  "replayVerified": true,
+  "deterministicRepeat": true,
+  "latencyMs": {
+    "p50": 2.3647090000004027,
+    "p95": 26.921750000000003,
+    "p99": 591.0407500000001,
+    "max": 1857.271
+  },
+  "elapsedMs": 6631.763666000001
+}

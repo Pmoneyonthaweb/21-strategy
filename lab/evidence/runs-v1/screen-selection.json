@@ -1,0 +1,68 @@
+{
+  "kind": "screening-selection",
+  "generatedAt": "2026-11-06T20:43:23.922Z",
+  "rule": "complete 400 pairs + both guardrails + paired mean > 0; finalist = highest paired mean among advancing",
+  "advancing": [
+    {
+      "id": "deep-search-32k",
+      "meanDifference": 57.625,
+      "ci95": [
+        -37.253125,
+        151.12812499999995
+      ]
+    },
+    {
+      "id": "pure-mean-endgame",
+      "meanDifference": 2.125,
+      "ci95": [
+        -16.375,
+        21.625
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "id": "hold-any-300",
+      "meanDifference": -356.375,
+      "ci95": [
+        -498.378125,
+        -205.125
+      ],
+      "decision": "GUARDRAIL_FAIL",
+      "guardrails": {
+        "p10Loss": 445,
+        "p10Pass": false,
+        "below6000IncreasePp": 2.25,
+        "below6000Pass": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "hold-reset-300",
+      "meanDifference": -51.5,
+      "ci95": [
+        -154.38125,
+        52.5
+      ],
+      "decision": "INCONCLUSIVE",
+      "guardrails": {
+        "p10Loss": 54.99999999999909,
+        "p10Pass": true,
+        "below6000IncreasePp": -0.2500000000000002,
+        "below6000Pass": true,
+        "pass": true
+      }
+    }
+  ],
+  "selected": {
+    "id": "deep-search-32k",
+    "label": "C3 · 32k-node search + close boost 4 (compute test)",
+    "hash": "1513da57f957666cc10d396b4ff88c594bdc57ef981cad9d01b11eb69b60fd2c",
+    "meanDifference": 57.625,
+    "ci95": [
+      -37.253125,
+      151.12812499999995
+    ]
+  },
+  "next": "Freeze this candidate in lab/experiments/decision-lab-v1-validation.json and run validation."
+}
