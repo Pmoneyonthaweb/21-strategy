@@ -169,7 +169,7 @@ export function actionIsSafe(s: CompactState, r: number, move: number, cr: Compa
   return (cr.table.flags[code * NUM_RANKS + r]! & F_BUST) === 0;
 }
 
-function rankOrder(deck: Int32Array, rng: () => number): Uint8Array {
+export function rankOrder(deck: Int32Array, rng: () => number): Uint8Array {
   let n = 0;
   for (let r = 0; r < NUM_RANKS; r++) n += deck[r]!;
   const out = new Uint8Array(n);
@@ -185,7 +185,7 @@ function rankOrder(deck: Int32Array, rng: () => number): Uint8Array {
 }
 
 /** One continuation with an explicitly supplied rank order. */
-function rolloutWithOrder(
+export function rolloutWithOrder(
   root: CompactState,
   choose: (s: CompactState, r: number) => number,
   cr: CompactRules,

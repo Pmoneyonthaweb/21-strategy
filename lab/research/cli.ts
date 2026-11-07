@@ -24,6 +24,9 @@ import { analyseDecision, moveLabel } from './analysis';
 import { runDiagnosis } from './diagnose';
 import { boardSetups, formatSetup } from './setupPaths';
 import { runSetupDiagnosis } from './setupDiagnose';
+import { runSamplerCheck } from './samplerCheck';
+import { analyseHold, runHoldDiagnosis } from './holdValue';
+import { engineFor } from './policy';
 import { SETUP_SEEDS } from './setupDecks';
 import { buildReport, reportMarkdown, writeReport, armSummary } from './report';
 import { runRuleChecks } from './rules';
@@ -254,6 +257,106 @@ function setupDiagnoseCommand(args: Args): void {
   }
   console.log(`observed: ${JSON.stringify(result.observed)}`);
   console.log(`wrote ${join(outDir, 'setup-diagnosis.json')} and ${join(outDir, 'setup-diagnosis.md')}`);
+}
+
+function validateSamplerCommand(args: Args): void {
+  const decks = num(args, 'decks', 24);
+  const rollouts = num(args, 'rollouts', 32);
+  const seed = num(args, 'seed', ROLE_SEEDS['hold-discovery']);
+  const outDir = str(args, 'out', 'lab/evidence/sampler-check');
+  const started = performance.now();
+  const result = runSamplerCheck({ decks, rollouts, seed, outDir });
+  const s = result.summary;
+  console.log(
+    `sampler check: ${result.decisions} endgame decisions, ${result.actions} actions, ${result.skipped} skipped, ` +
+      `${((performance.now() - started) / 1000).toFixed(1)} s`,
+  );
+  console.log(
+    `MAE ${s.meanAbsError.toFixed(1)} RMSE ${s.rmse.toFixed(1)} bias ${s.bias.toFixed(1)} ` +
+      `coverage ${(s.intervalCoverage * 100).toFixed(0)}% best-agreement ${(s.bestAgreement * 100).toFixed(0)}%`,
+  );
+  console.log(
+    `scored moves n=${s.scored.actions} bias ${s.scored.meanError.toFixed(1)} MAE ${s.scored.meanAbsError.toFixed(1)}; ` +
+      `non-scoring n=${s.nonScored.actions} bias ${s.nonScored.meanError.toFixed(1)} MAE ${s.nonScored.meanAbsError.toFixed(1)}`,
+  );
+  console.log(`wrote ${join(outDir, 'sampler-check.json')} and ${join(outDir, 'sampler-check.md')}`);
+}
+
+function holdDiagnoseCommand(args: Args): void {
+  const role = str(args, 'role', 'hold-discovery') as DeckRole;
+  if (role !== 'hold-discovery') {
+    throw new Error('Hold diagnosis is restricted to the hold-discovery role; tuning/confirmation sets are kept blind');
+  }
+  const decks = num(args, 'decks', 24);
+  const rollouts = num(args, 'rollouts', 24);
+  const reserve = num(args, 'reserve-rollouts', 16);
+  const every = num(args, 'every', 2);
+  const max = args['max-per-game'] === undefined ? 6 : num(args, 'max-per-game');
+  const outDir = str(args, 'out', 'lab/evidence/hold-diagnosis');
+  const started = performance.now();
+  const result = runHoldDiagnosis({
+    decks,
+    rollouts,
+    reserveRollouts: reserve,
+    every,
+    maxPerGame: max,
+    seed: ROLE_SEEDS[role],
+    outDir,
+  });
+  const s = result.summary;
+  console.log(
+    `hold diagnosis: ${result.decisions} decisions, ${result.eligible} hold-eligible, ${s.sampled} sampled, ` +
+      `${((performance.now() - started) / 1000).toFixed(1)} s`,
+  );
+  console.log(
+    `spend better ${s.holdSpendBetter}, save better ${s.saveBetter}, close ${s.close}; ` +
+      `mean advantage ${s.meanAdvantage.toFixed(1)}, mean saved-Hold value ${s.meanOption.toFixed(1)}`,
+  );
+  console.log(
+    `missed holds ${s.missedHolds} (impact/game ${s.missedImpactPerGame.toFixed(1)}, 95% ${s.missedImpactLower.toFixed(1)} … ${s.missedImpactUpper.toFixed(1)}); ` +
+      `premature holds ${s.prematureHolds} (impact/game ${s.prematureImpactPerGame.toFixed(1)}, ` +
+      `95% ${s.prematureImpactLower.toFixed(1)} … ${s.prematureImpactUpper.toFixed(1)})`,
+  );
+  console.log(`spending justified ${s.justifiedNow}, saving worth more ${s.unjustifiedNow}`);
+  console.log(`wrote ${join(outDir, 'hold-diagnosis.json')} and ${join(outDir, 'hold-diagnosis.md')}`);
+}
+
+function holdReplayCommand(args: Args): void {
+  const seed = num(args, 'seed', ROLE_SEEDS['hold-discovery']);
+  const index = num(args, 'index', 0);
+  const turn = num(args, 'turn', 20);
+  const rollouts = num(args, 'rollouts', 32);
+  const reserve = num(args, 'reserve-rollouts', 24);
+  const record = playDeck(BASELINE, seed, index, true);
+  const decision = record.decisions[turn - 1];
+  if (!decision) throw new Error(`turn ${turn} outside 1..${record.decisions.length}`);
+  const row = analyseHold(decision, {
+    seed,
+    index,
+    rollouts,
+    reserveRollouts: reserve,
+    sampleSeed: 20261107,
+    model: engineFor(BASELINE).model,
+  });
+  if (!row) throw new Error('No Hold comparison for this decision (needs a safe plain move and a safe Hold+placement)');
+  console.log(`# hold replay seed ${seed} index ${index} turn ${turn} — ${BASELINE.label}`);
+  console.log(`game score ${record.result.score}, holds used ${record.result.holdsUsed}, cards ${record.moves.length}`);
+  console.log(`board ${laneText(decision.columns)} | current ${RANK_NAMES[decision.rank]} | holds ${decision.state.holds}`);
+  console.log(`engine ${row.engineMove}${row.engineHeld ? ' (Hold)' : ''}`);
+  console.log(`best plain ${row.bestPlainMove}; best Hold+placement ${row.bestHoldMove ?? '—'}`);
+  console.log(
+    `advantage ${row.advantage.toFixed(1)} (SE ${row.advantageSe.toFixed(1)}, 95% ${row.advantageLower.toFixed(1)} … ${row.advantageUpper.toFixed(1)}); ` +
+      `one saved Hold worth ${row.option === null ? 'n/a' : row.option.toFixed(1)}; ` +
+      `${row.justified === null ? 'no option estimate' : row.justified ? 'spending justified' : 'saving worth more'}`,
+  );
+  for (const c of row.perColumn) {
+    console.log(`  hold col ${c.col + 1}, play col ${c.target + 1}: mean ${c.mean.toFixed(1)} (${c.advantage >= 0 ? '+' : ''}${c.advantage.toFixed(1)} vs best plain)`);
+  }
+  if (typeof args.out === 'string') {
+    mkdirSync(join(args.out, '..'), { recursive: true });
+    writeFileSync(args.out, JSON.stringify({ kind: 'hold-replay', seed, index, turn, row }, null, 2) + '\n');
+    console.log(`wrote ${args.out}`);
+  }
 }
 
 function diagnoseCommand(args: Args): void {
@@ -496,6 +599,9 @@ function help(): void {
   replay --index N [--turn N] [--seed S] [--candidate ID] [--rollouts 32] [--out FILE]
   setup --seed S --index N --turn T [--rollouts 32] [--out FILE]
   setup-diagnose [--decks 8] [--rollouts 32] [--max-per-game N] [--out DIR]
+  validate-sampler [--decks 24] [--rollouts 32] [--seed S] [--out DIR]
+  hold-diagnose [--decks 24] [--rollouts 24] [--reserve-rollouts 16] [--every 2] [--max-per-game 6] [--out DIR]
+  hold-replay --seed S --index N --turn T [--rollouts 32] [--out FILE]
   diagnose [--decks 12] [--rollouts 32] [--every 1] [--max-per-game N] [--out DIR]
   run --plan FILE --candidate ID [--out DIR]      (spawns the plan's shards, then reports)
   report --plan FILE --candidate ID [--out DIR]
@@ -519,6 +625,12 @@ function main(): void {
       return setupCommand(args);
     case 'setup-diagnose':
       return setupDiagnoseCommand(args);
+    case 'validate-sampler':
+      return validateSamplerCommand(args);
+    case 'hold-diagnose':
+      return holdDiagnoseCommand(args);
+    case 'hold-replay':
+      return holdReplayCommand(args);
     case 'diagnose':
       return diagnoseCommand(args);
     case 'run':

@@ -327,3 +327,18 @@ currently active.
   old source hash.
 - Smoke batches are correctness/runtime filters, not powered comparisons. The
   1,000-deck confirmation set was not opened because no candidate advanced.
+
+## 12. Completion of the two open prompt items
+
+Two items this report listed as unfinished have since been implemented and run:
+
+| Item | Result | Evidence |
+|---|---|---|
+| Sampled estimates vs the exact solver | 288 endgame decisions, 1,366 actions: level bias −158, per-action regret MAE 102, sampled-best = exact-best 80% | [sampler-check.md](../../evidence/sampler-check/sampler-check.md) |
+| Hold valuation (safe vs Hold+placement, saved-Hold value) | 141 sampled decisions: mean advantage −230, saved Hold worth 397; 0 missed, 0 premature Holds | [hold-diagnosis.md](../../evidence/hold-diagnosis/hold-diagnosis.md) |
+
+No Hold candidate was carried: the sample has no recurring miss whose advantage
+lower bound is above zero (the one case that beat plain lost to its own option
+cost, +581 vs 688). The round decision is unchanged — no promotion, baseline B
+stays the reference, default and live engines untouched. Full write-up, limits
+and reproduction: [COMPLETION.md](COMPLETION.md).

@@ -227,6 +227,45 @@ game (95% CI −151.0…−3.5), so it was not promoted and the confirmation see
 experiment are in `lab/evidence/setup-round-v1/REPORT.md`; the frozen identity is
 `lab/experiments/setup-round-v1-manifest.json`.
 
+### 9. Hold valuation and sampler calibration
+
+The two prompt items the setup round left open are implemented as read-only
+diagnostics:
+
+```sh
+# sampled continuation estimates vs the exact solver, last-12-cards window
+npx tsx lab/research/cli.ts validate-sampler --decks 24 --rollouts 32 \
+  --out lab/evidence/sampler-check
+
+# best safe plain placement vs best safe Hold+placement, and the value of saving a Hold
+npx tsx lab/research/cli.ts hold-diagnose --decks 24 --rollouts 24 \
+  --reserve-rollouts 16 --every 2 --max-per-game 6 \
+  --out lab/evidence/hold-diagnosis
+
+# one decision, human-readable
+npx tsx lab/research/cli.ts hold-replay --seed 2111030 --index 0 --turn 20
+```
+
+Hold roles are new and disjoint from every earlier role: `hold-discovery`
+2,111,030, `hold-tuning` 2,111,031, `hold-confirm` 2,111,032. `assertDisjoint`
+verified 4,400 generated decks across all 11 roles; the tuning and confirmation
+sets stay unopened by the diagnostics (the commands refuse any role other than
+`hold-discovery`).
+
+**How to read the sampler check.** It reports two different things on purpose.
+The *level* comparison asks whether a sampled mean equals the exact expected
+score; it does not, because the fixed safe-greedy continuation is not optimal,
+so levels sit low by the policy gap. Every lab claim is a *difference* between
+actions, so the per-action regret errors are the calibration that matters. Both
+are reported, and neither is used to pick a move.
+
+**How to read the Hold check.** `advantage` is the paired difference between the
+best safe Hold+placement and the best safe plain placement from the same state.
+`option` is the sampled worth of one available Hold at the post-placement state
+(`E[score | h] − E[score | h−1]`, same rank orders), i.e. the opportunity cost of
+spending it. The h−1 arm is an intervention, not a legal game state: it is a
+diagnostic of opportunity cost and never a move or a benchmark input.
+
 ## What the numbers mean
 
 - **Primary metric:** paired mean final-score difference on identical deck
@@ -254,10 +293,16 @@ experiment are in `lab/evidence/setup-round-v1/REPORT.md`; the frozen identity i
 - Resume was interrupted after 3/12 pairs and resumed to 12/12 without
   duplication; a changed acceptance value is rejected as an incompatible
   checkpoint.
-- `validate-estimates.ts` compares exact expectimax with 128 shared sampled
-  continuations on late smoke decisions; it writes
-  `lab/evidence/late-sample-check.json`. Differences include continuation-policy
-  bias and are not used for ranking.
+- `validate-sampler` compares exact expectimax with 32 shared sampled
+  continuations on every endgame decision of 24 decks: 288 decisions, 1,366
+actions. Level bias is −158 points (the fixed continuation is not optimal),
+  while per-action regret MAE is 102 and the sampled-best action matches the
+exact-best in 80% of decisions. Levels are never quoted as scores; only paired
+differences with intervals are used, and they are not used for ranking.
+- `hold-diagnose` compares the best safe plain placement with the best safe
+  Hold+placement on 141 discretionary decisions: mean advantage −230 points, a
+  saved Hold worth 397, zero missed and zero premature Holds after charging the
+  option cost. No Hold candidate was carried.
 
 ## Known limits
 
