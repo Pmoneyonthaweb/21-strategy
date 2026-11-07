@@ -60,6 +60,8 @@ export interface GameRecord {
   readonly decisionMs: readonly number[];
   readonly elapsedMs: number;
   readonly policyMs: number;
+  /** Search nodes used by the policy; exact-endgame expansions excluded. */
+  readonly policyNodes: number;
   readonly replayVerified: boolean;
   readonly telemetry: PolicyTelemetry;
   readonly avoidableBusts: number;
@@ -182,6 +184,7 @@ export function playDeck(spec: CandidateSpec, seed: number, index: number, captu
     decisionMs,
     elapsedMs: performance.now() - started,
     policyMs: decisionMs.reduce((a, b) => a + b, 0),
+    policyNodes: policy.telemetry.nodes,
     replayVerified: true,
     telemetry: policy.telemetry,
     avoidableBusts: avoidable,

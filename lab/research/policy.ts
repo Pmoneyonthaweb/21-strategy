@@ -53,6 +53,22 @@ export function engineFor(spec: CandidateSpec): EngineBundle {
   }
   let search: SearchConfig = base.search;
   if (spec.switch === 'pure-mean-endgame') search = { ...search, endgameTarget: undefined };
+  // Close-decision compute increment over the production confidence settings.
+  if (spec.switch === 'close-boost') {
+    const boost = spec.params.boost ?? 4;
+    search = {
+      ...search,
+      confidence: search.confidence ? { ...search.confidence, closeBoost: boost } : undefined,
+    };
+  }
+  // Fixed-allocation control: one uniform budget, no close-decision boost.
+  if (spec.switch === 'fixed-nodes') {
+    search = {
+      ...search,
+      nodeBudget: spec.params.nodeBudget ?? search.nodeBudget,
+      confidence: search.confidence ? { ...search.confidence, closeBoost: 1 } : undefined,
+    };
+  }
   if (spec.switch === 'deep-search') {
     search = {
       ...search,
@@ -91,6 +107,10 @@ export interface RootAnalysis {
 
 export interface PolicyTelemetry {
   decisions: number;
+  /** Search nodes used by the policy (excludes exact-endgame expansions). */
+  nodes: number;
+  /** Lifetime close-decision boosts reported by the searcher. */
+  closeBoosts: number;
   switches: number;
   holdDefers: number;
   holdResets: number;
@@ -142,6 +162,27 @@ export function makeGreedyContinuation(model: ValueModelData, cr: CompactRules) 
   };
 }
 
+/**
+ * Stronger continuation for the estimator audit: the production search at a
+ * reduced node budget, without the exact endgame (the audit sample is outside
+ * the endgame window, and an exact solve per rollout would make the run
+ * unbounded). This is still a policy, not an oracle: it is used only to compare
+ * greedy vs search continuation on the same positions.
+ */
+export function makeSearchContinuation(
+  model: ValueModelData,
+  cr: CompactRules,
+  search: SearchConfig,
+  nodeBudget: number,
+) {
+  const searcher = createSearchV2(loadValueModel(model), cr, {
+    ...search,
+    nodeBudget,
+    endgame: undefined,
+  });
+  return (s: CompactState, r: number): number => searcher.chooseForSimulation(s, r);
+}
+
 /** Legal moves, with the production rule that a bust is dropped when anything safer exists. */
 export function enumerateSafe(s: CompactState, r: number, cr: CompactRules, out: Int32Array): number {
   const k = enumerateRoot(s, r, cr, out);
@@ -173,6 +214,8 @@ export function makeLabPolicy(spec: CandidateSpec, recordRoot = false): LabPolic
   const searcher = createSearchV2(vm, cr, engine.search);
   const telemetry: PolicyTelemetry = {
     decisions: 0,
+    nodes: 0,
+    closeBoosts: 0,
     switches: 0,
     holdDefers: 0,
     holdResets: 0,
@@ -190,8 +233,16 @@ export function makeLabPolicy(spec: CandidateSpec, recordRoot = false): LabPolic
     last: null,
     choose(s: CompactState, r: number): number {
       telemetry.decisions++;
-      if (spec.switch === 'baseline' || spec.switch === 'pure-mean-endgame' || spec.switch === 'deep-search') {
+      if (
+        spec.switch === 'baseline' ||
+        spec.switch === 'pure-mean-endgame' ||
+        spec.switch === 'deep-search' ||
+        spec.switch === 'close-boost' ||
+        spec.switch === 'fixed-nodes'
+      ) {
         const move = searcher.chooseForSimulation(s, r);
+        telemetry.nodes += searcher.lastSearchNodes;
+        telemetry.closeBoosts = searcher.closeBoosts;
         policy.last = recordRoot ? recordRootAnalysis(s, r, move, searcher) : null;
         return move;
       }
@@ -211,6 +262,8 @@ export function makeLabPolicy(spec: CandidateSpec, recordRoot = false): LabPolic
         values = result.values;
         tele = result.telemetry;
       }
+      telemetry.nodes += tele?.nodes ?? 0;
+      telemetry.closeBoosts = searcher.closeBoosts;
       const base = searcher.pickBest(s, r, moves, values);
       const { pick, fired } = applySwitch(spec, s, r, cr, moves, values, base, telemetry);
       if (fired !== null && pick !== base) telemetry.switches++;

@@ -21,6 +21,9 @@ export const DECK_ROLES = [
   'hold-discovery',
   'hold-tuning',
   'hold-confirm',
+  'search-discovery',
+  'search-tuning',
+  'search-confirm',
 ] as const;
 export type DeckRole = (typeof DECK_ROLES)[number];
 
@@ -41,6 +44,9 @@ export const ROLE_SEEDS: Readonly<Record<DeckRole, number>> = Object.freeze({
   'hold-discovery': 2_111_030,
   'hold-tuning': 2_111_031,
   'hold-confirm': 2_111_032,
+  'search-discovery': 2_111_040,
+  'search-tuning': 2_111_041,
+  'search-confirm': 2_111_042,
 });
 
 export interface DeckSet {

@@ -42,6 +42,9 @@ export interface ArmSummary {
   readonly latencyMax: number;
   readonly runtimeMsPerGame: number;
   readonly policyMsPerGame: number;
+  /** Mean search nodes per game (exact-endgame expansions excluded). */
+  readonly nodesPerGame: number;
+  readonly closeBoostsPerGame: number;
 }
 
 export interface PairSummary {
@@ -123,6 +126,8 @@ export function armSummary(pairs: readonly PairRecord[], side: 'base' | 'cand'):
     latencyMax: latencies.length ? latencies[latencies.length - 1]! : 0,
     runtimeMsPerGame: arms.reduce((s, a) => s + a.elapsedMs, 0) / arms.length,
     policyMsPerGame: arms.reduce((s, a) => s + a.policyMs, 0) / arms.length,
+    nodesPerGame: arms.reduce((s, a) => s + (a.nodes ?? 0), 0) / arms.length,
+    closeBoostsPerGame: arms.reduce((s, a) => s + (a.closeBoosts ?? 0), 0) / arms.length,
   };
 }
 
@@ -133,6 +138,7 @@ function emptySummary(): ArmSummary {
     holdsPerGame: 0, twentyOnesPerGame: 0, threeSevensPerGame: 0, fiveCardsPerGame: 0,
     fiveCard21sPerGame: 0, completedRate: 0, perfectRate: 0, avgLongestStreak: 0,
     latencyP50: 0, latencyP95: 0, latencyP99: 0, latencyMax: 0, runtimeMsPerGame: 0, policyMsPerGame: 0,
+    nodesPerGame: 0, closeBoostsPerGame: 0,
   };
 }
 
@@ -213,7 +219,9 @@ export function buildReport(
     role: plan.role,
     rulesVersion: rulesVersion(),
     source: (() => {
-      const s = sourceIdentity();
+      // Historical checkpoints were hashed under v1; report the identity they used.
+      const version = shards[0]?.manifest.identityVersion ?? 2;
+      const s = sourceIdentity(version);
       return { gitCommit: s.gitCommit, gitDirty: s.gitDirty, filesHash: s.filesHash };
     })(),
     candidate: {
@@ -273,6 +281,8 @@ export function reportMarkdown(report: ExperimentReport): string {
     `| Five-card 21s/game | ${f(report.base.fiveCard21sPerGame, 2)} | ${f(report.cand.fiveCard21sPerGame, 2)} |`,
     `| Perfect decks | ${pp(report.base.perfectRate)} | ${pp(report.cand.perfectRate)} |`,
     `| Decision p50 / p95 / p99 (ms) | ${f(report.base.latencyP50, 2)} / ${f(report.base.latencyP95, 1)} / ${f(report.base.latencyP99, 1)} | ${f(report.cand.latencyP50, 2)} / ${f(report.cand.latencyP95, 1)} / ${f(report.cand.latencyP99, 1)} |`,
+    `| Search nodes/game | ${f(report.base.nodesPerGame, 0)} | ${f(report.cand.nodesPerGame, 0)} |`,
+    `| Close-decision boosts/game | ${f(report.base.closeBoostsPerGame, 1)} | ${f(report.cand.closeBoostsPerGame, 1)} |`,
     `| Runtime/game (ms) | ${f(report.base.runtimeMsPerGame, 0)} | ${f(report.cand.runtimeMsPerGame, 0)} |`,
     '',
     '## Guardrails',

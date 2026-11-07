@@ -1,24 +1,27 @@
 /**
  * Hold valuation diagnostic (research only).
  *
- * The setup round left one prompt item unfinished: compare the best safe plain
- * placement with the best legal Hold-plus-placement, and put a value on saving
- * a Hold instead of spending it. This module does exactly that on recorded
- * decisions, using the same shared without-replacement continuations as the
- * forced-action analysis, and never changes a move.
+ * Compares the best safe plain placement with the best legal Hold-plus-
+ * placement from the same visible state, using shared without-replacement
+ * continuations, and reports the marginal value of a saved Hold separately.
+ * It never changes a move.
  *
- * Three quantities are reported per decision:
+ * RESOURCE ACCOUNTING (audited 2026-11-07)
  *
- *   advantage     = best Hold+placement − best plain placement   (spend it now)
- *   option value  = E[score | h Holds] − E[score | h−1 Holds]    (save it)
- *   justified     = advantage > option value
+ * The continuation runs from the state each action leaves:
  *
- * The option value is an intervention estimate: from the state after the best
- * plain move, the same sampled rank orders are played twice under the fixed
- * safe-greedy policy, once with the actual Hold count and once with one fewer.
- * It measures what one available Hold is worth in that state, which is the
- * opportunity cost of spending it now. It is not a legal game state and is
- * labelled as a diagnostic, never used for a move or a benchmark.
+ *   plain arm: holds = h      (the Hold is still available)
+ *   Hold arm:  holds = h − 1  (compactApply spends the Hold before the rollout)
+ *
+ * Both arms are therefore expected FINAL scores with the resources that action
+ * actually leaves. The advantage already contains the cost of spending the
+ * Hold; subtracting the option value again would double-count it. Mistake
+ * classification is taken directly from the paired advantage interval.
+ *
+ * The option value `E[score | h] − E[score | h−1]` is kept as a separate
+ * diagnostic of what a saved Hold is worth in the plain post-move state. It is
+ * an intervention on the fixed continuation, not a legal move, and it is never
+ * used for a classification, a move, or a benchmark.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -50,6 +53,8 @@ export interface HoldActionRow {
   readonly move: number;
   readonly hold: number;
   readonly target: number;
+  /** Holds left for the continuation after this action. */
+  readonly postHolds: number;
   readonly mean: number;
   readonly se: number;
   readonly safe: boolean;
@@ -72,10 +77,20 @@ export interface HoldColumnOption {
 export interface HoldSplit {
   readonly safeBest: HoldActionRow | null;
   readonly holdBest: HoldActionRow | null;
-  /** holdBest.mean − safeBest.mean; positive means spending a Hold now is better. */
+  /**
+   * holdBest.mean − safeBest.mean, both expected final scores with the Holds each
+   * action leaves. Positive means spending a Hold now is better; the Hold's cost
+   * is already inside this number.
+   */
   readonly advantage: number;
   /** Paired standard error of the advantage when samples are available. */
   readonly pairedSe: number;
+  /** Holds left in the plain arm's continuation (h). */
+  readonly plainPostHolds: number | null;
+  /** Holds left in the Hold arm's continuation (must be h − 1). */
+  readonly holdPostHolds: number | null;
+  /** True when both arms are present and the Hold arm continues with exactly one fewer Hold. */
+  readonly resourceAccountingOk: boolean;
   readonly perColumn: readonly HoldColumnOption[];
 }
 
@@ -118,8 +133,37 @@ export function splitHoldActions(rows: readonly HoldActionRow[]): HoldSplit {
     holdBest,
     advantage: safeBest && holdBest ? holdBest.mean - safeBest.mean : 0,
     pairedSe,
+    plainPostHolds: safeBest ? safeBest.postHolds : null,
+    holdPostHolds: holdBest ? holdBest.postHolds : null,
+    resourceAccountingOk:
+      safeBest !== null && holdBest !== null && holdBest.postHolds === safeBest.postHolds - 1,
     perColumn,
   };
+}
+
+export type HoldClassification = 'hold-now' | 'save' | 'close';
+export type HoldMistake = 'hold-missed' | 'hold-premature' | null;
+
+/**
+ * Classify one decision from its paired advantage interval only.
+ *
+ * The advantage is already net of the Hold that a Hold+placement spends, so the
+ * option value must not gate this decision. A materiality floor of 50 points
+ * keeps small but statistically clear differences out of the mistake counts.
+ */
+export function classifyHold(
+  advantage: number,
+  lower: number,
+  upper: number,
+  engineHeld: boolean,
+): { classification: HoldClassification; mistake: HoldMistake } {
+  let classification: HoldClassification = 'close';
+  if (lower > 0 && advantage > 50) classification = 'hold-now';
+  else if (upper < 0 && advantage < -50) classification = 'save';
+  let mistake: HoldMistake = null;
+  if (classification === 'hold-now' && !engineHeld) mistake = 'hold-missed';
+  else if (classification === 'save' && engineHeld) mistake = 'hold-premature';
+  return { classification, mistake };
 }
 
 export interface HoldOptionValue {
@@ -199,12 +243,17 @@ export interface HoldEvidence {
   readonly advantageSe: number;
   readonly advantageLower: number;
   readonly advantageUpper: number;
+  /** Diagnostic only: marginal value of one saved Hold at the plain post-move state. */
   readonly option: number | null;
   readonly optionSe: number | null;
-  readonly justified: boolean | null;
-  readonly classification: 'hold-now' | 'save' | 'close';
-  readonly mistake: 'hold-missed' | 'hold-premature' | null;
+  readonly classification: HoldClassification;
+  readonly mistake: HoldMistake;
+  /** Conservative score impact used for the impact-per-game estimate. */
   readonly regret: number;
+  /** Holds left in each arm's continuation; the proof that the cost is already counted. */
+  readonly plainPostHolds: number;
+  readonly holdPostHolds: number;
+  readonly resourceAccountingOk: boolean;
   readonly bestHold: { col: number; target: number; mean: number } | null;
   readonly perColumn: readonly HoldColumnOption[];
   readonly engineMove: string;
@@ -232,10 +281,10 @@ export interface HoldDiagnosis {
     readonly holdSpendBetter: number;
     readonly saveBetter: number;
     readonly close: number;
-    readonly justifiedNow: number;
-    readonly unjustifiedNow: number;
-    /** Best Hold+placement beat the plain placement but not the value of keeping the Hold. */
-    readonly holdNowNotJustified: number;
+    /** Decisions where the Hold arm continued with exactly one fewer Hold (must equal sampled). */
+    readonly holdArmOneFewer: number;
+    /** Decisions where the two arms did not differ by exactly one Hold (must be 0). */
+    readonly resourceMismatch: number;
     readonly meanAdvantage: number;
     readonly meanOption: number;
     readonly meanAdvantageByBucket: Record<string, { decisions: number; advantage: number; option: number }>;
@@ -277,6 +326,7 @@ export function analyseHold(
     move: a.move,
     hold: a.hold,
     target: a.target,
+    postHolds: a.postHolds,
     mean: a.mean,
     se: a.se,
     safe: a.safe,
@@ -300,16 +350,9 @@ export function analyseHold(
   const upper = advantage + 1.96 * se;
   const chosenRow = rows.find((row) => row.move === decision.move);
   const engineHeld = (chosenRow?.hold ?? -1) >= 0;
-  let classification: HoldEvidence['classification'] = 'close';
-  if (lower > 0 && advantage > 50) classification = 'hold-now';
-  else if (upper < 0 && advantage < -50) classification = 'save';
-  const justified = option ? advantage > option.mean : null;
-  // A Hold is only mispriced when spending beats the plain placement AND beats
-  // the sampled value of keeping the Hold. Flagging on advantage alone would
-  // count a winning Hold that is still not worth its option cost.
-  let mistake: HoldEvidence['mistake'] = null;
-  if (classification === 'hold-now' && !engineHeld && justified === true) mistake = 'hold-missed';
-  else if (classification === 'save' && engineHeld && justified === false) mistake = 'hold-premature';
+  // The advantage is already net of the Hold spent by a Hold+placement, so the
+  // option value is NOT subtracted here (audited 2026-11-07: that was a double count).
+  const { classification, mistake } = classifyHold(advantage, lower, upper, engineHeld);
   return {
     seed,
     index,
@@ -325,10 +368,18 @@ export function analyseHold(
     advantageUpper: upper,
     option: option ? option.mean : null,
     optionSe: option ? option.se : null,
-    justified,
     classification,
     mistake,
-    regret: mistake === 'hold-missed' ? Math.max(0, advantage) : mistake === 'hold-premature' ? Math.max(0, -advantage) : 0,
+    // Conservative: count only the part of the interval that is clearly positive.
+    regret:
+      mistake === 'hold-missed'
+        ? Math.max(0, lower)
+        : mistake === 'hold-premature'
+          ? Math.max(0, -upper)
+          : 0,
+    plainPostHolds: split.plainPostHolds ?? decision.state.holds,
+    holdPostHolds: split.holdPostHolds ?? decision.state.holds,
+    resourceAccountingOk: split.resourceAccountingOk,
     bestHold: split.holdBest
       ? { col: split.holdBest.hold, target: split.holdBest.target, mean: split.holdBest.mean }
       : null,
@@ -452,9 +503,8 @@ export function runHoldDiagnosis(options: {
       holdSpendBetter: evidence.filter((row) => row.classification === 'hold-now').length,
       saveBetter: evidence.filter((row) => row.classification === 'save').length,
       close: evidence.filter((row) => row.classification === 'close').length,
-      justifiedNow: withOption.filter((row) => row.justified === true).length,
-      unjustifiedNow: withOption.filter((row) => row.justified === false).length,
-      holdNowNotJustified: evidence.filter((row) => row.classification === 'hold-now' && row.justified === false).length,
+      holdArmOneFewer: evidence.filter((row) => row.resourceAccountingOk).length,
+      resourceMismatch: evidence.filter((row) => !row.resourceAccountingOk).length,
       meanAdvantage: mean(evidence.map((row) => row.advantage)),
       meanOption: mean(withOption.map((row) => row.option ?? 0)),
       meanAdvantageByBucket: buckets,
@@ -502,9 +552,11 @@ function markdown(result: HoldDiagnosis): string {
       'visible state, paired on the same rank orders. `advantage = best Hold+placement − best plain placement`; positive ' +
       'means spending a Hold now was better.',
     '',
-    'The **option value** is the sampled worth of one available Hold at the post-placement state ' +
-      '(`E[score | h] − E[score | h−1]`, same rank orders). Spending a Hold now is *justified* when the advantage exceeds ' +
-      'that option value.',
+    '**Resource accounting (audited).** The plain arm continues with all `h` Holds and the Hold arm continues with `h − 1`, ' +
+      'because `compactApply` spends the Hold before the continuation starts. Both values are therefore final scores with the ' +
+      'resources each action leaves, and the advantage already contains the cost of the Hold that was spent. The separate ' +
+      '**option value** below (`E[score | h] − E[score | h−1]`) is a diagnostic of what a saved Hold is worth; it is not ' +
+      'subtracted from the advantage.',
     '',
     '## Spend vs save by stage',
     '',
@@ -516,13 +568,14 @@ function markdown(result: HoldDiagnosis): string {
     `| **all** | ${s.sampled} | ${f(s.meanAdvantage)} | ${f(s.meanOption)} |`,
     '',
     '## Decisions',
-    '',
-    `- Hold clearly better (advantage lower bound > 0): **${s.holdSpendBetter}**`,
+    '',      `- Hold clearly better (advantage lower bound > 0): **${s.holdSpendBetter}**`,
     `- Plain placement clearly better (advantage upper bound < 0): **${s.saveBetter}**`,
     `- Close / inconclusive: **${s.close}**`,
-    `- Spending now beat saving (advantage > option value): **${s.justifiedNow}**`,
-    `- Saving was worth more than spending: **${s.unjustifiedNow}**`,
-    `- Hold beat the plain placement but not its own option cost: **${s.holdNowNotJustified}** (not counted as a mistake)`,
+    `- Hold arm continued with exactly one fewer Hold: **${s.holdArmOneFewer}** of ${s.sampled}`,
+    `- Resource-accounting mismatches: **${s.resourceMismatch}** (must be 0)`,
+    '',
+    'A decision is classified from the paired interval alone. The advantage is already net of the spent Hold, so the ' +
+      'diagnostic option value is reported separately and never gates the classification.',
     '',
     '## Recurring mistakes',
     '',
@@ -544,8 +597,9 @@ function markdown(result: HoldDiagnosis): string {
       `Board ${laneText(e.columns)}; score ${e.score}; streak ${e.streak}; Holds ${e.holds}; ${e.cardsLeft} cards left.`,
       `Engine **${e.engineMove}**${e.engineHeld ? ' (spent a Hold)' : ''}; best plain **${e.bestPlainMove}**; ` +
         `best Hold+placement **${e.bestHoldMove ?? '—'}**.`,
-      `Advantage ${f(e.advantage)} (95% ${f(e.advantageLower)} … ${f(e.advantageUpper)}), ` +
-        `one saved Hold worth ${e.option === null ? 'n/a' : f(e.option)}${e.justified === null ? '' : e.justified ? ' — spending justified' : ' — saving was worth more'}.`,
+      `Advantage ${f(e.advantage)} (95% ${f(e.advantageLower)} … ${f(e.advantageUpper)}); ` +
+        `arm Holds ${e.plainPostHolds} vs ${e.holdPostHolds}; ` +
+        `diagnostic saved-Hold value ${e.option === null ? 'n/a' : f(e.option)}.`,
       '',
       '```sh',
       `npx tsx lab/research/cli.ts hold-replay --seed ${e.seed} --index ${e.index} --turn ${e.turn} --rollouts 32`,
@@ -558,8 +612,8 @@ function markdown(result: HoldDiagnosis): string {
     '',
     '- `hold-missed` and `hold-premature` are the two directions of the same comparison; they can both be present and they ' +
       'are not symmetric evidence.',
-    '- The option value is an intervention (one fewer Hold) on the fixed safe-greedy continuation. It is a diagnostic of ' +
-      'opportunity cost, not a legal move and never a benchmark input.',
+    '- The option value is an intervention (one fewer Hold) on the fixed safe-greedy continuation. It is reported as a ' +
+      'diagnostic only: the advantage already charged the Hold, so the two must not be combined.',
     '- The sampled comparison inherits the continuation-policy bias measured by `validate-sampler`; read it with that report.',
     '',
   );

@@ -52,17 +52,30 @@ both the memoised expectimax solver and the shared without-replacement sample.
 **What this means.** The fixed safe-greedy continuation is not optimal, so the
 *level* of a sampled estimate sits about 158 points below the exact value; it
 must never be quoted as an expected score. The lab's claims are *differences*
-between actions, and those are much better behaved: per-action regret error has
-a small mean bias (+13) with 102-point MAE, and the sampled-best action matches
-the exact-best action in 80% of decisions. A single replay showing a local gap
-of a few hundred points is therefore inside the estimator's noise, which is the
-mechanism behind the setup round's +830 local replay that did not survive the
-400-pair screen. Regret claims need the interval and the paired test; they are
-not proof on their own.
+between actions, and those are better behaved but not precise: per-action regret
+error has a small mean bias (+13) with 102-point MAE, and the sampled-best
+action matches the exact-best action in 80% of decisions. The dedicated
+`estimator-audit` (5,248 action pairs) puts the paired action-difference MAE at
+**164.8 points** with 88.3% pairwise sign agreement (Kendall tau 0.83), and
+selection inflation at +29.1. A local gap of a few hundred points is therefore
+inside the estimator's noise. The setup round's +830 replay is a case in point:
+the re-estimation kept a real local advantage (394–557 points even under
+independent orders), but the *global rule* built from it still lost −79.0
+points/game in the 400-pair screen. Local regret claims need the interval and
+the paired test, and even then they cannot certify a policy change.
 
 Limits: this checks the sampler only in the last 12 cards, where the exact solver
-is available. Earlier positions have no exact reference, so their calibration is
-inferred from the same fixed continuation, not measured.
+is available. Earlier positions have no exact reference. The later audit
+(`lab/evidence/continuation-check/` and `...-independent/`) measures their
+**policy sensitivity** instead: across 32 sampled pre-endgame decisions the
+greedy continuation showed a mean local gain of 216.7 points against 109.5 under
+a 300-node search continuation when both used the same rank orders (−107.2, 95%
+CI −204.4 … −10.0), but **+14.4 (95% CI −90.0 … 118.7)** when each action drew
+independent orders (262.9 vs 277.2). The shared/independent designs estimate the
+same population difference with different variance, and they disagree, so no
+aggregate continuation inflation is established. Earlier-game calibration
+remains unresolved; a local replay should be reported with its independent-order
+re-estimate, not as ground truth.
 
 ## B. Hold valuation
 
@@ -81,8 +94,17 @@ without-replacement rank orders.
 
 Per decision, `advantage = best Hold+placement − best plain placement`. The
 option value is the paired `E[score | h Holds] − E[score | h−1 Holds]` from the
-post-placement state, i.e. what keeping one Hold is worth. Spending is
-*justified* when the advantage exceeds that option value.
+post-placement state, i.e. what keeping one Hold is worth.
+
+**Audit correction (2026-11-07).** The first version of this section subtracted
+the option value from the advantage before calling a Hold a miss. That was a
+double count: `compactApply` spends the Hold before the continuation starts, so
+the Hold arm is already played with `h − 1` Holds and the plain arm with `h`.
+The advantage is therefore net of the Hold's cost. The corrected rule classifies
+from the paired interval alone; the option value is reported as a diagnostic
+only. The rerun reproduced every advantage bit-identically (141/141, max
+difference 0.0) and confirmed the resource split from the run data:
+**141/141 Hold arms continued with exactly one fewer Hold, 0 mismatches**.
 
 | Cards left | Sampled | Mean advantage | Mean value of one saved Hold |
 |---|---:|---:|---:|
@@ -97,35 +119,36 @@ post-placement state, i.e. what keeping one Hold is worth. Spending is
 | Hold clearly better (advantage lower bound > 0) | 4 |
 | Plain clearly better (advantage upper bound < 0) | 30 |
 | Close / inconclusive | 107 |
-| Spending beat saving (advantage > option value) | 11 |
-| Saving was worth more than spending | 130 |
-| Hold beat plain but not its option cost | 1 |
-| `hold-missed` after charging the option cost | **0** |
-| `hold-premature` | **0** |
+| Hold arm continued with exactly one fewer Hold | 141 / 141 |
+| Resource-accounting mismatches | **0** |
+| `hold-missed` (clearly better, engine saved) | **1** |
+| `hold-premature` (clearly worse, engine spent) | **0** |
 
-**What this means.** On discretionary Hold decisions the engine is not
-mispricing Holds: the best Hold+placement is 230 points *worse* than the best
-plain placement on average, and keeping a Hold is worth about 397 points, so
-saving is usually right. The engine chose a Hold in 10 of 141 sampled states;
-all four cases where spending was clearly better were already Hold decisions by
-the engine. Exactly one decision beat plain but lost to its own option cost
-(seed 2111030 index 9 turn 36: advantage +581, saved-Hold value 688), and it is
-not counted as a mistake. The late-game bucket is the only positive one
-(+44.7), but its four clearly-better cases are all already spent by the engine.
+**What this means.** On discretionary Hold decisions the engine is broadly
+pricing Holds correctly: the best Hold+placement is 230 points *worse* than the
+best plain placement on average, and keeping a Hold is worth about 397 points,
+so saving is usually right. The engine chose a Hold in 10 of 141 sampled states.
+Three of the four clearly-better cases were already Hold decisions; **one was
+not**: seed 2111030 index 9 turn 36, 16 cards left, advantage **+581**
+(95% CI 168.5 … 994.0), conservative impact **+168.5** in that game,
+**7.0 points/game** (95% −6.7 … 20.8) over 24 decks. Its diagnostic saved-Hold
+value was 687.5, which is why the double-counted rule suppressed it: the
+advantage had already paid that 688, so demanding it again was wrong.
 
-**Candidate decision.** No Hold candidate was built. The predeclared bar for
-carrying a new root rule is a recurring miss whose advantage lower bound is above
-zero; this sample has zero such decisions. The result also explains the earlier
-paired negatives (`hold-reset-300` −51.5 inconclusive; `hold-any-300` −356.4 with
-a guardrail failure): forcing Holds on nearby lanes spends a ~400-point option to
-gain at most tens of points. Screening another Hold root rule would re-run a
-known-negative experiment, so the round stops here rather than promoting from a
-single replay.
+**Candidate decision.** No Hold candidate was built. The corrected sample has
+one local miss, not a recurring pattern: the per-game impact interval crosses
+zero, and the rule it suggests (spend a Hold when the net advantage is clearly
+positive) is close to the already-negative `hold-reset` / `hold-any` screens
+(−51.5 and −356.4). The correct next step for Holds is a *value model* feature,
+not another root override: charge the measured option value inside the leaf
+estimate so the search can trade it against board value on every decision.
 
 Limits: the option value is an intervention (`h − 1` is not a legal state) on the
 fixed greedy continuation, so it measures opportunity cost under that policy, not
-under optimal play. The sample is 141 of 799 eligible decisions; it is
-evenly spread across the game, but rare late configurations are thin.
+under optimal play, and it is not used for any classification. The sample is 141
+of 799 eligible decisions; it is evenly spread across the game, but rare late
+configurations are thin. Pre-audit output is preserved at
+`lab/evidence/hold-diagnosis-preaudit/` for comparison.
 
 ## C. Effect on the round's conclusion
 

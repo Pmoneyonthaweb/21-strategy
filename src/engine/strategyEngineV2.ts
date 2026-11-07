@@ -660,6 +660,8 @@ export class SearchV2 {
   private lastRootCards = -1;
   private readonly endgameSolver: EndgameSolver | null;
   private readonly ponderState: CompactState;
+  /** Search nodes used by the most recent `search()` call (0 for an exact-endgame decision). Research telemetry only. */
+  lastSearchNodes = 0;
   /** Root-confidence telemetry (lifetime of this searcher): decisions stopped early / given the close-decision boost. */
   easyStops = 0;
   closeBoosts = 0;
@@ -1028,6 +1030,7 @@ export class SearchV2 {
       if (depth === fullDepth) break; // exact – nothing deeper exists
     }
 
+    this.lastSearchNodes = this.nodes;
     return {
       values: best,
       telemetry: {
@@ -1191,6 +1194,7 @@ export class SearchV2 {
 
   /** Deterministic best move for simulations (node budget, no clock). Ties keep enumeration order. */
   chooseForSimulation(s: CompactState, r: number): number {
+    this.lastSearchNodes = 0; // exact-endgame decisions never call search()
     this.lastRolloutTieBreak = null; // a single-move root never reaches pickBest
     const k = this.rootMoveList(s, r, this.rootMoves);
     if (k === 1) return this.ponder(s, r, this.rootMoves[0]!);

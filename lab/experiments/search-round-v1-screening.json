@@ -1,0 +1,27 @@
+{
+  "id": "search-round-v1",
+  "purpose": "screen",
+  "role": "search-tuning",
+  "pairs": 400,
+  "shards": 4,
+  "acceptance": {
+    "minimumGain": 25,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 400,
+    "confidence": 0.95
+  },
+  "candidateIds": [
+    "close-boost-4",
+    "fixed-nodes-matched"
+  ],
+  "primaryComparison": "close-boost-4 vs fixed-nodes-matched at matched total search nodes per deck (predeclared primary); close-boost-4 vs baseline-B is the secondary comparison",
+  "notes": [
+    "Fresh search-tuning decks (seed 2111041), disjoint from the search-discovery pilot (2111040) and the reserved search-confirm set (2111042).",
+    "Compute basis: REALIZED TOTAL SEARCH NODES PER DECK, not wall clock and not the nominal cap. A uniform cap does not match realized work 1:1 because the depth schedule stops many decisions early, so the control cap was calibrated on the 20-deck discovery pilot: 24k->399,828 nodes/game, 26k->453,478, C4->445,895; the frozen cap is 25,700. The pilot ran before any screening deck.",
+    "Both arms are reported with actual search nodes/game and close boosts/game, so a failed match is visible rather than assumed.",
+    "Production already applies a 2x close-decision boost at a 100-point gap. close-boost-4 only raises that multiplier; it is simulation-only and cannot be shipped to the 49 ms live path.",
+    "A candidate advances only if all 400 pairs are complete, both guardrails pass, and its paired mean is positive. Equal-node adaptive-vs-fixed is the test of better allocation; adaptive-vs-baseline alone does not establish it.",
+    "This is screening only; it cannot promote or change the default engine. The confirmation set stays blind."
+  ]
+}

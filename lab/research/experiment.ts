@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { rulesVersion } from '../../src/config/gameRules';
 import { BASELINE, candidateHash, type CandidateSpec } from './candidates';
 import { deckFor, deckHash, ROLE_SEEDS, type DeckSet } from './decks';
-import { hash, sourceIdentity, type SourceIdentity } from './hash';
+import { hash, IDENTITY_VERSION, sourceIdentity, type SourceIdentity } from './hash';
 import { playDeck, type GameRecord } from './play';
 
 export const EXPERIMENT_SCHEMA = 'decision-lab-paired-v1';
@@ -60,6 +60,10 @@ export interface ArmScore {
   readonly decisionMs: readonly number[];
   readonly elapsedMs: number;
   readonly policyMs: number;
+  /** Search nodes used by the policy (exact-endgame expansions excluded). */
+  readonly nodes: number;
+  /** Close-decision budget boosts applied by the searcher. */
+  readonly closeBoosts: number;
 }
 
 export interface PairRecord {
@@ -75,6 +79,8 @@ export interface ManifestLine {
   readonly type: 'manifest';
   readonly schema: string;
   readonly compatibility: string;
+  /** Identity scheme used for `compatibility`; absent means v1 (historical). */
+  readonly identityVersion: number;
   readonly experimentId: string;
   readonly purpose: ExperimentPlan['purpose'];
   readonly candidateId: string;
@@ -112,6 +118,8 @@ export function armOf(record: GameRecord): ArmScore {
     decisionMs: record.decisionMs.map((x) => Math.round(x * 1000) / 1000),
     elapsedMs: Math.round(record.elapsedMs * 1000) / 1000,
     policyMs: Math.round(record.policyMs * 1000) / 1000,
+    nodes: record.policyNodes,
+    closeBoosts: record.telemetry.closeBoosts,
   };
 }
 
@@ -126,10 +134,15 @@ export function compatibility(input: {
   candidate: CandidateSpec;
   set: DeckSet;
   shard: number;
+  identityVersion?: number;
+  /** Test hook: override the source hash to prove an incompatible resume is refused. */
+  sourceHash?: string;
 }): string {
+  const identityVersion = input.identityVersion ?? IDENTITY_VERSION;
   return hash({
     schema: EXPERIMENT_SCHEMA,
-    source: sourceIdentity().filesHash,
+    identityVersion,
+    source: input.sourceHash ?? sourceIdentity(identityVersion).filesHash,
     rules: rulesVersion(),
     deck: { role: input.set.role, seed: input.set.seed, startIndex: input.set.startIndex, count: input.set.count },
     deckRoot: deckHashRoot(input.set),
@@ -154,13 +167,20 @@ export function ownsIndex(position: number, shard: number, shards: number): bool
  * Read a shard file and verify it against the recomputed identity. Returns an
  * empty state for a missing file. Throws on a corrupt line, a duplicate index
  * or any identity mismatch – never silently repairs.
+ *
+ * `expectedFor` is called with the identity version stored in the file, so a
+ * historical v1 checkpoint is verified against the frozen v1 file list while a
+ * new run is verified against the full policy closure.
  */
-export function loadShard(path: string, expected: ManifestLine): ShardFile {
-  if (!existsSync(path)) return { path, manifest: expected, pairs: [] };
+export function loadShard(path: string, expectedFor: (version: number) => ManifestLine): ShardFile {
+  const fresh = expectedFor(IDENTITY_VERSION);
+  if (!existsSync(path)) return { path, manifest: fresh, pairs: [] };
   const lines = readFileSync(path, 'utf8').split('\n').filter((l) => l.trim().length > 0);
-  if (!lines.length) return { path, manifest: expected, pairs: [] };
+  if (!lines.length) return { path, manifest: fresh, pairs: [] };
   const first = JSON.parse(lines[0]!) as ManifestLine;
   if (first.type !== 'manifest' || first.schema !== EXPERIMENT_SCHEMA) throw new Error(`${path}: missing manifest line`);
+  const version = first.identityVersion ?? 1;
+  const expected = expectedFor(version);
   if (first.compatibility !== expected.compatibility) {
     throw new Error(
       `${path}: incompatible checkpoint (code, rules, deck set, shard count or candidate changed). ` +
@@ -205,33 +225,47 @@ export interface ShardResult {
   pairs: PairRecord[];
 }
 
-export function runShard(options: RunOptions): ShardResult {
-  const { plan, candidate, set, shard, outDir } = options;
-  if (!Number.isInteger(shard) || shard < 0 || shard >= plan.shards) throw new Error('Invalid shard');
-  if (set.role !== plan.role) throw new Error(`Plan role ${plan.role} does not match deck role ${set.role}`);
-  const expected: ManifestLine = {
+export function manifestFor(input: {
+  plan: ExperimentPlan;
+  candidate: CandidateSpec;
+  set: DeckSet;
+  shard: number;
+  identityVersion: number;
+  createdAt: string;
+}): ManifestLine {
+  const { plan, candidate, set, shard, identityVersion } = input;
+  return {
     type: 'manifest',
     schema: EXPERIMENT_SCHEMA,
-    compatibility: compatibility({ plan, candidate, set, shard }),
+    compatibility: compatibility({ plan, candidate, set, shard, identityVersion }),
+    identityVersion,
     experimentId: plan.id,
     purpose: plan.purpose,
     candidateId: candidate.id,
     candidateHash: candidateHash(candidate),
     baselineHash: candidateHash(BASELINE),
     rulesVersion: rulesVersion(),
-    source: sourceIdentity(),
+    source: sourceIdentity(identityVersion),
     decks: set,
     deckHashRoot: deckHashRoot(set),
     shard,
     shards: plan.shards,
     acceptance: plan.acceptance,
-    createdAt: new Date().toISOString(),
+    createdAt: input.createdAt,
   };
+}
+
+export function runShard(options: RunOptions): ShardResult {
+  const { plan, candidate, set, shard, outDir } = options;
+  if (!Number.isInteger(shard) || shard < 0 || shard >= plan.shards) throw new Error('Invalid shard');
+  if (set.role !== plan.role) throw new Error(`Plan role ${plan.role} does not match deck role ${set.role}`);
+  const expectedFor = (identityVersion: number): ManifestLine =>
+    manifestFor({ plan, candidate, set, shard, identityVersion, createdAt: new Date().toISOString() });
   mkdirSync(dirname(options.outDir), { recursive: true });
   const path = shardPath(outDir, plan, candidate, shard);
-  const loaded = loadShard(path, expected);
+  const loaded = loadShard(path, expectedFor);
   if (!existsSync(path)) {
-    appendFileSync(path, JSON.stringify(expected) + '\n');
+    appendFileSync(path, JSON.stringify(expectedFor(IDENTITY_VERSION)) + '\n');
   }
   const done = new Set(loaded.pairs.map((p) => p.index));
   const total = Array.from({ length: set.count }, (_, n) => n).filter((n) => ownsIndex(n, shard, plan.shards)).length;
@@ -272,25 +306,9 @@ export function loadRun(outDir: string, plan: ExperimentPlan, candidate: Candida
   const shards: ShardFile[] = [];
   const seen = new Set<number>();
   for (let shard = 0; shard < plan.shards; shard++) {
-    const expected: ManifestLine = {
-      type: 'manifest',
-      schema: EXPERIMENT_SCHEMA,
-      compatibility: compatibility({ plan, candidate, set, shard }),
-      experimentId: plan.id,
-      purpose: plan.purpose,
-      candidateId: candidate.id,
-      candidateHash: candidateHash(candidate),
-      baselineHash: candidateHash(BASELINE),
-      rulesVersion: rulesVersion(),
-      source: sourceIdentity(),
-      decks: set,
-      deckHashRoot: deckHashRoot(set),
-      shard,
-      shards: plan.shards,
-      acceptance: plan.acceptance,
-      createdAt: '',
-    };
-    const file = loadShard(shardPath(outDir, plan, candidate, shard), expected);
+    const expectedFor = (identityVersion: number): ManifestLine =>
+      manifestFor({ plan, candidate, set, shard, identityVersion, createdAt: '' });
+    const file = loadShard(shardPath(outDir, plan, candidate, shard), expectedFor);
     for (const p of file.pairs) {
       if (seen.has(p.index)) throw new Error(`Deck ${p.index} appears in two shards`);
       seen.add(p.index);

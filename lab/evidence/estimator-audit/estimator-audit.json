@@ -1,0 +1,54 @@
+{
+  "kind": "estimator-audit",
+  "generatedAt": "2026-11-07T20:58:17.966Z",
+  "source": {
+    "path": "lab/evidence/sampler-check/sampler-check.json",
+    "generatedAt": "2026-11-07T20:36:26.043Z",
+    "decisions": 266
+  },
+  "note": "Recomputes estimator error and ranking accuracy from a stored sampler-check artifact. Levels are policy values under the fixed continuation; only the paired best-vs-chosen interval has a stored covariance, so pair-level interval coverage is not reported.",
+  "counts": {
+    "decisions": 266,
+    "actionPairs": 5248,
+    "informativePairs": 4901
+  },
+  "level": {
+    "signedBias": -158.37560430233697,
+    "mae": 166.7430020181363,
+    "rmse": 269.2068393669224,
+    "intervalCoverage": 0.5797950219619327
+  },
+  "pairedDifference": {
+    "signedBias": 7.752352983955073,
+    "mae": 164.84442570710945,
+    "rmse": 246.19759742880072,
+    "p90Abs": 416.6272727272732,
+    "signAgreement": 0.8825749846970006,
+    "kendallTauMean": 0.8318558794575525,
+    "exactRankingShare": 0.6390977443609023,
+    "regretsAbove100Share": 0.09774436090225563,
+    "regretsAbove300Share": 0.011278195488721804
+  },
+  "ranking": {
+    "top1Agreement": 0.7969924812030075,
+    "topTwoOverlap": 1.781954887218045,
+    "meanExactTopGap": 377.5587328221649,
+    "meanSampledTopGap": 398.83693609022555,
+    "gapInflation": 21.278203268060622
+  },
+  "selection": {
+    "meanInflation": 29.147086466165412,
+    "positiveInflationShare": 0.20300751879699247,
+    "meanSamplerRegret": 21.872140028703285,
+    "p90SamplerRegret": 89.86461089065233,
+    "maxSamplerRegret": 370.2423941798934,
+    "meanEngineRegret": 3.7429421429656475,
+    "pairedBestChosenCoverage": 0.9285714285714286
+  },
+  "reading": [
+    "A pair error is the sampled version of \"A beats B by X\" minus the exact version of the same quantity.",
+    "Sign agreement above 0.5 means the sampler ranks actions better than chance; it does not make a single pair significant.",
+    "Mean inflation > 0 is the winner's curse: the maximum of noisy action estimates is optimistic even when every action is unbiased.",
+    "Regret is measured against the optimal value, so it includes continuation-policy error; it is an upper bound on what better ranking alone can recover."
+  ]
+}

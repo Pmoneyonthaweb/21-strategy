@@ -25,6 +25,8 @@ export type SwitchId =
   | 'five-chase'
   | 'pure-mean-endgame'
   | 'deep-search'
+  | 'close-boost'
+  | 'fixed-nodes'
   | 'setup-completion'
   | 'setup-flex';
 
@@ -42,7 +44,7 @@ export interface CandidateSpec {
   readonly hypothesis: string;
   readonly targets: string;
   readonly failure: string;
-  readonly family: 'baseline' | 'hold' | 'streak' | 'five-card' | 'diagnostic' | 'setup';
+  readonly family: 'baseline' | 'hold' | 'streak' | 'five-card' | 'diagnostic' | 'setup' | 'compute';
 }
 
 export const LAB_MODELS: Readonly<Record<string, ValueModelData>> = Object.freeze({
@@ -250,6 +252,50 @@ export const SETUP_FLEX_300: CandidateSpec = Object.freeze({
   family: 'setup',
 });
 
+/**
+ * C4 – adaptive compute increment. Production already spends a 2× node budget
+ * when the top two root moves are within 100 points (`confidence.closeBoost`).
+ * This candidate only raises that boost to 4×; nothing else changes. The audit
+ * flagged the existing mechanism, so the experiment is an increment on it, not
+ * a new adaptive scheme.
+ */
+export const CLOSE_BOOST_4: CandidateSpec = Object.freeze({
+  id: 'close-boost-4',
+  label: 'C4 · close-decision boost 4× (production is 2× at a 100-point gap)',
+  parent: 'maze-lin-v1c',
+  engine: 'optimal',
+  model: 'maze-lin-v1c',
+  switch: 'close-boost',
+  params: { boost: 4 },
+  hypothesis:
+    'Production already deepens close root decisions (two best moves within 100 points) to 2× the node budget. Raising only that multiplier to 4× tests whether the flagged root-ordering errors are compute-limited. It is a simulation-only candidate: the live decision path has a 49 ms ceiling and cannot run a second budget tier.',
+  targets: 'Close root decisions where the two best actions are within 100 points and the shallower search picks the wrong one.',
+  failure: 'No mean gain, gains concentrated in a few decks, or a lower tail that worsens because deeper but still noisy estimates replace stable ones.',
+  family: 'compute',
+});
+
+/**
+ * Fixed-allocation control for C4: the same REALIZED search nodes per deck,
+ * spent uniformly. A uniform cap does not match realized work 1:1 (the depth
+ * schedule stops before the cap on many decisions), so the cap was calibrated
+ * on the discovery pilot: 24k → 399,828 nodes/game, 26k → 453,478, while C4
+ * realized 445,895. 25,700 is the interpolated match, frozen before the screen.
+ */
+export const FIXED_MATCHED: CandidateSpec = Object.freeze({
+  id: 'fixed-nodes-matched',
+  label: 'C4c · fixed node budget matched to C4 average, no close boost',
+  parent: 'maze-lin-v1c',
+  engine: 'optimal',
+  model: 'maze-lin-v1c',
+  switch: 'fixed-nodes',
+  params: { nodeBudget: 25_700 },
+  hypothesis:
+    'If C4 helps, the gain should come from where the extra nodes are spent, not from spending more nodes. This arm gets the same average nodes per game as C4 but uniformly, with the close-decision boost disabled.',
+  targets: 'Every root decision: a uniform budget increase with no close-decision allocation.',
+  failure: 'Matching or beating C4 means the adaptive allocation adds nothing beyond extra work.',
+  family: 'compute',
+});
+
 export const EXPERIMENT_CANDIDATES: readonly CandidateSpec[] = Object.freeze([
   HOLD_RESET,
   HOLD_ANY,
@@ -258,12 +304,14 @@ export const EXPERIMENT_CANDIDATES: readonly CandidateSpec[] = Object.freeze([
   SETUP_COMPLETION_300,
   SETUP_COMPLETION_1000,
   SETUP_FLEX_300,
+  CLOSE_BOOST_4,
+  FIXED_MATCHED,
 ]);
 
 export function allCandidates(): CandidateSpec[] {
   return [
     BASELINE, PRODUCTION_A, CANDIDATE_C, HOLD_RESET, HOLD_ANY, PURE_MEAN_ENDGAME, DEEP_SEARCH,
-    SETUP_COMPLETION_300, SETUP_COMPLETION_1000, SETUP_FLEX_300,
+    SETUP_COMPLETION_300, SETUP_COMPLETION_1000, SETUP_FLEX_300, CLOSE_BOOST_4, FIXED_MATCHED,
   ];
 }
 

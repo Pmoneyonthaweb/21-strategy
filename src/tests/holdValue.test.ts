@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { splitHoldActions, type HoldActionRow } from '../../lab/research/holdValue';
+import { classifyHold, splitHoldActions, type HoldActionRow } from '../../lab/research/holdValue';
+import { compactApply, createCompactState, enumerateMoves, getCompactRules, moveHold, moveTarget } from '../../src/engine/compactGame';
+import { columnToCode } from '../../src/engine/columnTable';
+import { rankIndex } from '../../src/engine/cards';
 
 function row(partial: Partial<HoldActionRow> & { move: number; mean: number }): HoldActionRow {
   return {
     hold: -1,
     target: 0,
+    postHolds: 2,
     se: 1,
     safe: true,
     reward: 0,
@@ -58,6 +62,61 @@ describe('hold valuation split', () => {
       row({ move: 8, hold: 1, target: 0, mean: 12, se: 4 }),
     ]);
     expect(split.pairedSe).toBeCloseTo(5, 6);
+  });
+
+  it('shows that the Hold arm continues with exactly one fewer Hold', () => {
+    const split = splitHoldActions([
+      row({ move: 0, mean: 9_000, postHolds: 2 }),
+      row({ move: 8 | 1, hold: 0, target: 1, mean: 9_100, postHolds: 1 }),
+    ]);
+    expect(split.plainPostHolds).toBe(2);
+    expect(split.holdPostHolds).toBe(1);
+    expect(split.resourceAccountingOk).toBe(true);
+  });
+
+  it('flags a Hold arm that did not spend a Hold as a resource mismatch', () => {
+    const split = splitHoldActions([
+      row({ move: 0, mean: 9_000, postHolds: 2 }),
+      row({ move: 8 | 1, hold: 0, target: 1, mean: 9_100, postHolds: 2 }),
+    ]);
+    expect(split.resourceAccountingOk).toBe(false);
+  });
+
+  it('spends exactly one Hold in the real compact apply before any continuation', () => {
+    const cr = getCompactRules();
+    const s = createCompactState(4);
+    s.cols[0] = columnToCode(['5']);
+    s.holds = 2;
+    s.holdsUsed = 0;
+    s.deck[rankIndex('T')] = 4;
+    s.n = 4;
+    const r = rankIndex('6');
+    const buf = new Int32Array(64);
+    const k = enumerateMoves(s, r, 1, cr, buf);
+    const holdMove = Array.from(buf.subarray(0, k)).find((m) => moveHold(m) >= 0);
+    expect(holdMove).toBeDefined();
+    const work = createCompactState(4);
+    work.cols.set(s.cols);
+    work.deck.set(s.deck);
+    work.n = s.n;
+    work.holds = s.holds;
+    work.streak = s.streak;
+    work.score = s.score;
+    compactApply(work, r, moveHold(holdMove!), moveTarget(holdMove!), cr);
+    expect(work.holds).toBe(1);
+    expect(work.holdsUsed).toBe(1);
+  });
+
+  it('classifies from the advantage interval alone, without double-charging the Hold', () => {
+    // A clearly positive advantage is a missed Hold even though the option value
+    // would also be positive: the advantage already paid for the Hold.
+    expect(classifyHold(300, 120, 480, false)).toEqual({ classification: 'hold-now', mistake: 'hold-missed' });
+    expect(classifyHold(300, 120, 480, true)).toEqual({ classification: 'hold-now', mistake: null });
+    expect(classifyHold(-300, -480, -120, true)).toEqual({ classification: 'save', mistake: 'hold-premature' });
+    expect(classifyHold(-300, -480, -120, false)).toEqual({ classification: 'save', mistake: null });
+    // A clearly positive point estimate whose interval crosses zero is inconclusive.
+    expect(classifyHold(200, -50, 450, false)).toEqual({ classification: 'close', mistake: null });
+    expect(classifyHold(40, 10, 70, false)).toEqual({ classification: 'close', mistake: null });
   });
 
   it('keeps the best target for each held column', () => {

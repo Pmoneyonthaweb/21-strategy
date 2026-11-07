@@ -1,6 +1,6 @@
 {
   "kind": "sampler-check",
-  "generatedAt": "2026-11-07T19:37:41.004Z",
+  "generatedAt": "2026-11-07T20:36:26.043Z",
   "engine": {
     "id": "baseline-B",
     "label": "B · optimal-8 search + maze-lin-v1c (frozen reference)",
@@ -25,6 +25,14 @@
     "meanTopTwoOverlap": 1.781954887218045,
     "meanAbsRegretError": 29.473150261566623,
     "meanSignedRegretError": 23.28360860891405,
+    "meanSelectionBias": -112.42555730204543,
+    "meanSelectionInflation": 29.147086466165412,
+    "meanSamplerPickedRegret": 21.872140028703285,
+    "p90SamplerPickedRegret": 92.25953483245212,
+    "maxSamplerPickedRegret": 370.2423941798934,
+    "meanEngineRegret": 3.7429421429656475,
+    "p90EngineRegret": 0,
+    "regretIntervalCoverage": 0.9285714285714286,
     "actionRegret": {
       "actions": 1366,
       "meanError": 13.245428910875425,
@@ -121,11 +129,18 @@
       ],
       "exactBest": 8079.528499278499,
       "sampledBest": 7053.125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -1026.403499278499,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -209,11 +224,18 @@
       ],
       "exactBest": 8143.65873015873,
       "sampledBest": 7373.4375,
+      "exactBestAction": 1,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 198.4375
+      "sampledRegret": 198.4375,
+      "selectionBias": -770.2212301587297,
+      "selectionInflation": 198.4375,
+      "samplerPickedRegret": 156.44064153439103,
+      "regretSe": 178.5848884256222,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -297,11 +319,18 @@
       ],
       "exactBest": 8181.236772486773,
       "sampledBest": 7446.875,
+      "exactBestAction": 1,
+      "sampledBestAction": 0,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 390.625
+      "sampledRegret": 390.625,
+      "selectionBias": -734.3617724867727,
+      "selectionInflation": 390.625,
+      "samplerPickedRegret": 47.781084656084204,
+      "regretSe": 182.24404139779165,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -385,11 +414,18 @@
       ],
       "exactBest": 8214.940476190477,
       "sampledBest": 7246.875,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -968.065476190477,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -473,11 +509,18 @@
       ],
       "exactBest": 8220.63492063492,
       "sampledBest": 7890.625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -330.0099206349205,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -561,11 +604,18 @@
       ],
       "exactBest": 8188.888888888889,
       "sampledBest": 8140.625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -48.26388888888869,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -649,11 +699,18 @@
       ],
       "exactBest": 7650,
       "sampledBest": 7631.25,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -18.75,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -737,11 +794,18 @@
       ],
       "exactBest": 7725,
       "sampledBest": 7756.25,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 31.25,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -807,11 +871,18 @@
       ],
       "exactBest": 7850,
       "sampledBest": 7850,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -877,11 +948,18 @@
       ],
       "exactBest": 7850,
       "sampledBest": 7850,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -929,11 +1007,18 @@
       ],
       "exactBest": 7850,
       "sampledBest": 7850,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -981,11 +1066,18 @@
       ],
       "exactBest": 7850,
       "sampledBest": 7850,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -1285,11 +1377,18 @@
       ],
       "exactBest": 8898.604497354498,
       "sampledBest": 8517.1875,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -381.41699735449765,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -1481,11 +1580,18 @@
       ],
       "exactBest": 8816.941137566137,
       "sampledBest": 8664.0625,
+      "exactBestAction": 1,
+      "sampledBestAction": 10,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 292.1875
+      "sampledRegret": 292.1875,
+      "selectionBias": -152.8786375661366,
+      "selectionInflation": 292.1875,
+      "samplerPickedRegret": 65.31746031745934,
+      "regretSe": 127.24019574927775,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -1587,11 +1693,18 @@
       ],
       "exactBest": 8888.90873015873,
       "sampledBest": 8501.5625,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -387.34623015872967,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -1765,11 +1878,18 @@
       ],
       "exactBest": 8986.845238095239,
       "sampledBest": 8879.6875,
+      "exactBestAction": 8,
+      "sampledBestAction": 8,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 8,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -107.15773809523853,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -1835,11 +1955,18 @@
       ],
       "exactBest": 9186.904761904761,
       "sampledBest": 9034.375,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -152.52976190476147,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -1905,11 +2032,18 @@
       ],
       "exactBest": 9416.666666666666,
       "sampledBest": 9284.375,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -132.29166666666606,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -1975,11 +2109,18 @@
       ],
       "exactBest": 9475,
       "sampledBest": 9309.375,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -165.625,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2045,11 +2186,18 @@
       ],
       "exactBest": 9650,
       "sampledBest": 9712.5,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 62.5,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2133,11 +2281,18 @@
       ],
       "exactBest": 9900,
       "sampledBest": 9900,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2203,11 +2358,18 @@
       ],
       "exactBest": 9900,
       "sampledBest": 9900,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2255,11 +2417,18 @@
       ],
       "exactBest": 9900,
       "sampledBest": 9900,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2361,11 +2530,18 @@
       ],
       "exactBest": 8753.19702982203,
       "sampledBest": 8532.8125,
+      "exactBestAction": 0,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 53.125
+      "sampledRegret": 53.125,
+      "selectionBias": -220.38452982202944,
+      "selectionInflation": 53.125,
+      "samplerPickedRegret": 4.109066859065933,
+      "regretSe": 39.96832793479389,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2521,11 +2697,18 @@
       ],
       "exactBest": 8748.188161375661,
       "sampledBest": 8504.6875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -243.50066137566137,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2663,11 +2846,18 @@
       ],
       "exactBest": 8730.260692239859,
       "sampledBest": 8498.4375,
+      "exactBestAction": 2,
+      "sampledBestAction": 8,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 23.4375
+      "sampledRegret": 23.4375,
+      "selectionBias": -231.82319223985905,
+      "selectionInflation": 23.4375,
+      "samplerPickedRegret": 129.30224867724974,
+      "regretSe": 63.973925785772664,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2751,11 +2941,18 @@
       ],
       "exactBest": 8721.624503968254,
       "sampledBest": 8539.0625,
+      "exactBestAction": 1,
+      "sampledBestAction": 8,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 10.9375
+      "sampledRegret": 10.9375,
+      "selectionBias": -182.56200396825443,
+      "selectionInflation": 10.9375,
+      "samplerPickedRegret": 116.39880952380918,
+      "regretSe": 64.20003921558194,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -2911,11 +3108,18 @@
       ],
       "exactBest": 8764.146825396827,
       "sampledBest": 8537.5,
+      "exactBestAction": 1,
+      "sampledBestAction": 26,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 37.5
+      "sampledRegret": 37.5,
+      "selectionBias": -226.6468253968269,
+      "selectionInflation": 37.5,
+      "samplerPickedRegret": 104.94047619047706,
+      "regretSe": 20.94058414935288,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3035,11 +3239,18 @@
       ],
       "exactBest": 8773.888888888889,
       "sampledBest": 8809.375,
+      "exactBestAction": 17,
+      "sampledBestAction": 8,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 17,
       "exactRegret": 0,
-      "sampledRegret": 190.625
+      "sampledRegret": 190.625,
+      "selectionBias": 35.48611111111131,
+      "selectionInflation": 190.625,
+      "samplerPickedRegret": 155.27777777777737,
+      "regretSe": 105.98133727598672,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3123,11 +3334,18 @@
       ],
       "exactBest": 8770,
       "sampledBest": 8587.5,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -182.5,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3193,11 +3411,18 @@
       ],
       "exactBest": 8850,
       "sampledBest": 8881.25,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 31.25,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3263,11 +3488,18 @@
       ],
       "exactBest": 8766.666666666666,
       "sampledBest": 8725,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -41.66666666666606,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3315,11 +3547,18 @@
       ],
       "exactBest": 8600,
       "sampledBest": 8600,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3385,11 +3624,18 @@
       ],
       "exactBest": 8600,
       "sampledBest": 8600,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3473,11 +3719,18 @@
       ],
       "exactBest": 8600,
       "sampledBest": 8600,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3543,11 +3796,18 @@
       ],
       "exactBest": 7632.294853294853,
       "sampledBest": 7550,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -82.29485329485306,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3595,11 +3855,18 @@
       ],
       "exactBest": 7617.1150793650795,
       "sampledBest": 7525,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -92.11507936507951,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3647,11 +3914,18 @@
       ],
       "exactBest": 7595.667989417989,
       "sampledBest": 7660.9375,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 65.26951058201121,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3735,11 +4009,18 @@
       ],
       "exactBest": 7679.017857142857,
       "sampledBest": 7548.4375,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -130.58035714285688,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3787,11 +4068,18 @@
       ],
       "exactBest": 7643.452380952381,
       "sampledBest": 7589.0625,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -54.389880952380736,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3875,11 +4163,18 @@
       ],
       "exactBest": 7754.166666666666,
       "sampledBest": 7631.25,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -122.91666666666606,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3927,11 +4222,18 @@
       ],
       "exactBest": 7558.333333333333,
       "sampledBest": 7584.375,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 26.04166666666697,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -3997,11 +4299,18 @@
       ],
       "exactBest": 7475,
       "sampledBest": 7459.375,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -15.625,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -4067,11 +4376,18 @@
       ],
       "exactBest": 7350,
       "sampledBest": 7350,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -4137,11 +4453,18 @@
       ],
       "exactBest": 7350,
       "sampledBest": 7350,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -4279,11 +4602,18 @@
       ],
       "exactBest": 10242.619408369408,
       "sampledBest": 9703.125,
+      "exactBestAction": 1,
+      "sampledBestAction": 3,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 179.6875
+      "sampledRegret": 179.6875,
+      "selectionBias": -539.4944083694081,
+      "selectionInflation": 179.6875,
+      "samplerPickedRegret": 338.1515151515141,
+      "regretSe": 136.7991555038721,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -4475,11 +4805,18 @@
       ],
       "exactBest": 10186.479166666666,
       "sampledBest": 9871.875,
+      "exactBestAction": 3,
+      "sampledBestAction": 17,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 254.6875
+      "sampledRegret": 254.6875,
+      "selectionBias": -314.60416666666606,
+      "selectionInflation": 254.6875,
+      "samplerPickedRegret": 281.25099206349114,
+      "regretSe": 113.42272519973179,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -4617,11 +4954,18 @@
       ],
       "exactBest": 10074.666005291005,
       "sampledBest": 9726.5625,
+      "exactBestAction": 2,
+      "sampledBestAction": 17,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 184.375
+      "sampledRegret": 184.375,
+      "selectionBias": -348.1035052910047,
+      "selectionInflation": 184.375,
+      "samplerPickedRegret": 205.5059523809523,
+      "regretSe": 128.13483439834118,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -4993,11 +5337,18 @@
       ],
       "exactBest": 9977.767857142857,
       "sampledBest": 9967.1875,
+      "exactBestAction": 3,
+      "sampledBestAction": 17,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 264.0625
+      "sampledRegret": 264.0625,
+      "selectionBias": -10.580357142856883,
+      "selectionInflation": 264.0625,
+      "samplerPickedRegret": 63.015873015872785,
+      "regretSe": 78.16682348251574,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -5189,11 +5540,18 @@
       ],
       "exactBest": 9900.079365079364,
       "sampledBest": 9585.9375,
+      "exactBestAction": 3,
+      "sampledBestAction": 17,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 114.0625
+      "sampledRegret": 114.0625,
+      "selectionBias": -314.1418650793639,
+      "selectionInflation": 114.0625,
+      "samplerPickedRegret": 153.17460317460063,
+      "regretSe": 109.41639481648578,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5385,11 +5743,18 @@
       ],
       "exactBest": 9771.944444444445,
       "sampledBest": 9679.6875,
+      "exactBestAction": 17,
+      "sampledBestAction": 17,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 17,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -92.25694444444525,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5437,11 +5802,18 @@
       ],
       "exactBest": 9591.666666666668,
       "sampledBest": 9596.875,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 5.208333333332121,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5507,11 +5879,18 @@
       ],
       "exactBest": 9716.666666666668,
       "sampledBest": 9659.375,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -57.29166666666788,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5595,11 +5974,18 @@
       ],
       "exactBest": 9633.333333333334,
       "sampledBest": 9675,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 41.66666666666606,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5665,11 +6051,18 @@
       ],
       "exactBest": 9550,
       "sampledBest": 9534.375,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -15.625,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5717,11 +6110,18 @@
       ],
       "exactBest": 9300,
       "sampledBest": 9300,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5787,11 +6187,18 @@
       ],
       "exactBest": 9300,
       "sampledBest": 9300,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5857,11 +6264,18 @@
       ],
       "exactBest": 7975.94696969697,
       "sampledBest": 7821.875,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -154.07196969696997,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5945,11 +6359,18 @@
       ],
       "exactBest": 7907.369378306878,
       "sampledBest": 7793.75,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -113.61937830687839,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -5997,11 +6418,18 @@
       ],
       "exactBest": 7759.093915343916,
       "sampledBest": 7579.6875,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -179.4064153439158,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6049,11 +6477,18 @@
       ],
       "exactBest": 7796.904761904762,
       "sampledBest": 7600,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -196.90476190476238,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6101,11 +6536,18 @@
       ],
       "exactBest": 7649.761904761905,
       "sampledBest": 7431.25,
+      "exactBestAction": 3,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 51.5625
+      "sampledRegret": 51.5625,
+      "selectionBias": -218.5119047619046,
+      "selectionInflation": 51.5625,
+      "samplerPickedRegret": 3.571428571427532,
+      "regretSe": 138.4039999880842,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6153,11 +6595,18 @@
       ],
       "exactBest": 6450,
       "sampledBest": 6450,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6205,11 +6654,18 @@
       ],
       "exactBest": 6450,
       "sampledBest": 6450,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6293,11 +6749,18 @@
       ],
       "exactBest": 6450,
       "sampledBest": 6450,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6363,11 +6826,18 @@
       ],
       "exactBest": 8147.737073112074,
       "sampledBest": 7993.75,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -153.98707311207363,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6433,11 +6903,18 @@
       ],
       "exactBest": 8174.6223544973545,
       "sampledBest": 8020.3125,
+      "exactBestAction": 0,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 10.9375
+      "sampledRegret": 10.9375,
+      "selectionBias": -154.30985449735454,
+      "selectionInflation": 10.9375,
+      "samplerPickedRegret": 85.55026455026473,
+      "regretSe": 69.36980055348758,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6503,11 +6980,18 @@
       ],
       "exactBest": 8167.012235449735,
       "sampledBest": 8107.8125,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -59.19973544973527,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6591,11 +7075,18 @@
       ],
       "exactBest": 8148.258928571428,
       "sampledBest": 8118.75,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -29.50892857142844,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6679,11 +7170,18 @@
       ],
       "exactBest": 8204.285714285714,
       "sampledBest": 8201.5625,
+      "exactBestAction": 2,
+      "sampledBestAction": 0,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 12.5
+      "sampledRegret": 12.5,
+      "selectionBias": -2.723214285713766,
+      "selectionInflation": 12.5,
+      "samplerPickedRegret": 75.95238095238074,
+      "regretSe": 51.734043823410715,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6749,11 +7247,18 @@
       ],
       "exactBest": 8173.333333333333,
       "sampledBest": 8251.5625,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 78.22916666666697,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6837,11 +7342,18 @@
       ],
       "exactBest": 8037.5,
       "sampledBest": 8014.0625,
+      "exactBestAction": 0,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 7.8125
+      "sampledRegret": 7.8125,
+      "selectionBias": -23.4375,
+      "selectionInflation": 7.8125,
+      "samplerPickedRegret": 0,
+      "regretSe": 30.709796610575317,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6907,11 +7419,18 @@
       ],
       "exactBest": 8100,
       "sampledBest": 8100,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -6977,11 +7496,18 @@
       ],
       "exactBest": 8100,
       "sampledBest": 8100,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7047,11 +7573,18 @@
       ],
       "exactBest": 8100,
       "sampledBest": 8100,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7099,11 +7632,18 @@
       ],
       "exactBest": 8100,
       "sampledBest": 8100,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7151,11 +7691,18 @@
       ],
       "exactBest": 8734.63982082732,
       "sampledBest": 8651.5625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -83.07732082732036,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7239,11 +7786,18 @@
       ],
       "exactBest": 8352.430555555555,
       "sampledBest": 7776.5625,
+      "exactBestAction": 0,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 45.3125
+      "sampledRegret": 45.3125,
+      "selectionBias": -575.8680555555547,
+      "selectionInflation": 45.3125,
+      "samplerPickedRegret": 245.8614417989411,
+      "regretSe": 137.54323687876735,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7291,11 +7845,18 @@
       ],
       "exactBest": 8484.747023809525,
       "sampledBest": 8089.0625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -395.68452380952476,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7379,11 +7940,18 @@
       ],
       "exactBest": 8503.373015873018,
       "sampledBest": 8065.625,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -437.7480158730177,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7449,11 +8017,18 @@
       ],
       "exactBest": 8641.666666666668,
       "sampledBest": 8314.0625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -327.6041666666679,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7519,11 +8094,18 @@
       ],
       "exactBest": 8641.666666666668,
       "sampledBest": 8334.375,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -307.2916666666679,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7589,11 +8171,18 @@
       ],
       "exactBest": 8029.166666666667,
       "sampledBest": 7979.6875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -49.47916666666697,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7641,11 +8230,18 @@
       ],
       "exactBest": 7966.666666666667,
       "sampledBest": 7800,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -166.66666666666697,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7693,11 +8289,18 @@
       ],
       "exactBest": 8050,
       "sampledBest": 8050,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7745,11 +8348,18 @@
       ],
       "exactBest": 8050,
       "sampledBest": 8050,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7797,11 +8407,18 @@
       ],
       "exactBest": 7924.855509459676,
       "sampledBest": 7240.625,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -684.2305094596759,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -7867,11 +8484,18 @@
       ],
       "exactBest": 7869.7293871252205,
       "sampledBest": 7364.0625,
+      "exactBestAction": 3,
+      "sampledBestAction": 0,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 357.8125
+      "sampledRegret": 357.8125,
+      "selectionBias": -505.66688712522046,
+      "selectionInflation": 357.8125,
+      "samplerPickedRegret": 117.95260141093513,
+      "regretSe": 143.01811185140267,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -7937,11 +8561,18 @@
       ],
       "exactBest": 7841.273974867725,
       "sampledBest": 7814.0625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -27.211474867724974,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8007,11 +8638,18 @@
       ],
       "exactBest": 7917.242063492064,
       "sampledBest": 7976.5625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 59.32043650793639,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8077,11 +8715,18 @@
       ],
       "exactBest": 8142.261904761905,
       "sampledBest": 8098.4375,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -43.82440476190459,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8147,11 +8792,18 @@
       ],
       "exactBest": 8175,
       "sampledBest": 8085.9375,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -89.0625,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8235,11 +8887,18 @@
       ],
       "exactBest": 7987.5,
       "sampledBest": 7979.6875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -7.8125,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8287,11 +8946,18 @@
       ],
       "exactBest": 7966.666666666667,
       "sampledBest": 7940.625,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -26.04166666666697,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8357,11 +9023,18 @@
       ],
       "exactBest": 8050,
       "sampledBest": 8050,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8427,11 +9100,18 @@
       ],
       "exactBest": 8050,
       "sampledBest": 8050,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8587,11 +9267,18 @@
       ],
       "exactBest": 7263.338338744588,
       "sampledBest": 7265.625,
+      "exactBestAction": 0,
+      "sampledBestAction": 32,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 81.25
+      "sampledRegret": 81.25,
+      "selectionBias": 2.2866612554116728,
+      "selectionInflation": 81.25,
+      "samplerPickedRegret": 0,
+      "regretSe": 38.281507158451596,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -8837,11 +9524,18 @@
       ],
       "exactBest": 7586.18253968254,
       "sampledBest": 7528.125,
+      "exactBestAction": 2,
+      "sampledBestAction": 10,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 92.1875
+      "sampledRegret": 92.1875,
+      "selectionBias": -58.057539682539755,
+      "selectionInflation": 92.1875,
+      "samplerPickedRegret": 0,
+      "regretSe": 93.085260924656,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -8961,11 +9655,18 @@
       ],
       "exactBest": 7943.690476190476,
       "sampledBest": 7934.375,
+      "exactBestAction": 0,
+      "sampledBestAction": 11,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 7.8125
+      "sampledRegret": 7.8125,
+      "selectionBias": -9.315476190476147,
+      "selectionInflation": 7.8125,
+      "samplerPickedRegret": 0,
+      "regretSe": 7.8125,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9031,11 +9732,18 @@
       ],
       "exactBest": 7903.080357142857,
       "sampledBest": 7667.1875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -235.89285714285688,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9173,11 +9881,18 @@
       ],
       "exactBest": 7872.023809523809,
       "sampledBest": 7839.0625,
+      "exactBestAction": 2,
+      "sampledBestAction": 0,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 81.25
+      "sampledRegret": 81.25,
+      "selectionBias": -32.96130952380918,
+      "selectionInflation": 81.25,
+      "samplerPickedRegret": 109.64285714285688,
+      "regretSe": 57.27119624518802,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9405,11 +10120,18 @@
       ],
       "exactBest": 7877.5,
       "sampledBest": 7770.3125,
+      "exactBestAction": 35,
+      "sampledBestAction": 0,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 35,
       "exactRegret": 0,
-      "sampledRegret": 57.8125
+      "sampledRegret": 57.8125,
+      "selectionBias": -107.1875,
+      "selectionInflation": 57.8125,
+      "samplerPickedRegret": 160.83333333333303,
+      "regretSe": 90.0579275663188,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9475,11 +10197,18 @@
       ],
       "exactBest": 7905,
       "sampledBest": 7896.875,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -8.125,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9563,11 +10292,18 @@
       ],
       "exactBest": 8025,
       "sampledBest": 7978.125,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -46.875,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9615,11 +10351,18 @@
       ],
       "exactBest": 7983.333333333333,
       "sampledBest": 8001.5625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 18.22916666666697,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9685,11 +10428,18 @@
       ],
       "exactBest": 7900,
       "sampledBest": 7900,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9737,11 +10487,18 @@
       ],
       "exactBest": 7900,
       "sampledBest": 7900,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9789,11 +10546,18 @@
       ],
       "exactBest": 7900,
       "sampledBest": 7900,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9877,11 +10641,18 @@
       ],
       "exactBest": 7783.006613756614,
       "sampledBest": 7565.625,
+      "exactBestAction": 2,
+      "sampledBestAction": 0,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 181.25
+      "sampledRegret": 181.25,
+      "selectionBias": -217.38161375661366,
+      "selectionInflation": 181.25,
+      "samplerPickedRegret": 266.43046536796464,
+      "regretSe": 126.11898343973031,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -9947,11 +10718,18 @@
       ],
       "exactBest": 7968.343915343916,
       "sampledBest": 7664.0625,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -304.2814153439158,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10035,11 +10813,18 @@
       ],
       "exactBest": 8038.454034391534,
       "sampledBest": 7810.9375,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -227.51653439153415,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10105,11 +10890,18 @@
       ],
       "exactBest": 8370.287698412698,
       "sampledBest": 8250,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -120.28769841269786,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10157,11 +10949,18 @@
       ],
       "exactBest": 8191.8650793650795,
       "sampledBest": 8100,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -91.86507936507951,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10227,11 +11026,18 @@
       ],
       "exactBest": 8236.111111111111,
       "sampledBest": 8145.3125,
+      "exactBestAction": 0,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 181.25
+      "sampledRegret": 181.25,
+      "selectionBias": -90.79861111111131,
+      "selectionInflation": 181.25,
+      "samplerPickedRegret": 0,
+      "regretSe": 88.8646465318228,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -10297,11 +11103,18 @@
       ],
       "exactBest": 8270.833333333334,
       "sampledBest": 8190.625,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -80.20833333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10349,11 +11162,18 @@
       ],
       "exactBest": 8425,
       "sampledBest": 8378.125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -46.875,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10419,11 +11239,18 @@
       ],
       "exactBest": 8550,
       "sampledBest": 8550,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10507,11 +11334,18 @@
       ],
       "exactBest": 8550,
       "sampledBest": 8550,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10595,11 +11429,18 @@
       ],
       "exactBest": 8550,
       "sampledBest": 8550,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -10665,11 +11506,18 @@
       ],
       "exactBest": 8550,
       "sampledBest": 8550,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -11041,11 +11889,18 @@
       ],
       "exactBest": 8973.84178090428,
       "sampledBest": 8428.125,
+      "exactBestAction": 0,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 2,
       "exactRegret": 82.77785293410125,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -545.7167809042803,
+      "selectionInflation": 287.5,
+      "samplerPickedRegret": 82.77785293410125,
+      "regretSe": 0,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -11345,11 +12200,18 @@
       ],
       "exactBest": 8945.36932319224,
       "sampledBest": 8623.4375,
+      "exactBestAction": 3,
+      "sampledBestAction": 0,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 148.4375
+      "sampledRegret": 148.4375,
+      "selectionBias": -321.9318231922407,
+      "selectionInflation": 148.4375,
+      "samplerPickedRegret": 25.68898809523853,
+      "regretSe": 152.57342849811482,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -11721,11 +12583,18 @@
       ],
       "exactBest": 8615.850970017636,
       "sampledBest": 8451.5625,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -164.28847001763643,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -12025,11 +12894,18 @@
       ],
       "exactBest": 8695.486111111111,
       "sampledBest": 8470.3125,
+      "exactBestAction": 0,
+      "sampledBestAction": 24,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 132.8125
+      "sampledRegret": 132.8125,
+      "selectionBias": -225.1736111111113,
+      "selectionInflation": 132.8125,
+      "samplerPickedRegret": 20.486111111111313,
+      "regretSe": 115.01685919110069,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -12167,11 +13043,18 @@
       ],
       "exactBest": 8581.150793650795,
       "sampledBest": 8525,
+      "exactBestAction": 0,
+      "sampledBestAction": 26,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 350
+      "sampledRegret": 350,
+      "selectionBias": -56.150793650795094,
+      "selectionInflation": 350,
+      "samplerPickedRegret": 6.547619047620174,
+      "regretSe": 125.843925353539,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -12543,11 +13426,18 @@
       ],
       "exactBest": 8655.555555555557,
       "sampledBest": 8517.1875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -138.36805555555657,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -12703,11 +13593,18 @@
       ],
       "exactBest": 8225,
       "sampledBest": 8243.75,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 18.75,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -12899,11 +13796,18 @@
       ],
       "exactBest": 8275,
       "sampledBest": 8321.875,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 46.875,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -13203,11 +14107,18 @@
       ],
       "exactBest": 8400,
       "sampledBest": 8400,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -13363,11 +14274,18 @@
       ],
       "exactBest": 8400,
       "sampledBest": 8400,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -13559,11 +14477,18 @@
       ],
       "exactBest": 8400,
       "sampledBest": 8400,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -13665,11 +14590,18 @@
       ],
       "exactBest": 8400,
       "sampledBest": 8400,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -13897,11 +14829,18 @@
       ],
       "exactBest": 10292.266895141896,
       "sampledBest": 9651.5625,
+      "exactBestAction": 2,
+      "sampledBestAction": 8,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 1,
       "exactRegret": 734.251382876384,
-      "sampledRegret": 139.0625
+      "sampledRegret": 139.0625,
+      "selectionBias": -640.7043951418964,
+      "selectionInflation": 298.4375,
+      "samplerPickedRegret": 222.9604377104406,
+      "regretSe": 151.11704992229613,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -14129,11 +15068,18 @@
       ],
       "exactBest": 9482.757275132275,
       "sampledBest": 9306.25,
+      "exactBestAction": 17,
+      "sampledBestAction": 3,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 17,
       "exactRegret": 0,
-      "sampledRegret": 3.125
+      "sampledRegret": 3.125,
+      "selectionBias": -176.50727513227503,
+      "selectionInflation": 3.125,
+      "samplerPickedRegret": 169.47123015872967,
+      "regretSe": 82.3341900476737,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14181,11 +15127,18 @@
       ],
       "exactBest": 9422.840608465609,
       "sampledBest": 9239.0625,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -183.77810846560897,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14251,11 +15204,18 @@
       ],
       "exactBest": 9497.371031746032,
       "sampledBest": 9398.4375,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -98.9335317460318,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14303,11 +15263,18 @@
       ],
       "exactBest": 9377.579365079364,
       "sampledBest": 9312.5,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -65.07936507936392,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14373,11 +15340,18 @@
       ],
       "exactBest": 9412.5,
       "sampledBest": 9428.125,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 15.625,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14425,11 +15399,18 @@
       ],
       "exactBest": 9483.333333333334,
       "sampledBest": 9459.375,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -23.95833333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14513,11 +15494,18 @@
       ],
       "exactBest": 9402.083333333334,
       "sampledBest": 9404.6875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 2.6041666666660603,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14601,11 +15589,18 @@
       ],
       "exactBest": 9516.666666666668,
       "sampledBest": 9537.5,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 20.83333333333212,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14653,11 +15648,18 @@
       ],
       "exactBest": 9350,
       "sampledBest": 9350,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14741,11 +15743,18 @@
       ],
       "exactBest": 9350,
       "sampledBest": 9350,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14811,11 +15820,18 @@
       ],
       "exactBest": 9350,
       "sampledBest": 9350,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14881,11 +15897,18 @@
       ],
       "exactBest": 8268.055555555555,
       "sampledBest": 8146.875,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 65.59343434343464,
-      "sampledRegret": 21.875
+      "sampledRegret": 21.875,
+      "selectionBias": -121.18055555555475,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 96.8229568844017,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -14951,11 +15974,18 @@
       ],
       "exactBest": 7883.1349206349205,
       "sampledBest": 7612.5,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -270.6349206349205,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15003,11 +16033,18 @@
       ],
       "exactBest": 7769.047619047618,
       "sampledBest": 7767.1875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -1.8601190476183547,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15055,11 +16092,18 @@
       ],
       "exactBest": 7741.666666666666,
       "sampledBest": 7767.1875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 25.52083333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15143,11 +16187,18 @@
       ],
       "exactBest": 7775,
       "sampledBest": 7759.375,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -15.625,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15195,11 +16246,18 @@
       ],
       "exactBest": 7650,
       "sampledBest": 7650,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15247,11 +16305,18 @@
       ],
       "exactBest": 7650,
       "sampledBest": 7650,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15389,11 +16454,18 @@
       ],
       "exactBest": 8106.109307359307,
       "sampledBest": 7946.875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -159.23430735930742,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15585,11 +16657,18 @@
       ],
       "exactBest": 8463.015873015873,
       "sampledBest": 8414.0625,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -48.953373015872785,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15655,11 +16734,18 @@
       ],
       "exactBest": 8347.949735449736,
       "sampledBest": 8229.6875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -118.26223544973618,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -15905,11 +16991,18 @@
       ],
       "exactBest": 8273.511904761905,
       "sampledBest": 8251.5625,
+      "exactBestAction": 3,
+      "sampledBestAction": 11,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 40.625
+      "sampledRegret": 40.625,
+      "selectionBias": -21.94940476190459,
+      "selectionInflation": 40.625,
+      "samplerPickedRegret": 0,
+      "regretSe": 19.88341777510483,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -16047,11 +17140,18 @@
       ],
       "exactBest": 8280.952380952382,
       "sampledBest": 8228.125,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -52.827380952381645,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -16243,11 +17343,18 @@
       ],
       "exactBest": 8283.333333333334,
       "sampledBest": 8251.5625,
+      "exactBestAction": 0,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 15.625
+      "sampledRegret": 15.625,
+      "selectionBias": -31.77083333333394,
+      "selectionInflation": 15.625,
+      "samplerPickedRegret": 50,
+      "regretSe": 10.868880369378944,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -16439,11 +17546,18 @@
       ],
       "exactBest": 8150,
       "sampledBest": 8150,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -16545,11 +17659,18 @@
       ],
       "exactBest": 8150,
       "sampledBest": 8150,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -16615,11 +17736,18 @@
       ],
       "exactBest": 8150,
       "sampledBest": 8150,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -16811,11 +17939,18 @@
       ],
       "exactBest": 8150,
       "sampledBest": 8150,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -16917,11 +18052,18 @@
       ],
       "exactBest": 8150,
       "sampledBest": 8150,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -17041,11 +18183,18 @@
       ],
       "exactBest": 8150,
       "sampledBest": 8150,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -17147,11 +18296,18 @@
       ],
       "exactBest": 8751.226551226551,
       "sampledBest": 8659.375,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -91.85155122655124,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -17199,11 +18355,18 @@
       ],
       "exactBest": 8679.298941798941,
       "sampledBest": 8612.5,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -66.79894179894109,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -17341,11 +18504,18 @@
       ],
       "exactBest": 8655.15873015873,
       "sampledBest": 8604.6875,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -50.47123015872967,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -17591,11 +18761,18 @@
       ],
       "exactBest": 8666.815476190477,
       "sampledBest": 8620.3125,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -46.50297619047706,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -17733,11 +18910,18 @@
       ],
       "exactBest": 8667.857142857143,
       "sampledBest": 8612.5,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -55.35714285714312,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -17821,11 +19005,18 @@
       ],
       "exactBest": 8670.833333333334,
       "sampledBest": 8628.125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -42.70833333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -17981,11 +19172,18 @@
       ],
       "exactBest": 8679.166666666666,
       "sampledBest": 8667.1875,
+      "exactBestAction": 2,
+      "sampledBestAction": 8,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 101.5625
+      "sampledRegret": 101.5625,
+      "selectionBias": -11.97916666666606,
+      "selectionInflation": 101.5625,
+      "samplerPickedRegret": 4.16666666666606,
+      "regretSe": 62.358079796666445,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18231,11 +19429,18 @@
       ],
       "exactBest": 8675,
       "sampledBest": 8675,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18301,11 +19506,18 @@
       ],
       "exactBest": 8716.666666666666,
       "sampledBest": 8721.875,
+      "exactBestAction": 8,
+      "sampledBestAction": 8,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 8,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 5.20833333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18371,11 +19583,18 @@
       ],
       "exactBest": 8675,
       "sampledBest": 8682.8125,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 7.8125,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18423,11 +19642,18 @@
       ],
       "exactBest": 8550,
       "sampledBest": 8550,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18475,11 +19701,18 @@
       ],
       "exactBest": 8550,
       "sampledBest": 8550,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18545,11 +19778,18 @@
       ],
       "exactBest": 8622.602423039923,
       "sampledBest": 8448.4375,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -174.16492303992345,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18597,11 +19837,18 @@
       ],
       "exactBest": 8571.775407848325,
       "sampledBest": 8284.375,
+      "exactBestAction": 2,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 93.75
+      "sampledRegret": 93.75,
+      "selectionBias": -287.4004078483249,
+      "selectionInflation": 93.75,
+      "samplerPickedRegret": 92.25953483245212,
+      "regretSe": 93.29189148114123,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18685,11 +19932,18 @@
       ],
       "exactBest": 8592.137896825398,
       "sampledBest": 8335.9375,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -256.20039682539755,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18755,11 +20009,18 @@
       ],
       "exactBest": 8591.894841269841,
       "sampledBest": 8329.6875,
+      "exactBestAction": 0,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 4.6875
+      "sampledRegret": 4.6875,
+      "selectionBias": -262.207341269841,
+      "selectionInflation": 4.6875,
+      "samplerPickedRegret": 72.24454365079328,
+      "regretSe": 56.634411158038375,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18843,11 +20104,18 @@
       ],
       "exactBest": 8602.261904761905,
       "sampledBest": 8379.6875,
+      "exactBestAction": 3,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 59.375
+      "sampledRegret": 59.375,
+      "selectionBias": -222.5744047619046,
+      "selectionInflation": 59.375,
+      "samplerPickedRegret": 121.88492063492049,
+      "regretSe": 67.55514100801584,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -18913,11 +20181,18 @@
       ],
       "exactBest": 8593.055555555555,
       "sampledBest": 8390.625,
+      "exactBestAction": 2,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 173.4375
+      "sampledRegret": 173.4375,
+      "selectionBias": -202.43055555555475,
+      "selectionInflation": 173.4375,
+      "samplerPickedRegret": 151.3888888888887,
+      "regretSe": 84.83809221170033,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -19001,11 +20276,18 @@
       ],
       "exactBest": 8670.833333333332,
       "sampledBest": 8653.125,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -17.70833333333212,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19089,11 +20371,18 @@
       ],
       "exactBest": 8700,
       "sampledBest": 8700,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19177,11 +20466,18 @@
       ],
       "exactBest": 8950,
       "sampledBest": 8950,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19247,11 +20543,18 @@
       ],
       "exactBest": 8950,
       "sampledBest": 8950,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19299,11 +20602,18 @@
       ],
       "exactBest": 8950,
       "sampledBest": 8950,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19369,11 +20679,18 @@
       ],
       "exactBest": 8811.526815776817,
       "sampledBest": 8225,
+      "exactBestAction": 2,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 7.824134199136097,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -586.5268157768169,
+      "selectionInflation": 203.125,
+      "samplerPickedRegret": 7.824134199136097,
+      "regretSe": 0,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -19439,11 +20756,18 @@
       ],
       "exactBest": 8811.590608465609,
       "sampledBest": 8581.25,
+      "exactBestAction": 2,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 173.4375
+      "sampledRegret": 173.4375,
+      "selectionBias": -230.34060846560897,
+      "selectionInflation": 173.4375,
+      "samplerPickedRegret": 14.45072751322732,
+      "regretSe": 88.47339833363253,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -19527,11 +20851,18 @@
       ],
       "exactBest": 8779.715608465609,
       "sampledBest": 8348.4375,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -431.27810846560897,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19615,11 +20946,18 @@
       ],
       "exactBest": 8838.251488095239,
       "sampledBest": 8620.3125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -217.93898809523853,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19703,11 +21041,18 @@
       ],
       "exactBest": 8868.690476190477,
       "sampledBest": 8764.0625,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -104.62797619047706,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19773,11 +21118,18 @@
       ],
       "exactBest": 8818.611111111111,
       "sampledBest": 8837.5,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 18.888888888888687,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19825,11 +21177,18 @@
       ],
       "exactBest": 8875,
       "sampledBest": 8854.6875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -20.3125,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19895,11 +21254,18 @@
       ],
       "exactBest": 8800,
       "sampledBest": 8800,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -19965,11 +21331,18 @@
       ],
       "exactBest": 8800,
       "sampledBest": 8800,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -20035,11 +21408,18 @@
       ],
       "exactBest": 8800,
       "sampledBest": 8800,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -20105,11 +21485,18 @@
       ],
       "exactBest": 8800,
       "sampledBest": 8800,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -20175,11 +21562,18 @@
       ],
       "exactBest": 8800,
       "sampledBest": 8800,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -20371,11 +21765,18 @@
       ],
       "exactBest": 9103.556697931697,
       "sampledBest": 8792.1875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -311.3691979316973,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -20603,11 +22004,18 @@
       ],
       "exactBest": 9085.560185185186,
       "sampledBest": 8676.5625,
+      "exactBestAction": 1,
+      "sampledBestAction": 9,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 3,
       "exactRegret": 103.07473544973618,
-      "sampledRegret": 9.375
+      "sampledRegret": 9.375,
+      "selectionBias": -408.9976851851861,
+      "selectionInflation": 150,
+      "samplerPickedRegret": 5.227513227513555,
+      "regretSe": 121.92668465701679,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -20763,11 +22171,18 @@
       ],
       "exactBest": 8928.575837742505,
       "sampledBest": 8731.25,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -197.32583774250452,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -20851,11 +22266,18 @@
       ],
       "exactBest": 8827.50992063492,
       "sampledBest": 8653.125,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -174.3849206349205,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -21227,11 +22649,18 @@
       ],
       "exactBest": 8865.31746031746,
       "sampledBest": 8743.75,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -121.56746031745934,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -21603,11 +23032,18 @@
       ],
       "exactBest": 8918.055555555555,
       "sampledBest": 8878.125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -39.93055555555475,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -21835,11 +23271,18 @@
       ],
       "exactBest": 9091.666666666666,
       "sampledBest": 9109.375,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 17.70833333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22085,11 +23528,18 @@
       ],
       "exactBest": 9270.833333333332,
       "sampledBest": 9343.75,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 72.91666666666788,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22191,11 +23641,18 @@
       ],
       "exactBest": 9333.333333333332,
       "sampledBest": 9437.5,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 104.16666666666788,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22243,11 +23700,18 @@
       ],
       "exactBest": 9000,
       "sampledBest": 9000,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22385,11 +23849,18 @@
       ],
       "exactBest": 9000,
       "sampledBest": 9000,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22527,11 +23998,18 @@
       ],
       "exactBest": 9000,
       "sampledBest": 9000,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22579,11 +24057,18 @@
       ],
       "exactBest": 8315.058216089466,
       "sampledBest": 8050,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -265.05821608946644,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22667,11 +24152,18 @@
       ],
       "exactBest": 8478.203373015873,
       "sampledBest": 8237.5,
+      "exactBestAction": 0,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 115.625
+      "sampledRegret": 115.625,
+      "selectionBias": -240.70337301587278,
+      "selectionInflation": 115.625,
+      "samplerPickedRegret": 370.2423941798934,
+      "regretSe": 142.79464268605705,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22719,11 +24211,18 @@
       ],
       "exactBest": 8397.70061728395,
       "sampledBest": 8157.8125,
+      "exactBestAction": 0,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 95.3125
+      "sampledRegret": 95.3125,
+      "selectionBias": -239.88811728395012,
+      "selectionInflation": 95.3125,
+      "samplerPickedRegret": 87.46968694885254,
+      "regretSe": 60.79776161620033,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22807,11 +24306,18 @@
       ],
       "exactBest": 8571.904761904761,
       "sampledBest": 8310.9375,
+      "exactBestAction": 2,
+      "sampledBestAction": 0,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 123.4375
+      "sampledRegret": 123.4375,
+      "selectionBias": -260.9672619047615,
+      "selectionInflation": 123.4375,
+      "samplerPickedRegret": 309.7619047619046,
+      "regretSe": 124.59580568119769,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22895,11 +24401,18 @@
       ],
       "exactBest": 8578.214285714286,
       "sampledBest": 8642.1875,
+      "exactBestAction": 0,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 364.0625
+      "sampledRegret": 364.0625,
+      "selectionBias": 63.973214285713766,
+      "selectionInflation": 364.0625,
+      "samplerPickedRegret": 53.57142857142935,
+      "regretSe": 117.58735546101255,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -22947,11 +24460,18 @@
       ],
       "exactBest": 8684.722222222223,
       "sampledBest": 8545.3125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -139.40972222222263,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -22999,11 +24519,18 @@
       ],
       "exactBest": 8941.666666666666,
       "sampledBest": 9045.3125,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 103.64583333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -23051,11 +24578,18 @@
       ],
       "exactBest": 9600,
       "sampledBest": 9600,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -23103,11 +24637,18 @@
       ],
       "exactBest": 9600,
       "sampledBest": 9600,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -23173,11 +24714,18 @@
       ],
       "exactBest": 9600,
       "sampledBest": 9600,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -23225,11 +24773,18 @@
       ],
       "exactBest": 9600,
       "sampledBest": 9600,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -23367,11 +24922,18 @@
       ],
       "exactBest": 9785.844326198494,
       "sampledBest": 9264.0625,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -521.781826198494,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -23437,11 +24999,18 @@
       ],
       "exactBest": 9717.416721781305,
       "sampledBest": 9112.5,
+      "exactBestAction": 0,
+      "sampledBestAction": 3,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 135.9375
+      "sampledRegret": 135.9375,
+      "selectionBias": -604.9167217813047,
+      "selectionInflation": 135.9375,
+      "samplerPickedRegret": 104.0333443562613,
+      "regretSe": 79.00063721542725,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -23579,11 +25148,18 @@
       ],
       "exactBest": 9687.737544091711,
       "sampledBest": 9234.375,
+      "exactBestAction": 1,
+      "sampledBestAction": 8,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 339.0625
+      "sampledRegret": 339.0625,
+      "selectionBias": -453.36254409171124,
+      "selectionInflation": 339.0625,
+      "samplerPickedRegret": 244.29563492063608,
+      "regretSe": 91.6563086003904,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -23775,11 +25351,18 @@
       ],
       "exactBest": 9713.948412698413,
       "sampledBest": 9143.75,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -570.1984126984134,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -24151,11 +25734,18 @@
       ],
       "exactBest": 9710.753968253968,
       "sampledBest": 9214.0625,
+      "exactBestAction": 0,
+      "sampledBestAction": 11,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 37.5
+      "sampledRegret": 37.5,
+      "selectionBias": -496.6914682539682,
+      "selectionInflation": 37.5,
+      "samplerPickedRegret": 257.7777777777774,
+      "regretSe": 65.26157047332804,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -24455,11 +26045,18 @@
       ],
       "exactBest": 9751.111111111111,
       "sampledBest": 9310.9375,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -440.1736111111113,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -24831,11 +26428,18 @@
       ],
       "exactBest": 9750,
       "sampledBest": 9437.5,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -312.5,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25063,11 +26667,18 @@
       ],
       "exactBest": 9875,
       "sampledBest": 9843.75,
+      "exactBestAction": 26,
+      "sampledBestAction": 26,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 26,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -31.25,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25151,11 +26762,18 @@
       ],
       "exactBest": 10000,
       "sampledBest": 10000,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25203,11 +26821,18 @@
       ],
       "exactBest": 10000,
       "sampledBest": 10000,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25273,11 +26898,18 @@
       ],
       "exactBest": 10000,
       "sampledBest": 10000,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25325,11 +26957,18 @@
       ],
       "exactBest": 10000,
       "sampledBest": 10000,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25413,11 +27052,18 @@
       ],
       "exactBest": 9037.821669071669,
       "sampledBest": 8857.8125,
+      "exactBestAction": 3,
+      "sampledBestAction": 1,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 310.9375
+      "sampledRegret": 310.9375,
+      "selectionBias": -180.00916907166902,
+      "selectionInflation": 310.9375,
+      "samplerPickedRegret": 148.32461519961544,
+      "regretSe": 136.35399210992875,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -25501,11 +27147,18 @@
       ],
       "exactBest": 9175.652777777777,
       "sampledBest": 9057.8125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -117.84027777777737,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25589,11 +27242,18 @@
       ],
       "exactBest": 8988.554894179895,
       "sampledBest": 8600,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -388.5548941798952,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25659,11 +27319,18 @@
       ],
       "exactBest": 9497.916666666668,
       "sampledBest": 9303.125,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -194.79166666666788,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25729,11 +27396,18 @@
       ],
       "exactBest": 9633.333333333332,
       "sampledBest": 9568.75,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -64.58333333333212,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25799,11 +27473,18 @@
       ],
       "exactBest": 9866.666666666666,
       "sampledBest": 10053.125,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 186.45833333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25851,11 +27532,18 @@
       ],
       "exactBest": 9925,
       "sampledBest": 9779.6875,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -145.3125,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25903,11 +27591,18 @@
       ],
       "exactBest": 10100,
       "sampledBest": 10131.25,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 31.25,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -25973,11 +27668,18 @@
       ],
       "exactBest": 10350,
       "sampledBest": 10350,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -26025,11 +27727,18 @@
       ],
       "exactBest": 10350,
       "sampledBest": 10350,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -26077,11 +27786,18 @@
       ],
       "exactBest": 10350,
       "sampledBest": 10350,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -26219,11 +27935,18 @@
       ],
       "exactBest": 9245.47619047619,
       "sampledBest": 9212.5,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -32.97619047619082,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -26415,11 +28138,18 @@
       ],
       "exactBest": 9230.267857142857,
       "sampledBest": 9150,
+      "exactBestAction": 1,
+      "sampledBestAction": 3,
       "bestAgrees": false,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 35.9375
+      "sampledRegret": 35.9375,
+      "selectionBias": -80.26785714285688,
+      "selectionInflation": 35.9375,
+      "samplerPickedRegret": 8.283730158729668,
+      "regretSe": 49.25014199873094,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -26611,11 +28341,18 @@
       ],
       "exactBest": 9263.690476190477,
       "sampledBest": 9142.1875,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -121.50297619047706,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -26843,11 +28580,18 @@
       ],
       "exactBest": 9233.928571428572,
       "sampledBest": 9251.5625,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 17.633928571427532,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -27003,11 +28747,18 @@
       ],
       "exactBest": 9185.714285714286,
       "sampledBest": 9039.0625,
+      "exactBestAction": 17,
+      "sampledBestAction": 17,
       "bestAgrees": true,
       "topTwoOverlap": 1,
       "chosen": 17,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -146.65178571428623,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -27073,11 +28824,18 @@
       ],
       "exactBest": 9312.5,
       "sampledBest": 9264.0625,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -48.4375,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -27143,11 +28901,18 @@
       ],
       "exactBest": 9400,
       "sampledBest": 9350,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -50,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -27195,11 +28960,18 @@
       ],
       "exactBest": 9350,
       "sampledBest": 9303.125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -46.875,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -27265,11 +29037,18 @@
       ],
       "exactBest": 9600,
       "sampledBest": 9600,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -27317,11 +29096,18 @@
       ],
       "exactBest": 9600,
       "sampledBest": 9600,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -27369,11 +29155,18 @@
       ],
       "exactBest": 9600,
       "sampledBest": 9600,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -27511,11 +29304,18 @@
       ],
       "exactBest": 9085.99987974988,
       "sampledBest": 8928.125,
+      "exactBestAction": 3,
+      "sampledBestAction": 27,
       "bestAgrees": false,
       "topTwoOverlap": 1,
       "chosen": 0,
       "exactRegret": 2.101070226070078,
-      "sampledRegret": 243.75
+      "sampledRegret": 243.75,
+      "selectionBias": -157.87487974987926,
+      "selectionInflation": 39.0625,
+      "samplerPickedRegret": 25.535113035111863,
+      "regretSe": 77.56858307746224,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -27671,11 +29471,18 @@
       ],
       "exactBest": 9067.757936507936,
       "sampledBest": 8898.4375,
+      "exactBestAction": 0,
+      "sampledBestAction": 35,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 470.3125
+      "sampledRegret": 470.3125,
+      "selectionBias": -169.3204365079364,
+      "selectionInflation": 470.3125,
+      "samplerPickedRegret": 106.79761904761835,
+      "regretSe": 95.8792969922802,
+      "regretIntervalCovers": false
     },
     {
       "seed": 2111030,
@@ -27975,11 +29782,18 @@
       ],
       "exactBest": 9106.944444444445,
       "sampledBest": 8392.1875,
+      "exactBestAction": 8,
+      "sampledBestAction": 2,
       "bestAgrees": false,
       "topTwoOverlap": 0,
       "chosen": 8,
       "exactRegret": 0,
-      "sampledRegret": 87.5
+      "sampledRegret": 87.5,
+      "selectionBias": -714.7569444444453,
+      "selectionInflation": 87.5,
+      "samplerPickedRegret": 168.05555555555657,
+      "regretSe": 109.48007625487934,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -28351,11 +30165,18 @@
       ],
       "exactBest": 9155.952380952382,
       "sampledBest": 9050,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -105.95238095238165,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -28511,11 +30332,18 @@
       ],
       "exactBest": 9122.619047619048,
       "sampledBest": 9026.5625,
+      "exactBestAction": 26,
+      "sampledBestAction": 26,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 26,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -96.0565476190477,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -28599,11 +30427,18 @@
       ],
       "exactBest": 9183.333333333334,
       "sampledBest": 9175,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -8.33333333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -28669,11 +30504,18 @@
       ],
       "exactBest": 9300,
       "sampledBest": 9362.5,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 62.5,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -28721,11 +30563,18 @@
       ],
       "exactBest": 9300,
       "sampledBest": 9253.125,
+      "exactBestAction": 2,
+      "sampledBestAction": 2,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 2,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -46.875,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -28791,11 +30640,18 @@
       ],
       "exactBest": 9383.333333333334,
       "sampledBest": 9362.5,
+      "exactBestAction": 3,
+      "sampledBestAction": 3,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 3,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": -20.83333333333394,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -28843,11 +30699,18 @@
       ],
       "exactBest": 9300,
       "sampledBest": 9331.25,
+      "exactBestAction": 0,
+      "sampledBestAction": 0,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 0,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 31.25,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     },
     {
       "seed": 2111030,
@@ -28895,12 +30758,19 @@
       ],
       "exactBest": 9550,
       "sampledBest": 9550,
+      "exactBestAction": 1,
+      "sampledBestAction": 1,
       "bestAgrees": true,
       "topTwoOverlap": 2,
       "chosen": 1,
       "exactRegret": 0,
-      "sampledRegret": 0
+      "sampledRegret": 0,
+      "selectionBias": 0,
+      "selectionInflation": 0,
+      "samplerPickedRegret": 0,
+      "regretSe": 0,
+      "regretIntervalCovers": true
     }
   ],
-  "elapsedMs": 103636.36408300001
+  "elapsedMs": 147241.64470900001
 }

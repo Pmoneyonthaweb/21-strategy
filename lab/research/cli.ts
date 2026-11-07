@@ -25,6 +25,9 @@ import { runDiagnosis } from './diagnose';
 import { boardSetups, formatSetup } from './setupPaths';
 import { runSetupDiagnosis } from './setupDiagnose';
 import { runSamplerCheck } from './samplerCheck';
+import { runContinuationCheck } from './continuationCheck';
+import { runEstimatorAudit } from './estimatorAudit';
+import { reassessDecision } from './reassess';
 import { analyseHold, runHoldDiagnosis } from './holdValue';
 import { engineFor } from './policy';
 import { SETUP_SEEDS } from './setupDecks';
@@ -282,6 +285,74 @@ function validateSamplerCommand(args: Args): void {
   console.log(`wrote ${join(outDir, 'sampler-check.json')} and ${join(outDir, 'sampler-check.md')}`);
 }
 
+function validateContinuationCommand(args: Args): void {
+  const decks = num(args, 'decks', 8);
+  const rollouts = num(args, 'rollouts', 16);
+  const searchNodes = num(args, 'search-nodes', 300);
+  const every = num(args, 'every', 6);
+  const maxPerGame = num(args, 'max-per-game', 3);
+  const seed = num(args, 'seed', ROLE_SEEDS['hold-discovery']);
+  const outDir = str(args, 'out', 'lab/evidence/continuation-check');
+  const independent = args['independent'] === true;
+  const started = performance.now();
+  const result = runContinuationCheck({ decks, rollouts, searchNodes, every, maxPerGame, seed, independent, outDir });
+  const s = result.summary;
+  console.log(
+    `continuation check: ${result.sampled} pre-endgame decisions, ${result.skipped} skipped, ` +
+      `${((performance.now() - started) / 1000).toFixed(1)} s`,
+  );
+  console.log(
+    `greedy gain ${s.meanGreedyGain.toFixed(1)}, search gain ${s.meanSearchGain.toFixed(1)}, ` +
+      `difference ${s.meanGainDifference.toFixed(1)} (95% ${s.gainDifferenceLower.toFixed(1)} … ${s.gainDifferenceUpper.toFixed(1)})`,
+  );
+  console.log(`wrote ${join(outDir, 'continuation-check.json')} and ${join(outDir, 'continuation-check.md')}`);
+}
+
+function estimatorAuditCommand(args: Args): void {
+  const input = str(args, 'input', 'lab/evidence/sampler-check/sampler-check.json');
+  const outDir = str(args, 'out', 'lab/evidence/estimator-audit');
+  const r = runEstimatorAudit({ input, outDir });
+  console.log(
+    `estimator audit: ${r.counts.decisions} decisions, ${r.counts.actionPairs} action pairs; ` +
+      `pair MAE ${r.pairedDifference.mae.toFixed(1)}, sign agreement ${(r.pairedDifference.signAgreement * 100).toFixed(1)}%, ` +
+      `selection inflation ${r.selection.meanInflation.toFixed(1)}, sampler regret ${r.selection.meanSamplerRegret.toFixed(1)}`,
+  );
+  console.log(`wrote ${join(outDir, 'estimator-audit.json')} and ${join(outDir, 'estimator-audit.md')}`);
+}
+
+function reassessCommand(args: Args): void {
+  const seed = num(args, 'seed');
+  const index = num(args, 'index');
+  const turn = num(args, 'turn');
+  const rollouts = num(args, 'rollouts', 64);
+  const seeds = num(args, 'seeds', 8);
+  const searchRollouts = num(args, 'search-rollouts', 32);
+  const searchSeeds = num(args, 'search-seeds', 4);
+  const searchNodes = num(args, 'search-nodes', 300);
+  const outDir = str(args, 'out', 'lab/evidence/reassessment');
+  const independent = args['independent'] === true;
+  const started = performance.now();
+  const r = reassessDecision({
+    seed,
+    index,
+    turn,
+    rollouts,
+    seeds,
+    searchRollouts,
+    searchSeeds,
+    searchNodes,
+    independent,
+    outDir,
+  });
+  console.log(`# reassess seed ${seed} index ${index} turn ${turn} (${((performance.now() - started) / 1000).toFixed(1)} s)`);
+  console.log(`engine ${r.chosen}; reassessed ${r.target} (${r.targetKind}); root gap ${r.engineRootGap?.toFixed(1) ?? 'n/a'}`);
+  console.log(
+    `greedy ${r.greedy.meanAdvantage.toFixed(1)} (95% ${r.greedy.lower.toFixed(1)} … ${r.greedy.upper.toFixed(1)}), ` +
+      `search ${r.search.meanAdvantage.toFixed(1)} (95% ${r.search.lower.toFixed(1)} … ${r.search.upper.toFixed(1)})`,
+  );
+  console.log(`wrote ${join(outDir, 'reassessment.json')} and ${join(outDir, 'reassessment.md')}`);
+}
+
 function holdDiagnoseCommand(args: Args): void {
   const role = str(args, 'role', 'hold-discovery') as DeckRole;
   if (role !== 'hold-discovery') {
@@ -317,7 +388,10 @@ function holdDiagnoseCommand(args: Args): void {
       `premature holds ${s.prematureHolds} (impact/game ${s.prematureImpactPerGame.toFixed(1)}, ` +
       `95% ${s.prematureImpactLower.toFixed(1)} … ${s.prematureImpactUpper.toFixed(1)})`,
   );
-  console.log(`spending justified ${s.justifiedNow}, saving worth more ${s.unjustifiedNow}`);
+  console.log(
+    `resource accounting: ${s.holdArmOneFewer}/${s.sampled} Hold arms continued with one fewer Hold, ` +
+      `${s.resourceMismatch} mismatches`,
+  );
   console.log(`wrote ${join(outDir, 'hold-diagnosis.json')} and ${join(outDir, 'hold-diagnosis.md')}`);
 }
 
@@ -344,10 +418,9 @@ function holdReplayCommand(args: Args): void {
   console.log(`board ${laneText(decision.columns)} | current ${RANK_NAMES[decision.rank]} | holds ${decision.state.holds}`);
   console.log(`engine ${row.engineMove}${row.engineHeld ? ' (Hold)' : ''}`);
   console.log(`best plain ${row.bestPlainMove}; best Hold+placement ${row.bestHoldMove ?? '—'}`);
-  console.log(
-    `advantage ${row.advantage.toFixed(1)} (SE ${row.advantageSe.toFixed(1)}, 95% ${row.advantageLower.toFixed(1)} … ${row.advantageUpper.toFixed(1)}); ` +
-      `one saved Hold worth ${row.option === null ? 'n/a' : row.option.toFixed(1)}; ` +
-      `${row.justified === null ? 'no option estimate' : row.justified ? 'spending justified' : 'saving worth more'}`,
+  console.log(      `advantage ${row.advantage.toFixed(1)} (SE ${row.advantageSe.toFixed(1)}, 95% ${row.advantageLower.toFixed(1)} … ${row.advantageUpper.toFixed(1)}); ` +
+      `continuation Holds ${row.plainPostHolds} (plain) vs ${row.holdPostHolds} (Hold); ` +
+      `diagnostic saved-Hold value ${row.option === null ? 'n/a' : row.option.toFixed(1)}`,
   );
   for (const c of row.perColumn) {
     console.log(`  hold col ${c.col + 1}, play col ${c.target + 1}: mean ${c.mean.toFixed(1)} (${c.advantage >= 0 ? '+' : ''}${c.advantage.toFixed(1)} vs best plain)`);
@@ -600,6 +673,8 @@ function help(): void {
   setup --seed S --index N --turn T [--rollouts 32] [--out FILE]
   setup-diagnose [--decks 8] [--rollouts 32] [--max-per-game N] [--out DIR]
   validate-sampler [--decks 24] [--rollouts 32] [--seed S] [--out DIR]
+  validate-continuation [--decks 8] [--rollouts 16] [--search-nodes 300] [--every 6] [--max-per-game 3] [--out DIR]
+  reassess --seed S --index N --turn T [--rollouts 64] [--seeds 8] [--search-rollouts 32] [--search-seeds 4] [--search-nodes 300] [--out DIR]
   hold-diagnose [--decks 24] [--rollouts 24] [--reserve-rollouts 16] [--every 2] [--max-per-game 6] [--out DIR]
   hold-replay --seed S --index N --turn T [--rollouts 32] [--out FILE]
   diagnose [--decks 12] [--rollouts 32] [--every 1] [--max-per-game N] [--out DIR]
@@ -627,6 +702,12 @@ function main(): void {
       return setupDiagnoseCommand(args);
     case 'validate-sampler':
       return validateSamplerCommand(args);
+    case 'validate-continuation':
+      return validateContinuationCommand(args);
+    case 'estimator-audit':
+      return estimatorAuditCommand(args);
+    case 'reassess':
+      return reassessCommand(args);
     case 'hold-diagnose':
       return holdDiagnoseCommand(args);
     case 'hold-replay':

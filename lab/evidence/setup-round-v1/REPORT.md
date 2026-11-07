@@ -105,9 +105,11 @@ high-confidence setup mistake** in this sample. The largest local miss is two
 decisions on one deck; the impact interval is consistent with zero across games.
 
 The strongest local example is the turn-16 replay above: the engine leaves a
-live regular 21 and builds an empty column; the forced-action sample says the
-21 is worth about +830 locally. That evidence motivated S1, but it did not
-survive a paired global test.
+live regular 21 and builds an empty column. The forced-action sample values the
+21 at +614.8 under the original shared continuations, +556.8 with independent
+orders per action, and +477.1 / +393.7 under a 300-node search continuation. The
+earlier “+830” came from a different sample and is superseded. That evidence
+motivated S1, but the rule built from it lost the paired global test (−79.0).
 
 ## 4. Existing setup/readiness/streak/Hold features
 
@@ -220,13 +222,15 @@ one five-card 21, a 3-streak and no bust. Replay:
 
 ### Where the local diagnostic disagrees with the game
 
-The discovery replay 2111020/22/16 remains a real local miss by the forced-
-action estimate (+830 sampled). The candidate would take that 21. The 400-pair
-screen still loses. The explanation supported by the data is not “the local
-replay is fabricated”; it is that the fixed safe-greedy continuation and a
-single sampled line overvalue cashing a 21 relative to the board and streak it
-gives up. A local regret bound from that policy is not a global improvement
-claim.
+The discovery replay 2111020/22/16 remains a real local miss: the completion is
+worth +556.8 (95% CI 454.3…659.3) even with independent orders per action, and
++393.7 (180.4…607.1) under a 300-node search continuation. The candidate would
+take that 21. The 400-pair screen still loses. The explanation supported by the
+data is therefore **not** that the replay was an artifact of a weak
+continuation: the local advantage survives. It is that a rule which fires in
+this position also fires in many others where cashing a 21 costs more board and
+streak value than it gains, and the aggregate is negative. A local regret bound
+is a hypothesis generator, not a global improvement claim.
 
 ## 8. Holds and busts
 
@@ -318,13 +322,12 @@ currently active.
   The 400-pair game result is the authoritative comparison.
 - The checkpoint schema stores total busts, not avoidable/unavoidable; the
   replay verifier computes both and the 20-deck sample is reported separately.
-- `setupFlex.ts` and `setupPaths.ts` are not in `lab/research/hash.ts`
-  `IDENTITY_FILES` at this commit. The manifest pins their SHA-256 and the
-  candidate hashes, but a future run should add them to the identity list
-  without editing a frozen checkpoint. The v1 four-candidate checkpoints were
-  produced before the setup candidates were added; their archived report is
-  authoritative and a current-code `report` call will correctly reject their
-  old source hash.
+- Identity v2 now hashes the full policy import closure (72 files), including
+  `setupFlex.ts`, `setupPaths.ts` and the live engine graph; a change to any of
+  them changes the run identity and rejects an incompatible resume. The frozen
+  v1 four-candidate checkpoints were produced before that change and are
+  verified against the frozen v1 file list, so they remain readable; their
+  archived report is authoritative.
 - Smoke batches are correctness/runtime filters, not powered comparisons. The
   1,000-deck confirmation set was not opened because no candidate advanced.
 
@@ -335,10 +338,20 @@ Two items this report listed as unfinished have since been implemented and run:
 | Item | Result | Evidence |
 |---|---|---|
 | Sampled estimates vs the exact solver | 288 endgame decisions, 1,366 actions: level bias −158, per-action regret MAE 102, sampled-best = exact-best 80% | [sampler-check.md](../../evidence/sampler-check/sampler-check.md) |
-| Hold valuation (safe vs Hold+placement, saved-Hold value) | 141 sampled decisions: mean advantage −230, saved Hold worth 397; 0 missed, 0 premature Holds | [hold-diagnosis.md](../../evidence/hold-diagnosis/hold-diagnosis.md) |
+| Hold valuation (safe vs Hold+placement, saved-Hold value) | 141 sampled decisions: mean advantage −230, saved Hold worth 397; **1 missed** (impact 7.0/game, 95% −6.7 … 20.8), 0 premature; 141/141 Hold arms carried one fewer Hold | [hold-diagnosis.md](../../evidence/hold-diagnosis/hold-diagnosis.md) |
 
-No Hold candidate was carried: the sample has no recurring miss whose advantage
-lower bound is above zero (the one case that beat plain lost to its own option
-cost, +581 vs 688). The round decision is unchanged — no promotion, baseline B
-stays the reference, default and live engines untouched. Full write-up, limits
-and reproduction: [COMPLETION.md](COMPLETION.md).
+No Hold candidate was carried: the corrected sample has one local miss (+581,
+95% CI 168 … 994) whose per-game impact interval crosses zero, not a recurring
+pattern. The pre-audit claim of zero misses was a double count: the advantage
+already pays for the Hold, so comparing it to the saved-Hold value again (581 vs
+688) charged the same resource twice. The round decision is unchanged — no
+promotion, baseline B stays the reference, default and live engines untouched.
+
+The follow-up audit added two more results:
+
+| Item | Result | Evidence |
+|---|---|---|
+| Estimator error on the quantity a replay uses | 5,248 action pairs: paired difference MAE 164.8, sign agreement 88.3%, Kendall tau 0.832, selection inflation +29.1 | [estimator-audit.md](../estimator-audit/estimator-audit.md) |
+| Earlier-game continuation sensitivity | 32 decisions: shared orders −107.2 (−204.4…−10.0), independent orders +14.4 (−90.0…118.7); no established aggregate inflation | [continuation-check.md](../continuation-check/continuation-check.md), [independent](../continuation-check-independent/continuation-check.md) |
+| Compute round: adaptive root search | 400/400 both arms: close-boost-4 vs an equal-realized-node fixed control +18.0 (−40.8…81.0) at node ratio 0.986; INCONCLUSIVE, no promotion | [comparison](../runs-search-v1/comparison-adaptive-vs-fixed.md) |
+Full write-up, limits and reproduction: [COMPLETION.md](COMPLETION.md).

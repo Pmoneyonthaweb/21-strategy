@@ -244,6 +244,29 @@ npx tsx lab/research/cli.ts hold-diagnose --decks 24 --rollouts 24 \
 
 # one decision, human-readable
 npx tsx lab/research/cli.ts hold-replay --seed 2111030 --index 0 --turn 20
+
+# earlier-game policy sensitivity: greedy vs a stronger search continuation,
+# shared rank orders (paired) and independent orders per action (unpaired)
+npx tsx lab/research/cli.ts validate-continuation --decks 16 --rollouts 16 \
+  --search-nodes 300 --every 6 --max-per-game 3 \
+  --out lab/evidence/continuation-check
+npx tsx lab/research/cli.ts validate-continuation --decks 16 --rollouts 16 \
+  --search-nodes 300 --every 6 --max-per-game 3 --independent \
+  --out lab/evidence/continuation-check-independent
+
+# paired action-difference error, ranking accuracy and selection bias
+npx tsx lab/research/cli.ts estimator-audit \
+  --input lab/evidence/sampler-check/sampler-check.json \
+  --out lab/evidence/estimator-audit
+
+# one replay claim, re-estimated across independent seeds and a stronger policy
+npx tsx lab/research/cli.ts reassess --seed 2111020 --index 22 --turn 16 \
+  --rollouts 64 --seeds 8 --search-rollouts 24 --search-seeds 4 \
+  --out lab/evidence/setup-reassess
+# same, with a fresh rank-order set for every action (no common random numbers)
+npx tsx lab/research/cli.ts reassess --seed 2111020 --index 22 --turn 16 \
+  --rollouts 64 --seeds 8 --search-rollouts 24 --search-seeds 4 --independent \
+  --out lab/evidence/setup-reassess-independent
 ```
 
 Hold roles are new and disjoint from every earlier role: `hold-discovery`
@@ -259,12 +282,69 @@ so levels sit low by the policy gap. Every lab claim is a *difference* between
 actions, so the per-action regret errors are the calibration that matters. Both
 are reported, and neither is used to pick a move.
 
-**How to read the Hold check.** `advantage` is the paired difference between the
-best safe Hold+placement and the best safe plain placement from the same state.
-`option` is the sampled worth of one available Hold at the post-placement state
-(`E[score | h] − E[score | h−1]`, same rank orders), i.e. the opportunity cost of
-spending it. The h−1 arm is an intervention, not a legal game state: it is a
-diagnostic of opportunity cost and never a move or a benchmark input.
+**How to read the Hold check (corrected 2026-11-07).** `advantage` is the paired
+difference between the best safe Hold+placement and the best safe plain placement
+from the same state. The Hold arm already continues with `h − 1` Holds and the
+plain arm with `h`, because `compactApply` spends the Hold before the rollout, so
+the advantage is **net of the Hold's cost**. Classification uses the paired
+interval only; a positive lower bound is a miss when the engine saved. `option`
+(`E[score | h] − E[score | h−1]` at the plain post-move state) is a separate
+diagnostic and must not be subtracted again. The rerun is bit-identical on the
+advantages, reports 141/141 Hold arms with one fewer Hold, and finds one miss,
+not zero. See `lab/evidence/audit-2026-11-07/AUDIT.md`.
+
+**How to read the estimator.** Sampled arms are *policy values* under the fixed
+continuation; the exact arm is the optimal value. The paired best-vs-chosen
+interval covers the exact difference 92.9% of the time; per-action level coverage
+is 58% because the estimand differs. Selection inflation is +29 points, but it is
+dominated by the continuation's −112-point bias on the best level. Following the
+sampler's argmax would cost 21.9 points on average (over 300 in 1.1% of endgame
+decisions); the engine's own endgame regret is 3.7. `estimator-audit` adds the
+pair-level view a replay actually uses: **164.8-point MAE** on paired
+action-difference estimates, 88.3% sign agreement, Kendall tau 0.83, and +21.3
+points of top-gap inflation. A few-hundred-point local gap is therefore within
+noise for one position. Earlier-game estimates are not calibrated —
+`validate-continuation` measures their policy sensitivity instead, and the
+shared-order and independent-order arms disagree in sign (−107.2 vs +14.4), so
+no aggregate inflation claim is made.
+
+### 10. Compute round: adaptive root search
+
+The production search already boosts the node budget 2× when the top two root
+actions are within 100 points (`closeGap`), so the candidate is an increment:
+`close-boost-4` raises that multiplier to 4×. The control is
+`fixed-nodes-matched`, a uniform cap with no close boost, calibrated so its
+**realized** node count matches the adaptive arm (a uniform cap does not raise
+realized work one-for-one because the depth schedule stops early).
+
+```sh
+# 400 paired decks on the search-tuning role (seed 2111041), 4 shards each
+npx tsx lab/research/cli.ts run --plan lab/experiments/search-round-v1-screening.json \
+  --candidate close-boost-4 --out lab/evidence/runs-search-v1
+npx tsx lab/research/cli.ts run --plan lab/experiments/search-round-v1-screening.json \
+  --candidate fixed-nodes-matched --out lab/evidence/runs-search-v1
+
+# per-arm reports and the predeclared primary comparison
+npx tsx lab/research/cli.ts report --plan lab/experiments/search-round-v1-screening.json \
+  --candidate close-boost-4 --out lab/evidence/runs-search-v1
+npx tsx lab/research/cli.ts report --plan lab/experiments/search-round-v1-screening.json \
+  --candidate fixed-nodes-matched --out lab/evidence/runs-search-v1
+npx tsx lab/scratch/compareArms.ts
+```
+
+Result: both arms completed 400/400. Adaptive vs baseline +22.4 (95% CI −29.9…
+73.4); fixed control vs baseline +4.4 (−69.9…76.9); **primary adaptive vs fixed
++18.0 (−40.8…81.0) at a measured 0.986 node ratio**. The equal-compute match
+succeeded and no allocation benefit is detectable. With a ~1,269-point paired SD,
+400 pairs can only resolve about a 74–103-point gain, so the predeclared
+25-point margin is below this screen's resolution: the decision is INCONCLUSIVE,
+not “adaptive search fails”. No candidate was promoted, the default engine is
+unchanged, and `search-confirm` (seed 2111042) remains unopened. A run sized for a
+25-point margin needs roughly 9,000 pairs.
+
+Resume either arm after an interruption with the same `run` command: checkpoints
+are per-shard JSONL and the runner skips completed deck indices, refusing a
+resume if the manifest identity or plan changed.
 
 ## What the numbers mean
 
@@ -299,17 +379,35 @@ actions. Level bias is −158 points (the fixed continuation is not optimal),
   while per-action regret MAE is 102 and the sampled-best action matches the
 exact-best in 80% of decisions. Levels are never quoted as scores; only paired
 differences with intervals are used, and they are not used for ranking.
+- `estimator-audit` re-derives 5,248 action pairs from that artifact: paired
+action-difference bias +7.8, MAE 164.8, RMSE 246.2, sign agreement 88.3%,
+  Kendall tau 0.832, exact ranking 63.9%, selection inflation +29.1.
+- `validate-continuation` runs 32 pre-endgame decisions in two order designs.
+  Shared orders: greedy 216.7 vs search 109.5 (−107.2, 95% CI −204.4…−10.0).
+  Independent orders: 262.9 vs 277.2 (+14.4, 95% CI −90.0…118.7). The sign
+  changes, so earlier-game continuation inflation is **not established**;
+  policy sensitivity varies widely by position.
+- The root-ordering replay survives independent orders (+556.8 greedy,
+  95% CI 454.3…659.3; +393.7 search, 180.4…607.1) while its global rule still
+  lost −79.0 points/game in the 400-pair screen. Local evidence proposes;
+  only the paired screen decides.
 - `hold-diagnose` compares the best safe plain placement with the best safe
   Hold+placement on 141 discretionary decisions: mean advantage −230 points, a
-  saved Hold worth 397, zero missed and zero premature Holds after charging the
-  option cost. No Hold candidate was carried.
+  saved Hold worth 397. The corrected rule finds one missed Hold (net +581, 95%
+  CI 168…994; 7.0 points/game, interval −6.7…20.8) and no premature Holds, with
+  141/141 Hold arms carrying one fewer Hold. No Hold candidate was carried.
 
 ## Known limits
 
 - Sampled values use a fixed safe-greedy continuation, not the search itself.
   They are a diagnostic, not an unbiased value of the candidate’s full policy.
+  `validate-continuation` measures how much a claim depends on that choice;
+  it is a proxy, not a correction.
 - Exact expectimax is limited to the last 12 cards; outside it, estimates are
-  sampled.
+  sampled and their absolute calibration is unresolved.
+- Experiment identity is versioned. New runs hash the full policy import closure
+  (72 files, identity v2); historical v1 checkpoints are verified against the
+  frozen v1 list so they remain readable.
 - Screening/validation/holdout use the same fixed search budget as production.
   The deep-search candidate is deliberately simulation-only and is not a live
   latency recommendation.

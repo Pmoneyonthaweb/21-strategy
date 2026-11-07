@@ -1,7 +1,7 @@
 {
   "schema": "decision-lab-round-ledger-v1",
   "round": "setup-round-v1",
-  "updatedAt": "2026-11-07T15:05:00Z",
+  "updatedAt": "2026-11-07T20:56:00Z",
   "status": "round-complete-no-candidate",
   "completed": [
     "v1 four-candidate 400-pair screen finished and archived (deep-search-32k screening finalist, not promoted)",
@@ -14,17 +14,29 @@
     "lab typecheck, setup path tests and rule checks passed",
     "sampled-vs-exact calibration implemented and run: 288 endgame decisions, 1366 actions",
     "Hold valuation diagnostic implemented and run: 141 sampled of 799 eligible discretionary Hold decisions",
-    "new hold discovery/tuning/confirmation roles checked disjoint across 4400 generated decks"
+    "new hold discovery/tuning/confirmation roles checked disjoint across 4400 generated decks",
+    "methodology audit: Hold double count corrected and rerun bit-identically; sampler selection/regret/interval coverage measured; policy-closure identity v2 added; compute round predeclared",
+    "estimator audit: paired action-difference error, ranking accuracy and selection inflation re-derived from the stored exact solves",
+    "continuation audit extended to 32 decisions with a shared-order and an independent-order arm; earlier inflation claim not reproduced",
+    "root-ordering replay re-estimated with independent orders per action (greedy 556.8, search 393.7)",
+    "compute screen complete: 400/400 close-boost-4 and 400/400 fixed-nodes-matched, equal realized nodes, no promotion"
   ],
   "checks": {
     "labTypecheck": "PASS (tsc --noEmit -p lab/tsconfig.json)",
-    "tests": "PASS 16 tests: src/tests/holdValue.test.ts (5), src/tests/setupPaths.test.ts (11); earlier scoring 14 also pass",
+    "tests": "PASS: holdValue 9, identity 7, setupPaths 11, scoring 14, endgame/compact suites; lab typecheck PASS",
     "rules": "PASS 20 hand-calculated checks, rules r130489e2",
     "screen": "400/400 complete, paired mean -79.0, 95% CI -151.0..-3.5, NEGATIVE",
     "confirmation": "0/1000, untouched",
     "samplerCheck": "288 decisions, 1366 actions; level bias -158.4, per-action regret MAE 102.0, best agreement 79.7%",
-    "holdDiagnosis": "141 sampled; mean advantage -230.0, saved Hold 397.3; 0 missed, 0 premature; no candidate justified",
-    "deckRoles": "PASS disjoint across 4400 generated decks (11 roles)"
+    "holdDiagnosis": "141 sampled; mean advantage -230.0, saved Hold 397.3; corrected rule: 1 missed (net +581.2, 95% CI 168.5..994.0; impact 7.0/game, -6.7..20.8), 0 premature; advantages identical to pre-audit (max diff 0.0); 141/141 Hold arms with one fewer Hold, 0 mismatches",
+    "deckRoles": "PASS disjoint across 4400 generated decks (11 roles)",
+    "holdResourceAccounting": "PASS: 141/141 Hold arms continued with h-1; compactApply spends the Hold before the rollout",
+    "samplerAudit": "288 decisions/1366 actions: level bias -158.4, level coverage 58.0%, paired best-vs-chosen coverage 92.9%, pure selection inflation +29.1, sampler-argmax regret 21.9 mean / 92.3 p90, engine endgame regret 3.7 mean / 0 p90",
+    "continuationAudit": "32 pre-endgame decisions, 16 skipped: shared orders greedy 216.7 vs search 109.5 (difference -107.2, 95% -204.4..-10.0); independent orders 262.9 vs 277.2 (+14.4, 95% -90.0..118.7); no established aggregate continuation inflation",
+    "reassessment": "seed 2111020 index 22 turn 16: shared orders +614.8 greedy / +477.1 search; independent orders +556.8 greedy (95% 454.3..659.3) / +393.7 search (95% 180.4..607.1); local claim survives independent sampling, still not a global rule",
+    "estimatorAudit": "266 decisions, 5248 action pairs (4901 informative): paired action-difference bias +7.8, MAE 164.8, RMSE 246.2, sign agreement 88.3%, Kendall tau 0.832, exact ranking 63.9%, top-gap inflation +21.3, selection inflation +29.1, sampler regret >300 in 1.1%",
+    "computeScreen": "400/400 both arms on search-tuning 2111041: close-boost-4 - baseline +22.4 (95% -29.9..73.4), fixed-nodes-matched - baseline +4.4 (-69.9..76.9); primary close-boost-4 - fixed +18.0 (95% -40.8..81.0) at node ratio 0.986; guardrails pass; INCONCLUSIVE, no promotion; search-confirm 0/1000 untouched",
+    "identity": "PASS identity v2: 72 files (was 27), full policy closure; 7 tests incl. incompatible-resume rejection and historical v1 load"
   },
   "evidence": {
     "report": "lab/evidence/setup-round-v1/REPORT.md",
@@ -34,7 +46,18 @@
     "v1Report": "lab/evidence/runs-v1/SCREEN_REPORT.md",
     "diagnosis": "lab/evidence/setup-diagnosis-24/setup-diagnosis.md",
     "samplerCheck": "lab/evidence/sampler-check/sampler-check.md",
-    "holdDiagnosis": "lab/evidence/hold-diagnosis/hold-diagnosis.md"
+    "holdDiagnosis": "lab/evidence/hold-diagnosis/hold-diagnosis.md",
+    "audit": "lab/evidence/audit-2026-11-07/AUDIT.md",
+    "preAuditHold": "lab/evidence/hold-diagnosis-preaudit/hold-diagnosis.md",
+    "continuationCheck": "lab/evidence/continuation-check/continuation-check.md",
+    "continuationCheckIndependent": "lab/evidence/continuation-check-independent/continuation-check.md",
+    "estimatorAudit": "lab/evidence/estimator-audit/estimator-audit.md",
+    "reassessment": "lab/evidence/setup-reassess/reassessment.md",
+    "reassessmentIndependent": "lab/evidence/setup-reassess-independent/reassessment.md",
+    "computePlan": "lab/experiments/search-round-v1-screening.json",
+    "computePilot": "lab/evidence/search-pilot/pilot.json",
+    "computeRuns": "lab/evidence/runs-search-v1/",
+    "computeComparison": "lab/evidence/runs-search-v1/comparison-adaptive-vs-fixed.md"
   },
-  "nextAction": "Screen a budget-matched adaptive root search (extra nodes only on close top-two root values) on fresh tuning decks; do not open setup-confirm or change the default."
+  "nextAction": "Report the compute screen as INCONCLUSIVE: +18.0 points/game vs an equal-realized-node fixed control (95% CI -40.8..81.0) at a 0.986 node ratio, below the resolving power of 400 pairs. No promotion; leave search-confirm untouched. Any next round must be sized around the ~1,269-point paired SD (about 9,000 pairs for a 25-point margin) or target a mechanism with a larger expected effect."
 }

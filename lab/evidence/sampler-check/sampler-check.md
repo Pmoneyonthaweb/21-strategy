@@ -17,8 +17,20 @@ The endgame gate is the same one `analyseDecision` uses: `cards left + 1 <= 12`.
 | Per-action regret bias (sampled − exact) | 13.2 |
 | Per-action regret MAE | 102.0 |
 | Per-action regret RMSE | 170.8 |
+| Total bias of the sampled best (max sampled − max exact) | -112.4 |
+| Pure selection inflation (max sampled − sampled(exact best)) | 29.1 |
+| **Regret of following the sampler's argmax** | 21.9 |
+| … p90 / max of that regret | 92.3 / 370.2 |
+| Exact regret of the engine's move (mean / p90) | 3.7 / 0.0 |
+| **Best-vs-chosen interval coverage** | 92.9% |
 
-**Level bias vs regret bias.** The first block measures the *level* of the sampled value; a fixed greedy continuation is not optimal, so levels are expected to sit below the exact optimum. Every diagnosis claim in this lab is a *difference* between actions, so the per-action regret calibration below the level table is the one that matters. The two are reported separately on purpose: a large level bias with a small regret bias means the sampler ranks actions correctly but cannot be quoted as an expected score in points.
+**What is being estimated.** Each arm is the expected final score of *playing `a` and then following the fixed continuation*, not the optimal expected value. The exact column is the optimal value. The difference between them is policy error, and it is why level bias is large and negative: a one-ply greedy continuation gives up points that the exact solver keeps. This report is therefore a calibration of the estimator used for **relative** replay and diagnosis claims, not a quotient of engine strength and not an expected-score quote.
+
+**Selection.** Two different quantities are easy to confuse. `max sampled − max exact` is the total bias of the estimated best: it mixes the continuation's policy bias with the selection effect. `max sampled − sampled(exact best)` isolates selection: by construction it cannot be negative, and it is the winner's-curse inflation of picking the best-looking arm. The honest consequence of trusting the argmax is `regret of following the sampler's argmax`, the exact points actually given up. Read that, not the raw gap.
+
+**What the intervals cover.** The per-action interval is `sampled mean ± 1.96 × SE` for the *policy* value with the fixed continuation. It does not cover the optimal value, so per-action coverage below 95% is expected and is not by itself a bug. The decision-relevant interval is the paired **best-vs-chosen** difference reported in the last row, because every replay and screening claim in this lab is that difference. Its coverage is the number to read.
+
+**Earlier-game calibration is unresolved.** The exact solver only covers the last 12 cards, so this check cannot measure absolute error before that. A separate `validate-continuation` run compares the greedy continuation with a stronger search continuation on the same earlier positions; that measures *policy sensitivity*, not truth. No earlier-game point estimate should be treated as calibrated until a stronger reference exists.
 
 ## Where the error lives
 

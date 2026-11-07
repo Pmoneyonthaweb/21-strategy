@@ -1,0 +1,151 @@
+{
+  "kind": "decision-reassessment",
+  "generatedAt": "2026-11-07T20:08:24.999Z",
+  "note": "Independent sample seeds and a stronger continuation on one recorded decision. This measures how much of the local regret survives, not what the real deck would have done.",
+  "engine": {
+    "id": "baseline-B",
+    "label": "B · optimal-8 search + maze-lin-v1c (frozen reference)"
+  },
+  "seed": 2111020,
+  "index": 22,
+  "turn": 16,
+  "cardsLeft": 36,
+  "score": 1200,
+  "streak": 1,
+  "holds": 2,
+  "rank": "T",
+  "board": [
+    [
+      "3"
+    ],
+    [
+      "2",
+      "2",
+      "7"
+    ],
+    [
+      "9",
+      "8"
+    ],
+    []
+  ],
+  "chosen": "T → col 4",
+  "target": "T → col 2",
+  "targetKind": "regular-21",
+  "targetCopiesNeeded": 1,
+  "engineRootGap": 0,
+  "targetRootGap": 38.13940121129417,
+  "targetInsideSearchBand": true,
+  "greedy": {
+    "samples": [
+      {
+        "sampleSeed": 20261107,
+        "targetMean": 7991.40625,
+        "chosenMean": 7464.84375,
+        "advantage": 526.5625,
+        "se": 158.44673550929215
+      },
+      {
+        "sampleSeed": 20261208,
+        "targetMean": 8191.40625,
+        "chosenMean": 7659.375,
+        "advantage": 532.03125,
+        "se": 141.5150063007755
+      },
+      {
+        "sampleSeed": 20261309,
+        "targetMean": 8286.71875,
+        "chosenMean": 7550.78125,
+        "advantage": 735.9375,
+        "se": 156.9190783818789
+      },
+      {
+        "sampleSeed": 20261410,
+        "targetMean": 8253.90625,
+        "chosenMean": 7643.75,
+        "advantage": 610.15625,
+        "se": 166.69337467366316
+      },
+      {
+        "sampleSeed": 20261511,
+        "targetMean": 8000.78125,
+        "chosenMean": 7215.625,
+        "advantage": 785.15625,
+        "se": 188.39956065167732
+      },
+      {
+        "sampleSeed": 20261612,
+        "targetMean": 8307.03125,
+        "chosenMean": 7785.9375,
+        "advantage": 521.09375,
+        "se": 190.2307909586275
+      },
+      {
+        "sampleSeed": 20261713,
+        "targetMean": 8012.5,
+        "chosenMean": 7586.71875,
+        "advantage": 425.78125,
+        "se": 154.45593914536528
+      },
+      {
+        "sampleSeed": 20261814,
+        "targetMean": 8328.90625,
+        "chosenMean": 7546.875,
+        "advantage": 782.03125,
+        "se": 199.6505105763266
+      }
+    ],
+    "meanAdvantage": 614.84375,
+    "sdAcrossSeeds": 136.7107778287929,
+    "lower": 520.1080142972536,
+    "upper": 709.5794857027464,
+    "min": 425.78125,
+    "max": 785.15625
+  },
+  "search": {
+    "samples": [
+      {
+        "sampleSeed": 20261107,
+        "targetMean": 8435.416666666666,
+        "chosenMean": 8056.25,
+        "advantage": 379.16666666666606,
+        "se": 141.67465876859586
+      },
+      {
+        "sampleSeed": 20261208,
+        "targetMean": 8743.75,
+        "chosenMean": 8581.25,
+        "advantage": 162.5,
+        "se": 213.75376087885581
+      },
+      {
+        "sampleSeed": 20261309,
+        "targetMean": 8864.583333333334,
+        "chosenMean": 8245.833333333334,
+        "advantage": 618.75,
+        "se": 213.680915185453
+      },
+      {
+        "sampleSeed": 20261410,
+        "targetMean": 9016.666666666666,
+        "chosenMean": 8268.75,
+        "advantage": 747.9166666666661,
+        "se": 324.71390929012176
+      }
+    ],
+    "meanAdvantage": 477.08333333333303,
+    "sdAcrossSeeds": 259.4677154683609,
+    "lower": 222.80497217433935,
+    "upper": 731.3616944923267,
+    "min": 162.5,
+    "max": 747.9166666666661
+  },
+  "settings": {
+    "rollouts": 64,
+    "seeds": 8,
+    "searchRollouts": 24,
+    "searchSeeds": 4,
+    "searchNodes": 300
+  },
+  "elapsedMs": 27382.287416000003
+}

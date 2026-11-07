@@ -40,10 +40,13 @@ export interface ActionEstimate {
   readonly reward: number;
   readonly scored: boolean;
   readonly bust: boolean;
+  readonly twentyOne: boolean;
   readonly fiveCard: boolean;
   readonly fiveCard21: boolean;
   readonly gameOver: boolean;
   readonly safe: boolean;
+  /** Holds left for the continuation after this action (a Hold+placement spends one). */
+  readonly postHolds: number;
   readonly mean: number;
   readonly se: number;
   readonly exact: boolean;
@@ -135,6 +138,19 @@ export interface AnalysisOptions {
    * set on a benchmark, replay ranking or live path.
    */
   readonly forceSample?: boolean;
+  /**
+   * Continuation policy for the sampled arms. Defaults to the fixed safe-greedy
+   * projection; audit runs may pass a stronger policy to measure how much of an
+   * estimated gain is policy error rather than a property of the position.
+   */
+  readonly continuation?: (s: CompactState, r: number) => number;
+  /**
+   * Audit only: draw a separate set of without-replacement rank orders for each
+   * action instead of sharing one set (removes common random numbers).
+   * Action estimates are then independent, so the paired standard error is not
+   * available and the unpaired `sqrt(se_best^2 + se_chosen^2)` is reported.
+   */
+  readonly independentOrders?: boolean;
 }
 
 const exactSolverCache: {
@@ -269,7 +285,7 @@ export function analyseDecision(
   const cr = getCompactRules();
   const spec = candidate.switch === 'baseline' ? BASELINE : candidate;
   const engine = engineFor(spec);
-  const greedy = makeGreedyContinuation(engine.model, cr);
+  const greedy = options.continuation ?? makeGreedyContinuation(engine.model, cr);
   const s = decision.state;
   const r = decision.rank;
   const moves = legalActions(s, r, cr);
@@ -305,10 +321,24 @@ export function analyseDecision(
   const postStates = new Map<number, CompactState>();
   for (const m of moves) postStates.set(m, applyMove(s, r, m).state);
   const orders: Uint8Array[] = [];
-  if (!exactValues) {
+  if (!exactValues && !options.independentOrders) {
     for (let k = 0; k < rollouts; k++) {
       const base = postStates.get(moves[0]!)!;
       orders.push(rankOrder(base.deck, rng));
+    }
+  }
+  // Independent arm: each action draws its own orders, so a shared lucky or
+  // unlucky continuation cannot create a spurious action difference.
+  const ordersByMove = new Map<number, Uint8Array[]>();
+  if (!exactValues && options.independentOrders) {
+    for (const m of moves) {
+      const base = postStates.get(m)!;
+      const own = createRng(
+        parseInt(hash(['decision-analysis-independent-v1', options.sampleSeed, seed, index, decision.turn, m]).slice(0, 8), 16),
+      );
+      const list: Uint8Array[] = [];
+      for (let k = 0; k < rollouts; k++) list.push(rankOrder(base.deck, own));
+      ordersByMove.set(m, list);
     }
   }
 
@@ -327,7 +357,8 @@ export function analyseDecision(
         const work = createCompactState(post.cols.length);
         let sum = 0;
         let sumSq = 0;
-        for (const order of orders) {
+        const orderList = options.independentOrders ? ordersByMove.get(m)! : orders;
+        for (const order of orderList) {
           const value = rolloutWithOrder(post, greedy, cr, order, work);
           samples.push(value);
           sum += value;
@@ -349,10 +380,12 @@ export function analyseDecision(
       reward: applied.reward,
       scored: (applied.flags & 2) !== 0,
       bust: (applied.flags & 1) !== 0,
+      twentyOne: (applied.flags & 8) !== 0,
       fiveCard: (applied.flags & F_T5) !== 0,
       fiveCard21: (applied.flags & F_T521) !== 0,
       gameOver: applied.gameOver,
       safe: actionIsSafe(s, r, m, cr),
+      postHolds: post.holds,
       mean,
       se,
       exact: exactValues !== null,
@@ -374,7 +407,10 @@ export function analyseDecision(
   const chosen = chosenEstimate;
   const diffMean = best.mean - chosen.mean;
   let regretSe = 0;
-  if (!exactValues) {
+  if (!exactValues && options.independentOrders) {
+    // Estimates come from different card draws, so they cannot be paired.
+    regretSe = Math.sqrt(best.se * best.se + chosen.se * chosen.se);
+  } else if (!exactValues) {
     const diffs = best.samples.map((v, k) => v - (chosen.samples[k] ?? v));
     const dMean = diffs.reduce((a, b) => a + b, 0) / Math.max(1, diffs.length);
     const dVar = diffs.length > 1

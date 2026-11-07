@@ -39,6 +39,8 @@ export interface SamplerActionRow {
   readonly exact: number;
   readonly sampled: number;
   readonly se: number;
+  /** Per-rollout final scores, aligned with every other action at this decision. */
+  readonly samples: readonly number[];
   /** sampled − exact (positive = the sampler overvalues this action). */
   readonly error: number;
   /** exactBest − exact; how much this action gives up under optimal play. */
@@ -59,12 +61,24 @@ export interface SamplerDecisionRow {
   readonly actions: readonly SamplerActionRow[];
   readonly exactBest: number;
   readonly sampledBest: number;
+  readonly exactBestAction: number;
+  readonly sampledBestAction: number;
   readonly bestAgrees: boolean;
   /** How many of the two top actions the exact and sampled rankings share (0..2). */
   readonly topTwoOverlap: number;
   readonly chosen: number;
   readonly exactRegret: number;
   readonly sampledRegret: number;
+  /** max(sampled) − max(exact): total bias of the estimated best (policy bias + selection). */
+  readonly selectionBias: number;
+  /** max(sampled) − sampled value of the exact-best action: the pure selection inflation. */
+  readonly selectionInflation: number;
+  /** Exact regret actually paid by following the sampler's argmax. */
+  readonly samplerPickedRegret: number;
+  /** Paired SE of sampledBest − sampledChosen. */
+  readonly regretSe: number;
+  /** Does the sampled best-vs-chosen interval cover the exact best-vs-chosen difference? */
+  readonly regretIntervalCovers: boolean;
 }
 
 export interface SamplerGroup {
@@ -93,6 +107,19 @@ export interface SamplerCheck {
     readonly meanTopTwoOverlap: number;
     readonly meanAbsRegretError: number;
     readonly meanSignedRegretError: number;
+    /** Mean inflation of the sampled maximum over the exact maximum (includes policy bias). */
+    readonly meanSelectionBias: number;
+    /** Mean pure selection inflation: max sampled − sampled value of the exact-best action. */
+    readonly meanSelectionInflation: number;
+    /** Mean exact regret of following the sampler's argmax instead of the optimal action. */
+    readonly meanSamplerPickedRegret: number;
+    readonly p90SamplerPickedRegret: number;
+    readonly maxSamplerPickedRegret: number;
+    /** Mean exact regret of the engine's recorded move. */
+    readonly meanEngineRegret: number;
+    readonly p90EngineRegret: number;
+    /** Coverage of the sampled best-vs-chosen interval for the exact difference. */
+    readonly regretIntervalCoverage: number;
     /** Per-action regret error: the calibration of every "missed by X" claim. */
     readonly actionRegret: SamplerGroup;
     readonly scored: SamplerGroup;
@@ -177,6 +204,7 @@ function checkDecision(
       exact: exactValue,
       sampled: sampled.mean,
       se: sampled.se,
+      samples: sampled.samples,
       error,
       exactRegret: 0,
       sampledRegret: 0,
@@ -185,11 +213,11 @@ function checkDecision(
     });
   }
 
-  const exactBest = bestOf(rows, 'exact');
-  const sampledBest = bestOf(rows, 'sampled');
+  const exactTop = bestOf(rows, 'exact');
+  const sampledTop = bestOf(rows, 'sampled');
   for (const row of rows) {
-    const e = exactBest.exact - row.exact;
-    const q = sampledBest.sampled - row.sampled;
+    const e = exactTop.exact - row.exact;
+    const q = sampledTop.sampled - row.sampled;
     row.exactRegret = e;
     row.sampledRegret = q;
     row.regretError = q - e;
@@ -198,6 +226,17 @@ function checkDecision(
   const sampledTopTwo = [...rows].sort((a, b) => b.sampled - a.sampled).slice(0, 2).map((a) => a.move);
   const topTwoOverlap = sampledTopTwo.filter((m) => exactTopTwo.includes(m)).length;
   const chosen = rows.find((row) => row.move === decision.move) ?? rows[0]!;
+  const exactDiff = exactTop.exact - chosen.exact;
+  const sampledDiff = sampledTop.sampled - chosen.sampled;
+  let regretSe = 0;
+  const a = sampledTop.samples;
+  const b = chosen.samples;
+  if (a.length === b.length && a.length > 1) {
+    const diffs = a.map((v, i) => v - b[i]!);
+    const m = diffs.reduce((x, y) => x + y, 0) / diffs.length;
+    const variance = diffs.reduce((acc, d) => acc + (d - m) ** 2, 0) / (diffs.length - 1);
+    regretSe = Math.sqrt(Math.max(0, variance) / diffs.length);
+  }
   return {
     seed,
     index,
@@ -205,13 +244,20 @@ function checkDecision(
     cardsLeft: s.n,
     score: s.score,
     actions: rows,
-    exactBest: exactBest.exact,
-    sampledBest: sampledBest.sampled,
-    bestAgrees: exactBest.move === sampledBest.move,
+    exactBest: exactTop.exact,
+    sampledBest: sampledTop.sampled,
+    exactBestAction: exactTop.move,
+    sampledBestAction: sampledTop.move,
+    bestAgrees: exactTop.move === sampledTop.move,
     topTwoOverlap,
     chosen: decision.move,
-    exactRegret: exactBest.exact - chosen.exact,
-    sampledRegret: sampledBest.sampled - chosen.sampled,
+    exactRegret: exactDiff,
+    sampledRegret: sampledDiff,
+    selectionBias: sampledTop.sampled - exactTop.exact,
+    selectionInflation: sampledTop.sampled - exactTop.sampled,
+    samplerPickedRegret: exactTop.exact - sampledTop.exact,
+    regretSe,
+    regretIntervalCovers: Math.abs(sampledDiff - exactDiff) <= 1.96 * regretSe,
   };
 }
 
@@ -247,6 +293,12 @@ export function runSamplerCheck(options: {
   const noHold = all.filter((row) => row.hold < 0);
   const regretRows = all.map((row) => ({ error: row.regretError }));
   const mean = (xs: readonly number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+  const sorted = (xs: readonly number[]) => [...xs].sort((x, y) => x - y);
+  const percentile = (xs: readonly number[], p: number) => {
+    if (!xs.length) return 0;
+    const s = sorted(xs);
+    return s[Math.min(s.length - 1, Math.max(0, Math.round((p / 100) * (s.length - 1))))]!;
+  };
   const summary: SamplerCheck['summary'] = {
     meanAbsError: mean(all.map((row) => Math.abs(row.error))),
     rmse: Math.sqrt(mean(all.map((row) => row.error * row.error))),
@@ -256,6 +308,16 @@ export function runSamplerCheck(options: {
     meanTopTwoOverlap: mean(rows.map((row) => row.topTwoOverlap)),
     meanAbsRegretError: mean(rows.map((row) => Math.abs(row.sampledRegret - row.exactRegret))),
     meanSignedRegretError: mean(rows.map((row) => row.sampledRegret - row.exactRegret)),
+    meanSelectionBias: mean(rows.map((row) => row.selectionBias)),
+    meanSelectionInflation: mean(rows.map((row) => row.selectionInflation)),
+    meanSamplerPickedRegret: mean(rows.map((row) => row.samplerPickedRegret)),
+    p90SamplerPickedRegret: percentile(rows.map((row) => row.samplerPickedRegret), 90),
+    maxSamplerPickedRegret: rows.reduce((m, row) => Math.max(m, row.samplerPickedRegret), 0),
+    meanEngineRegret: mean(rows.map((row) => row.exactRegret)),
+    p90EngineRegret: percentile(rows.map((row) => row.exactRegret), 90),
+    regretIntervalCoverage: rows.length
+      ? rows.filter((row) => row.regretIntervalCovers).length / rows.length
+      : 0,
     actionRegret: group(regretRows),
     scored: group(scored),
     nonScored: group(nonScored),
@@ -277,7 +339,10 @@ export function runSamplerCheck(options: {
     elapsedMs: performance.now() - started,
   };
   mkdirSync(options.outDir, { recursive: true });
-  writeFileSync(join(options.outDir, 'sampler-check.json'), JSON.stringify(payload, null, 2) + '\n');
+  // The per-rollout arrays are only needed to compute the paired SE above; keep
+  // the evidence file readable instead of serialising ~45k raw values.
+  const text = JSON.stringify(payload, (key, value) => (key === 'samples' ? undefined : value), 2);
+  writeFileSync(join(options.outDir, 'sampler-check.json'), text + '\n');
   writeFileSync(join(options.outDir, 'sampler-check.md'), markdown(payload));
   return payload;
 }
@@ -319,12 +384,34 @@ function markdown(result: SamplerCheck): string {
     `| Per-action regret bias (sampled − exact) | ${f(s.actionRegret.meanError, 1)} |`,
     `| Per-action regret MAE | ${f(s.actionRegret.meanAbsError, 1)} |`,
     `| Per-action regret RMSE | ${f(s.actionRegret.rmse, 1)} |`,
+    `| Total bias of the sampled best (max sampled − max exact) | ${f(s.meanSelectionBias, 1)} |`,
+    `| Pure selection inflation (max sampled − sampled(exact best)) | ${f(s.meanSelectionInflation, 1)} |`,
+    `| **Regret of following the sampler's argmax** | ${f(s.meanSamplerPickedRegret, 1)} |`,
+    `| … p90 / max of that regret | ${f(s.p90SamplerPickedRegret, 1)} / ${f(s.maxSamplerPickedRegret, 1)} |`,
+    `| Exact regret of the engine's move (mean / p90) | ${f(s.meanEngineRegret, 1)} / ${f(s.p90EngineRegret, 1)} |`,
+    `| **Best-vs-chosen interval coverage** | ${f(s.regretIntervalCoverage * 100, 1)}% |`,
     '',
-    '**Level bias vs regret bias.** The first block measures the *level* of the sampled value; a fixed greedy continuation ' +
-      'is not optimal, so levels are expected to sit below the exact optimum. Every diagnosis claim in this lab is a ' +
-      '*difference* between actions, so the per-action regret calibration below the level table is the one that matters. ' +
-      'The two are reported separately on purpose: a large level bias with a small regret bias means the sampler ranks ' +
-      'actions correctly but cannot be quoted as an expected score in points.',
+    '**What is being estimated.** Each arm is the expected final score of *playing `a` and then following the fixed ' +
+      'continuation*, not the optimal expected value. The exact column is the optimal value. The difference between them ' +
+      'is policy error, and it is why level bias is large and negative: a one-ply greedy continuation gives up points that ' +
+      'the exact solver keeps. This report is therefore a calibration of the estimator used for **relative** replay and ' +
+      'diagnosis claims, not a quotient of engine strength and not an expected-score quote.',
+    '',
+    '**Selection.** Two different quantities are easy to confuse. `max sampled − max exact` is the total bias of the ' +
+      'estimated best: it mixes the continuation\'s policy bias with the selection effect. `max sampled − ' +
+      'sampled(exact best)` isolates selection: by construction it cannot be negative, and it is the winner\'s-curse ' +
+      'inflation of picking the best-looking arm. The honest consequence of trusting the argmax is ' +
+      '`regret of following the sampler\'s argmax`, the exact points actually given up. Read that, not the raw gap.',
+    '',
+    '**What the intervals cover.** The per-action interval is `sampled mean ± 1.96 × SE` for the *policy* value with the ' +
+      'fixed continuation. It does not cover the optimal value, so per-action coverage below 95% is expected and is not by ' +
+      'itself a bug. The decision-relevant interval is the paired **best-vs-chosen** difference reported in the last row, ' +
+      'because every replay and screening claim in this lab is that difference. Its coverage is the number to read.',
+    '',
+    '**Earlier-game calibration is unresolved.** The exact solver only covers the last 12 cards, so this check cannot ' +
+      'measure absolute error before that. A separate `validate-continuation` run compares the greedy continuation with a ' +
+      'stronger search continuation on the same earlier positions; that measures *policy sensitivity*, not truth. No ' +
+      'earlier-game point estimate should be treated as calibrated until a stronger reference exists.',
     '',
     '## Where the error lives',
     '',
