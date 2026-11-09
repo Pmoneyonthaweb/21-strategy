@@ -1,0 +1,51 @@
+{
+  "schema": "decision-lab-discovery-heartbeat-v1",
+  "campaignId": "discovery-continuous-24h",
+  "pid": 2208,
+  "host": "Alexis-MacBook-Air.local",
+  "updatedAt": "2026-11-09T02:35:54.487Z",
+  "startedAt": "2026-11-09T02:31:22.474Z",
+  "status": "stopped",
+  "phase": "screen",
+  "generation": 8,
+  "maxGenerations": 2400,
+  "spent": {
+    "games": 296,
+    "nodes": 69956967,
+    "ms": 447310
+  },
+  "wallClockMs": 272013,
+  "maxWallClockMs": 86400000,
+  "storageBytes": 1032581,
+  "maxStoredBytes": 1073741824,
+  "bestScreen": {
+    "genomeId": "d13-g4-lane-swap",
+    "mean": 18.75,
+    "ci": [
+      0,
+      56.25
+    ],
+    "generation": 4
+  },
+  "champion": null,
+  "progress": {
+    "bestScreenMean": 18.75,
+    "lastImprovementGeneration": 4,
+    "stagnantGenerations": 3,
+    "noPositiveScreenGenerations": 3,
+    "duplicateCandidates": 11,
+    "families": {
+      "setup": 8,
+      "hold": 5,
+      "five-card": 1
+    },
+    "updatedAt": "2026-11-09T02:35:27.409Z",
+    "bestGenomeId": "d13-g4-lane-swap",
+    "bestGeneration": 4
+  },
+  "stopReason": null,
+  "process": {
+    "rssBytes": 68337664,
+    "cpuMs": 14678
+  }
+}

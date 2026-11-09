@@ -470,6 +470,50 @@ session cannot host it after the turn ends. It observes its own budget and stop
 marker, and any interruption is resume-safe. None of these runs touched the
 production engine or a live game.
 
+## Continuous unattended operation
+
+The campaign can run as a persistent service. `lab/research/discovery/supervise.ts`
+owns one output directory: it starts a missing campaign, resumes a running one
+from the per-pair checkpoints, waits for `cli.ts resume` after a deliberate stop,
+and exits cleanly on `complete`, `champion` or `budget-exhausted`. Crash retries
+use exponential backoff (15 s … 5 min); the campaign writes `campaign.json`
+atomically after every job and `heartbeat.json` on every transition. The macOS
+LaunchAgent installer is `lab/runner/install-launchd.sh`; `lab/runner/README.md`
+has the exact commands and the Linux systemd equivalent.
+
+The continuous configs declare four hard limits, checked before every job:
+`maxGames` and `maxSearchNodes` from completed checkpoints, `maxWallClockMs` from
+the campaign creation time, and `maxStoredBytes` from a recursive measurement of
+the output directory. `status`, `REPORT.md` and `heartbeat.json` show used and
+allowed values plus the reason for any stop.
+
+`progress` records the best screen, the last generation that improved it, the
+number of stagnant and no-positive generations, duplicate genomes rejected by
+mutation, and the generated family counts. After `stagnationWindow` generations
+(12 in the continuous configs) without a new best, or without any positive
+guardrail-passing screen, `status`/`REPORT.md` print `PROGRESS WARNING` and the
+heartbeat carries the warning. That is the signal to expand the strategy
+families; the campaign keeps running, it does not silently stop.
+
+**Verified 2026-11-09.** The actual 24-hour config (`discovery-continuous-v1`,
+seed 2111071) ran eight generations: 16 candidates screened, 296 games,
+69,956,967 search nodes, 447 s player time, 1.3 MB on disk of a 1 GiB limit.
+Generation 4 screened `lane-swap` at **+18.8** (95% CI 0.0…56.3), the first
+positive screen; validation on the disjoint role returned **0.0 (0.0…0.0)**,
+so the candidate was retired and the campaign continued to generation 8. It was
+stopped gracefully; the heartbeat ended `stopped`, the supervisor paused, and a
+resume produced zero duplicate pair records. The deterministic fixture
+`src/tests/discoveryAcceptance.test.ts` (5/5) exercises validation → confirmation
+→ champion artifact → pause with the real `paired()` bootstrap and the real
++25-point gates, rejects a +10-point confirmation, and stops at both the
+wall-clock and storage limits. A fresh-seed 24-hour trial (`discovery-continuous-trial`,
+seed 2111072) is running under launchd. Killing the supervisor with SIGKILL made
+launchd record exit 137 and restart it with a new pid; the campaign resumed from
+checkpoints at the next generation with zero duplicate pairs. The macOS warning
+`getcwd: Operation not permitted` comes from launchd starting a shell in the
+Downloads checkout; the campaign's reads and writes still succeed, but a
+checkout outside a TCC-protected folder avoids the warning.
+
 ## What the numbers mean
 
 - **Primary metric:** paired mean final-score difference on identical deck

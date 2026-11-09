@@ -22,7 +22,8 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
 import { join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { rulesVersion } from '../../../src/config/gameRules';
@@ -61,7 +62,20 @@ export interface DiscoveryConfig {
   readonly validationShards: number;
   readonly confirmationPairs: number;
   readonly confirmationShards: number;
-  readonly budget: { readonly maxGames: number; readonly maxSearchNodes: number };
+  /**
+   * Hard resource limits, checked before every job. Games and nodes are counted
+   * from completed checkpoints; wall clock runs from campaign creation; storage
+   * is measured on disk. `maxWallClockMs` and `maxStoredBytes` are optional so
+   * historical campaign configs remain readable.
+   */
+  readonly budget: {
+    readonly maxGames: number;
+    readonly maxSearchNodes: number;
+    readonly maxWallClockMs?: number;
+    readonly maxStoredBytes?: number;
+  };
+  /** Generations without a new best screen before a progress warning is recorded. */
+  readonly stagnationWindow?: number;
   readonly selection: { readonly advance: number };
   readonly validationGate: {
     readonly minGain: number;
@@ -106,6 +120,25 @@ export interface JobResult {
   readonly finishedAt: string;
 }
 
+export interface JobSpec {
+  readonly key: string;
+  readonly genome: Genome;
+  readonly phase: JobResult['phase'];
+  readonly role: DeckRole;
+  readonly pairs: number;
+  readonly shards: number;
+  readonly generation: number;
+  readonly alpha: number;
+}
+
+/** Runs one screen/validate/confirm job; injectable only for deterministic fixtures. */
+export type JobRunner = (outDir: string, state: CampaignState, job: JobSpec) => JobResult | null;
+
+export interface CampaignDeps {
+  readonly runJob?: JobRunner;
+  readonly diagnose?: (state: CampaignState, outDir: string) => DiagnosisSummary;
+}
+
 export interface GenerationRecord {
   readonly index: number;
   readonly createdAt: string;
@@ -125,6 +158,20 @@ export interface GenerationRecord {
   }[];
   readonly winnerId?: string;
   readonly note?: string;
+}
+
+export interface ProgressState {
+  bestScreenMean: number | null;
+  bestGenomeId?: string;
+  bestGeneration?: number;
+  lastImprovementGeneration: number;
+  stagnantGenerations: number;
+  noPositiveScreenGenerations: number;
+  /** Genomes proposed by mutation that duplicated an already-seen genome. */
+  duplicateCandidates: number;
+  families: Record<string, number>;
+  warning?: string;
+  updatedAt: string;
 }
 
 export interface CampaignState {
@@ -149,6 +196,8 @@ export interface CampaignState {
   generations: GenerationRecord[];
   jobs: Record<string, JobResult>;
   spent: { games: number; nodes: number; ms: number };
+  progress?: ProgressState;
+  stopReason?: string;
   champion?: {
     readonly genomeId: string;
     readonly artifactPath: string;
@@ -185,7 +234,7 @@ export function loadConfig(path: string): DiscoveryConfig {
   const int = (x: unknown): x is number => Number.isInteger(x) && (x as number) > 0;
   if (!raw || typeof raw.id !== 'string' || !/^[a-z0-9][a-z0-9-]{2,63}$/.test(raw.id)) throw new Error('config: invalid id');
   if (!int(raw.seed)) throw new Error('config: invalid seed');
-  if (!int(raw.maxGenerations) || raw.maxGenerations > 50) throw new Error('config: maxGenerations must be 1..50');
+  if (!int(raw.maxGenerations) || raw.maxGenerations > 5000) throw new Error('config: maxGenerations must be 1..5000');
   if (!int(raw.population) || raw.population < 2 || raw.population > 6) throw new Error('config: population must be 2..6');
   if (!int(raw.diagnosisDecks) || raw.diagnosisDecks > 200) throw new Error('config: diagnosisDecks');
   for (const [name, v] of [
@@ -203,6 +252,13 @@ export function loadConfig(path: string): DiscoveryConfig {
     if (s > 8) throw new Error('config: at most 8 shards');
   }
   if (!int(raw.budget?.maxGames) || !int(raw.budget?.maxSearchNodes)) throw new Error('config: budget');
+  for (const [name, v] of [
+    ['budget.maxWallClockMs', raw.budget?.maxWallClockMs],
+    ['budget.maxStoredBytes', raw.budget?.maxStoredBytes],
+    ['stagnationWindow', raw.stagnationWindow],
+  ] as const) {
+    if (v !== undefined && !int(v)) throw new Error(`config: ${name}`);
+  }
   if (!int(raw.selection?.advance)) throw new Error('config: selection.advance');
   const g = raw.validationGate;
   if (!g || typeof g.minGain !== 'number' || g.maxP10Loss < 0 || g.maxBelow6000Increase < 0) throw new Error('config: validationGate');
@@ -269,6 +325,130 @@ export function loadState(outDir: string): CampaignState {
 
 export function saveState(outDir: string, state: CampaignState): void {
   writeJson(statePath(outDir), { ...state, updatedAt: now() });
+  writeHeartbeat(outDir, state);
+}
+
+function initialProgress(): ProgressState {
+  return {
+    bestScreenMean: null,
+    lastImprovementGeneration: 0,
+    stagnantGenerations: 0,
+    noPositiveScreenGenerations: 0,
+    duplicateCandidates: 0,
+    families: {},
+    updatedAt: now(),
+  };
+}
+
+function ensureProgress(state: CampaignState): ProgressState {
+  if (!state.progress) state.progress = initialProgress();
+  return state.progress;
+}
+
+export function wallClockMs(state: CampaignState): number {
+  const started = Date.parse(state.createdAt);
+  return Number.isFinite(started) ? Math.max(0, Date.now() - started) : 0;
+}
+
+/** Recursive byte count; a concurrent atomic rename may remove a path mid-walk. */
+export function directoryBytes(dir: string): number {
+  let total = 0;
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  for (const entry of entries) {
+    const path = join(dir, entry.name);
+    try {
+      if (entry.isDirectory()) total += directoryBytes(path);
+      else if (entry.isFile()) total += statSync(path).size;
+    } catch {
+      // raced with a rename/delete; the next checkpoint will measure again
+    }
+  }
+  return total;
+}
+
+const storageCache = new Map<string, { at: number; bytes: number }>();
+
+/** Cached storage measurement so heartbeats do not rescan thousands of files. */
+export function storedBytes(outDir: string, maxAgeMs = 15_000): number {
+  const hit = storageCache.get(outDir);
+  const at = Date.now();
+  if (hit && at - hit.at < maxAgeMs) return hit.bytes;
+  const bytes = directoryBytes(outDir);
+  storageCache.set(outDir, { at, bytes });
+  return bytes;
+}
+
+function heartbeatPath(outDir: string): string {
+  return join(outDir, 'heartbeat.json');
+}
+
+/** Written on every state transition; the supervisor and operators poll it. */
+export function writeHeartbeat(outDir: string, state: CampaignState): void {
+  const best = bestScreen(state);
+  const cpu = process.cpuUsage();
+  writeJson(heartbeatPath(outDir), {
+    schema: 'decision-lab-discovery-heartbeat-v1',
+    campaignId: state.id,
+    pid: process.pid,
+    host: hostname(),
+    updatedAt: now(),
+    startedAt: state.createdAt,
+    status: state.status,
+    phase: state.phase,
+    generation: state.generations.length,
+    maxGenerations: state.config.maxGenerations,
+    spent: state.spent,
+    wallClockMs: wallClockMs(state),
+    maxWallClockMs: state.config.budget.maxWallClockMs ?? null,
+    storageBytes: storedBytes(outDir),
+    maxStoredBytes: state.config.budget.maxStoredBytes ?? null,
+    bestScreen: best
+      ? { genomeId: best.genomeId, mean: best.mean, ci: best.ci, generation: best.generation }
+      : null,
+    champion: state.champion ? { genomeId: state.champion.genomeId, artifactPath: state.champion.artifactPath } : null,
+    progress: state.progress ?? null,
+    stopReason: state.stopReason ?? null,
+    process: { rssBytes: process.memoryUsage().rss, cpuMs: Math.round((cpu.user + cpu.system) / 1000) },
+  });
+}
+
+function updateProgress(
+  state: CampaignState,
+  generation: number,
+  rows: readonly { genomeId: string; mean: number; ci: readonly [number, number]; guardrailsPass: boolean }[],
+): void {
+  const p = ensureProgress(state);
+  const window = state.config.stagnationWindow ?? 12;
+  const best = rows[0]!;
+  const improved = p.bestScreenMean === null || best.mean > p.bestScreenMean + 1e-9;
+  if (improved) {
+    p.bestScreenMean = best.mean;
+    p.bestGenomeId = best.genomeId;
+    p.bestGeneration = generation;
+    p.lastImprovementGeneration = generation;
+    p.stagnantGenerations = 0;
+  } else {
+    p.stagnantGenerations += 1;
+  }
+  if (rows.some((r) => r.mean > 0 && r.guardrailsPass)) p.noPositiveScreenGenerations = 0;
+  else p.noPositiveScreenGenerations += 1;
+  for (const genome of state.generations.find((g) => g.index === generation)?.genomes ?? []) {
+    p.families[genome.family] = (p.families[genome.family] ?? 0) + 1;
+  }
+  p.updatedAt = now();
+  const warning =
+    p.stagnantGenerations >= window
+      ? `no new best screen for ${p.stagnantGenerations} generations (best ${String(p.bestGenomeId)} at ${String(p.bestScreenMean)}); expand strategy families`
+      : p.noPositiveScreenGenerations >= window
+        ? `${p.noPositiveScreenGenerations} generations without a positive guardrail-passing screen; expand strategy families`
+        : undefined;
+  if (warning && warning !== p.warning) event(state, `progress warning: ${warning}`);
+  p.warning = warning;
 }
 
 function event(state: CampaignState, message: string): void {
@@ -345,12 +525,13 @@ function planFor(state: CampaignState, job: { key: string; genome: Genome; phase
   };
 }
 
-type JobCore = Omit<
+export type JobSummary = Omit<
   JobResult,
   'key' | 'genomeId' | 'genomeHash' | 'generation' | 'phase' | 'role' | 'pairs' | 'shards' | 'alpha' | 'startedAt' | 'finishedAt' | 'baseMean' | 'candMean'
 >;
 
-function summarizePairs(pairs: readonly PairRecord[], alpha: number): JobCore {
+/** Exported so the acceptance fixture can feed deterministic pairs through the real statistics. */
+export function analyzeJobPairs(pairs: readonly PairRecord[], alpha: number): JobSummary {
   const base = pairs.map((p) => p.base.score);
   const cand = pairs.map((p) => p.cand.score);
   const stats = paired(base, cand, alpha);
@@ -386,20 +567,11 @@ function summarizePairs(pairs: readonly PairRecord[], alpha: number): JobCore {
 function withMeans(pairs: readonly PairRecord[], alpha: number) {
   const base = pairs.map((p) => p.base.score);
   const cand = pairs.map((p) => p.cand.score);
-  const s = summarizePairs(pairs, alpha);
+  const s = analyzeJobPairs(pairs, alpha);
   return { ...s, baseMean: base.reduce((a, b) => a + b, 0) / base.length, candMean: cand.reduce((a, b) => a + b, 0) / cand.length };
 }
 
-function runJob(outDir: string, state: CampaignState, job: {
-  key: string;
-  genome: Genome;
-  phase: JobResult['phase'];
-  role: DeckRole;
-  pairs: number;
-  shards: number;
-  generation: number;
-  alpha: number;
-}): JobResult | null {
+function runJob(outDir: string, state: CampaignState, job: JobSpec): JobResult | null {
   const plan = planFor(state, job);
   const planPath = resolve(outDir, 'plans', `${job.key.replace(/[^a-zA-Z0-9-]/g, '-')}.json`);
   writeJson(planPath, plan);
@@ -436,7 +608,7 @@ function runJob(outDir: string, state: CampaignState, job: {
   };
 }
 
-function budgetLeft(state: CampaignState, pairs: number): { ok: boolean; reason?: string } {
+function budgetLeft(state: CampaignState, pairs: number, outDir: string): { ok: boolean; reason?: string } {
   const games = state.spent.games + pairs * 2;
   if (games > state.config.budget.maxGames) {
     return { ok: false, reason: `game budget: ${state.spent.games} spent, ${pairs * 2} needed, ${state.config.budget.maxGames} allowed` };
@@ -444,7 +616,28 @@ function budgetLeft(state: CampaignState, pairs: number): { ok: boolean; reason?
   if (state.spent.nodes >= state.config.budget.maxSearchNodes) {
     return { ok: false, reason: `search-node budget exhausted: ${state.spent.nodes}/${state.config.budget.maxSearchNodes}` };
   }
+  const wallLimit = state.config.budget.maxWallClockMs;
+  if (wallLimit !== undefined) {
+    const wall = wallClockMs(state);
+    if (wall >= wallLimit) {
+      return { ok: false, reason: `wall-clock budget: ${(wall / 3_600_000).toFixed(2)} h of ${(wallLimit / 3_600_000).toFixed(2)} h` };
+    }
+  }
+  const storageLimit = state.config.budget.maxStoredBytes;
+  if (storageLimit !== undefined) {
+    const bytes = storedBytes(outDir);
+    if (bytes >= storageLimit) {
+      return { ok: false, reason: `storage budget: ${(bytes / 1_048_576).toFixed(1)} MB of ${(storageLimit / 1_048_576).toFixed(1)} MB` };
+    }
+  }
   return { ok: true };
+}
+
+function stopForBudget(state: CampaignState, outDir: string, where: string, reason: string): void {
+  state.status = 'budget-exhausted';
+  state.stopReason = reason;
+  event(state, `stopped ${where}: ${reason}`);
+  saveState(outDir, state);
 }
 
 function addSpend(state: CampaignState, job: JobResult): void {
@@ -494,22 +687,20 @@ function adjustedAlpha(base: number, attempt: number, screened: number): number 
   return Math.max(1e-4, Math.min(base, attempt > 0 ? finalAlpha(attempt, family) : family));
 }
 
-function screenGeneration(state: CampaignState, outDir: string, generation: number): void {
+function screenGeneration(state: CampaignState, outDir: string, generation: number, deps: CampaignDeps): void {
   const gen = state.generations[generation - 1];
   if (!gen) throw new Error(`Missing generation ${generation}`);
   for (const genome of gen.genomes) {
     if (inspectStop(state, outDir)) return;
     const key = jobKey('screen', generation, genome);
     if (state.jobs[key]?.complete) continue;
-    const left = budgetLeft(state, state.config.screenPairs);
+    const left = budgetLeft(state, state.config.screenPairs, outDir);
     if (!left.ok) {
-      state.status = 'budget-exhausted';
-      event(state, `stopped before screen ${genome.id}: ${left.reason}`);
-      saveState(outDir, state);
+      stopForBudget(state, outDir, `before screen ${genome.id}`, left.reason!);
       return;
     }
     console.log(`[discover] screen ${genome.id} (${state.config.screenPairs} pairs)`);
-    const job = runJob(outDir, state, {
+    const job = (deps.runJob ?? runJob)(outDir, state, {
       key,
       genome,
       phase: 'screen',
@@ -551,6 +742,7 @@ function selectGeneration(state: CampaignState, outDir: string, generation: numb
     winnerId: winner.genomeId,
     note: `winner by screening mean: ${winner.genomeId} (${winner.mean.toFixed(1)}); guardrails ${winner.guardrailsPass ? 'pass' : 'FAIL'}`,
   };
+  updateProgress(state, generation, rows);
   event(state, `generation ${generation} winner ${winner.genomeId} at ${winner.mean.toFixed(1)}`);
   saveState(outDir, state);
 }
@@ -566,8 +758,10 @@ function refineFromWinner(state: CampaignState, outDir: string, generation: numb
   );
   state.mutationCounter++;
   const seen = new Set(allGenomes(state).map((g) => g.hash));
-  let children = refineGeneration(parent, parentJob.mean, parentJob.ci, generation + 1, state.nextSeq, rng);
-  children = children.filter((c) => !seen.has(c.hash));
+  const proposed = refineGeneration(parent, parentJob.mean, parentJob.ci, generation + 1, state.nextSeq, rng);
+  let children = proposed.filter((c) => !seen.has(c.hash));
+  const progress = ensureProgress(state);
+  progress.duplicateCandidates += proposed.length - children.length;
   let nudge = 0;
   while (children.length < state.config.population && nudge < 8) {
     nudge++;
@@ -580,6 +774,7 @@ function refineFromWinner(state: CampaignState, outDir: string, generation: numb
       hypothesis: `${base.hypothesis} Nudged to avoid a duplicate genome.`,
     });
     if (!seen.has(bumped.hash) && !children.some((c) => c.hash === bumped.hash)) children.push(bumped);
+    else progress.duplicateCandidates += 1;
   }
   if (children.length < 2) throw new Error('Could not generate enough distinct children');
   state.nextSeq += children.length;
@@ -602,7 +797,7 @@ function refineFromWinner(state: CampaignState, outDir: string, generation: numb
   saveState(outDir, state);
 }
 
-function validateFinalist(state: CampaignState, outDir: string): void {
+function validateFinalist(state: CampaignState, outDir: string, deps: CampaignDeps): void {
   const best = pickFinalist(state);
   if (!best) {
     if (state.config.continuous && state.generations.length < state.config.maxGenerations) {
@@ -619,21 +814,19 @@ function validateFinalist(state: CampaignState, outDir: string): void {
   const genome = genomeById(state, best.genomeId);
   const key = jobKey('validate', best.generation, genome);
   if (state.jobs[key]?.complete) {
-    finishAfterValidation(state, outDir, state.jobs[key]!);
+    finishAfterValidation(state, outDir, state.jobs[key]!, deps);
     return;
   }
-  const left = budgetLeft(state, state.config.validationPairs);
+  const left = budgetLeft(state, state.config.validationPairs, outDir);
   if (!left.ok) {
-    state.status = 'budget-exhausted';
-    event(state, `stopped before validation: ${left.reason}`);
-    saveState(outDir, state);
+    stopForBudget(state, outDir, 'before validation', left.reason!);
     return;
   }
   if (inspectStop(state, outDir)) return;
   const screened = screenedCount(state);
   const alpha = adjustedAlpha(state.config.validationGate.alpha, 0, screened);
   console.log(`[discover] validate ${genome.id} (${state.config.validationPairs} pairs, alpha ${alpha.toFixed(4)} over ${screened} screened)`);
-  const job = runJob(outDir, state, {
+  const job = (deps.runJob ?? runJob)(outDir, state, {
     key,
     genome,
     phase: 'validate',
@@ -651,10 +844,10 @@ function validateFinalist(state: CampaignState, outDir: string): void {
   state.jobs[key] = job;
   addSpend(state, job);
   saveState(outDir, state);
-  finishAfterValidation(state, outDir, job);
+  finishAfterValidation(state, outDir, job, deps);
 }
 
-function finishAfterValidation(state: CampaignState, outDir: string, job: JobResult): void {
+function finishAfterValidation(state: CampaignState, outDir: string, job: JobResult, deps: CampaignDeps): void {
   const pass =
     job.mean >= state.config.validationGate.minGain &&
     job.ci[0] > 0 &&
@@ -679,27 +872,25 @@ function finishAfterValidation(state: CampaignState, outDir: string, job: JobRes
   }
   state.phase = 'confirm';
   saveState(outDir, state);
-  confirmChampion(state, outDir, job);
+  confirmChampion(state, outDir, job, deps);
 }
 
-function confirmChampion(state: CampaignState, outDir: string, validation: JobResult): void {
+function confirmChampion(state: CampaignState, outDir: string, validation: JobResult, deps: CampaignDeps): void {
   const genome = genomeById(state, validation.genomeId);
   const key = jobKey('confirm', validation.generation, genome);
   if (state.jobs[key]?.complete) {
     finishCampaign(state, outDir, validation, state.jobs[key]!);
     return;
   }
-  const left = budgetLeft(state, state.config.confirmationPairs);
+  const left = budgetLeft(state, state.config.confirmationPairs, outDir);
   if (!left.ok) {
-    state.status = 'budget-exhausted';
-    event(state, `validated but stopped before confirmation: ${left.reason}`);
-    saveState(outDir, state);
+    stopForBudget(state, outDir, 'after validation, before confirmation', left.reason!);
     return;
   }
   if (inspectStop(state, outDir)) return;
   const alpha = Math.max(1e-4, Math.min(state.config.confirmationGate.alpha, finalAlpha(1, state.config.confirmationGate.alpha)));
   console.log(`[discover] confirm ${genome.id} (${state.config.confirmationPairs} pairs, alpha ${alpha.toFixed(4)})`);
-  const job = runJob(outDir, state, {
+  const job = (deps.runJob ?? runJob)(outDir, state, {
     key,
     genome,
     phase: 'confirm',
@@ -817,7 +1008,7 @@ function diagnosisMarkdown(d: DiagnosisSummary): string {
   ].join('\n');
 }
 
-export function startCampaign(configPath: string, outDir: string): CampaignState {
+export function startCampaign(configPath: string, outDir: string, deps: CampaignDeps = {}): CampaignState {
   if (existsSync(statePath(outDir))) throw new Error(`Campaign state already exists at ${statePath(outDir)}; use discover-run to resume`);
   ensureDirs(outDir);
   rmSync(join(outDir, STOP_MARKER), { force: true });
@@ -837,12 +1028,13 @@ export function startCampaign(configPath: string, outDir: string): CampaignState
     generations: [],
     jobs: {},
     spent: { games: 0, nodes: 0, ms: 0 },
+    progress: initialProgress(),
     events: [],
   };
   writeJson(join(outDir, 'config.json'), config);
   saveState(outDir, state);
   console.log(`[discover] diagnosis on ${config.diagnosisDecks} decks`);
-  const summary = diagnose(state, outDir);
+  const summary = (deps.diagnose ?? diagnose)(state, outDir);
   state.diagnosis = { path: join(outDir, 'diagnosis', 'diagnosis.json'), summary };
   const genomes = seedGeneration(summary, 1, state.nextSeq);
   state.nextSeq += genomes.length;
@@ -850,10 +1042,10 @@ export function startCampaign(configPath: string, outDir: string): CampaignState
   state.status = 'running';
   event(state, `campaign started; generation 1 seeded from diagnosis (${genomes.length} genomes)`);
   saveState(outDir, state);
-  return runCampaign(outDir);
+  return runCampaign(outDir, deps);
 }
 
-export function runCampaign(outDir: string): CampaignState {
+export function runCampaign(outDir: string, deps: CampaignDeps = {}): CampaignState {
   let state = loadState(outDir);
   if (state.status === 'complete' || state.status === 'champion') {
     console.log(`[discover] already ${state.status}`);
@@ -904,7 +1096,7 @@ export function runCampaign(outDir: string): CampaignState {
     if (state.phase === 'done') break;
     if (state.phase === 'screen') {
       const gen = state.generations.length;
-      screenGeneration(state, outDir, gen);
+      screenGeneration(state, outDir, gen, deps);
       state = loadState(outDir);
       if (state.status === 'budget-exhausted') break;
       // screenGeneration selects when complete; decide the next phase here.
@@ -919,11 +1111,9 @@ export function runCampaign(outDir: string): CampaignState {
       if (finalist) {
         state.phase = 'validate';
       } else if (state.generations.length < state.config.maxGenerations) {
-        const left = budgetLeft(state, state.config.screenPairs);
+        const left = budgetLeft(state, state.config.screenPairs, outDir);
         if (!left.ok) {
-          state.status = 'budget-exhausted';
-          event(state, `stopped before generation ${state.generations.length + 1}: ${left.reason}`);
-          saveState(outDir, state);
+          stopForBudget(state, outDir, `before generation ${state.generations.length + 1}`, left.reason!);
           break;
         }
         state.phase = 'refine';
@@ -938,7 +1128,7 @@ export function runCampaign(outDir: string): CampaignState {
       continue;
     }
     if (state.phase === 'validate') {
-      validateFinalist(state, outDir);
+      validateFinalist(state, outDir, deps);
       continue;
     }
     if (state.phase === 'confirm') {
@@ -948,7 +1138,7 @@ export function runCampaign(outDir: string): CampaignState {
         saveState(outDir, state);
         continue;
       }
-      confirmChampion(state, outDir, validation);
+      confirmChampion(state, outDir, validation, deps);
       continue;
     }
     break;
@@ -979,20 +1169,29 @@ export function stopCampaign(outDir: string): CampaignState {
   return state;
 }
 
-export function resumeCampaign(outDir: string): CampaignState {
+/** Clear the stop marker and mark the campaign runnable; does not execute jobs. */
+export function requestResume(outDir: string): CampaignState {
   const state = loadState(outDir);
-  if (state.status === 'champion' || state.status === 'complete') {
-    console.log(`[discover] already ${state.status}`);
-    return state;
-  }
+  if (state.status === 'champion' || state.status === 'complete') return state;
   if (state.status === 'budget-exhausted') {
     throw new Error('Budget exhausted; start a new campaign with a larger budget (results are preserved).');
   }
   rmSync(join(outDir, STOP_MARKER), { force: true });
   state.status = 'running';
+  delete state.stopReason;
   event(state, 'resumed by request');
   saveState(outDir, state);
-  return runCampaign(outDir);
+  return state;
+}
+
+export function resumeCampaign(outDir: string, deps: CampaignDeps = {}): CampaignState {
+  const state = loadState(outDir);
+  if (state.status === 'champion' || state.status === 'complete') {
+    console.log(`[discover] already ${state.status}`);
+    return state;
+  }
+  requestResume(outDir);
+  return runCampaign(outDir, deps);
 }
 
 export function statusCampaign(outDir: string): void {
@@ -1003,7 +1202,29 @@ export function statusCampaign(outDir: string): void {
   const confirms = jobs.filter((j) => j.phase === 'confirm');
   console.log(`campaign ${state.id}  status ${state.status}  phase ${state.phase}  generations ${state.generations.length}/${state.config.maxGenerations}`);
   console.log(`screened ${screens.length} candidates, validated ${validates.length}, confirmed ${confirms.length}`);
-  console.log(`spent ${state.spent.games} games, ${state.spent.nodes.toLocaleString()} nodes, ${(state.spent.ms / 1000).toFixed(0)} s wall`);
+  console.log(`spent ${state.spent.games} games, ${state.spent.nodes.toLocaleString()} nodes, ${(state.spent.ms / 1000).toFixed(0)} s player time`);
+  const budget = state.config.budget;
+  const limits = [
+    `${budget.maxGames} games`,
+    `${budget.maxSearchNodes.toLocaleString()} nodes`,
+    budget.maxWallClockMs ? `${(budget.maxWallClockMs / 3_600_000).toFixed(1)} h` : null,
+    budget.maxStoredBytes ? `${(budget.maxStoredBytes / 1_048_576).toFixed(0)} MB` : null,
+  ].filter(Boolean).join(', ');
+  console.log(`limits ${limits}`);
+  console.log(
+    `used ${(directoryBytes(outDir) / 1_048_576).toFixed(1)} MB storage, ` +
+      `${(wallClockMs(state) / 3_600_000).toFixed(2)} h elapsed` +
+      (state.stopReason ? `; stop reason: ${state.stopReason}` : ''),
+  );
+  if (state.progress) {
+    const p = state.progress;
+    console.log(
+      `progress best ${p.bestGenomeId ?? '—'} ${p.bestScreenMean === null ? '—' : p.bestScreenMean.toFixed(1)} ` +
+        `(generation ${p.bestGeneration ?? '—'}); stagnant ${p.stagnantGenerations}; ` +
+        `duplicate candidates ${p.duplicateCandidates}; families ${Object.entries(p.families).map(([k, v]) => `${k}:${v}`).join(', ') || '—'}`,
+    );
+    if (p.warning) console.log(`PROGRESS WARNING: ${p.warning}`);
+  }
   const best = bestScreen(state);
   if (best) console.log(`best screen: ${best.genomeId} ${best.mean.toFixed(1)} (95% ${best.ci[0].toFixed(1)}…${best.ci[1].toFixed(1)})`);
   if (state.champion) console.log(`champion: ${state.champion.genomeId} -> ${state.champion.artifactPath}`);
@@ -1021,6 +1242,14 @@ export function writeReport(outDir: string, state: CampaignState): string {
   const champion = state.champion;
   const totalGames = state.spent.games;
   const totalNodes = state.spent.nodes;
+  const budget = state.config.budget;
+  const limits = [
+    `${budget.maxGames} games`,
+    `${budget.maxSearchNodes.toLocaleString()} search nodes`,
+    budget.maxWallClockMs ? `${(budget.maxWallClockMs / 3_600_000).toFixed(1)} h wall clock` : null,
+    budget.maxStoredBytes ? `${(budget.maxStoredBytes / 1_048_576).toFixed(0)} MB stored` : null,
+  ].filter(Boolean).join(', ');
+  const progress = state.progress;
   const format = (j: JobResult) =>
     `| ${j.genomeId} | ${j.phase} | ${j.pairs} | ${j.mean.toFixed(1)} | ${j.ci[0].toFixed(1)}…${j.ci[1].toFixed(1)} | ` +
     `${j.p10Loss.toFixed(0)} | ${j.below6000Increase.toFixed(2)} | ${j.gainPer1000Games.toFixed(1)} | ${Math.round(j.nodes / j.pairs).toLocaleString()} |`;
@@ -1028,8 +1257,8 @@ export function writeReport(outDir: string, state: CampaignState): string {
     `# Discovery campaign ${state.id}`,
     '',
     `Status **${state.status}**, phase **${state.phase}**, ${state.generations.length}/${state.config.maxGenerations} generations, mode **${state.config.continuous ? 'continuous' : 'bounded'}**.`,
-    `Spent **${totalGames} games** and **${totalNodes.toLocaleString()} search nodes** of a ` +
-      `${state.config.budget.maxGames}-game / ${state.config.budget.maxSearchNodes.toLocaleString()}-node budget.`,
+    `Spent **${totalGames} games** and **${totalNodes.toLocaleString()} search nodes** of explicit limits: ${limits}.`,
+    state.stopReason ? `Stopped because: ${state.stopReason}.` : '',
     champion ? `\n**Champion: \`${champion.genomeId}\`** — artifact \`${champion.artifactPath}\`.` : '\nNo candidate passed independent confirmation.',
     '',
     '## Identity',
@@ -1037,6 +1266,22 @@ export function writeReport(outDir: string, state: CampaignState): string {
     `- campaign \`${state.id}\`, seed \`${state.config.seed}\`, config hash \`${state.configHash.slice(0, 16)}\``,
     `- source identity v${state.identity.identityVersion} \`${state.identity.sourceHash.slice(0, 16)}\`, rules \`${state.identity.rulesVersion}\`, discovery code \`${state.identity.discoveryHash?.slice(0, 16) ?? 'legacy'}\``,
     `- RNG: counter \`${state.mutationCounter}\` (mutation seeds are derived from campaign seed + generation + counter), next candidate sequence \`${state.nextSeq}\``,
+    '',
+    '## Resources and progress',
+    '',
+    `- storage: ${(directoryBytes(outDir) / 1_048_576).toFixed(1)} MB` +
+      (budget.maxStoredBytes ? ` of a ${(budget.maxStoredBytes / 1_048_576).toFixed(0)} MB limit` : ' (no storage limit)'),
+    `- elapsed: ${(wallClockMs(state) / 3_600_000).toFixed(2)} h` +
+      (budget.maxWallClockMs ? ` of a ${(budget.maxWallClockMs / 3_600_000).toFixed(1)} h limit` : ' (no wall-clock limit)'),
+    progress
+      ? `- best screen: \`${String(progress.bestGenomeId)}\` ${progress.bestScreenMean === null ? '—' : progress.bestScreenMean.toFixed(1)} ` +
+        `(generation ${String(progress.bestGeneration)}); last improvement generation ${progress.lastImprovementGeneration}; ` +
+        `stagnant generations ${progress.stagnantGenerations}; duplicate genomes rejected ${progress.duplicateCandidates}`
+      : '- progress: not recorded (legacy campaign)',
+    progress
+      ? `- families generated: ${Object.entries(progress.families).map(([k, v]) => `${k}:${v}`).join(', ') || '—'}`
+      : '',
+    progress?.warning ? `- **PROGRESS WARNING:** ${progress.warning}` : '- no progress warning',
     '',
     '## Search space',
     '',

@@ -1,0 +1,1913 @@
+{
+  "schema": "decision-lab-discovery-v1",
+  "id": "discovery-continuous-24h",
+  "config": {
+    "id": "discovery-continuous-24h",
+    "seed": 2111071,
+    "continuous": true,
+    "maxGenerations": 2400,
+    "population": 2,
+    "diagnosisDecks": 8,
+    "screenPairs": 8,
+    "screenShards": 2,
+    "validationPairs": 20,
+    "validationShards": 2,
+    "confirmationPairs": 40,
+    "confirmationShards": 2,
+    "budget": {
+      "maxGames": 90000,
+      "maxSearchNodes": 22000000000,
+      "maxWallClockMs": 86400000,
+      "maxStoredBytes": 1073741824
+    },
+    "stagnationWindow": 12,
+    "selection": {
+      "advance": 1
+    },
+    "validationGate": {
+      "minGain": 25,
+      "maxP10Loss": 300,
+      "maxBelow6000Increase": 0.5,
+      "alpha": 0.05
+    },
+    "confirmationGate": {
+      "minGain": 25,
+      "alpha": 0.05
+    }
+  },
+  "configHash": "4434c63c4c9749a218c5eaa1ad316e4714ecf800a62645a00e01fe777a96edb7",
+  "createdAt": "2026-11-09T02:31:22.474Z",
+  "updatedAt": "2026-11-09T02:35:54.486Z",
+  "status": "stopped",
+  "phase": "screen",
+  "identity": {
+    "sourceHash": "bfb54ff470aef0292b0d8e48e75b47aeb6cfbdd9d7bd00640379c27a5543bc25",
+    "rulesVersion": "r130489e2",
+    "identityVersion": 2,
+    "discoveryHash": "281379fc29ddc6eeb6fe53aea4f09c50b5d135aa93627c583ef4671a4e4ecfbe"
+  },
+  "mutationCounter": 7,
+  "nextSeq": 23,
+  "generations": [
+    {
+      "index": 1,
+      "createdAt": "2026-11-09T02:31:36.531Z",
+      "genomes": [
+        {
+          "id": "d01-g1-setup-completion",
+          "generation": 1,
+          "parentId": "baseline-B",
+          "method": "diagnosis-seeded/setup-completion",
+          "switch": "setup-completion",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 150
+          },
+          "hypothesis": "Taking a legal 21 inside a 150-point root band banks the clear and starts a fresh lane. diagnosis pattern missed-21|end|none|0|covered|0|scarce fired 5× on 4 decks (example seed 2111050/deck 2/turn 41), mean severity 520, rank score 2600.",
+          "targets": "Near-tied root decisions with a legal regular 21 or five-card 21.",
+          "failure": "A 400-point 21 can forfeit a later five-card 21 or the streak; the band could overfit a few decisions.",
+          "hash": "479f7208102c938f62dd4350089cd931c4a11d986078f0dd02241fbbfc93c0b3"
+        },
+        {
+          "id": "d02-g1-hold-reset",
+          "generation": 1,
+          "parentId": "baseline-B",
+          "method": "diagnosis-seeded/hold-reset",
+          "switch": "hold-reset",
+          "family": "hold",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 300,
+            "anyLane": 1
+          },
+          "hypothesis": "A Hold that clears a short awkward lane can be worth more than the saved reset. diagnosis pattern hold-on-healthy|late|none|2|covered|0|normal fired 2× on 2 decks (example seed 2111050/deck 3/turn 34), mean severity 200, rank score 400.",
+          "targets": "Close root decisions where a legal Hold-plus-placement clears a lane with little useful future.",
+          "failure": "Spending a Hold before a forced bust; clearing a four-card lane that was a five-card opportunity.",
+          "hash": "a2a9c0c631f363afee89fe7f5abb0460fa8b63adfca507445cf4455ed0be2989"
+        }
+      ],
+      "ranking": [
+        {
+          "genomeId": "d01-g1-setup-completion",
+          "mean": -125,
+          "ci": [
+            -525,
+            162.5
+          ],
+          "guardrailsPass": true
+        },
+        {
+          "genomeId": "d02-g1-hold-reset",
+          "mean": -593.75,
+          "ci": [
+            -881.25,
+            -337.5
+          ],
+          "guardrailsPass": false
+        }
+      ],
+      "winnerId": "d01-g1-setup-completion",
+      "note": "winner by screening mean: d01-g1-setup-completion (-125.0); guardrails pass"
+    },
+    {
+      "index": 2,
+      "createdAt": "2026-11-09T02:31:57.023Z",
+      "genomes": [
+        {
+          "id": "d05-g2-tighten",
+          "generation": 2,
+          "parentId": "d01-g1-setup-completion",
+          "method": "refine/epsilon-narrow",
+          "switch": "setup-completion",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 50
+          },
+          "hypothesis": "The parent d01-g1-setup-completion screened -125.0 (95% CI -525.0…162.5), so the band was too invasive and is narrowed from 150 to 50.",
+          "targets": "The same decisions as the parent, with a different override band.",
+          "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+          "hash": "b43ba00a7bc7431442e5722bcf2e0561816c440ade188abac2f91a9bf9204d3d"
+        },
+        {
+          "id": "d06-g2-lane-swap",
+          "generation": 2,
+          "parentId": "d01-g1-setup-completion",
+          "method": "refine/hold-scope-swap",
+          "switch": "hold-reset",
+          "family": "hold",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 150,
+            "anyLane": 1
+          },
+          "hypothesis": "The parent d01-g1-setup-completion screened -125.0 (95% CI -525.0…162.5); swap the Hold scope to test whether the lane restriction was the mechanism.",
+          "targets": "Hold decisions at the parent’s band.",
+          "failure": "A broader Hold rule spends resets on healthy lanes.",
+          "hash": "aa718f5eb6c2cc8bdfe71b8a16423b5692a81b54ffa3ef8adf994834476f7458"
+        }
+      ],
+      "derivation": {
+        "parentId": "d01-g1-setup-completion",
+        "parentMean": -125,
+        "parentCi": [
+          -525,
+          162.5
+        ],
+        "reason": "generation 1 winner by screening mean; non-positive, so the band is narrowed and the family crossed",
+        "childIds": [
+          "d05-g2-tighten",
+          "d06-g2-lane-swap"
+        ]
+      },
+      "ranking": [
+        {
+          "genomeId": "d05-g2-tighten",
+          "mean": -206.25,
+          "ci": [
+            -556.25,
+            0
+          ],
+          "guardrailsPass": false
+        },
+        {
+          "genomeId": "d06-g2-lane-swap",
+          "mean": -806.25,
+          "ci": [
+            -2181.25,
+            125
+          ],
+          "guardrailsPass": false
+        }
+      ],
+      "winnerId": "d05-g2-tighten",
+      "note": "winner by screening mean: d05-g2-tighten (-206.3); guardrails FAIL"
+    },
+    {
+      "index": 3,
+      "createdAt": "2026-11-09T02:32:19.528Z",
+      "genomes": [
+        {
+          "id": "d10-g3-lane-swap",
+          "generation": 3,
+          "parentId": "d05-g2-tighten",
+          "method": "refine/hold-scope-swap",
+          "switch": "hold-reset",
+          "family": "hold",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 50,
+            "anyLane": 1
+          },
+          "hypothesis": "The parent d05-g2-tighten screened -206.3 (95% CI -556.3…0.0); swap the Hold scope to test whether the lane restriction was the mechanism.",
+          "targets": "Hold decisions at the parent’s band.",
+          "failure": "A broader Hold rule spends resets on healthy lanes.",
+          "hash": "4ba20a8db5a5c2cd240caf32dc0c1530327310de354ef6cf1e8146e0b8257661"
+        },
+        {
+          "id": "d11-g3-interaction",
+          "generation": 3,
+          "parentId": "d05-g2-tighten",
+          "method": "refine/setup-streak-crossover",
+          "switch": "setup-streak",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 100,
+            "scoredBoost": 150,
+            "holdValue": 150,
+            "clogPenalty": 100
+          },
+          "hypothesis": "Cross the parent d05-g2-tighten screened -206.3 (95% CI -556.3…0.0) into the setup × streak × Hold interaction. The parent lost, so the interaction is tested at a narrower band and weaker weights.",
+          "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+          "failure": "The interaction adds correlated terms that double-count what the search already values.",
+          "hash": "1350ded811aef6fcdc05227102fb9249cd33a092b97ef6b10ba9758a32c20be6"
+        }
+      ],
+      "derivation": {
+        "parentId": "d05-g2-tighten",
+        "parentMean": -206.25,
+        "parentCi": [
+          -556.25,
+          0
+        ],
+        "reason": "generation 2 winner by screening mean; non-positive, so the band is narrowed and the family crossed",
+        "childIds": [
+          "d10-g3-lane-swap",
+          "d11-g3-interaction"
+        ]
+      },
+      "ranking": [
+        {
+          "genomeId": "d10-g3-lane-swap",
+          "mean": -18.75,
+          "ci": [
+            -493.9062499999999,
+            425
+          ],
+          "guardrailsPass": true
+        },
+        {
+          "genomeId": "d11-g3-interaction",
+          "mean": -212.5,
+          "ci": [
+            -1456.25,
+            975
+          ],
+          "guardrailsPass": true
+        }
+      ],
+      "winnerId": "d10-g3-lane-swap",
+      "note": "winner by screening mean: d10-g3-lane-swap (-18.8); guardrails pass"
+    },
+    {
+      "index": 4,
+      "createdAt": "2026-11-09T02:32:45.711Z",
+      "genomes": [
+        {
+          "id": "d13-g4-lane-swap",
+          "generation": 4,
+          "parentId": "d10-g3-lane-swap",
+          "method": "refine/hold-scope-swap",
+          "switch": "hold-defer",
+          "family": "hold",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 50
+          },
+          "hypothesis": "The parent d10-g3-lane-swap screened -18.8 (95% CI -493.9…425.0); swap the Hold scope to test whether the lane restriction was the mechanism.",
+          "targets": "Hold decisions at the parent’s band.",
+          "failure": "A broader Hold rule spends resets on healthy lanes.",
+          "hash": "d2fb2bd971a6f230dd1415a624e5242fe58de55b4917be86326122ee9e8f0a0b"
+        },
+        {
+          "id": "d15-g4-five-chase",
+          "generation": 4,
+          "parentId": "d10-g3-lane-swap",
+          "method": "refine/five-card-crossover",
+          "switch": "five-chase",
+          "family": "five-card",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 100
+          },
+          "hypothesis": "Test a five-card-clear preference after the parent d10-g3-lane-swap screened -18.8 (95% CI -493.9…425.0), in case the setup family was the wrong target.",
+          "targets": "Close decisions with a safe five-card clear.",
+          "failure": "Chasing five-card awards can sacrifice a larger streak or a better lane.",
+          "hash": "6e9b88bdd2babd9d980743a3e0724d22510e0eedee472a634abdaf879cbf251a"
+        }
+      ],
+      "derivation": {
+        "parentId": "d10-g3-lane-swap",
+        "parentMean": -18.75,
+        "parentCi": [
+          -493.9062499999999,
+          425
+        ],
+        "reason": "generation 3 winner by screening mean; non-positive, so the band is narrowed and the family crossed",
+        "childIds": [
+          "d13-g4-lane-swap",
+          "d15-g4-five-chase"
+        ]
+      },
+      "ranking": [
+        {
+          "genomeId": "d13-g4-lane-swap",
+          "mean": 18.75,
+          "ci": [
+            0,
+            56.25
+          ],
+          "guardrailsPass": true
+        },
+        {
+          "genomeId": "d15-g4-five-chase",
+          "mean": 0,
+          "ci": [
+            0,
+            0
+          ],
+          "guardrailsPass": true
+        }
+      ],
+      "winnerId": "d13-g4-lane-swap",
+      "note": "winner by screening mean: d13-g4-lane-swap (18.8); guardrails pass"
+    },
+    {
+      "index": 5,
+      "createdAt": "2026-11-09T02:34:11.414Z",
+      "genomes": [
+        {
+          "id": "d14-g5-tighten",
+          "generation": 5,
+          "parentId": "d13-g4-lane-swap",
+          "method": "refine/epsilon-widen",
+          "switch": "hold-defer",
+          "family": "hold",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 150
+          },
+          "hypothesis": "The parent d13-g4-lane-swap screened +18.8 (95% CI 0.0…56.3), so the band was wide enough to help and is widened from 50 to 150.",
+          "targets": "The same decisions as the parent, with a different override band.",
+          "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+          "hash": "85ae2d70b816c5880477e35c7124f4dc5a74d0843db9a90303f430fa89100fee"
+        },
+        {
+          "id": "d16-g5-interaction",
+          "generation": 5,
+          "parentId": "d13-g4-lane-swap",
+          "method": "refine/setup-streak-crossover",
+          "switch": "setup-streak",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 50,
+            "scoredBoost": 350,
+            "holdValue": 350,
+            "clogPenalty": 200
+          },
+          "hypothesis": "Cross the parent d13-g4-lane-swap screened +18.8 (95% CI 0.0…56.3) into the setup × streak × Hold interaction. The parent gained, so the interaction gets a comparable band and stronger streak/Hold weights.",
+          "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+          "failure": "The interaction adds correlated terms that double-count what the search already values.",
+          "hash": "fd67436eba2719d3efbc367a1cdb59fd97c28c95a08dcd38d1b19ef5a044b6a3"
+        }
+      ],
+      "derivation": {
+        "parentId": "d13-g4-lane-swap",
+        "parentMean": 18.75,
+        "parentCi": [
+          0,
+          56.25
+        ],
+        "reason": "generation 4 winner by screening mean; positive, so the band is widened and weights amplified",
+        "childIds": [
+          "d14-g5-tighten",
+          "d16-g5-interaction"
+        ]
+      },
+      "ranking": [
+        {
+          "genomeId": "d14-g5-tighten",
+          "mean": -187.5,
+          "ci": [
+            -568.75,
+            37.5
+          ],
+          "guardrailsPass": true
+        },
+        {
+          "genomeId": "d16-g5-interaction",
+          "mean": -775,
+          "ci": [
+            -2125,
+            500.1562499999977
+          ],
+          "guardrailsPass": false
+        }
+      ],
+      "winnerId": "d14-g5-tighten",
+      "note": "winner by screening mean: d14-g5-tighten (-187.5); guardrails pass"
+    },
+    {
+      "index": 6,
+      "createdAt": "2026-11-09T02:34:39.096Z",
+      "genomes": [
+        {
+          "id": "d19-g6-interaction",
+          "generation": 6,
+          "parentId": "d14-g5-tighten",
+          "method": "refine/setup-streak-crossover",
+          "switch": "setup-streak",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 150,
+            "scoredBoost": 150,
+            "holdValue": 150,
+            "clogPenalty": 100
+          },
+          "hypothesis": "Cross the parent d14-g5-tighten screened -187.5 (95% CI -568.8…37.5) into the setup × streak × Hold interaction. The parent lost, so the interaction is tested at a narrower band and weaker weights.",
+          "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+          "failure": "The interaction adds correlated terms that double-count what the search already values.",
+          "hash": "f6ef4d0e667642c16ec4b90c62018aa553a94af4c5d251820d9cd7b51b393550"
+        },
+        {
+          "id": "d18-g6-nudge1",
+          "generation": 6,
+          "parentId": "d14-g5-tighten",
+          "method": "refine/dedup-epsilon-nudge",
+          "switch": "setup-streak",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 200,
+            "scoredBoost": 150,
+            "holdValue": 150,
+            "clogPenalty": 100
+          },
+          "hypothesis": "Cross the parent d14-g5-tighten screened -187.5 (95% CI -568.8…37.5) into the setup × streak × Hold interaction. The parent lost, so the interaction is tested at a narrower band and weaker weights. Nudged to avoid a duplicate genome.",
+          "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+          "failure": "The interaction adds correlated terms that double-count what the search already values.",
+          "hash": "02c56c92f00e13de8b464716134fba7aa1e462b052af358ec9e200c11c75d569"
+        }
+      ],
+      "derivation": {
+        "parentId": "d14-g5-tighten",
+        "parentMean": -187.5,
+        "parentCi": [
+          -568.75,
+          37.5
+        ],
+        "reason": "generation 5 winner by screening mean; non-positive, so the band is narrowed and the family crossed",
+        "childIds": [
+          "d19-g6-interaction",
+          "d18-g6-nudge1"
+        ]
+      },
+      "ranking": [
+        {
+          "genomeId": "d19-g6-interaction",
+          "mean": -156.25,
+          "ci": [
+            -1356.25,
+            1081.25
+          ],
+          "guardrailsPass": true
+        },
+        {
+          "genomeId": "d18-g6-nudge1",
+          "mean": -1087.5,
+          "ci": [
+            -2706.25,
+            400
+          ],
+          "guardrailsPass": false
+        }
+      ],
+      "winnerId": "d19-g6-interaction",
+      "note": "winner by screening mean: d19-g6-interaction (-156.3); guardrails pass"
+    },
+    {
+      "index": 7,
+      "createdAt": "2026-11-09T02:35:01.168Z",
+      "genomes": [
+        {
+          "id": "d19-g7-tighten",
+          "generation": 7,
+          "parentId": "d19-g6-interaction",
+          "method": "refine/epsilon-narrow",
+          "switch": "setup-streak",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 50,
+            "scoredBoost": 150,
+            "holdValue": 150,
+            "clogPenalty": 100
+          },
+          "hypothesis": "The parent d19-g6-interaction screened -156.3 (95% CI -1356.3…1081.3), so the band was too invasive and is narrowed from 150 to 50.",
+          "targets": "The same decisions as the parent, with a different override band.",
+          "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+          "hash": "f228b434d0cb92dc046492d392535b071998b15710c2302cf0a297a833431e15"
+        },
+        {
+          "id": "d20-g7-weight",
+          "generation": 7,
+          "parentId": "d19-g6-interaction",
+          "method": "refine/scoredBoost-damp",
+          "switch": "setup-streak",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 150,
+            "scoredBoost": 100,
+            "holdValue": 150,
+            "clogPenalty": 100
+          },
+          "hypothesis": "Isolate the scoredBoost axis at 100 after the parent d19-g6-interaction screened -156.3 (95% CI -1356.3…1081.3).",
+          "targets": "The parent’s targeted decisions, with one weight changed.",
+          "failure": "A weight that only shifts a near-tie and cannot change the full-game mean.",
+          "hash": "0e678563b1408e00f9226793889754eca7b3903c979370e000ccf96a1e5b73e7"
+        }
+      ],
+      "derivation": {
+        "parentId": "d19-g6-interaction",
+        "parentMean": -156.25,
+        "parentCi": [
+          -1356.25,
+          1081.25
+        ],
+        "reason": "generation 6 winner by screening mean; non-positive, so the band is narrowed and the family crossed",
+        "childIds": [
+          "d19-g7-tighten",
+          "d20-g7-weight"
+        ]
+      },
+      "ranking": [
+        {
+          "genomeId": "d20-g7-weight",
+          "mean": -156.25,
+          "ci": [
+            -1356.25,
+            1081.25
+          ],
+          "guardrailsPass": true
+        },
+        {
+          "genomeId": "d19-g7-tighten",
+          "mean": -775,
+          "ci": [
+            -2125,
+            500.1562499999977
+          ],
+          "guardrailsPass": false
+        }
+      ],
+      "winnerId": "d20-g7-weight",
+      "note": "winner by screening mean: d20-g7-weight (-156.3); guardrails pass"
+    },
+    {
+      "index": 8,
+      "createdAt": "2026-11-09T02:35:27.411Z",
+      "genomes": [
+        {
+          "id": "d21-g8-tighten",
+          "generation": 8,
+          "parentId": "d20-g7-weight",
+          "method": "refine/epsilon-narrow",
+          "switch": "setup-streak",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 50,
+            "scoredBoost": 100,
+            "holdValue": 150,
+            "clogPenalty": 100
+          },
+          "hypothesis": "The parent d20-g7-weight screened -156.3 (95% CI -1356.3…1081.3), so the band was too invasive and is narrowed from 150 to 50.",
+          "targets": "The same decisions as the parent, with a different override band.",
+          "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+          "hash": "aaabbe529ea46658494cd4123486be112bf9fe49b336784d631d8d9593bdb2b3"
+        },
+        {
+          "id": "d22-g8-weight",
+          "generation": 8,
+          "parentId": "d20-g7-weight",
+          "method": "refine/scoredBoost-damp",
+          "switch": "setup-streak",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 150,
+            "scoredBoost": 50,
+            "holdValue": 150,
+            "clogPenalty": 100
+          },
+          "hypothesis": "Isolate the scoredBoost axis at 50 after the parent d20-g7-weight screened -156.3 (95% CI -1356.3…1081.3).",
+          "targets": "The parent’s targeted decisions, with one weight changed.",
+          "failure": "A weight that only shifts a near-tie and cannot change the full-game mean.",
+          "hash": "9163b2b6da6eedc051c33b28d3bba9d7a2bd93d0d417b17e5e094dec12f9da85"
+        }
+      ],
+      "derivation": {
+        "parentId": "d20-g7-weight",
+        "parentMean": -156.25,
+        "parentCi": [
+          -1356.25,
+          1081.25
+        ],
+        "reason": "generation 7 winner by screening mean; non-positive, so the band is narrowed and the family crossed",
+        "childIds": [
+          "d21-g8-tighten",
+          "d22-g8-weight"
+        ]
+      }
+    }
+  ],
+  "jobs": {
+    "screen:g1:479f7208102c938f": {
+      "key": "screen:g1:479f7208102c938f",
+      "genomeId": "d01-g1-setup-completion",
+      "genomeHash": "479f7208102c938f62dd4350089cd931c4a11d986078f0dd02241fbbfc93c0b3",
+      "generation": 1,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:31:36.534Z",
+      "finishedAt": "2026-11-09T02:31:47.226Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -125,
+      "ci": [
+        -525,
+        162.5
+      ],
+      "sd": 550.324579550235,
+      "baseP10": 7660,
+      "candP10": 7445,
+      "p10Loss": 215,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.375,
+      "basePerfect": 0.625,
+      "candPerfect": 0.625,
+      "games": 16,
+      "nodes": 3784176,
+      "ms": 17519,
+      "gainPer1000Games": -7812.5,
+      "gainPerMillionNodes": -33.03229025288464,
+      "baseMean": 8868.75,
+      "candMean": 8743.75
+    },
+    "screen:g1:a2a9c0c631f363af": {
+      "key": "screen:g1:a2a9c0c631f363af",
+      "genomeId": "d02-g1-hold-reset",
+      "genomeHash": "a2a9c0c631f363afee89fe7f5abb0460fa8b63adfca507445cf4455ed0be2989",
+      "generation": 1,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:31:47.228Z",
+      "finishedAt": "2026-11-09T02:31:57.020Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -593.75,
+      "ci": [
+        -881.25,
+        -337.5
+      ],
+      "sd": 420.40584133497885,
+      "baseP10": 7660,
+      "candP10": 7320,
+      "p10Loss": 340,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.5,
+      "basePerfect": 0.625,
+      "candPerfect": 0.5,
+      "games": 16,
+      "nodes": 3592973,
+      "ms": 16961,
+      "gainPer1000Games": -37109.375,
+      "gainPerMillionNodes": -165.25312046597622,
+      "baseMean": 8868.75,
+      "candMean": 8275
+    },
+    "screen:g2:b43ba00a7bc74314": {
+      "key": "screen:g2:b43ba00a7bc74314",
+      "genomeId": "d05-g2-tighten",
+      "genomeHash": "b43ba00a7bc7431442e5722bcf2e0561816c440ade188abac2f91a9bf9204d3d",
+      "generation": 2,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:31:57.024Z",
+      "finishedAt": "2026-11-09T02:32:09.323Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -206.25,
+      "ci": [
+        -556.25,
+        0
+      ],
+      "sd": 490.2167887781894,
+      "baseP10": 7660,
+      "candP10": 7165,
+      "p10Loss": 495,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.375,
+      "basePerfect": 0.625,
+      "candPerfect": 0.625,
+      "games": 16,
+      "nodes": 3786437,
+      "ms": 19272,
+      "gainPer1000Games": -12890.625,
+      "gainPerMillionNodes": -54.47073330415903,
+      "baseMean": 8868.75,
+      "candMean": 8662.5
+    },
+    "screen:g2:aa718f5eb6c2cc8b": {
+      "key": "screen:g2:aa718f5eb6c2cc8b",
+      "genomeId": "d06-g2-lane-swap",
+      "genomeHash": "aa718f5eb6c2cc8bdfe71b8a16423b5692a81b54ffa3ef8adf994834476f7458",
+      "generation": 2,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:32:09.324Z",
+      "finishedAt": "2026-11-09T02:32:19.526Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -806.25,
+      "ci": [
+        -2181.25,
+        125
+      ],
+      "sd": 1869.3844479629422,
+      "baseP10": 7660,
+      "candP10": 5855,
+      "p10Loss": 1805,
+      "below6000Increase": 12.5,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.5,
+      "basePerfect": 0.625,
+      "candPerfect": 0.5,
+      "games": 16,
+      "nodes": 3690989,
+      "ms": 16820,
+      "gainPer1000Games": -50390.625,
+      "gainPerMillionNodes": -218.43738900332676,
+      "baseMean": 8868.75,
+      "candMean": 8062.5
+    },
+    "screen:g3:4ba20a8db5a5c2cd": {
+      "key": "screen:g3:4ba20a8db5a5c2cd",
+      "genomeId": "d10-g3-lane-swap",
+      "genomeHash": "4ba20a8db5a5c2cd240caf32dc0c1530327310de354ef6cf1e8146e0b8257661",
+      "generation": 3,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:32:19.530Z",
+      "finishedAt": "2026-11-09T02:32:33.646Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -18.75,
+      "ci": [
+        -493.9062499999999,
+        425
+      ],
+      "sd": 715.6103788275533,
+      "baseP10": 7660,
+      "candP10": 7975,
+      "p10Loss": 0,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.375,
+      "basePerfect": 0.625,
+      "candPerfect": 0.625,
+      "games": 16,
+      "nodes": 3710992,
+      "ms": 20657,
+      "gainPer1000Games": -1171.875,
+      "gainPerMillionNodes": -5.0525573754942075,
+      "baseMean": 8868.75,
+      "candMean": 8850
+    },
+    "screen:g3:1350ded811aef6fc": {
+      "key": "screen:g3:1350ded811aef6fc",
+      "genomeId": "d11-g3-interaction",
+      "genomeHash": "1350ded811aef6fcdc05227102fb9249cd33a092b97ef6b10ba9758a32c20be6",
+      "generation": 3,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:32:33.647Z",
+      "finishedAt": "2026-11-09T02:32:45.709Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -212.5,
+      "ci": [
+        -1456.25,
+        975
+      ],
+      "sd": 1870.9718635740394,
+      "baseP10": 7660,
+      "candP10": 7445,
+      "p10Loss": 215,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.25,
+      "basePerfect": 0.625,
+      "candPerfect": 0.75,
+      "games": 16,
+      "nodes": 3927283,
+      "ms": 22313,
+      "gainPer1000Games": -13281.25,
+      "gainPerMillionNodes": -54.10865476208361,
+      "baseMean": 8868.75,
+      "candMean": 8656.25
+    },
+    "screen:g4:d2fb2bd971a6f230": {
+      "key": "screen:g4:d2fb2bd971a6f230",
+      "genomeId": "d13-g4-lane-swap",
+      "genomeHash": "d2fb2bd971a6f230dd1415a624e5242fe58de55b4917be86326122ee9e8f0a0b",
+      "generation": 4,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:32:45.712Z",
+      "finishedAt": "2026-11-09T02:32:59.746Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": 18.75,
+      "ci": [
+        0,
+        56.25
+      ],
+      "sd": 53.033008588991066,
+      "baseP10": 7660,
+      "candP10": 7660,
+      "p10Loss": 0,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.25,
+      "basePerfect": 0.625,
+      "candPerfect": 0.75,
+      "games": 16,
+      "nodes": 3728807,
+      "ms": 21216,
+      "gainPer1000Games": 1171.875,
+      "gainPerMillionNodes": 5.028417936353369,
+      "baseMean": 8868.75,
+      "candMean": 8887.5
+    },
+    "screen:g4:6e9b88bdd2babd9d": {
+      "key": "screen:g4:6e9b88bdd2babd9d",
+      "genomeId": "d15-g4-five-chase",
+      "genomeHash": "6e9b88bdd2babd9d980743a3e0724d22510e0eedee472a634abdaf879cbf251a",
+      "generation": 4,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:32:59.748Z",
+      "finishedAt": "2026-11-09T02:33:13.734Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": 0,
+      "ci": [
+        0,
+        0
+      ],
+      "sd": 0,
+      "baseP10": 7660,
+      "candP10": 7660,
+      "p10Loss": 0,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.375,
+      "basePerfect": 0.625,
+      "candPerfect": 0.625,
+      "games": 16,
+      "nodes": 3745280,
+      "ms": 21321,
+      "gainPer1000Games": 0,
+      "gainPerMillionNodes": 0,
+      "baseMean": 8868.75,
+      "candMean": 8868.75
+    },
+    "validate:g4:d2fb2bd971a6f230": {
+      "key": "validate:g4:d2fb2bd971a6f230",
+      "genomeId": "d13-g4-lane-swap",
+      "genomeHash": "d2fb2bd971a6f230dd1415a624e5242fe58de55b4917be86326122ee9e8f0a0b",
+      "generation": 4,
+      "phase": "validate",
+      "role": "discover-validation",
+      "pairs": 20,
+      "shards": 2,
+      "alpha": 0.00625,
+      "startedAt": "2026-11-09T02:33:13.737Z",
+      "finishedAt": "2026-11-09T02:34:11.411Z",
+      "complete": true,
+      "completedPairs": 20,
+      "mean": 0,
+      "ci": [
+        0,
+        0
+      ],
+      "sd": 0,
+      "baseP10": 6260,
+      "candP10": 6260,
+      "p10Loss": 0,
+      "below6000Increase": 0,
+      "baseBustRate": 0.25,
+      "candBustRate": 0.25,
+      "basePerfect": 0.75,
+      "candPerfect": 0.75,
+      "games": 40,
+      "nodes": 9038414,
+      "ms": 110101,
+      "gainPer1000Games": 0,
+      "gainPerMillionNodes": 0,
+      "baseMean": 8460,
+      "candMean": 8460
+    },
+    "screen:g5:85ae2d70b816c588": {
+      "key": "screen:g5:85ae2d70b816c588",
+      "genomeId": "d14-g5-tighten",
+      "genomeHash": "85ae2d70b816c5880477e35c7124f4dc5a74d0843db9a90303f430fa89100fee",
+      "generation": 5,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:34:11.416Z",
+      "finishedAt": "2026-11-09T02:34:25.921Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -187.5,
+      "ci": [
+        -568.75,
+        37.5
+      ],
+      "sd": 518.7553786296031,
+      "baseP10": 7660,
+      "candP10": 7660,
+      "p10Loss": 0,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.25,
+      "basePerfect": 0.625,
+      "candPerfect": 0.75,
+      "games": 16,
+      "nodes": 3823717,
+      "ms": 23005,
+      "gainPer1000Games": -11718.75,
+      "gainPerMillionNodes": -49.03605575412616,
+      "baseMean": 8868.75,
+      "candMean": 8681.25
+    },
+    "screen:g5:fd67436eba2719d3": {
+      "key": "screen:g5:fd67436eba2719d3",
+      "genomeId": "d16-g5-interaction",
+      "genomeHash": "fd67436eba2719d3efbc367a1cdb59fd97c28c95a08dcd38d1b19ef5a044b6a3",
+      "generation": 5,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:34:25.922Z",
+      "finishedAt": "2026-11-09T02:34:39.091Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -775,
+      "ci": [
+        -2125,
+        500.1562499999977
+      ],
+      "sd": 2039.607805437114,
+      "baseP10": 7660,
+      "candP10": 5190,
+      "p10Loss": 2470,
+      "below6000Increase": 25,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.375,
+      "basePerfect": 0.625,
+      "candPerfect": 0.625,
+      "games": 16,
+      "nodes": 3766099,
+      "ms": 23752,
+      "gainPer1000Games": -48437.5,
+      "gainPerMillionNodes": -205.78322556045393,
+      "baseMean": 8868.75,
+      "candMean": 8093.75
+    },
+    "screen:g6:f6ef4d0e667642c1": {
+      "key": "screen:g6:f6ef4d0e667642c1",
+      "genomeId": "d19-g6-interaction",
+      "genomeHash": "f6ef4d0e667642c16ec4b90c62018aa553a94af4c5d251820d9cd7b51b393550",
+      "generation": 6,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:34:39.097Z",
+      "finishedAt": "2026-11-09T02:34:50.090Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -156.25,
+      "ci": [
+        -1356.25,
+        1081.25
+      ],
+      "sd": 1864.985158883883,
+      "baseP10": 7660,
+      "candP10": 7745,
+      "p10Loss": 0,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.125,
+      "basePerfect": 0.625,
+      "candPerfect": 0.875,
+      "games": 16,
+      "nodes": 4036544,
+      "ms": 19761,
+      "gainPer1000Games": -9765.625,
+      "gainPerMillionNodes": -38.70885589256552,
+      "baseMean": 8868.75,
+      "candMean": 8712.5
+    },
+    "screen:g6:02c56c92f00e13de": {
+      "key": "screen:g6:02c56c92f00e13de",
+      "genomeId": "d18-g6-nudge1",
+      "genomeHash": "02c56c92f00e13de8b464716134fba7aa1e462b052af358ec9e200c11c75d569",
+      "generation": 6,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:34:50.093Z",
+      "finishedAt": "2026-11-09T02:35:01.165Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -1087.5,
+      "ci": [
+        -2706.25,
+        400
+      ],
+      "sd": 2373.0254950168573,
+      "baseP10": 7660,
+      "candP10": 6040,
+      "p10Loss": 1620,
+      "below6000Increase": 12.5,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.25,
+      "basePerfect": 0.625,
+      "candPerfect": 0.75,
+      "games": 16,
+      "nodes": 3719970,
+      "ms": 17954,
+      "gainPer1000Games": -67968.75,
+      "gainPerMillionNodes": -292.34106726667153,
+      "baseMean": 8868.75,
+      "candMean": 7781.25
+    },
+    "screen:g7:f228b434d0cb92dc": {
+      "key": "screen:g7:f228b434d0cb92dc",
+      "genomeId": "d19-g7-tighten",
+      "genomeHash": "f228b434d0cb92dc046492d392535b071998b15710c2302cf0a297a833431e15",
+      "generation": 7,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:35:01.169Z",
+      "finishedAt": "2026-11-09T02:35:15.454Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -775,
+      "ci": [
+        -2125,
+        500.1562499999977
+      ],
+      "sd": 2039.607805437114,
+      "baseP10": 7660,
+      "candP10": 5190,
+      "p10Loss": 2470,
+      "below6000Increase": 25,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.375,
+      "basePerfect": 0.625,
+      "candPerfect": 0.625,
+      "games": 16,
+      "nodes": 3766099,
+      "ms": 25878,
+      "gainPer1000Games": -48437.5,
+      "gainPerMillionNodes": -205.78322556045393,
+      "baseMean": 8868.75,
+      "candMean": 8093.75
+    },
+    "screen:g7:0e678563b1408e00": {
+      "key": "screen:g7:0e678563b1408e00",
+      "genomeId": "d20-g7-weight",
+      "genomeHash": "0e678563b1408e00f9226793889754eca7b3903c979370e000ccf96a1e5b73e7",
+      "generation": 7,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:35:15.455Z",
+      "finishedAt": "2026-11-09T02:35:27.407Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -156.25,
+      "ci": [
+        -1356.25,
+        1081.25
+      ],
+      "sd": 1864.985158883883,
+      "baseP10": 7660,
+      "candP10": 7745,
+      "p10Loss": 0,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.125,
+      "basePerfect": 0.625,
+      "candPerfect": 0.875,
+      "games": 16,
+      "nodes": 4036544,
+      "ms": 21636,
+      "gainPer1000Games": -9765.625,
+      "gainPerMillionNodes": -38.70885589256552,
+      "baseMean": 8868.75,
+      "candMean": 8712.5
+    },
+    "screen:g8:aaabbe529ea46658": {
+      "key": "screen:g8:aaabbe529ea46658",
+      "genomeId": "d21-g8-tighten",
+      "genomeHash": "aaabbe529ea46658494cd4123486be112bf9fe49b336784d631d8d9593bdb2b3",
+      "generation": 8,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:35:27.412Z",
+      "finishedAt": "2026-11-09T02:35:42.126Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -775,
+      "ci": [
+        -2125,
+        500.1562499999977
+      ],
+      "sd": 2039.607805437114,
+      "baseP10": 7660,
+      "candP10": 5190,
+      "p10Loss": 2470,
+      "below6000Increase": 25,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.375,
+      "basePerfect": 0.625,
+      "candPerfect": 0.625,
+      "games": 16,
+      "nodes": 3766099,
+      "ms": 26670,
+      "gainPer1000Games": -48437.5,
+      "gainPerMillionNodes": -205.78322556045393,
+      "baseMean": 8868.75,
+      "candMean": 8093.75
+    },
+    "screen:g8:9163b2b6da6eedc0": {
+      "key": "screen:g8:9163b2b6da6eedc0",
+      "genomeId": "d22-g8-weight",
+      "genomeHash": "9163b2b6da6eedc051c33b28d3bba9d7a2bd93d0d417b17e5e094dec12f9da85",
+      "generation": 8,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-09T02:35:42.127Z",
+      "finishedAt": "2026-11-09T02:35:54.483Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -156.25,
+      "ci": [
+        -1356.25,
+        1081.25
+      ],
+      "sd": 1864.985158883883,
+      "baseP10": 7660,
+      "candP10": 7745,
+      "p10Loss": 0,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.125,
+      "basePerfect": 0.625,
+      "candPerfect": 0.875,
+      "games": 16,
+      "nodes": 4036544,
+      "ms": 22474,
+      "gainPer1000Games": -9765.625,
+      "gainPerMillionNodes": -38.70885589256552,
+      "baseMean": 8868.75,
+      "candMean": 8712.5
+    }
+  },
+  "spent": {
+    "games": 296,
+    "nodes": 69956967,
+    "ms": 447310
+  },
+  "progress": {
+    "bestScreenMean": 18.75,
+    "lastImprovementGeneration": 4,
+    "stagnantGenerations": 3,
+    "noPositiveScreenGenerations": 3,
+    "duplicateCandidates": 11,
+    "families": {
+      "setup": 8,
+      "hold": 5,
+      "five-card": 1
+    },
+    "updatedAt": "2026-11-09T02:35:27.409Z",
+    "bestGenomeId": "d13-g4-lane-swap",
+    "bestGeneration": 4
+  },
+  "events": [
+    {
+      "at": "2026-11-09T02:31:36.531Z",
+      "message": "campaign started; generation 1 seeded from diagnosis (4 genomes)"
+    },
+    {
+      "at": "2026-11-09T02:31:47.226Z",
+      "message": "screen d01-g1-setup-completion: -125.0 (95% -525.0…162.5)"
+    },
+    {
+      "at": "2026-11-09T02:31:57.020Z",
+      "message": "screen d02-g1-hold-reset: -593.8 (95% -881.3…-337.5)"
+    },
+    {
+      "at": "2026-11-09T02:31:57.021Z",
+      "message": "generation 1 winner d01-g1-setup-completion at -125.0"
+    },
+    {
+      "at": "2026-11-09T02:31:57.023Z",
+      "message": "generation 2 created from d01-g1-setup-completion"
+    },
+    {
+      "at": "2026-11-09T02:32:09.323Z",
+      "message": "screen d05-g2-tighten: -206.3 (95% -556.3…0.0)"
+    },
+    {
+      "at": "2026-11-09T02:32:19.526Z",
+      "message": "screen d06-g2-lane-swap: -806.3 (95% -2181.3…125.0)"
+    },
+    {
+      "at": "2026-11-09T02:32:19.527Z",
+      "message": "generation 2 winner d05-g2-tighten at -206.3"
+    },
+    {
+      "at": "2026-11-09T02:32:19.528Z",
+      "message": "generation 3 created from d05-g2-tighten"
+    },
+    {
+      "at": "2026-11-09T02:32:33.646Z",
+      "message": "screen d10-g3-lane-swap: -18.8 (95% -493.9…425.0)"
+    },
+    {
+      "at": "2026-11-09T02:32:45.709Z",
+      "message": "screen d11-g3-interaction: -212.5 (95% -1456.3…975.0)"
+    },
+    {
+      "at": "2026-11-09T02:32:45.709Z",
+      "message": "generation 3 winner d10-g3-lane-swap at -18.8"
+    },
+    {
+      "at": "2026-11-09T02:32:45.711Z",
+      "message": "generation 4 created from d10-g3-lane-swap"
+    },
+    {
+      "at": "2026-11-09T02:32:59.746Z",
+      "message": "screen d13-g4-lane-swap: 18.8 (95% 0.0…56.3)"
+    },
+    {
+      "at": "2026-11-09T02:33:13.734Z",
+      "message": "screen d15-g4-five-chase: 0.0 (95% 0.0…0.0)"
+    },
+    {
+      "at": "2026-11-09T02:33:13.735Z",
+      "message": "generation 4 winner d13-g4-lane-swap at 18.8"
+    },
+    {
+      "at": "2026-11-09T02:34:11.413Z",
+      "message": "validation d13-g4-lane-swap: 0.0 (95% 0.0…0.0), alpha 0.0063 -> FAIL"
+    },
+    {
+      "at": "2026-11-09T02:34:11.413Z",
+      "message": "validation failed; candidate retired, continuing discovery"
+    },
+    {
+      "at": "2026-11-09T02:34:11.414Z",
+      "message": "generation 5 created from d13-g4-lane-swap"
+    },
+    {
+      "at": "2026-11-09T02:34:25.921Z",
+      "message": "screen d14-g5-tighten: -187.5 (95% -568.8…37.5)"
+    },
+    {
+      "at": "2026-11-09T02:34:39.091Z",
+      "message": "screen d16-g5-interaction: -775.0 (95% -2125.0…500.2)"
+    },
+    {
+      "at": "2026-11-09T02:34:39.093Z",
+      "message": "generation 5 winner d14-g5-tighten at -187.5"
+    },
+    {
+      "at": "2026-11-09T02:34:39.096Z",
+      "message": "generation 6 created from d14-g5-tighten"
+    },
+    {
+      "at": "2026-11-09T02:34:50.090Z",
+      "message": "screen d19-g6-interaction: -156.3 (95% -1356.3…1081.3)"
+    },
+    {
+      "at": "2026-11-09T02:35:01.165Z",
+      "message": "screen d18-g6-nudge1: -1087.5 (95% -2706.3…400.0)"
+    },
+    {
+      "at": "2026-11-09T02:35:01.167Z",
+      "message": "generation 6 winner d19-g6-interaction at -156.3"
+    },
+    {
+      "at": "2026-11-09T02:35:01.168Z",
+      "message": "generation 7 created from d19-g6-interaction"
+    },
+    {
+      "at": "2026-11-09T02:35:15.454Z",
+      "message": "screen d19-g7-tighten: -775.0 (95% -2125.0…500.2)"
+    },
+    {
+      "at": "2026-11-09T02:35:27.407Z",
+      "message": "screen d20-g7-weight: -156.3 (95% -1356.3…1081.3)"
+    },
+    {
+      "at": "2026-11-09T02:35:27.409Z",
+      "message": "generation 7 winner d20-g7-weight at -156.3"
+    },
+    {
+      "at": "2026-11-09T02:35:27.411Z",
+      "message": "generation 8 created from d20-g7-weight"
+    },
+    {
+      "at": "2026-11-09T02:35:42.126Z",
+      "message": "screen d21-g8-tighten: -775.0 (95% -2125.0…500.2)"
+    },
+    {
+      "at": "2026-11-09T02:35:54.483Z",
+      "message": "screen d22-g8-weight: -156.3 (95% -1356.3…1081.3)"
+    },
+    {
+      "at": "2026-11-09T02:35:54.486Z",
+      "message": "stop marker observed; no new job started"
+    }
+  ],
+  "diagnosis": {
+    "path": "lab/evidence/discovery-continuous-v1/diagnosis/diagnosis.json",
+    "summary": {
+      "kind": "discovery-diagnosis",
+      "generatedAt": "2026-11-09T02:31:36.529Z",
+      "role": "discover-diagnosis",
+      "seed": 2111050,
+      "decks": 8,
+      "decisions": 416,
+      "actionable": 406,
+      "baseMean": 8231.25,
+      "baseSd": 842.1645156550895,
+      "events": {
+        "missed-21": 17,
+        "streak-reset": 1,
+        "hold-on-healthy": 9,
+        "forced-bust": 2,
+        "low-cover-choice": 0,
+        "clogged-board": 0
+      },
+      "patterns": [
+        {
+          "id": "missed-21|end|none|0|covered|0|scarce",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "scarce"
+          },
+          "count": 5,
+          "games": 4,
+          "shareOfDecisions": 0.01201923076923077,
+          "meanSeverity": 520,
+          "rankScore": 2600,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 41
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|mid|none|2|covered|0|normal",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 3,
+          "games": 2,
+          "shareOfDecisions": 0.007211538461538462,
+          "meanSeverity": 400,
+          "rankScore": 1200,
+          "example": {
+            "seed": 2111050,
+            "index": 0,
+            "turn": 25
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|mid|none|0|covered|0|normal",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 2,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 400,
+          "rankScore": 800,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 24
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|end|none|0|covered|0|normal",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 2,
+          "games": 2,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 400,
+          "rankScore": 800,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 40
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|early|low|2|covered|0|rich",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "early",
+            "streak": "low",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 650,
+          "rankScore": 650,
+          "example": {
+            "seed": 2111050,
+            "index": 5,
+            "turn": 14
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "forced-bust|end|none|0|covered|0|scarce",
+          "event": "forced-bust",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "scarce"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 600,
+          "rankScore": 600,
+          "example": {
+            "seed": 2111050,
+            "index": 7,
+            "turn": 41
+          },
+          "suggestedFamily": "hold",
+          "note": "No safe placement and no legal Hold-plus-placement existed; the bust was forced."
+        },
+        {
+          "id": "forced-bust|end|none|0|covered|1|scarce",
+          "event": "forced-bust",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "1",
+            "tens": "scarce"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 600,
+          "rankScore": 600,
+          "example": {
+            "seed": 2111050,
+            "index": 7,
+            "turn": 46
+          },
+          "suggestedFamily": "hold",
+          "note": "No safe placement and no legal Hold-plus-placement existed; the bust was forced."
+        },
+        {
+          "id": "missed-21|end|none|1|covered|0|scarce",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "1",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "scarce"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 400,
+          "rankScore": 400,
+          "example": {
+            "seed": 2111050,
+            "index": 0,
+            "turn": 47
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|mid|none|0|covered|0|rich",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 400,
+          "rankScore": 400,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 18
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "hold-on-healthy|late|none|2|covered|0|normal",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "late",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 2,
+          "games": 2,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 200,
+          "rankScore": 400,
+          "example": {
+            "seed": 2111050,
+            "index": 3,
+            "turn": 34
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "missed-21|early|none|2|covered|0|rich",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "early",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 400,
+          "rankScore": 400,
+          "example": {
+            "seed": 2111050,
+            "index": 4,
+            "turn": 15
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|mid|none|2|covered|0|rich",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 400,
+          "rankScore": 400,
+          "example": {
+            "seed": 2111050,
+            "index": 4,
+            "turn": 17
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "streak-reset|early|low|2|covered|0|rich",
+          "event": "streak-reset",
+          "bucket": {
+            "cards": "early",
+            "streak": "low",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 280,
+          "rankScore": 280,
+          "example": {
+            "seed": 2111050,
+            "index": 5,
+            "turn": 14
+          },
+          "suggestedFamily": "streak",
+          "note": "The engine played a non-scoring card while a safe scoring action existed, resetting the streak."
+        },
+        {
+          "id": "hold-on-healthy|end|none|1|covered|0|scarce",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "1",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "scarce"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 0,
+            "turn": 47
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|mid|none|2|covered|1|normal",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "1",
+            "tens": "normal"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 1,
+            "turn": 23
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|early|none|2|covered|0|rich",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "early",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 9
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|early|none|1|covered|0|rich",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "early",
+            "streak": "none",
+            "holds": "1",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 11
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|late|none|2|covered|0|scarce",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "late",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "scarce"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 5,
+            "turn": 33
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|mid|none|2|covered|0|rich",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 6,
+            "turn": 19
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|mid|none|2|covered|0|normal",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.002403846153846154,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 7,
+            "turn": 23
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        }
+      ],
+      "board": {
+        "meanEmptyLanes": 0.8201970443349754,
+        "meanClogged": 0.0812807881773399,
+        "meanCover": 0.9936592348538161,
+        "meanTensLeft": 8.305418719211822,
+        "meanAcesLeft": 1.6945812807881773,
+        "meanFiveCardLanes": 0.08620689655172414
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 dist/
 .verify/
 runtime/
+runner/*.plist
 runtime-*/
 desktop/target/
 desktop/gen/

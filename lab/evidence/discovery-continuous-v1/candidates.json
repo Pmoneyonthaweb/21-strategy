@@ -1,0 +1,269 @@
+[
+  {
+    "id": "d01-g1-setup-completion",
+    "label": "d01-g1-setup-completion · setup-completion (epsilon=150)",
+    "parent": "baseline-B",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-completion",
+    "params": {
+      "epsilon": 150
+    },
+    "hypothesis": "Taking a legal 21 inside a 150-point root band banks the clear and starts a fresh lane. diagnosis pattern missed-21|end|none|0|covered|0|scarce fired 5× on 4 decks (example seed 2111050/deck 2/turn 41), mean severity 520, rank score 2600.",
+    "targets": "Near-tied root decisions with a legal regular 21 or five-card 21.",
+    "failure": "A 400-point 21 can forfeit a later five-card 21 or the streak; the band could overfit a few decisions.",
+    "family": "setup"
+  },
+  {
+    "id": "d02-g1-hold-reset",
+    "label": "d02-g1-hold-reset · hold-reset (epsilon=300, anyLane=1)",
+    "parent": "baseline-B",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-reset",
+    "params": {
+      "epsilon": 300,
+      "anyLane": 1
+    },
+    "hypothesis": "A Hold that clears a short awkward lane can be worth more than the saved reset. diagnosis pattern hold-on-healthy|late|none|2|covered|0|normal fired 2× on 2 decks (example seed 2111050/deck 3/turn 34), mean severity 200, rank score 400.",
+    "targets": "Close root decisions where a legal Hold-plus-placement clears a lane with little useful future.",
+    "failure": "Spending a Hold before a forced bust; clearing a four-card lane that was a five-card opportunity.",
+    "family": "hold"
+  },
+  {
+    "id": "d05-g2-tighten",
+    "label": "d05-g2-tighten · setup-completion (epsilon=50)",
+    "parent": "d01-g1-setup-completion",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-completion",
+    "params": {
+      "epsilon": 50
+    },
+    "hypothesis": "The parent d01-g1-setup-completion screened -125.0 (95% CI -525.0…162.5), so the band was too invasive and is narrowed from 150 to 50.",
+    "targets": "The same decisions as the parent, with a different override band.",
+    "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+    "family": "setup"
+  },
+  {
+    "id": "d06-g2-lane-swap",
+    "label": "d06-g2-lane-swap · hold-reset (epsilon=150, anyLane=1)",
+    "parent": "d01-g1-setup-completion",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-reset",
+    "params": {
+      "epsilon": 150,
+      "anyLane": 1
+    },
+    "hypothesis": "The parent d01-g1-setup-completion screened -125.0 (95% CI -525.0…162.5); swap the Hold scope to test whether the lane restriction was the mechanism.",
+    "targets": "Hold decisions at the parent’s band.",
+    "failure": "A broader Hold rule spends resets on healthy lanes.",
+    "family": "hold"
+  },
+  {
+    "id": "d10-g3-lane-swap",
+    "label": "d10-g3-lane-swap · hold-reset (epsilon=50, anyLane=1)",
+    "parent": "d05-g2-tighten",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-reset",
+    "params": {
+      "epsilon": 50,
+      "anyLane": 1
+    },
+    "hypothesis": "The parent d05-g2-tighten screened -206.3 (95% CI -556.3…0.0); swap the Hold scope to test whether the lane restriction was the mechanism.",
+    "targets": "Hold decisions at the parent’s band.",
+    "failure": "A broader Hold rule spends resets on healthy lanes.",
+    "family": "hold"
+  },
+  {
+    "id": "d11-g3-interaction",
+    "label": "d11-g3-interaction · setup-streak (epsilon=100, scoredBoost=150, holdValue=150, clogPenalty=100)",
+    "parent": "d05-g2-tighten",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 100,
+      "scoredBoost": 150,
+      "holdValue": 150,
+      "clogPenalty": 100
+    },
+    "hypothesis": "Cross the parent d05-g2-tighten screened -206.3 (95% CI -556.3…0.0) into the setup × streak × Hold interaction. The parent lost, so the interaction is tested at a narrower band and weaker weights.",
+    "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+    "failure": "The interaction adds correlated terms that double-count what the search already values.",
+    "family": "setup"
+  },
+  {
+    "id": "d13-g4-lane-swap",
+    "label": "d13-g4-lane-swap · hold-defer (epsilon=50)",
+    "parent": "d10-g3-lane-swap",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-defer",
+    "params": {
+      "epsilon": 50
+    },
+    "hypothesis": "The parent d10-g3-lane-swap screened -18.8 (95% CI -493.9…425.0); swap the Hold scope to test whether the lane restriction was the mechanism.",
+    "targets": "Hold decisions at the parent’s band.",
+    "failure": "A broader Hold rule spends resets on healthy lanes.",
+    "family": "hold"
+  },
+  {
+    "id": "d15-g4-five-chase",
+    "label": "d15-g4-five-chase · five-chase (epsilon=100)",
+    "parent": "d10-g3-lane-swap",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "five-chase",
+    "params": {
+      "epsilon": 100
+    },
+    "hypothesis": "Test a five-card-clear preference after the parent d10-g3-lane-swap screened -18.8 (95% CI -493.9…425.0), in case the setup family was the wrong target.",
+    "targets": "Close decisions with a safe five-card clear.",
+    "failure": "Chasing five-card awards can sacrifice a larger streak or a better lane.",
+    "family": "five-card"
+  },
+  {
+    "id": "d14-g5-tighten",
+    "label": "d14-g5-tighten · hold-defer (epsilon=150)",
+    "parent": "d13-g4-lane-swap",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-defer",
+    "params": {
+      "epsilon": 150
+    },
+    "hypothesis": "The parent d13-g4-lane-swap screened +18.8 (95% CI 0.0…56.3), so the band was wide enough to help and is widened from 50 to 150.",
+    "targets": "The same decisions as the parent, with a different override band.",
+    "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+    "family": "hold"
+  },
+  {
+    "id": "d16-g5-interaction",
+    "label": "d16-g5-interaction · setup-streak (epsilon=50, scoredBoost=350, holdValue=350, clogPenalty=200)",
+    "parent": "d13-g4-lane-swap",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 50,
+      "scoredBoost": 350,
+      "holdValue": 350,
+      "clogPenalty": 200
+    },
+    "hypothesis": "Cross the parent d13-g4-lane-swap screened +18.8 (95% CI 0.0…56.3) into the setup × streak × Hold interaction. The parent gained, so the interaction gets a comparable band and stronger streak/Hold weights.",
+    "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+    "failure": "The interaction adds correlated terms that double-count what the search already values.",
+    "family": "setup"
+  },
+  {
+    "id": "d19-g6-interaction",
+    "label": "d19-g6-interaction · setup-streak (epsilon=150, scoredBoost=150, holdValue=150, clogPenalty=100)",
+    "parent": "d14-g5-tighten",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 150,
+      "scoredBoost": 150,
+      "holdValue": 150,
+      "clogPenalty": 100
+    },
+    "hypothesis": "Cross the parent d14-g5-tighten screened -187.5 (95% CI -568.8…37.5) into the setup × streak × Hold interaction. The parent lost, so the interaction is tested at a narrower band and weaker weights.",
+    "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+    "failure": "The interaction adds correlated terms that double-count what the search already values.",
+    "family": "setup"
+  },
+  {
+    "id": "d18-g6-nudge1",
+    "label": "d18-g6-nudge1 · setup-streak (epsilon=200, scoredBoost=150, holdValue=150, clogPenalty=100)",
+    "parent": "d14-g5-tighten",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 200,
+      "scoredBoost": 150,
+      "holdValue": 150,
+      "clogPenalty": 100
+    },
+    "hypothesis": "Cross the parent d14-g5-tighten screened -187.5 (95% CI -568.8…37.5) into the setup × streak × Hold interaction. The parent lost, so the interaction is tested at a narrower band and weaker weights. Nudged to avoid a duplicate genome.",
+    "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+    "failure": "The interaction adds correlated terms that double-count what the search already values.",
+    "family": "setup"
+  },
+  {
+    "id": "d19-g7-tighten",
+    "label": "d19-g7-tighten · setup-streak (epsilon=50, scoredBoost=150, holdValue=150, clogPenalty=100)",
+    "parent": "d19-g6-interaction",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 50,
+      "scoredBoost": 150,
+      "holdValue": 150,
+      "clogPenalty": 100
+    },
+    "hypothesis": "The parent d19-g6-interaction screened -156.3 (95% CI -1356.3…1081.3), so the band was too invasive and is narrowed from 150 to 50.",
+    "targets": "The same decisions as the parent, with a different override band.",
+    "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+    "family": "setup"
+  },
+  {
+    "id": "d20-g7-weight",
+    "label": "d20-g7-weight · setup-streak (epsilon=150, scoredBoost=100, holdValue=150, clogPenalty=100)",
+    "parent": "d19-g6-interaction",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 150,
+      "scoredBoost": 100,
+      "holdValue": 150,
+      "clogPenalty": 100
+    },
+    "hypothesis": "Isolate the scoredBoost axis at 100 after the parent d19-g6-interaction screened -156.3 (95% CI -1356.3…1081.3).",
+    "targets": "The parent’s targeted decisions, with one weight changed.",
+    "failure": "A weight that only shifts a near-tie and cannot change the full-game mean.",
+    "family": "setup"
+  },
+  {
+    "id": "d21-g8-tighten",
+    "label": "d21-g8-tighten · setup-streak (epsilon=50, scoredBoost=100, holdValue=150, clogPenalty=100)",
+    "parent": "d20-g7-weight",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 50,
+      "scoredBoost": 100,
+      "holdValue": 150,
+      "clogPenalty": 100
+    },
+    "hypothesis": "The parent d20-g7-weight screened -156.3 (95% CI -1356.3…1081.3), so the band was too invasive and is narrowed from 150 to 50.",
+    "targets": "The same decisions as the parent, with a different override band.",
+    "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+    "family": "setup"
+  },
+  {
+    "id": "d22-g8-weight",
+    "label": "d22-g8-weight · setup-streak (epsilon=150, scoredBoost=50, holdValue=150, clogPenalty=100)",
+    "parent": "d20-g7-weight",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 150,
+      "scoredBoost": 50,
+      "holdValue": 150,
+      "clogPenalty": 100
+    },
+    "hypothesis": "Isolate the scoredBoost axis at 50 after the parent d20-g7-weight screened -156.3 (95% CI -1356.3…1081.3).",
+    "targets": "The parent’s targeted decisions, with one weight changed.",
+    "failure": "A weight that only shifts a near-tie and cannot change the full-game mean.",
+    "family": "setup"
+  }
+]

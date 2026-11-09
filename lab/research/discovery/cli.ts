@@ -10,7 +10,8 @@
  * Everything is offline: the default engine, the live app and the archived
  * evidence are not touched.
  */
-import { startCampaign, resumeCampaign, runCampaign, statusCampaign, stopCampaign } from './campaign';
+import { requestResume, resumeCampaign, runCampaign, startCampaign, statusCampaign, stopCampaign } from './campaign';
+import { supervisorPid } from './runner';
 
 function usage(): void {
   console.log(
@@ -59,7 +60,17 @@ function main(): void {
       return;
     }
     case 'resume': {
-      const state = resumeCampaign(str('out'));
+      const out = str('out');
+      const pid = supervisorPid(out);
+      if (pid !== null) {
+        // A launchd supervisor owns the directory; hand the campaign back to it
+        // instead of starting a second runner that could share shard files.
+        const state = requestResume(out);
+        console.log(`[discover] resume requested; supervisor pid ${pid} will continue within its poll interval`);
+        console.log(`[discover] status ${state.status} phase ${state.phase}`);
+        return;
+      }
+      const state = resumeCampaign(out);
       console.log(`[discover] status ${state.status} phase ${state.phase}`);
       return;
     }

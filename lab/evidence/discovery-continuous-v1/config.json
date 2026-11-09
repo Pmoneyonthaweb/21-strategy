@@ -1,0 +1,34 @@
+{
+  "id": "discovery-continuous-24h",
+  "seed": 2111071,
+  "continuous": true,
+  "maxGenerations": 2400,
+  "population": 2,
+  "diagnosisDecks": 8,
+  "screenPairs": 8,
+  "screenShards": 2,
+  "validationPairs": 20,
+  "validationShards": 2,
+  "confirmationPairs": 40,
+  "confirmationShards": 2,
+  "budget": {
+    "maxGames": 90000,
+    "maxSearchNodes": 22000000000,
+    "maxWallClockMs": 86400000,
+    "maxStoredBytes": 1073741824
+  },
+  "stagnationWindow": 12,
+  "selection": {
+    "advance": 1
+  },
+  "validationGate": {
+    "minGain": 25,
+    "maxP10Loss": 300,
+    "maxBelow6000Increase": 0.5,
+    "alpha": 0.05
+  },
+  "confirmationGate": {
+    "minGain": 25,
+    "alpha": 0.05
+  }
+}
