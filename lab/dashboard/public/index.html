@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>52 Research Observatory</title>
+  <meta name="description" content="Watch discovery campaigns, inspect candidate evidence, and compare engine performance.">
+  <link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-mark">52<span>♠</span></span><span>RESEARCH<span>OBSERVATORY</span></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav aria-label="Workspace">
+      <a href="#overview" class="nav-link active" data-tab="overview"><span>◉</span>Mission control</a>
+      <a href="#candidates" class="nav-link" data-tab="candidates"><span>◈</span>Candidates <b id="nav-count">0</b></a>
+      <a href="#generations" class="nav-link" data-tab="generations"><span>⌘</span>Evolution</a>
+      <a href="#activity" class="nav-link" data-tab="activity"><span>≋</span>Activity stream</a>
+    </nav>
+    <div class="side-label side-section">REFERENCE ENGINE</div>
+    <div class="reference-card"><span class="small-dot"></span><strong>Baseline B</strong><small>Optimal-8 · maze-lin-v1c</small><span class="tiny-tag">FROZEN REFERENCE</span></div>
+    <div class="side-bottom"><span class="side-label">DATA CONNECTION</span><p id="source-label">Connecting to campaign…</p><p class="muted">Completed deck pairs<br>Refreshes every 3 seconds</p><button class="text-button" id="connection-help">Connection details ↗</button><div class="owner"><span>P</span><div>Paris’s research lab<small>52-card discovery</small></div></div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="page-breadcrumb">Mission control</strong></div><div class="top-actions"><span id="connection-status" class="status-chip">Connecting</span><span class="clock" id="updated-label">—</span><button id="refresh" class="icon-button" aria-label="Refresh campaign">↻</button><button id="export" class="button subtle">↓ Export data</button></div></header>
+    <main>
+      <div id="notice" class="notice" hidden></div>
+      <section class="page-heading"><div><div class="eyebrow">52-CARD ENGINE · DISCOVERY LAB</div><h1 id="page-title">Mission control<span class="heading-dot"></span></h1><p id="page-description">A clear view of every experiment, from first hypothesis to confirmed contender.</p></div><div class="campaign-label"><span class="side-label">CAMPAIGN</span><strong id="campaign-name">Waiting for data</strong></div></section>
+      <div id="loading" class="empty panel">Reading campaign checkpoints…</div>
+      <div id="content" hidden>
+        <section class="view" data-view="overview">
+          <div class="metrics" id="metrics"></div>
+          <div class="overview-grid">
+            <section class="panel evolution-panel"><div class="panel-heading"><div><div class="eyebrow">THE BIG PICTURE</div><h2>Search performance</h2></div><div class="legend"><span><i class="teal"></i>Generation winner</span><span><i class="violet"></i>Best so far</span></div></div><div id="evolution-chart" class="chart"></div><div class="chart-footer"><span>Mean score difference against Baseline B</span><span>Screening results</span></div></section>
+            <section class="panel current-panel"><div class="panel-heading"><h2>Research now</h2><span id="phase-tag" class="badge">—</span></div><div id="current-work"></div></section>
+          </div>
+          <div class="lower-grid"><section class="panel contenders-panel"><div class="panel-heading"><div><div class="eyebrow">EVIDENCE BEFORE PROMOTION</div><h2>Contender watch</h2></div><span class="outline-badge" id="champion-count">0 confirmed</span></div><div id="contender"></div></section><section class="panel resource-panel"><div class="panel-heading"><h2>Resource budget</h2><span class="muted">Campaign limits</span></div><div id="resources"></div></section></div>
+          <section class="panel table-panel"><div class="panel-heading"><div><h2>Latest experiments</h2><p class="muted">Select a candidate to inspect its results and head-to-head deck scores.</p></div><button class="text-button" id="view-all">View all candidates ↗</button></div><div class="table-wrap" id="latest-table"></div></section>
+          <section class="panel activity-panel"><div class="panel-heading"><h2>Latest activity</h2><span class="muted">Campaign event log</span></div><div id="latest-events"></div></section>
+        </section>
+        <section class="view" data-view="candidates" hidden><div class="filters"><label class="search-field"><span>⌕</span><input id="candidate-search" placeholder="Search name, strategy, or family" aria-label="Search candidates"></label><select id="candidate-filter" aria-label="Filter candidate results"><option value="all">All candidates</option><option value="positive">Positive screen</option><option value="validated">Reached validation</option><option value="confirmed">Confirmed champion</option><option value="pending">Awaiting result</option></select><select id="candidate-sort" aria-label="Sort candidates"><option value="latest">Latest generation</option><option value="score">Highest screen gain</option><option value="name">Candidate name</option></select></div><section class="panel table-panel"><div class="panel-heading"><h2>Candidate explorer</h2><span class="muted" id="filtered-count"></span></div><div class="table-wrap" id="candidate-table"></div><div id="table-pagination" class="pagination"></div></section></section>
+        <section class="view" data-view="generations" hidden><section class="panel"><div class="panel-heading"><div><h2>Evolution history</h2><p class="muted">Measured parents, generated children, and the reason for each mutation.</p></div></div><div id="generation-list"></div></section></section>
+        <section class="view" data-view="activity" hidden><section class="panel"><div class="panel-heading"><div><h2>Activity stream</h2><p class="muted">Newest events first. Times are shown in your browser’s local timezone.</p></div><label class="search-field"><input id="event-search" placeholder="Filter events" aria-label="Filter event messages"></label></div><div id="all-events"></div></section></section>
+      </div>
+      <footer><span>52 RESEARCH OBSERVATORY</span><span id="footer-identity">Awaiting campaign identity</span></footer>
+    </main>
+  </div>
+  <dialog id="candidate-dialog"><div class="dialog-header"><div><div class="eyebrow">CANDIDATE EVIDENCE</div><h2 id="detail-name">Candidate</h2></div><button class="icon-button" id="close-detail" aria-label="Close candidate details">✕</button></div><div id="detail-content"></div></dialog>
+  <dialog id="help-dialog"><div class="dialog-header"><h2>Connect to your live lab</h2><button id="close-help" class="icon-button" aria-label="Close connection details">✕</button></div><div class="help-content"><p>The live dashboard reads campaign files on the same Mac as your research runner. Open its local address after starting the dashboard server.</p><pre>node lab/dashboard/server.mjs --campaign lab/runtime/discovery-trial-24h</pre><a class="button primary" href="http://127.0.0.1:52153" target="_blank" rel="noopener">Open local live dashboard ↗</a><p class="muted">The hosted page displays the saved verification campaign from GitHub commit 7249fdf. It can also open a dashboard JSON export using the button below.</p><label class="button subtle file-label">Open a saved snapshot<input id="import-file" type="file" accept="application/json,.json" hidden></label><p class="muted">Results refresh after completed deck pairs. Card-by-card board states are not recorded by this campaign’s checkpoints.</p></div></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
