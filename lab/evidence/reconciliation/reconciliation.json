@@ -1,0 +1,100 @@
+{
+  "kind": "reconciliation",
+  "generatedAt": "2026-11-07T21:16:47.620Z",
+  "continuation": [
+    {
+      "arm": "shared",
+      "decisions": 32,
+      "sameBest": 13,
+      "share": 0.40625,
+      "lower": 0.25519402480313796,
+      "upper": 0.5774027342701177,
+      "greedyGain": 216.69921875,
+      "searchGain": 109.47265625,
+      "gainDifference": -107.2265625,
+      "ci": [
+        -208.49609375,
+        -15.0390625
+      ],
+      "greedyAbove100": 0.40625,
+      "searchAbove100": 0.28125
+    },
+    {
+      "arm": "independent",
+      "decisions": 32,
+      "sameBest": 8,
+      "share": 0.25,
+      "lower": 0.13252243982621553,
+      "upper": 0.42106891770246624,
+      "greedyGain": 262.890625,
+      "searchGain": 277.24609375,
+      "gainDifference": 14.35546875,
+      "ci": [
+        -87.6953125,
+        118.36181640624997
+      ],
+      "greedyAbove100": 0.59375,
+      "searchAbove100": 0.59375
+    }
+  ],
+  "armFits": [
+    {
+      "label": "close-boost-4 − baseline",
+      "n": 400,
+      "mean": 22.375,
+      "sd": 530.1610947069316,
+      "se": 26.508054735346583,
+      "ci": [
+        -29.875,
+        73.375
+      ],
+      "mde80": 74.22255325897042
+    },
+    {
+      "label": "fixed-nodes-matched − baseline",
+      "n": 400,
+      "mean": 4.375,
+      "sd": 736.4308762291673,
+      "se": 36.82154381145837,
+      "ci": [
+        -69.875,
+        76.875
+      ],
+      "mde80": 103.10032267208342
+    },
+    {
+      "label": "close-boost-4 − fixed-nodes-matched",
+      "n": 400,
+      "mean": 18,
+      "sd": 618.674304248077,
+      "se": 30.933715212403847,
+      "ci": [
+        -40.753125,
+        81
+      ],
+      "mde80": 86.61440259473076
+    }
+  ],
+  "requiredPairs": [
+    {
+      "target": 25,
+      "adaptiveVsBaseline": 3526,
+      "adaptiveVsFixed": 4802
+    },
+    {
+      "target": 50,
+      "adaptiveVsBaseline": 882,
+      "adaptiveVsFixed": 1201
+    },
+    {
+      "target": 75,
+      "adaptiveVsBaseline": 392,
+      "adaptiveVsFixed": 534
+    }
+  ],
+  "notes": [
+    "Argmax agreement is a design-dependent statistic: shared rank orders remove action-level noise, so two policies face the same futures; independent orders make each argmax noisier and agreement must fall even if both policies are unchanged.",
+    "The 40.6% and 25.0% figures are therefore not contradictory. They are the same 32 decisions under two sampling designs, and the difference is the selection noise the estimator audit measures.",
+    "Required pairs use the paired SD of the relevant comparison, not the SD of the score level. Sizing from a score SD overstates the requirement by roughly 3x here."
+  ]
+}

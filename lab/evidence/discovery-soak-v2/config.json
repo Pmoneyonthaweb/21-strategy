@@ -1,0 +1,31 @@
+{
+  "id": "discovery-soak-v2",
+  "seed": 2111063,
+  "continuous": true,
+  "maxGenerations": 3,
+  "population": 2,
+  "diagnosisDecks": 8,
+  "screenPairs": 8,
+  "screenShards": 2,
+  "validationPairs": 20,
+  "validationShards": 2,
+  "confirmationPairs": 40,
+  "confirmationShards": 2,
+  "budget": {
+    "maxGames": 300,
+    "maxSearchNodes": 150000000
+  },
+  "selection": {
+    "advance": 1
+  },
+  "validationGate": {
+    "minGain": 25,
+    "maxP10Loss": 300,
+    "maxBelow6000Increase": 0.5,
+    "alpha": 0.05
+  },
+  "confirmationGate": {
+    "minGain": 25,
+    "alpha": 0.05
+  }
+}

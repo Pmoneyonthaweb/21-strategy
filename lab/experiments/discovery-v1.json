@@ -1,0 +1,18 @@
+{
+  "id": "discovery-v1",
+  "seed": 2111060,
+  "continuous": false,
+  "maxGenerations": 2,
+  "population": 2,
+  "diagnosisDecks": 12,
+  "screenPairs": 16,
+  "screenShards": 2,
+  "validationPairs": 24,
+  "validationShards": 2,
+  "confirmationPairs": 40,
+  "confirmationShards": 2,
+  "budget": { "maxGames": 400, "maxSearchNodes": 200000000 },
+  "selection": { "advance": 1 },
+  "validationGate": { "minGain": 25, "maxP10Loss": 300, "maxBelow6000Increase": 0.5, "alpha": 0.05 },
+  "confirmationGate": { "minGain": 25, "alpha": 0.05 }
+}

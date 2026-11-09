@@ -203,11 +203,19 @@ and 300-node search (seed 2,111,030):
 |---|---:|---:|
 | Mean greedy gain (`best − chosen`) | 216.7 | 262.9 |
 | Mean search gain | 109.5 | 277.2 |
-| Difference (search − greedy) | **−107.2** (−204.4 … −10.0) | **+14.4** (−90.0 … 118.7) |
-| Mean absolute difference | 173.2 | — |
-| Same argmax under both policies | 40.6% | 40.6% |
-| Decisions with greedy gain > 100 | 40.6% | — |
-| Decisions with search gain > 100 | 28.1% | — |
+| Difference (search − greedy) | **−107.2** (−208.5 … −15.0) | **+14.4** (−87.7 … 118.4) |
+| Mean absolute difference | 173.2 | 239.9 |
+| Same argmax under both policies | **13/32 = 40.6%** (25.5…57.7%) | **8/32 = 25.0%** (13.3…42.1%) |
+| Decisions with greedy gain > 100 | 40.6% | 59.4% |
+| Decisions with search gain > 100 | 28.1% | 59.4% |
+
+These are recomputed from the saved rows by `reconcile`, including bootstrap
+intervals and Wilson intervals for the agreement counts
+(`lab/evidence/reconciliation/RECONCILIATION.md`). The two agreements differ
+because independent draws add sampling noise to each argmax: with only 3–5
+actions per decision, two independently noisy rankings agree less often even
+when the underlying policies are identical. The shared-order 40.6% is not
+“the” agreement, and it must not be copied into the independent column.
 
 **This is the most important audit correction.** The earlier 16-decision run
 (155.7 → 66.6, difference −89.1, 95% CI −218.3 … 40.2) was already
@@ -217,9 +225,9 @@ interval spanning zero. The two estimates differ by 121.6 points with a
 standard error of ~73, so they are not formally contradictory, but the honest
 reading is that **there is no established aggregate inflation from the greedy
 continuation**. What is established is that policy sensitivity is large and
-varies by position: shared-order gains differ by 173 points on average between
-the two policies, and the policies disagree on the best action in 59% of
-sampled decisions.
+varies by position: gains differ by 173 points on average between the two
+policies under shared orders, and the policies disagree on the best action in
+59% of sampled decisions under shared orders (75% under independent orders).
 
 None of this calibrates an earlier-game point estimate. It also does not rescue
 or condemn any particular replay: the specific root-ordering replay is
@@ -362,12 +370,15 @@ Guardrails: P10 loss 0.0 against the baseline (max 150), below-6,000 2.0% vs
 1.8% (+0.25 pp, max 1.5), games with a bust 22.0% vs 21.3%, Perfect 78.0% vs
 78.8%, completion 99.0% in both arms.
 
-**Power caveat.** The paired SD is ~1,269 points, so 400 pairs give an
-approximate 80%-power minimum detectable gain of 74 points (adaptive vs
-baseline) and 103 points (vs the fixed control). The predeclared 25-point margin
-cannot be resolved by this screen. The correct decision is therefore
-**INCONCLUSIVE, not “adaptive search does not work”**: the experiment as sized
-could only have rejected large regressions or detected a large gain.
+**Power caveat.** The paired SDs are **530 points** (adaptive vs baseline) and
+**619 points** (adaptive vs fixed) — not the 1,269-point score-level SD, which
+would overstate the requirement by roughly 3×. At 400 pairs the approximate
+80%-power minimum detectable gains are **74, 103 and 87 points** for the three
+comparisons. The predeclared 25-point margin would need about **3,526 pairs**
+(vs baseline) or **4,802 pairs** (vs the fixed control). The screen cannot
+resolve it. The correct decision is therefore **INCONCLUSIVE, not “adaptive
+search does not work”**: the experiment as sized could only have rejected large
+regressions or detected a large gain.
 
 Latency: p50 5.3 ms, p95 144.5 ms, p99 3,130.7 ms for the adaptive arm versus
 4.1 / 55.8 / 3,123.7 ms for the baseline. The p99 tail is pre-existing (the
@@ -386,8 +397,8 @@ candidate is promoted.
 |---|---|
 | “The engine never misses a Hold (0/141).” | Wrong: 1 miss (net +581, 95% CI 168 … 994), impact 7.0/game (−6.7 … 20.8). Still no candidate. |
 | “Sampled levels are ~158 low; that is a bias.” | Correct but incomplete: the estimator is a *policy* value. Decision-level paired coverage is 92.9%; level coverage 58%. |
-| “Sampling noise explains the failed setup rule.” | Not established. The 16- and 32-decision shared-order runs suggested the greedy continuation inflates local regret, but the independent-order arm reverses the sign (+14.4, 95% CI −90.0 … 118.7). The turn-16 replay itself survives (394–557 points under independent orders), so the failed screen is evidence that local evidence cannot certify a global rule, not evidence that the replay was an artifact. |
-| “Adaptive root search is worth testing.” | Tested and not supported: close-boost-4 vs an equal-realized-node fixed control is +18.0 points/game (95% CI −40.8 … 81.0) at a measured 0.986 node ratio, so no better-allocation effect is detectable at this sample size; vs baseline +22.4 (−29.9 … 73.4). |
+| “Sampling noise explains the failed setup rule.” | Not established. The 16- and 32-decision shared-order runs suggested the greedy continuation inflates local regret, but the independent-order arm reverses the sign (+14.4, 95% CI −87.7 … 118.4). The turn-16 replay itself survives (394–557 points under independent orders), so the failed screen is evidence that local evidence cannot certify a global rule, not evidence that the replay was an artifact. |
+| “Adaptive root search is worth testing.” | Tested and not supported: close-boost-4 vs an equal-realized-node fixed control is +18.0 points/game (95% CI −40.8 … 81.0) at a measured 0.986 node ratio, so no better-allocation effect is detectable at this sample size; vs baseline +22.4 (−29.9 … 73.4). The screen could only resolve 74–103 points, and a 25-point claim needs 3,526–4,802 pairs. |
 | “Run identity covers the code that can change a score.” | False before; now true by construction and test (72 files, closure-checked). |
 | “Adaptive root search is a new idea to test.” | Partly already shipped (2× at a 100-point gap). The round tests a 4× increment against an equal-realized-node control. |
 

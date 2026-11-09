@@ -1,0 +1,98 @@
+[
+  {
+    "id": "d01-g1-setup-completion",
+    "label": "d01-g1-setup-completion · setup-completion (epsilon=150)",
+    "parent": "baseline-B",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-completion",
+    "params": {
+      "epsilon": 150
+    },
+    "hypothesis": "Taking a legal 21 inside a 150-point root band banks the clear and starts a fresh lane. diagnosis pattern missed-21|end|none|0|covered|0|scarce fired 5× on 4 decks (example seed 2111050/deck 2/turn 41), mean severity 520, rank score 2600.",
+    "targets": "Near-tied root decisions with a legal regular 21 or five-card 21.",
+    "failure": "A 400-point 21 can forfeit a later five-card 21 or the streak; the band could overfit a few decisions.",
+    "family": "setup"
+  },
+  {
+    "id": "d02-g1-hold-reset",
+    "label": "d02-g1-hold-reset · hold-reset (epsilon=300, anyLane=1)",
+    "parent": "baseline-B",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-reset",
+    "params": {
+      "epsilon": 300,
+      "anyLane": 1
+    },
+    "hypothesis": "A Hold that clears a short awkward lane can be worth more than the saved reset. diagnosis pattern hold-on-healthy|late|none|2|covered|0|normal fired 2× on 2 decks (example seed 2111050/deck 3/turn 34), mean severity 200, rank score 400.",
+    "targets": "Close root decisions where a legal Hold-plus-placement clears a lane with little useful future.",
+    "failure": "Spending a Hold before a forced bust; clearing a four-card lane that was a five-card opportunity.",
+    "family": "hold"
+  },
+  {
+    "id": "d05-g2-tighten",
+    "label": "d05-g2-tighten · setup-completion (epsilon=50)",
+    "parent": "d01-g1-setup-completion",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-completion",
+    "params": {
+      "epsilon": 50
+    },
+    "hypothesis": "The parent d01-g1-setup-completion screened -125.0 (95% CI -525.0…162.5), so the band was too invasive and is narrowed from 150 to 50.",
+    "targets": "The same decisions as the parent, with a different override band.",
+    "failure": "A band change that only moves the candidate toward the baseline or into noisier overrides.",
+    "family": "setup"
+  },
+  {
+    "id": "d06-g2-lane-swap",
+    "label": "d06-g2-lane-swap · hold-reset (epsilon=150, anyLane=1)",
+    "parent": "d01-g1-setup-completion",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-reset",
+    "params": {
+      "epsilon": 150,
+      "anyLane": 1
+    },
+    "hypothesis": "The parent d01-g1-setup-completion screened -125.0 (95% CI -525.0…162.5); swap the Hold scope to test whether the lane restriction was the mechanism.",
+    "targets": "Hold decisions at the parent’s band.",
+    "failure": "A broader Hold rule spends resets on healthy lanes.",
+    "family": "hold"
+  },
+  {
+    "id": "d10-g3-lane-swap",
+    "label": "d10-g3-lane-swap · hold-reset (epsilon=50, anyLane=1)",
+    "parent": "d05-g2-tighten",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-reset",
+    "params": {
+      "epsilon": 50,
+      "anyLane": 1
+    },
+    "hypothesis": "The parent d05-g2-tighten screened -206.3 (95% CI -556.3…0.0); swap the Hold scope to test whether the lane restriction was the mechanism.",
+    "targets": "Hold decisions at the parent’s band.",
+    "failure": "A broader Hold rule spends resets on healthy lanes.",
+    "family": "hold"
+  },
+  {
+    "id": "d11-g3-interaction",
+    "label": "d11-g3-interaction · setup-streak (epsilon=100, scoredBoost=150, holdValue=150, clogPenalty=100)",
+    "parent": "d05-g2-tighten",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-streak",
+    "params": {
+      "epsilon": 100,
+      "scoredBoost": 150,
+      "holdValue": 150,
+      "clogPenalty": 100
+    },
+    "hypothesis": "Cross the parent d05-g2-tighten screened -206.3 (95% CI -556.3…0.0) into the setup × streak × Hold interaction. The parent lost, so the interaction is tested at a narrower band and weaker weights.",
+    "targets": "Close decisions where setup value, streak preservation and Hold scarcity disagree.",
+    "failure": "The interaction adds correlated terms that double-count what the search already values.",
+    "family": "setup"
+  }
+]

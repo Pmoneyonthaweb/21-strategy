@@ -33,6 +33,7 @@ import type { CandidateSpec, SwitchId } from './candidates';
 import { LAB_MODELS } from './candidates';
 import { isWeakLane } from './lanes';
 import { setupFlexPick } from './setupFlex';
+import { setupInteractionPick } from './setupInteraction';
 
 export interface EngineBundle {
   readonly model: ValueModelData;
@@ -56,9 +57,12 @@ export function engineFor(spec: CandidateSpec): EngineBundle {
   // Close-decision compute increment over the production confidence settings.
   if (spec.switch === 'close-boost') {
     const boost = spec.params.boost ?? 4;
+    const gap = spec.params.closeGap;
     search = {
       ...search,
-      confidence: search.confidence ? { ...search.confidence, closeBoost: boost } : undefined,
+      confidence: search.confidence
+        ? { ...search.confidence, closeBoost: boost, closeGap: gap ?? search.confidence.closeGap }
+        : undefined,
     };
   }
   // Fixed-allocation control: one uniform budget, no close-decision boost.
@@ -118,6 +122,7 @@ export interface PolicyTelemetry {
   fiveChases: number;
   setupCompletions: number;
   setupReRanks: number;
+  setupInteractions: number;
   nearTies: number;
 }
 
@@ -223,6 +228,7 @@ export function makeLabPolicy(spec: CandidateSpec, recordRoot = false): LabPolic
     fiveChases: 0,
     setupCompletions: 0,
     setupReRanks: 0,
+    setupInteractions: 0,
     nearTies: 0,
   };
   const policy: LabPolicy = {
@@ -311,6 +317,19 @@ function applySwitch(
     if (picked.index !== base) {
       telemetry.setupReRanks++;
       return { pick: picked.index, fired: 'setup-flex' };
+    }
+    return { pick: base, fired: null };
+  }
+  if (spec.switch === 'setup-streak') {
+    const picked = setupInteractionPick(s, r, moves, values, base, cr, {
+      epsilon,
+      scoredBoost: spec.params.scoredBoost ?? 0,
+      holdValue: spec.params.holdValue ?? 0,
+      clogPenalty: spec.params.clogPenalty ?? 0,
+    });
+    if (picked.index !== base) {
+      telemetry.setupInteractions++;
+      return { pick: picked.index, fired: 'setup-streak' };
     }
     return { pick: base, fired: null };
   }

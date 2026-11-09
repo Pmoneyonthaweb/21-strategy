@@ -27,6 +27,7 @@ import { runSetupDiagnosis } from './setupDiagnose';
 import { runSamplerCheck } from './samplerCheck';
 import { runContinuationCheck } from './continuationCheck';
 import { runEstimatorAudit } from './estimatorAudit';
+import { runReconciliation } from './reconcile';
 import { reassessDecision } from './reassess';
 import { analyseHold, runHoldDiagnosis } from './holdValue';
 import { engineFor } from './policy';
@@ -306,6 +307,28 @@ function validateContinuationCommand(args: Args): void {
       `difference ${s.meanGainDifference.toFixed(1)} (95% ${s.gainDifferenceLower.toFixed(1)} … ${s.gainDifferenceUpper.toFixed(1)})`,
   );
   console.log(`wrote ${join(outDir, 'continuation-check.json')} and ${join(outDir, 'continuation-check.md')}`);
+}
+
+function reconcileCommand(args: Args): void {
+  const r = runReconciliation({
+    sharedPath: str(args, 'shared', 'lab/evidence/continuation-check/continuation-check.json'),
+    independentPath: str(
+      args,
+      'independent',
+      'lab/evidence/continuation-check-independent/continuation-check.json',
+    ),
+    planPath: str(args, 'plan', 'lab/experiments/search-round-v1-screening.json'),
+    outDir: str(args, 'out', 'lab/evidence/reconciliation'),
+  });
+  for (const a of r.continuation) {
+    console.log(
+      `${a.arm}: same argmax ${a.sameBest}/${a.decisions} (${(a.share * 100).toFixed(1)}%), ` +
+        `gains ${a.greedyGain.toFixed(1)} vs ${a.searchGain.toFixed(1)}`,
+    );
+  }
+  for (const fit of r.armFits) console.log(`${fit.label}: MDE80 ${fit.mde80.toFixed(1)} at n=${fit.n}`);
+  const need = r.requiredPairs.find((x) => x.target === 25)!;
+  console.log(`pairs for a 25-point margin: ${need.adaptiveVsBaseline} (vs baseline) / ${need.adaptiveVsFixed} (vs fixed)`);
 }
 
 function estimatorAuditCommand(args: Args): void {
@@ -706,6 +729,8 @@ function main(): void {
       return validateContinuationCommand(args);
     case 'estimator-audit':
       return estimatorAuditCommand(args);
+    case 'reconcile':
+      return reconcileCommand(args);
     case 'reassess':
       return reassessCommand(args);
     case 'hold-diagnose':

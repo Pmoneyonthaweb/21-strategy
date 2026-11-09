@@ -1,0 +1,33 @@
+[
+  {
+    "id": "d01-g1-setup-completion",
+    "label": "d01-g1-setup-completion · setup-completion (epsilon=300)",
+    "parent": "baseline-B",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "setup-completion",
+    "params": {
+      "epsilon": 300
+    },
+    "hypothesis": "Taking a legal 21 inside a 300-point root band banks the clear and starts a fresh lane. diagnosis pattern missed-21|mid|none|2|covered|0|normal fired 3× on 2 decks (example seed 2111050/deck 0/turn 25), mean severity 400, rank score 1200.",
+    "targets": "Near-tied root decisions with a legal regular 21 or five-card 21.",
+    "failure": "A 400-point 21 can forfeit a later five-card 21 or the streak; the band could overfit a few decisions.",
+    "family": "setup"
+  },
+  {
+    "id": "d02-g1-hold-reset",
+    "label": "d02-g1-hold-reset · hold-reset (epsilon=300, anyLane=1)",
+    "parent": "baseline-B",
+    "engine": "optimal",
+    "model": "maze-lin-v1c",
+    "switch": "hold-reset",
+    "params": {
+      "epsilon": 300,
+      "anyLane": 1
+    },
+    "hypothesis": "A Hold that clears a short awkward lane can be worth more than the saved reset. diagnosis pattern hold-on-healthy|end|none|1|covered|0|scarce fired 1× on 1 decks (example seed 2111050/deck 0/turn 47), mean severity 200, rank score 200.",
+    "targets": "Close root decisions where a legal Hold-plus-placement clears a lane with little useful future.",
+    "failure": "Spending a Hold before a forced bust; clearing a four-card lane that was a five-card opportunity.",
+    "family": "hold"
+  }
+]

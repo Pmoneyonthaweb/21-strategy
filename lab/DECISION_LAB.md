@@ -330,21 +330,145 @@ npx tsx lab/research/cli.ts report --plan lab/experiments/search-round-v1-screen
 npx tsx lab/research/cli.ts report --plan lab/experiments/search-round-v1-screening.json \
   --candidate fixed-nodes-matched --out lab/evidence/runs-search-v1
 npx tsx lab/scratch/compareArms.ts
+
+# regenerate the authoritative reconciliation of both numbers
+npx tsx lab/research/cli.ts reconcile --out lab/evidence/reconciliation
 ```
 
 Result: both arms completed 400/400. Adaptive vs baseline +22.4 (95% CI −29.9…
 73.4); fixed control vs baseline +4.4 (−69.9…76.9); **primary adaptive vs fixed
 +18.0 (−40.8…81.0) at a measured 0.986 node ratio**. The equal-compute match
-succeeded and no allocation benefit is detectable. With a ~1,269-point paired SD,
-400 pairs can only resolve about a 74–103-point gain, so the predeclared
-25-point margin is below this screen's resolution: the decision is INCONCLUSIVE,
-not “adaptive search fails”. No candidate was promoted, the default engine is
-unchanged, and `search-confirm` (seed 2111042) remains unopened. A run sized for a
-25-point margin needs roughly 9,000 pairs.
+succeeded and no allocation benefit is detectable. Paired SDs are 530 (vs
+baseline) and 619 (vs the control), so 400 pairs resolve only 74–103 points. The
+predeclared 25-point margin needs about **3,526 pairs** vs baseline or **4,802**
+vs the control (`reconcile` recomputes this from the checkpoints; the earlier
+“~9,000” used the 1,269-point score-level SD and was wrong). The decision is
+INCONCLUSIVE, not “adaptive search fails”. No candidate was promoted, the
+default engine is unchanged, and `search-confirm` (seed 2111042) remains
+unopened.
 
 Resume either arm after an interruption with the same `run` command: checkpoints
 are per-shard JSONL and the runner skips completed deck indices, refusing a
 resume if the manifest identity or plan changed.
+
+## Strategy discovery campaigns
+
+The discovery machinery turns recorded weaknesses into generated candidates and
+runs the cycle diagnose → generate → screen → select → refine → screen →
+validate → confirm. It is offline only: it uses the existing engine path, the
+frozen five-deck role scheme, the same pairing runner and the same search budget
+as the baseline. The default engine, live app and archived evidence are never
+modified.
+
+| Piece | File |
+|---|---|
+| Decision features and weakness patterns | `lab/research/discovery/features.ts` |
+| Bounded genome space and mutations | `lab/research/discovery/genome.ts` |
+| Campaign state machine, budgets, checkpoints | `lab/research/discovery/campaign.ts` |
+| CLI | `lab/research/discovery/cli.ts` |
+
+**Diagnosis.** One row per decision with ≥2 legal actions is built from the
+visible state only: board codes, empty/clogged/dead lanes, five-card lanes,
+remaining tens/aces/low cards, Holds, lives, streak, banked score, action count,
+safe-action count, available 21/777/five-card/five-card-21/scoring actions,
+chosen action and immediate reward. Events are checkable predicates
+(`missed-21`, `streak-reset`, `hold-on-healthy`, `forced-bust`,
+`low-cover-choice`, `clogged-board`) and are grouped into
+cards × streak × Holds × cover × clogged × ten-density buckets (scarce ≤5,
+normal 6–11, rich ≥12 remaining ten-value cards), then ranked by
+frequency × severity. A pattern proposes a candidate family; it cannot change a
+score.
+
+**Search space.** A genome is a declarative candidate spec: one implemented
+switch plus parameters inside fixed bounds (`epsilon` 50–1,200 in steps of 50;
+`scoredBoost` 0–800; `holdValue` 0–600; `clogPenalty` 0–400; `boost` 2–8;
+`closeGap` 50–300; `minStreak` 1–4; `anyLane` 0–1; `nodeBudget`
+8,000–50,000). Unknown switches or out-of-bounds values are rejected. Generation
+1 seeds one genome per diagnosis family; generation N+1 mutates the **measured**
+winner — a positive parent gets a wider band and amplified weights, a
+non-positive parent gets a narrower band and a family crossover. Each genome
+records parent, method, settings, hypothesis, targets, failure mode and a hash.
+The space is finite and deterministic given the campaign seed and mutation
+counter; there is no random global search.
+
+**Fairness and repeated selection.** Screening uses `discover-development`,
+validation `discover-validation`, confirmation `discover-confirmation`; the
+three roles have disjoint seeds and the runner's `assertDisjoint` guard aborts
+if any deck hash overlaps. Screening is selection evidence only. The validation
+alpha is `0.05 / (number of screened genomes)`; confirmation uses the frozen
+final-attempt alpha `0.025` and is opened once per campaign. If a result sends
+the lab back to tuning, that confirmation set is retired, not reused.
+
+**Budget and resume.** Games and search nodes are counted from the completed
+checkpoints, not estimated; the campaign stops before a job that would exceed
+`maxGames` or after the node budget is exhausted. State is written atomically
+after every job and every transition (`campaign.json`), shard results are
+per-index JSONL, and a resume re-runs only the incomplete job. A resume is
+rejected when the policy source, rules, discovery code, config hash or RNG
+identity changed; verified by a tampered-copy guard test (exit 1, "Incompatible
+campaign resume").
+
+```sh
+# bounded example campaign (two generations, smoke-sized samples)
+npx tsx lab/research/discovery/cli.ts start \
+  --config lab/experiments/discovery-v2.json --out lab/evidence/discovery-v2
+npx tsx lab/research/discovery/cli.ts status --out lab/evidence/discovery-v2
+
+# continuous campaign (generations until maxGenerations or budget)
+npx tsx lab/research/discovery/cli.ts start \
+  --config lab/experiments/discovery-soak-v3.json --out lab/evidence/discovery-soak-v3
+npx tsx lab/research/discovery/cli.ts stop   --out lab/evidence/discovery-soak-v3
+npx tsx lab/research/discovery/cli.ts resume --out lab/evidence/discovery-soak-v3
+```
+
+**Campaign `discovery-v2` (bounded, 2 generations).** Diagnosis role seed
+2,111,050, 12 decks, 624 decisions (609 actionable), base mean 8,587.5 (SD
+1,150.7); events missed-21 28, streak-reset 1, hold-on-healthy 13, forced-bust
+3, low-cover-choice 0, clogged-board 0. Generation 1: `setup-completion ε=150`
+screened **−246.9** (95% CI −578.1…65.6, guardrails pass); `hold-reset ε=300,
+anyLane=1` **−1,050.0** (−1,637.5…−493.8, guardrails FAIL). Generation 2 was
+derived from the measured winner with a narrowed band and a Hold-scope
+crossover: `setup-completion ε=50` **−287.5** (−603.1…9.4); `hold-reset ε=150,
+anyLane=1` **−506.25** (−1,340.6…234.4). The top missed-21 bucket is
+`end/none/0/covered/0/tens=scarce` (8 events on 5 decks), so the setup family
+still seeds first; `discovery-v1` is preserved and produced the same candidate
+hashes and screens, which is also a determinism check. No candidate had a
+positive screen, so validation stayed closed. Cost: 4 candidates, 128 games,
+28.9M nodes, 263 s player time (146 s wall).
+
+**Campaign `discovery-soak-v3` (continuous, 3 generations).** The same cycle on
+8 diagnosis decks and 8 screen pairs, budget 300 games / 150M nodes. Generation
+1 `setup-completion ε=150` screened −125.0 (−525.0…162.5) and beat
+`hold-reset` −593.8; generation 2 (`setup-completion ε=50` −206.3, `hold-reset
+ε=150` −806.3) was derived from it; generation 3 (`hold-reset ε=50` **−18.8**,
+−493.9…425.0, and `setup-streak ε=100` −212.5) was derived from the generation-2
+winner. The first generation-2 screen was killed with SIGTERM after 1/8 pairs;
+`resume` completed the missing indices 0,2,4,6 and 3,5,7, left 4+4 unique pair
+records per shard, and finished with the same job key. `discovery-soak-v1`
+(killed at 6/8) and `discovery-soak-v2` (uninterrupted) are preserved and
+produced the same screens. Total 6 candidates, 96 games, 22.5M nodes, 122 s
+player time. No candidate had a positive screen, so validation and confirmation
+were never opened and **no champion exists**; the champion branch (artifact +
+pause) is implemented but unexercised. Full reports:
+`lab/evidence/discovery-v2/REPORT.md`, `lab/evidence/discovery-soak-v3/REPORT.md`
+and the consolidated `lab/evidence/discovery/CAMPAIGN_REPORT.md`.
+
+**What this demonstrates.** Generated candidates are real engine configurations
+that ran on paired decks; the generation-2 and generation-3 parents are the
+measured winners, so screening results changed the next generation. The
+repeated negative result is the same mechanism the earlier rounds found: inside
+the search's confidence band, forcing a 21, a Hold reset or a setup tie-break
+loses more than it gains. More five-card 21s or more cleared rows would not by
+themselves be evidence of a better policy.
+
+**Machine requirements and unattended operation.** One shard is one Node 26
+process, roughly one core and a few hundred MB; `screenShards`/`validationShards`
+control concurrency (2 here on an 8-core, 8 GB host). The campaign is a single
+long-lived process that spawns shard runners, so unattended continuous research
+needs a persistent machine (desktop or server) with the checkout on disk — a chat
+session cannot host it after the turn ends. It observes its own budget and stop
+marker, and any interruption is resume-safe. None of these runs touched the
+production engine or a live game.
 
 ## What the numbers mean
 
@@ -370,9 +494,27 @@ resume if the manifest identity or plan changed.
 - Baseline 3-deck smoke run is deterministic on replay; then a 20-deck baseline
   file is saved as the reproducible anchor.
 - `tsc --noEmit -p lab/tsconfig.json` passes.
+- Focused suite `identity`, `setupPaths`, `holdValue`: 27/27 tests pass. The
+  identity test covers the new `setupInteraction.ts` module after it was added
+  to the hashed policy closure.
 - Resume was interrupted after 3/12 pairs and resumed to 12/12 without
   duplication; a changed acceptance value is rejected as an incompatible
   checkpoint.
+- Discovery campaigns: `discovery-v1`/`discovery-v2` completed two generations
+  with identical candidate hashes and screens; `discovery-soak-v3` was killed
+  after 1/8 pairs of its first generation-2 screen and resumed to 4+4 unique
+  pairs per shard, then finished three generations; `discovery-soak-v1` (6/8)
+  and `discovery-soak-v2` (uninterrupted) reproduce the same screens. A
+  tampered `campaign.json` copy is rejected with exit 1 and "Incompatible
+  campaign resume"; no candidate reached validation, so confirmation was never
+  opened. `discovery-budget-v1` (20-game allowance) stopped after one 16-game
+  screen with status `budget-exhausted` and a refused resume. `discovery-soak-v4`
+  was stopped gracefully after two in-flight generation-1 jobs; it closed
+  `stopped`, then `resume` completed all three generations without re-running
+  them.
+- `reconcile` regenerates the agreement and sample-size numbers from saved
+  artifacts; both audit documents now quote that file (40.6% shared vs 25.0%
+  independent, 3,526/4,802 pairs for 25 points).
 - `validate-sampler` compares exact expectimax with 32 shared sampled
   continuations on every endgame decision of 24 decks: 288 decisions, 1,366
 actions. Level bias is −158 points (the fixed continuation is not optimal),
@@ -383,8 +525,8 @@ differences with intervals are used, and they are not used for ranking.
 action-difference bias +7.8, MAE 164.8, RMSE 246.2, sign agreement 88.3%,
   Kendall tau 0.832, exact ranking 63.9%, selection inflation +29.1.
 - `validate-continuation` runs 32 pre-endgame decisions in two order designs.
-  Shared orders: greedy 216.7 vs search 109.5 (−107.2, 95% CI −204.4…−10.0).
-  Independent orders: 262.9 vs 277.2 (+14.4, 95% CI −90.0…118.7). The sign
+  Shared orders: greedy 216.7 vs search 109.5 (−107.2, 95% CI −208.5…−15.0).
+  Independent orders: 262.9 vs 277.2 (+14.4, 95% CI −87.7…118.4). The sign
   changes, so earlier-game continuation inflation is **not established**;
   policy sensitivity varies widely by position.
 - The root-ordering replay survives independent orders (+556.8 greedy,

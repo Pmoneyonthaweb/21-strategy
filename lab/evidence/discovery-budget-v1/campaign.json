@@ -1,0 +1,442 @@
+{
+  "schema": "decision-lab-discovery-v1",
+  "id": "discovery-budget-v1",
+  "config": {
+    "id": "discovery-budget-v1",
+    "seed": 2111065,
+    "continuous": false,
+    "maxGenerations": 2,
+    "population": 2,
+    "diagnosisDecks": 4,
+    "screenPairs": 8,
+    "screenShards": 2,
+    "validationPairs": 24,
+    "validationShards": 2,
+    "confirmationPairs": 40,
+    "confirmationShards": 2,
+    "budget": {
+      "maxGames": 20,
+      "maxSearchNodes": 100000000
+    },
+    "selection": {
+      "advance": 1
+    },
+    "validationGate": {
+      "minGain": 25,
+      "maxP10Loss": 300,
+      "maxBelow6000Increase": 0.5,
+      "alpha": 0.05
+    },
+    "confirmationGate": {
+      "minGain": 25,
+      "alpha": 0.05
+    }
+  },
+  "configHash": "385dfedfb112d9aa480be5bfbe70f4f5b99d7f81dacf26f6597922e641bf0211",
+  "createdAt": "2026-11-07T21:45:57.485Z",
+  "updatedAt": "2026-11-07T21:46:14.227Z",
+  "status": "budget-exhausted",
+  "phase": "screen",
+  "identity": {
+    "sourceHash": "bfb54ff470aef0292b0d8e48e75b47aeb6cfbdd9d7bd00640379c27a5543bc25",
+    "rulesVersion": "r130489e2",
+    "identityVersion": 2,
+    "discoveryHash": "4782609348a8fd84296eaff6b748d00fc091f5bdb1030ca169c473f0413d00b3"
+  },
+  "mutationCounter": 0,
+  "nextSeq": 5,
+  "generations": [
+    {
+      "index": 1,
+      "createdAt": "2026-11-07T21:46:03.707Z",
+      "genomes": [
+        {
+          "id": "d01-g1-setup-completion",
+          "generation": 1,
+          "parentId": "baseline-B",
+          "method": "diagnosis-seeded/setup-completion",
+          "switch": "setup-completion",
+          "family": "setup",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 300
+          },
+          "hypothesis": "Taking a legal 21 inside a 300-point root band banks the clear and starts a fresh lane. diagnosis pattern missed-21|mid|none|2|covered|0|normal fired 3× on 2 decks (example seed 2111050/deck 0/turn 25), mean severity 400, rank score 1200.",
+          "targets": "Near-tied root decisions with a legal regular 21 or five-card 21.",
+          "failure": "A 400-point 21 can forfeit a later five-card 21 or the streak; the band could overfit a few decisions.",
+          "hash": "b6fadcadbb13535a2d193d11eb20e655dc78aff9e40f26e76fe30bc3b743bb14"
+        },
+        {
+          "id": "d02-g1-hold-reset",
+          "generation": 1,
+          "parentId": "baseline-B",
+          "method": "diagnosis-seeded/hold-reset",
+          "switch": "hold-reset",
+          "family": "hold",
+          "model": "maze-lin-v1c",
+          "params": {
+            "epsilon": 300,
+            "anyLane": 1
+          },
+          "hypothesis": "A Hold that clears a short awkward lane can be worth more than the saved reset. diagnosis pattern hold-on-healthy|end|none|1|covered|0|scarce fired 1× on 1 decks (example seed 2111050/deck 0/turn 47), mean severity 200, rank score 200.",
+          "targets": "Close root decisions where a legal Hold-plus-placement clears a lane with little useful future.",
+          "failure": "Spending a Hold before a forced bust; clearing a four-card lane that was a five-card opportunity.",
+          "hash": "a2a9c0c631f363afee89fe7f5abb0460fa8b63adfca507445cf4455ed0be2989"
+        }
+      ]
+    }
+  ],
+  "jobs": {
+    "screen:g1:b6fadcadbb13535a": {
+      "key": "screen:g1:b6fadcadbb13535a",
+      "genomeId": "d01-g1-setup-completion",
+      "genomeHash": "b6fadcadbb13535a2d193d11eb20e655dc78aff9e40f26e76fe30bc3b743bb14",
+      "generation": 1,
+      "phase": "screen",
+      "role": "discover-development",
+      "pairs": 8,
+      "shards": 2,
+      "alpha": 0.05,
+      "startedAt": "2026-11-07T21:46:03.710Z",
+      "finishedAt": "2026-11-07T21:46:14.226Z",
+      "complete": true,
+      "completedPairs": 8,
+      "mean": -250,
+      "ci": [
+        -650,
+        87.5
+      ],
+      "sd": 566.3164183689943,
+      "baseP10": 7660,
+      "candP10": 7445,
+      "p10Loss": 215,
+      "below6000Increase": 0,
+      "baseBustRate": 0.375,
+      "candBustRate": 0.375,
+      "basePerfect": 0.625,
+      "candPerfect": 0.625,
+      "games": 16,
+      "nodes": 3804617,
+      "ms": 17090,
+      "gainPer1000Games": -15625,
+      "gainPerMillionNodes": -65.70963647589232,
+      "baseMean": 8868.75,
+      "candMean": 8618.75
+    }
+  },
+  "spent": {
+    "games": 16,
+    "nodes": 3804617,
+    "ms": 17090
+  },
+  "events": [
+    {
+      "at": "2026-11-07T21:46:03.707Z",
+      "message": "campaign started; generation 1 seeded from diagnosis (4 genomes)"
+    },
+    {
+      "at": "2026-11-07T21:46:14.226Z",
+      "message": "screen d01-g1-setup-completion: -250.0 (95% -650.0…87.5)"
+    },
+    {
+      "at": "2026-11-07T21:46:14.227Z",
+      "message": "stopped before screen d02-g1-hold-reset: game budget: 16 spent, 16 needed, 20 allowed"
+    }
+  ],
+  "diagnosis": {
+    "path": "lab/evidence/discovery-budget-v1/diagnosis/diagnosis.json",
+    "summary": {
+      "kind": "discovery-diagnosis",
+      "generatedAt": "2026-11-07T21:46:03.706Z",
+      "role": "discover-diagnosis",
+      "seed": 2111050,
+      "decks": 4,
+      "decisions": 208,
+      "actionable": 204,
+      "baseMean": 8150,
+      "baseSd": 891.6277250063504,
+      "events": {
+        "missed-21": 10,
+        "streak-reset": 0,
+        "hold-on-healthy": 5,
+        "forced-bust": 0,
+        "low-cover-choice": 0,
+        "clogged-board": 0
+      },
+      "patterns": [
+        {
+          "id": "missed-21|mid|none|2|covered|0|normal",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 3,
+          "games": 2,
+          "shareOfDecisions": 0.014423076923076924,
+          "meanSeverity": 400,
+          "rankScore": 1200,
+          "example": {
+            "seed": 2111050,
+            "index": 0,
+            "turn": 25
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|mid|none|0|covered|0|normal",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 2,
+          "games": 1,
+          "shareOfDecisions": 0.009615384615384616,
+          "meanSeverity": 400,
+          "rankScore": 800,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 24
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|end|none|0|covered|0|scarce",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "scarce"
+          },
+          "count": 2,
+          "games": 1,
+          "shareOfDecisions": 0.009615384615384616,
+          "meanSeverity": 400,
+          "rankScore": 800,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 41
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|end|none|1|covered|0|scarce",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "1",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "scarce"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 400,
+          "rankScore": 400,
+          "example": {
+            "seed": 2111050,
+            "index": 0,
+            "turn": 47
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|mid|none|0|covered|0|rich",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 400,
+          "rankScore": 400,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 18
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "missed-21|end|none|0|covered|0|normal",
+          "event": "missed-21",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "0",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 400,
+          "rankScore": 400,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 40
+          },
+          "suggestedFamily": "setup",
+          "note": "A legal regular 21 or five-card 21 was available and the engine did not take it."
+        },
+        {
+          "id": "hold-on-healthy|end|none|1|covered|0|scarce",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "end",
+            "streak": "none",
+            "holds": "1",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "scarce"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 0,
+            "turn": 47
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|mid|none|2|covered|1|normal",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "mid",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "1",
+            "tens": "normal"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 1,
+            "turn": 23
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|early|none|2|covered|0|rich",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "early",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 9
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|early|none|1|covered|0|rich",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "early",
+            "streak": "none",
+            "holds": "1",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "rich"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 2,
+            "turn": 11
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        },
+        {
+          "id": "hold-on-healthy|late|none|2|covered|0|normal",
+          "event": "hold-on-healthy",
+          "bucket": {
+            "cards": "late",
+            "streak": "none",
+            "holds": "2",
+            "cover": "covered",
+            "clogged": "0",
+            "tens": "normal"
+          },
+          "count": 1,
+          "games": 1,
+          "shareOfDecisions": 0.004807692307692308,
+          "meanSeverity": 200,
+          "rankScore": 200,
+          "example": {
+            "seed": 2111050,
+            "index": 3,
+            "turn": 34
+          },
+          "suggestedFamily": "hold",
+          "note": "A Hold was spent on a lane that was not weak (still had useful futures)."
+        }
+      ],
+      "board": {
+        "meanEmptyLanes": 0.7598039215686274,
+        "meanClogged": 0.09313725490196079,
+        "meanCover": 0.9928062133944487,
+        "meanTensLeft": 8.181372549019608,
+        "meanAcesLeft": 1.9803921568627452,
+        "meanFiveCardLanes": 0.12745098039215685
+      }
+    }
+  }
+}

@@ -57,7 +57,8 @@
     "computePlan": "lab/experiments/search-round-v1-screening.json",
     "computePilot": "lab/evidence/search-pilot/pilot.json",
     "computeRuns": "lab/evidence/runs-search-v1/",
-    "computeComparison": "lab/evidence/runs-search-v1/comparison-adaptive-vs-fixed.md"
+    "computeComparison": "lab/evidence/runs-search-v1/comparison-adaptive-vs-fixed.md",
+    "reconciliation": "lab/evidence/reconciliation/RECONCILIATION.md"
   },
-  "nextAction": "Report the compute screen as INCONCLUSIVE: +18.0 points/game vs an equal-realized-node fixed control (95% CI -40.8..81.0) at a 0.986 node ratio, below the resolving power of 400 pairs. No promotion; leave search-confirm untouched. Any next round must be sized around the ~1,269-point paired SD (about 9,000 pairs for a 25-point margin) or target a mechanism with a larger expected effect."
+  "nextAction": "Report the compute screen as INCONCLUSIVE: +18.0 points/game vs an equal-realized-node fixed control (95% CI -40.8..81.0) at a 0.986 node ratio. Paired SD is 530 vs baseline and 619 vs the control, so 400 pairs resolve 74-103 points; a 25-point margin needs about 3,526 pairs vs baseline or 4,802 vs the control (reconcile recomputes this; the earlier ~9,000 used the score-level SD). No promotion; leave search-confirm untouched. Next round should target a mechanism with a larger expected effect rather than resize this one."
 }

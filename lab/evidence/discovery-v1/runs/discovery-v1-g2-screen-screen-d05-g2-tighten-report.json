@@ -1,0 +1,140 @@
+{
+  "kind": "paired-experiment-report",
+  "generatedAt": "2026-11-07T21:29:14.639Z",
+  "experimentId": "discovery-v1-g2-screen",
+  "purpose": "screen",
+  "role": "discover-development",
+  "rulesVersion": "r130489e2",
+  "source": {
+    "gitCommit": "7ea9a68d319eac41ec8fe9191445de89bc144cc4",
+    "gitDirty": true,
+    "filesHash": "8be7387a07fd10fb4ce6bfa1e0d6a3670eafccebad823bc7cc20d2bc4ae28322"
+  },
+  "candidate": {
+    "id": "d05-g2-tighten",
+    "label": "d05-g2-tighten · setup-completion (epsilon=50)",
+    "hash": "4d4ca33f7de702f4a59fae7fd14482e022b3315f2c9e45eb3a7e95d57d6bfa09",
+    "switch": "setup-completion",
+    "params": {
+      "epsilon": 50
+    }
+  },
+  "baseline": {
+    "id": "baseline-B",
+    "label": "B · optimal-8 search + maze-lin-v1c (frozen reference)",
+    "hash": "95126ced9cac1da78e4eaa11db89d0462cc9f06fe4e92a91843f5a9afbc9453a"
+  },
+  "acceptance": {
+    "minimumGain": 0,
+    "maxP10Loss": 150,
+    "maxBelow6000Increase": 1.5,
+    "pairs": 16,
+    "confidence": 0.95
+  },
+  "shards": [
+    {
+      "path": "/Users/alexirafael/Downloads/21-strategy-main/research-decision-lab/lab/evidence/discovery-v1/runs/discovery-v1-g2-screen-screen-d05-g2-tighten-s0of2.jsonl",
+      "pairs": 8,
+      "completedAt": ""
+    },
+    {
+      "path": "/Users/alexirafael/Downloads/21-strategy-main/research-decision-lab/lab/evidence/discovery-v1/runs/discovery-v1-g2-screen-screen-d05-g2-tighten-s1of2.jsonl",
+      "pairs": 8,
+      "completedAt": ""
+    }
+  ],
+  "base": {
+    "games": 16,
+    "mean": 8996.875,
+    "sd": 1001.7432721677412,
+    "median": 9150,
+    "p01": 7407.5,
+    "p05": 7437.5,
+    "p10": 7600,
+    "p90": 10100,
+    "below6000": 0,
+    "below8000": 0.25,
+    "above9000": 0.5625,
+    "bustGames": 0.3125,
+    "bustsPerGame": 0.375,
+    "holdsPerGame": 1.8125,
+    "twentyOnesPerGame": 13.125,
+    "threeSevensPerGame": 0.0625,
+    "fiveCardsPerGame": 0.75,
+    "fiveCard21sPerGame": 0.6875,
+    "completedRate": 1,
+    "perfectRate": 0.6875,
+    "avgLongestStreak": 2.9375,
+    "latencyP50": 2.803,
+    "latencyP95": 37.26954999999997,
+    "latencyP99": 2446.5330699999963,
+    "latencyMax": 3108.167,
+    "runtimeMsPerGame": 2543.0562500000005,
+    "policyMsPerGame": 2541.9401250000005,
+    "nodesPerGame": 229056.375,
+    "closeBoostsPerGame": 14.3125
+  },
+  "cand": {
+    "games": 16,
+    "mean": 8709.375,
+    "sd": 1104.719987146064,
+    "median": 8950,
+    "p01": 6635,
+    "p05": 7175,
+    "p10": 7425,
+    "p90": 9850,
+    "below6000": 0,
+    "below8000": 0.3125,
+    "above9000": 0.5,
+    "bustGames": 0.3125,
+    "bustsPerGame": 0.375,
+    "holdsPerGame": 1.8125,
+    "twentyOnesPerGame": 13.25,
+    "threeSevensPerGame": 0,
+    "fiveCardsPerGame": 0.6875,
+    "fiveCard21sPerGame": 0.6875,
+    "completedRate": 1,
+    "perfectRate": 0.6875,
+    "avgLongestStreak": 2.875,
+    "latencyP50": 3.1994999999999996,
+    "latencyP95": 37.40249999999997,
+    "latencyP99": 1229.1355799999849,
+    "latencyMax": 3229.387,
+    "runtimeMsPerGame": 2106.897875,
+    "policyMsPerGame": 2105.99025,
+    "nodesPerGame": 232275.25,
+    "closeBoostsPerGame": 14.3125
+  },
+  "paired": {
+    "pairs": 16,
+    "plannedPairs": 16,
+    "complete": true,
+    "meanDifference": -287.5,
+    "ci95": [
+      -603.125,
+      12.5
+    ],
+    "se": 163.64977849053142,
+    "minimumDetectableGain80": 458.21937977348796,
+    "wins": 1,
+    "ties": 9,
+    "losses": 6,
+    "winRate": 0.0625,
+    "direction": "INCONCLUSIVE",
+    "guardrails": {
+      "p10Loss": 175,
+      "p10Pass": false,
+      "below6000IncreasePp": 0,
+      "below6000Pass": true,
+      "pass": false
+    },
+    "decision": "GUARDRAIL_FAIL",
+    "screenAdvance": false
+  },
+  "notes": [
+    "Screening/validation/holdout deck roles are disjoint by seed; see lab/research/decks.ts and the run manifest.",
+    "The paired interval is a percentile bootstrap over deck pairs (10,000 resamples); it is an interval, not a proof.",
+    "The production engine uses a node budget, not a clock: parallel shards cannot change the moves, only wall time.",
+    "Runtime is wall time per game measured on this host while other shards may have been running; use the single-process latency check for latency claims."
+  ]
+}

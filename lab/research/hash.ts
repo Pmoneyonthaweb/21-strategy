@@ -88,6 +88,7 @@ const IDENTITY_FILES_V1 = [
 const POLICY_CLOSURE_FILES = [
   'lab/research/hash.ts',
   'lab/research/setupFlex.ts',
+  'lab/research/setupInteraction.ts',
   'lab/research/setupPaths.ts',
   'src/engine/chainReadiness.ts',
   'src/engine/dynamicMode.ts',
