@@ -18,7 +18,7 @@ const blitzRecommender: Recommender = createOptimalRecommender({ model: PRESETS.
 
 describe('presets', () => {
   it('two presets with distinct rules versions, session keys and client features; Triumph is untouched', () => {
-    expect(PRESET_IDS).toEqual(['triumph', 'blitz']);
+    expect(PRESET_IDS).toEqual(['triumph-maze', 'blitz']);
     expect(PRESETS.triumph.rules).toBe(GAME_RULES);
     expect(PRESETS.triumph.rulesVersion).toBe('r130489e2');
     expect(PRESETS.triumph.sessionKey).toBe('twentyone.session.v1');
@@ -33,11 +33,11 @@ describe('presets', () => {
     expect(presetForRulesVersion('nope')).toBeNull();
   });
   it('the stored preset id is read defensively', () => {
-    expect(parsePresetId(null)).toBe('triumph');
+    expect(parsePresetId(null)).toBe('triumph-maze');
     expect(parsePresetId('"blitz"')).toBe('blitz');
     expect(parsePresetId('blitz')).toBe('blitz');
-    expect(parsePresetId('"nonsense"')).toBe('triumph');
-    expect(parsePresetId('{')).toBe('triumph');
+    expect(parsePresetId('"nonsense"')).toBe('triumph-maze');
+    expect(parsePresetId('{')).toBe('triumph-maze');
   });
   it('keys: B = wild and J = ten only under the Blitz preset; a generic J never becomes a wild', () => {
     expect(keyToRankFor('b', true)).toBe('W');

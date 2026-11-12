@@ -8,10 +8,12 @@
 import { useMemo, useState } from 'react';
 import { usePreset } from '../hooks/presetStore';
 import { OPTIMAL_ENGINE } from '../config/optimalEngine';
+import { MAZE_SIM } from '../config/mazeEngine';
+import { DEFAULT_PRESET, PRESETS } from '../config/presets';
 import {
   engineTagLabel,
   filterResults,
-  isOptimalGame,
+  isGameForEngine,
   loadResults,
   newOptimalGame,
   parseScoreLines,
@@ -41,6 +43,9 @@ function dateLabel(at: string): string {
 
 export function ResultsTracker({ onBack }: { onBack: () => void }) {
   const preset = usePreset();
+  const comparisonPreset = preset.game === 'triumph' ? preset : PRESETS[DEFAULT_PRESET];
+  const comparisonEngineId = comparisonPreset.engineId;
+  const comparisonLabel = comparisonPreset.engineLabel;
   const [games, setGames] = useState<RealGame[]>(() => {
     const store = browserStorage();
     return store ? loadResults(store) : [];
@@ -61,7 +66,7 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
     const sc = Number(score);
     if (!Number.isFinite(sc) || sc < 0) return;
     const op = opponent.trim() === '' ? null : Number(opponent);
-    commit([...games, newOptimalGame(sc, op !== null && Number.isFinite(op) ? op : null, notes.trim())]);
+    commit([...games, newOptimalGame(sc, op !== null && Number.isFinite(op) ? op : null, notes.trim(), new Date(), preset.engineId)]);
     setScore('');
     setOpponent('');
     setNotes('');
@@ -72,18 +77,18 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
     if (parsedPaste.games.length === 0) return;
     // one id per game: ids key the list, so they must differ even when many games are added in the same millisecond
     const base = Date.now();
-    const added = parsedPaste.games.map((g, i) => newOptimalGame(g.score, g.opponent, 'pasted', new Date(base + i)));
+    const added = parsedPaste.games.map((g, i) => newOptimalGame(g.score, g.opponent, 'pasted', new Date(base + i), preset.engineId));
     commit([...games, ...added]);
     const s = summariseResults(added);
     setPasteNote(`Added ${added.length} game${added.length === 1 ? '' : 's'}: ${s.wins}–${s.losses}${s.ties ? `–${s.ties}` : ''}${parsedPaste.skipped.length ? ` · ${parsedPaste.skipped.length} line${parsedPaste.skipped.length === 1 ? '' : 's'} skipped` : ''}.`);
     setPasted('');
   };
 
-  const stats = useMemo(() => summariseResults(filterResults(games, filter)), [games, filter]);
+  const stats = useMemo(() => summariseResults(filterResults(games, filter, comparisonEngineId)), [games, filter, comparisonEngineId]);
   // Simulation vs reality: ONLY games played with the current production engine, whatever the filter shows.
-  const optimal = useMemo(() => summariseResults(games.filter(isOptimalGame)), [games]);
+  const optimal = useMemo(() => summariseResults(games.filter((g) => isGameForEngine(g, comparisonEngineId))), [games, comparisonEngineId]);
   const legacyCount = games.length - optimal.n;
-  const sim = OPTIMAL_ENGINE.sim;
+  const sim = comparisonPreset.id === 'triumph' ? OPTIMAL_ENGINE.sim : MAZE_SIM;
   const test = optimal.n > 0 ? zTest(optimal.mean, sim.mean, sim.sd, optimal.n) : null;
 
   return (
@@ -118,7 +123,7 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
           </label>
         </div>
         <p className="lab__hint">
-          Saved as played with the {OPTIMAL_ENGINE.label} engine. Tip: the game-over screen has the same box – enter the opponent's score there and the
+          Saved as played with the {preset.engineLabel} engine. Tip: the game-over screen has the same box – enter the opponent's score there and the
           game is recorded as a win or loss straight away.
         </p>
         <div className="lab__actions">
@@ -158,8 +163,8 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
             Show
             <select value={filter} onChange={(e) => setFilter(e.target.value === 'OPTIMAL' ? 'OPTIMAL' : e.target.value === 'LEGACY' ? 'LEGACY' : 'ALL')}>
               <option value="ALL">All</option>
-              <option value="OPTIMAL">{OPTIMAL_ENGINE.label}</option>
-              <option value="LEGACY">Legacy</option>
+              <option value="OPTIMAL">{comparisonLabel}</option>
+              <option value="LEGACY">Other engines / legacy</option>
             </select>
           </label>
         </div>
@@ -226,13 +231,13 @@ export function ResultsTracker({ onBack }: { onBack: () => void }) {
       </section>
 
       <section className="lab__card">
-        <h3>Simulation vs reality · {OPTIMAL_ENGINE.label}</h3>
+        <h3>Simulation vs reality · {comparisonLabel}</h3>
         <p className="lab__hint">
-          Compares only the games recorded with the {OPTIMAL_ENGINE.label} engine against its simulated distribution ({sim.set}).
-          {legacyCount > 0 && ` ${legacyCount} legacy game${legacyCount === 1 ? ' was' : 's were'} played with an earlier engine and ${legacyCount === 1 ? 'is' : 'are'} left out.`}
+          Compares only the games recorded with the {comparisonLabel} engine against its simulated distribution ({sim.set}).
+          {legacyCount > 0 && ` ${legacyCount} game${legacyCount === 1 ? ' was' : 's were'} played with another engine or without a matching tag and ${legacyCount === 1 ? 'is' : 'are'} left out.`}
         </p>
         {optimal.n === 0 ? (
-          <p className="lab__hint">No {OPTIMAL_ENGINE.label} games recorded yet – record a game to compare it with the simulation.</p>
+          <p className="lab__hint">No {comparisonLabel} games recorded yet – record a game to compare it with the simulation.</p>
         ) : (
           <>
             <table className="lab__table">
