@@ -6,6 +6,7 @@ import { endgame, revealProbabilities } from '../../research/blackjack-target-v2
 import { buildModelPolicy, fingerprint, train } from '../../research/blackjack-target-v2/model';
 import { policies } from '../../research/blackjack-target-v2/policies';
 import { sampleBetWorld } from '../../research/blackjack-target-v2/rollout';
+import { shoeRollout } from '../../research/blackjack-target-v2/shoeRollout';
 import { chart, DEFAULT_SCENARIO, event, play, researchActions, TARGET } from '../../research/blackjack-target-v2/sim';
 
 const scenario = DEFAULT_SCENARIO;
@@ -84,6 +85,14 @@ describe('Blackjack 5,000 target research', () => {
     const world = sampleBetWorld(s, () => 0.5);
     expect(world.shoe.length).toBe(s.count.undealt);
     expect(new Set([world.hole, world.second, ...world.shoe]).size).toBe(5);
+  });
+
+  it('uses paired sampled full shoes without consulting an actual deck', () => {
+    const s = position([8, 7], 9, [0, 1, 6, 8, 9], 4_700, 1);
+    const first = shoeRollout(s, scenario, 0)!;
+    expect(first).toEqual(shoeRollout(s, scenario, 0));
+    expect(researchActions(s)).toContain(first.choice);
+    expect(first.alternatives!.length).toBe(researchActions(s).length);
   });
 
   it('replays the same shuffled shoe with reproducible outcomes and public audit records', () => {

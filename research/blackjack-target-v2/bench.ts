@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { policies } from './policies';
 import { fingerprint, train, type Model } from './model';
@@ -20,9 +20,9 @@ function save(path: string, data: unknown): void {
   renameSync(`${path}.tmp`, path);
 }
 const probability = (score: number) => Number(score >= TARGET);
+const latencyStats = (xs: number[]) => xs.length ? stats(xs) : null;
 function stats(xs: number[]) {
   const n = xs.length;
-  if (n === 0) throw new Error('Cannot summarize an empty sample');
   const mean = xs.reduce((a, b) => a + b, 0) / n;
   const se = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, n - 1) / n);
   const sorted = [...xs].sort((a, b) => a - b);
@@ -44,7 +44,7 @@ function summarize(rows: Row[], names: string[]) {
     const runs = rows.map(r => r.results[name]!);
     const hits = runs.filter(r => r.score >= TARGET).length;
     const hitEver = runs.filter(r => r.peak >= TARGET).length;
-    return [name, { hits, hitEver, rate: hits / runs.length, ci95: wilson(hits, runs.length), score: stats(runs.map(r => r.score)), bankroll: stats(runs.map(r => r.bankroll)), drawdown: stats(runs.map(r => r.drawdown)), penalty: stats(runs.map(r => r.penalty)), bankrupt: runs.filter(r => r.bankrupt).length, meanHands: stats(runs.map(r => r.hands)).mean, latency: { bet: stats(runs.flatMap(r => r.latency.bets)), action: stats(runs.flatMap(r => r.latency.actions)), combined: stats(runs.flatMap(r => [...r.latency.bets, ...r.latency.actions])) } }];
+    return [name, { hits, hitEver, rate: hits / runs.length, ci95: wilson(hits, runs.length), score: stats(runs.map(r => r.score)), bankroll: stats(runs.map(r => r.bankroll)), drawdown: stats(runs.map(r => r.drawdown)), penalty: stats(runs.map(r => r.penalty)), bankrupt: runs.filter(r => r.bankrupt).length, meanHands: stats(runs.map(r => r.hands)).mean, latency: { bet: latencyStats(runs.flatMap(r => r.latency.bets)), action: latencyStats(runs.flatMap(r => r.latency.actions)), combined: latencyStats(runs.flatMap(r => [...r.latency.bets, ...r.latency.actions])) } }];
   }));
   const paired = Object.fromEntries(names.filter(n => n !== names[0]).map(name => {
     const hit = rows.map(r => probability(r.results[name]!.score) - probability(r.results[names[0]!]!.score));
@@ -78,20 +78,38 @@ if (modelPath && !existsSync(modelPath)) save(modelPath, model);
 const engines = policies(sc, model);
 if (new Set(names).size !== names.length || names.some(n => !(n in engines))) throw new Error('Invalid policy list');
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
-const code = ['bench.ts', 'endgame.ts', 'model.ts', 'policies.ts', 'sim.ts', 'rollout.ts'].concat(['../../src/blackjack/engine.ts', '../../src/blackjack/match.ts', '../../src/blackjack/recommend.ts', '../../src/blackjack/cards.ts', '../../src/blackjack/count.ts', '../../src/blackjack/hand.ts', '../../src/blackjack/rules.ts', '../../src/engine/cards.ts']).map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
+const code = ['bench.ts', 'endgame.ts', 'model.ts', 'policies.ts', 'sim.ts', 'rollout.ts', 'shoeRollout.ts'].concat(['../../src/blackjack/engine.ts', '../../src/blackjack/match.ts', '../../src/blackjack/recommend.ts', '../../src/blackjack/cards.ts', '../../src/blackjack/count.ts', '../../src/blackjack/hand.ts', '../../src/blackjack/rules.ts', '../../src/engine/cards.ts']).map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
 const config = { start, games, names, auditCount, scenario: sc, seedBase: SEED_BASE, target: TARGET, model: sha(JSON.stringify(model)), rules: sha(fingerprint(sc)), implementation: sha(code) };
 const checkpoints = file ? `${file}.checkpoint.json` : '';
+const chunked = process.argv.includes('--chunked');
+if (chunked && !file) throw new Error('--chunked requires --out');
 let rows: Row[] = [];
-if (checkpoints && existsSync(checkpoints)) {
+if (chunked && existsSync(dirname(file))) {
+  const prefix = `${basename(file)}.chunk-`;
+  const parts = readdirSync(dirname(file)).filter(name => name.startsWith(prefix) && /\.json$/.test(name));
+  parts.sort((a, b) => Number(a.slice(prefix.length, -5)) - Number(b.slice(prefix.length, -5)));
+  for (const part of parts) {
+    const previous = JSON.parse(readFileSync(join(dirname(file), part), 'utf8')) as { config: typeof config; rows: Row[] };
+    if (JSON.stringify(previous.config) !== JSON.stringify(config)) throw new Error('Chunk configuration mismatch');
+    rows.push(...previous.rows);
+  }
+} else if (checkpoints && existsSync(checkpoints)) {
   const previous = JSON.parse(readFileSync(checkpoints, 'utf8')) as { config: typeof config; rows: Row[] };
   if (JSON.stringify(previous.config) !== JSON.stringify(config)) throw new Error('Checkpoint configuration mismatch');
   rows = previous.rows;
-  if (rows.length > games || rows.some((r, i) => r.index !== start + i || names.some(n => r.results[n]?.index !== r.index))) throw new Error('Invalid checkpoint records');
 }
+if (rows.length > games || rows.some((r, i) => r.index !== start + i || names.some(n => r.results[n]?.index !== r.index))) throw new Error('Invalid checkpoint records');
 const t0 = performance.now();
+const newRows: Row[] = [];
 for (let i = start + rows.length; i < start + games; i++) {
   rows.push({ index: i, results: Object.fromEntries(names.map(n => [n, play(i, sc, engines[n]!, { audit: i < start + auditCount })])) });
-  if (checkpoints && (rows.length % stride === 0 || rows.length === games)) save(checkpoints, { config, rows });
+  if (chunked) newRows.push(rows.at(-1)!);
+  if (checkpoints && (rows.length % stride === 0 || rows.length === games)) {
+    if (chunked) {
+      save(`${file}.chunk-${rows.length - newRows.length}.json`, { config, rows: newRows });
+      newRows.length = 0;
+    } else save(checkpoints, { config, rows });
+  }
 }
 const report = { config, training: { first: trainStart, games: trainGames }, runtime: { elapsedMsThisProcess: performance.now() - t0, maxRssKiBThisProcess: process.resourceUsage().maxRSS, node: process.version }, ...summarize(rows, names) };
 if (file) save(file, report);

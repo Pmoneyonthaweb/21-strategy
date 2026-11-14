@@ -5,6 +5,7 @@ import { totalOf } from '../../src/blackjack/hand';
 import { affordable, chart, researchActions, TARGET, trueCountTier, type Policy, type Scenario } from './sim';
 import { endgame } from './endgame';
 import { rolloutBet } from './rollout';
+import { shoeRollout } from './shoeRollout';
 import { buildModelPolicy, type Model } from './model';
 
 const min = (s: MatchState) => affordable(s)[0]!;
@@ -97,6 +98,7 @@ export function policies(sc: Scenario, model: Model): Record<string, Policy> {
     dpExact: { bet: audited, act: exactAct },
     fullExactPlay: { bet: (s, t) => withContinuation(s, t) ?? audited(s, t), act: (s, t) => withContinuation(s, t) ?? exactAct(s) },
     rollout: { bet: (s, t) => rolloutBet(s, sc, t, p.value), act: endAct },
+    shoeRollout: { bet: (s, t) => endgame(s, sc, t, 'target') ?? shoeRollout(s, sc, t) ?? rolloutBet(s, sc, t, p.value), act: (s, t) => endgame(s, sc, t, 'target') ?? shoeRollout(s, sc, t) ?? chart(s) },
     lockExact: { bet: lock, act: exactAct },
   };
 }
