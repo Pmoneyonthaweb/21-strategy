@@ -29,7 +29,7 @@ export function train(sc: Scenario, start: number, games: number): Model {
   const add = (round: RoundRecord) => {
     const units = round.net / round.stake;
     const natural = round.natural;
-    const time = round.seconds;
+    const time = Math.round(round.seconds * 100) / 100;
     const cards = round.consumed;
     const k = JSON.stringify([units, cards, sc.clock ? time : 0, natural]);
     for (const tag of tags(round)) {
@@ -70,11 +70,13 @@ export function buildModelPolicy(sc: Scenario, model: Model) {
   // Continuation bets are chosen before seeing the upcards in this approximation. Today's bet uses both.
   const value = (cards: number, bankroll: number, time: number): number => {
     if (dead(cards, bankroll, time)) return Number(bankroll - endPenalty(sc.rules, cards) >= TARGET);
-    const key = `${cards}|${bankroll}|${sc.clock ? time : 0}`;
+    // Continuous input times otherwise give almost identical paths distinct cache keys.
+    const bucket = sc.clock ? Math.round(time / 5) * 5 : 0;
+    const key = `${cards}|${bankroll}|${bucket}`;
     const previous = cache.get(key);
     if (previous !== undefined) return previous;
     const stakes = sc.rules.betOptions.filter(b => b <= bankroll);
-    const total = Math.max(...stakes.map(bet => weighted(bins, b => transition(b, cards, bankroll, time, bet))));
+    const total = Math.max(...stakes.map(bet => weighted(bins, b => transition(b, cards, bankroll, bucket, bet))));
     cache.set(key, total);
     return total;
   };
