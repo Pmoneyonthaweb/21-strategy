@@ -1,7 +1,7 @@
 import { groupOf, GROUP_ACE, GROUP_TEN } from '../../src/blackjack/cards';
 import { dealerNaturalAllowed, type MatchState } from '../../src/blackjack/match';
 import { endPenalty } from '../../src/blackjack/rules';
-import { affordable, event, researchActions, stopped, TARGET, type Scenario } from './sim';
+import { affordable, chart, event, researchActions, stopped, TARGET, type Scenario } from './sim';
 import type { Action } from '../../src/blackjack/engine';
 
 interface Outcome {
@@ -39,18 +39,55 @@ export function rankActions<T extends string | number>(values: readonly { choice
   return values.reduce((best, a) => a[metric] > best[metric] + 1e-12 || (objective === 'target' && Math.abs(a.pTarget - best.pTarget) <= 1e-12 && a.expectedChips > best.expectedChips + 1e-10) ? a : best).choice;
 }
 
-/** Exhaustive public-state solver for a small remainder of a single round. */
-export function endgame(s: MatchState, sc: Scenario, elapsed: number, objective: 'target' | 'ev', continuation?: (cards: number, bankroll: number, elapsed: number) => number) {
+interface SearchOptions {
+  readonly exactFutureRounds?: boolean;
+  readonly preserveChartUntilCut?: boolean;
+  readonly maxNodes?: number;
+}
+
+/** Exhaustive public-state solver for small shoes. Optional continuation prices post-round bankrolls. */
+export function endgame(s: MatchState, sc: Scenario, elapsed: number, objective: 'target' | 'ev', continuation?: (cards: number, bankroll: number, elapsed: number) => number, options: SearchOptions = {}) {
   if (s.count.undealt + s.count.unknownDealt > ENDGAME_LIMIT) return null;
-  if (!continuation && s.count.undealt > Math.max(3, sc.cut) && !(sc.clock && elapsed >= sc.clock)) return null;
+  if (!continuation && !options.exactFutureRounds && s.count.undealt > Math.max(3, sc.cut) && !(sc.clock && elapsed >= sc.clock)) return null;
   if (s.phase !== 'bet' && s.phase !== 'action') return null;
   const openingBankroll = s.bankroll + s.committed;
   const memo = new Map<string, Outcome>();
+  const futureMemo = new Map<string, number>();
+  const nodeLimit = options.maxNodes ?? NODE_LIMIT;
   let nodes = 0;
+  function spendNode() {
+    if (++nodes > nodeLimit) throw new NodeLimit();
+  }
+  function future(state: MatchState, time: number) {
+    const key = JSON.stringify([state.bankroll, state.count.unseen, state.count.undealt, sc.clock ? time : 0]);
+    const hit = futureMemo.get(key);
+    if (hit !== undefined) return hit;
+    spendNode();
+    const next = event(state, { type: 'NEXT_HAND' });
+    const unseen = next.count.unseen;
+    const pool = next.count.undealt + next.count.unknownDealt;
+    let total = 0;
+    for (let first = 0; first < unseen.length; first++) {
+      if (!unseen[first]) continue;
+      const showingFirst = event(next, { type: 'FIRST_CARD', rank: first });
+      for (let up = 0; up < unseen.length; up++) {
+        const count = showingFirst.count.unseen[up]!;
+        if (!count) continue;
+        const offer = event(showingFirst, { type: 'UPCARD', rank: up });
+        const values = alternatives(offer, time + 2 * sc.cardSeconds, affordable(offer));
+        total += unseen[first]! / pool * count / (pool - 1) * values.find(a => a.choice === rankActions(values, objective))!.out.target;
+      }
+    }
+    futureMemo.set(key, total);
+    return total;
+  }
   function terminal(state: MatchState, time: number): Outcome {
     const net = state.bankroll - openingBankroll;
     const terminalScore = state.bankroll - endPenalty(sc.rules, state.count.undealt);
-    return { target: !continuation || stopped(state, sc, time) ? Number(terminalScore >= TARGET) : continuation(state.count.undealt, state.bankroll, time), chips: net, win: Number(net > 0), push: Number(net === 0), lose: Number(net < 0) };
+    const target = stopped(state, sc, time) || !options.exactFutureRounds && !continuation
+      ? Number(terminalScore >= TARGET)
+      : options.exactFutureRounds ? future(state, time) : continuation!(state.count.undealt, state.bankroll, time);
+    return { target, chips: net, win: Number(net > 0), push: Number(net === 0), lose: Number(net < 0) };
   }
   function combine(outcomes: readonly (readonly [number, Outcome])[]): Outcome {
     const result = { ...EMPTY };
@@ -72,10 +109,10 @@ export function endgame(s: MatchState, sc: Scenario, elapsed: number, objective:
   function visit(state: MatchState, time: number, pendingPeek: boolean): Outcome {
     if (state.phase === 'settled') return terminal(state, time);
     const r = state.round!;
-    const key = JSON.stringify([state.phase, state.bankroll, state.count.unseen, state.count.undealt, r.active, r.awaiting, r.dealer, r.dealerNatural, r.hands.map(h => [h.cards.slice().sort((a, b) => a - b), h.stake, h.done, h.doubled, h.split, h.natural]), pendingPeek, sc.clock ? time : 0]);
+    const key = JSON.stringify([state.phase, state.bankroll, state.count.unseen, state.count.undealt, r.active, r.awaiting, r.dealer, r.dealerChecked, r.dealerNatural, r.hands.map(h => [h.cards.slice().sort((a, b) => a - b), h.stake, h.done, h.doubled, h.split, h.natural]), pendingPeek, sc.clock ? time : 0]);
     const prior = memo.get(key);
     if (prior) return prior;
-    if (++nodes > NODE_LIMIT) throw new NodeLimit();
+    spendNode();
     let out: Outcome;
     if (pendingPeek && dealerNaturalAllowed(state)) {
       // The no-natural flag in the reducer is provisional until the simulator applies the peek event.
@@ -93,8 +130,12 @@ export function endgame(s: MatchState, sc: Scenario, elapsed: number, objective:
     else if (state.phase === 'hole') out = draw(state, time, 'hole', 'HOLE_CARD');
     else if (state.phase === 'dealer') out = draw(state, time, 'draw', 'DEALER_CARD');
     else if (state.phase === 'action') {
-      const options = alternatives(state, time, researchActions(state));
-      out = options.find(a => a.choice === rankActions(options, objective))!.out;
+      if (options.preserveChartUntilCut && state.count.undealt > Math.max(3, sc.cut)) {
+        out = applyChoice(state, time, chart(state));
+      } else {
+        const values = alternatives(state, time, researchActions(state));
+        out = values.find(a => a.choice === rankActions(values, objective))!.out;
+      }
     } else throw new Error(`Unexpected search phase ${state.phase}`);
     memo.set(key, out);
     return out;
@@ -102,7 +143,7 @@ export function endgame(s: MatchState, sc: Scenario, elapsed: number, objective:
   try {
     const values = alternatives<number | Action>(s, elapsed, s.phase === 'bet' ? affordable(s) : researchActions(s));
     const choice = rankActions(values, objective);
-    return { choice, basis: continuation ? 'exact round with approximate continuation' : 'exact final round', nodes, alternatives: values.map(({ out: _out, ...a }) => a) };
+    return { choice, basis: options.exactFutureRounds ? 'exact late-shoe betting' : continuation ? 'exact round with approximate continuation' : 'exact final round', nodes, alternatives: values.map(({ out: _out, ...a }) => a) };
   } catch (error) {
     if (!(error instanceof NodeLimit)) throw error;
     return null;
