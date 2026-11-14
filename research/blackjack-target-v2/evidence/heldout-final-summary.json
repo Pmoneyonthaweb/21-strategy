@@ -1,0 +1,129 @@
+{
+  "config": {
+    "start": 8600000,
+    "games": 10000,
+    "names": [
+      "dp",
+      "targetActions"
+    ],
+    "auditCount": 0,
+    "scenario": {
+      "rules": {
+        "decks": 1,
+        "startingBankroll": 4000,
+        "betOptions": [
+          200,
+          350,
+          500
+        ],
+        "dealerHitsSoft17": false,
+        "naturalPayout": 1.5,
+        "splitTwentyOneIsNatural": false,
+        "dealerPeek": "peek",
+        "doubleOn": "any2",
+        "doubleAfterSplit": true,
+        "splitAcesOneCard": true,
+        "maxHands": 2,
+        "splitTens": "any-ten",
+        "insurance": false,
+        "surrender": false,
+        "lastHandWarningCards": 12,
+        "penaltyPerCard": 100,
+        "penaltyFreeCards": 20,
+        "timerSeconds": null
+      },
+      "cut": 12,
+      "clock": 0,
+      "cardSeconds": 2,
+      "decisionSeconds": 1.5
+    },
+    "seedBase": 2000003,
+    "target": 5000,
+    "model": "53e442821c4183d5f49e902a70d565a42161adfaebc754d3cb2074b5e212771c",
+    "rules": "4057f273f76e6391c217422c3175ed56ea673ea20405c8e0a4e38ddf9c13da9e",
+    "implementation": "ce79a167276afafea37c8cda4dcb6c5b3fcd3621c956ad110a9fda243b844bd9"
+  },
+  "games": 50000,
+  "seedRanges": [
+    [
+      8600000,
+      8649999
+    ]
+  ],
+  "summaries": {
+    "dp": {
+      "hits": 18850,
+      "rate": 0.377,
+      "hitEver": 24958,
+      "bankrupt": 102,
+      "meanScore": 4096.339,
+      "meanBankroll": 4096.435,
+      "meanDrawdown": 1178.724,
+      "worst": -600,
+      "median": 4200.0,
+      "p10": 2100,
+      "wilson95": [
+        0.3727615899614574,
+        0.38125730925847773
+      ],
+      "meanLatencyMs": 0.01516600020526239,
+      "p95LatencyMs": 0.03651900000113528
+    },
+    "targetActions": {
+      "hits": 19555,
+      "rate": 0.3911,
+      "hitEver": 25419,
+      "bankrupt": 103,
+      "meanScore": 4092.632,
+      "meanBankroll": 4092.728,
+      "meanDrawdown": 1184.419,
+      "worst": -600,
+      "median": 4200.0,
+      "p10": 2150,
+      "wilson95": [
+        0.38683104272460195,
+        0.39538568999938944
+      ],
+      "meanLatencyMs": 1.0642352437329643,
+      "p95LatencyMs": 0.09638700000505196
+    }
+  },
+  "paired": {
+    "targetActions vs dp": {
+      "mean": 0.0141,
+      "ci95": [
+        0.01272236442130883,
+        0.01547763557869117
+      ],
+      "candidateOnly": 975,
+      "baselineOnly": 270
+    }
+  },
+  "runtime": [
+    {
+      "elapsedMsThisProcess": 223566.25749199998,
+      "maxRssKiBThisProcess": 290312,
+      "node": "v24.22.1"
+    },
+    {
+      "elapsedMsThisProcess": 212300.384066,
+      "maxRssKiBThisProcess": 288828,
+      "node": "v24.22.1"
+    },
+    {
+      "elapsedMsThisProcess": 225480.444535,
+      "maxRssKiBThisProcess": 289796,
+      "node": "v24.22.1"
+    },
+    {
+      "elapsedMsThisProcess": 154330.67414699998,
+      "maxRssKiBThisProcess": 285080,
+      "node": "v24.22.1"
+    },
+    {
+      "elapsedMsThisProcess": 152068.897427,
+      "maxRssKiBThisProcess": 290688,
+      "node": "v24.22.1"
+    }
+  ]
+}

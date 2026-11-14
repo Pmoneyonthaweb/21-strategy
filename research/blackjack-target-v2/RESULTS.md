@@ -81,3 +81,22 @@ In seed index `8420000`, with 5,000 chips, 38 cards physically undealt after the
 | Split-card reserve and chunked checkpoints | Keep exhausted split hands solvable and interrupted runs reproducible | Keep inside research. Existing engine path remains at its pinned revision. |
 
 Initial harness commit `99616aab67f9657f17f97a94d297f276da5f7186`. Full sampled-shoe and audit commit `3898afe8d5cf30ae86d1078d4bafe6880af90351`. Follow-up evidence and clock-cache changes are in the commits that add this results file and the machine-readable evidence. Current branch tests: 72 existing tests. Older research branch: 10 tests. Research addition: 9 tests and strict TypeScript check. Chunked resume was exercised by running the same four-shoe command twice.
+
+## 50,000-shoe holdout and recommendation
+
+The frozen `targetActions` policy and its identical betting policy with chart actions were evaluated on unused indices `8600000–8649999`, both from calibration `8400000–8409999`. Model SHA-256 `53e442821c4183d5f49e902a70d565a42161adfaebc754d3cb2074b5e212771c`. Holdout implementation fingerprint `ce79a167276afafea37c8cda4dcb6c5b3fcd3621c956ad110a9fda243b844bd9`. Original-engine performance comes from the separate development baseline above.
+
+| Policy | 5K+ finish (Wilson 95% CI) | Ever hit 5K | Mean score | Median | P10 | Worst | Bankrupt | Mean drawdown | Mean decision ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Target DP bets, chart actions | 37.70% (37.28%–38.13%) | 49.92% | 4,096 | 4,200 | 2,100 | −600 | 0.204% | 1,179 | 0.015 |
+| Target DP bets, exact endgame | **39.11% (38.68%–39.54%)** | 50.84% | 4,093 | 4,200 | 2,150 | −600 | 0.206% | 1,184 | 1.064 |
+
+The gain was **+1.41 percentage points** (paired 95% CI **+1.27 to +1.55**). The exact endgame was the only success on 975 shoes and chart actions were the only success on 270. Mean final bankroll after the candidate was 4,092.73 chips, and mean bankroll before adding the endgame solver was 4,096.44 chips. The candidate's decision p95 was 0.096 ms while the mean was 1.064 ms because the exact search appears in the long tail. Maximum RSS across the five 10,000-shoe processes was 290,688 KiB. Every process used Node 24.22.1.
+
+`targetActions` is the selected research candidate for 4,000→5,000 under this scenario. Its betting choices balance the gap, horizon, visible cards, and current bankroll, and its late-hand decisions include the payout distribution and the chance of preserving a threshold score. The cutoff and penalty sensitivity runs show how rule changes can alter policy rankings. The current engine preserves a stronger mean, better lower tail, and fewer bankroll failures on its 1,000 matched development shoes. The larger holdout establishes the improvement from exact endgame actions with betting held fixed. With an interval already about 0.28 pp wide for that isolated effect, a further 100,000 shoes on the same two policies was deferred in favor of testing the comparison with the current engine. The production controls and inputs were excluded from the experiment.
+
+Each `heldout-*.csv` records seed index and both terminal scores. `heldout-final-summary.json` contains the rule, model and implementation fingerprints, paired discordance counts, performance and absolute success intervals. The `comparison-*.csv`, `validation-*.csv`, and `screen-*.csv` files contain aligned terminal scores for the earlier samples. Full per-decision examples are in the adjacent JSON audit extracts. The included runner reproduces complete match records and detailed decision logs.
+
+### Fresh direct comparison with the current engine
+
+On 120 additional paired shoes (`8660000–8660119`), the current UI policy finished at 5,000+ on 36 shoes (30.00%) and `targetActions` finished there on 43 (35.83%). The paired gain was +5.83 pp with a 95% interval of −1.96 to +13.63 pp. The mean was 4,238 for current versus 4,010 for the candidate. Mean peak-to-trough drawdown at round settlements was 1,063 versus 1,240 chips. Worst final scores were 1,150 and 600, respectively. This direct fresh check favors the candidate on the primary measure and remains inconclusive at this sample size. The 50,000-shoe estimate supports the narrower claim that exact endgame actions improve the fixed target-betting policy. Current-engine throughput makes the larger direct comparison the next research priority if the rule assumptions are confirmed.

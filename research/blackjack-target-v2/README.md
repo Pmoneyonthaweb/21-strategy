@@ -47,7 +47,7 @@ npm run bj:test
 node node_modules/vitest/vitest.mjs run src/tests/blackjackTargetResearch.test.ts
 node --import tsx research/blackjack-target-v2/bench.ts --games 1000 --start 8420000 --policies lock,min,max,hiLo,edge,kelly,gap,preserve,horizon,dp,hybrid,targetActions --audit 12 --out sim-results/blackjack-target-v2/screen.json
 node --import tsx research/blackjack-target-v2/audit.ts sim-results/blackjack-target-v2/screen.json.checkpoint.json
-node --import tsx research/blackjack-target-v2/bench.ts --games 50000 --start 8500000 --policies dp,targetActions --checkpoint 1000 --chunked --out sim-results/blackjack-target-v2/heldout.json
+node --import tsx research/blackjack-target-v2/bench.ts --games 50000 --start 8600000 --policies dp,targetActions --checkpoint 1000 --chunked --out sim-results/blackjack-target-v2/heldout.json
 ```
 
 Re-run the same command to resume. Each checkpoint is written atomically and verified against its seed range, rules, policy list, model, and source hash. `--chunked` writes separate files instead of rewriting the prior rows. Reported decision latency is end-to-end inside the research policy, including diagnostic construction. Memory is maximum process RSS and includes the Node runtime, the calibration histogram, retained benchmark rows, and loaded engine code. The browser, screen recognition, and input transport require separate measurements.

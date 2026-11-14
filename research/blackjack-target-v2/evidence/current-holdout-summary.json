@@ -1,0 +1,86 @@
+{
+  "config": {
+    "start": 8660000,
+    "games": 10,
+    "names": [
+      "current",
+      "targetActions"
+    ],
+    "auditCount": 0,
+    "scenario": {
+      "rules": {
+        "decks": 1,
+        "startingBankroll": 4000,
+        "betOptions": [
+          200,
+          350,
+          500
+        ],
+        "dealerHitsSoft17": false,
+        "naturalPayout": 1.5,
+        "splitTwentyOneIsNatural": false,
+        "dealerPeek": "peek",
+        "doubleOn": "any2",
+        "doubleAfterSplit": true,
+        "splitAcesOneCard": true,
+        "maxHands": 2,
+        "splitTens": "any-ten",
+        "insurance": false,
+        "surrender": false,
+        "lastHandWarningCards": 12,
+        "penaltyPerCard": 100,
+        "penaltyFreeCards": 20,
+        "timerSeconds": null
+      },
+      "cut": 12,
+      "clock": 0,
+      "cardSeconds": 2,
+      "decisionSeconds": 1.5
+    },
+    "seedBase": 2000003,
+    "target": 5000,
+    "model": "53e442821c4183d5f49e902a70d565a42161adfaebc754d3cb2074b5e212771c",
+    "rules": "4057f273f76e6391c217422c3175ed56ea673ea20405c8e0a4e38ddf9c13da9e",
+    "implementation": "ce79a167276afafea37c8cda4dcb6c5b3fcd3621c956ad110a9fda243b844bd9"
+  },
+  "games": 120,
+  "seedRanges": [
+    [
+      8660000,
+      8660119
+    ]
+  ],
+  "summaries": {
+    "current": {
+      "hits": 36,
+      "rate": 0.3,
+      "hitEver": 56,
+      "bankrupt": 0,
+      "meanScore": 4237.916666666667,
+      "meanBankroll": 4237.916666666667,
+      "meanDrawdown": 1062.5,
+      "worst": 1150
+    },
+    "targetActions": {
+      "hits": 43,
+      "rate": 0.35833333333333334,
+      "hitEver": 62,
+      "bankrupt": 0,
+      "meanScore": 4009.7916666666665,
+      "meanBankroll": 4009.7916666666665,
+      "meanDrawdown": 1240,
+      "worst": 600
+    }
+  },
+  "paired": {
+    "targetActions vs current": {
+      "mean": 0.058333333333333334,
+      "ci95": [
+        -0.019625638614669816,
+        0.13629230528133648
+      ],
+      "candidateOnly": 15,
+      "baselineOnly": 8
+    }
+  }
+}
