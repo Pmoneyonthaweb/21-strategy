@@ -1,0 +1,318 @@
+{
+  "config": {
+    "names": [
+      "live",
+      "exactLateBet",
+      "futureUpcards",
+      "fundedBet",
+      "earlyActions"
+    ],
+    "scenario": {
+      "rules": {
+        "decks": 1,
+        "startingBankroll": 3000,
+        "betOptions": [
+          200,
+          350,
+          500
+        ],
+        "dealerHitsSoft17": false,
+        "naturalPayout": 1.5,
+        "splitTwentyOneIsNatural": false,
+        "dealerPeek": "peek",
+        "doubleOn": "any2",
+        "doubleAfterSplit": true,
+        "splitAcesOneCard": true,
+        "maxHands": 2,
+        "splitTens": "any-ten",
+        "insurance": false,
+        "surrender": false,
+        "lastHandWarningCards": 12,
+        "penaltyPerCard": 100,
+        "penaltyFreeCards": 20,
+        "timerSeconds": null
+      },
+      "cut": 4,
+      "clock": 0,
+      "cardSeconds": 2,
+      "decisionSeconds": 1.5
+    },
+    "training": [
+      8400000,
+      10000
+    ],
+    "modelHash": "4ed887764b2aab66876bd13b29cf0a16958530813c5208c7ccf6215fef679974",
+    "sourceHash": "2b90afb5d375e8d064c31440a816cfbe8f5a37e84bbc1a47c65276443ec0442c"
+  },
+  "shoes": 1000,
+  "first_seed": 9300000,
+  "last_seed": 9300999,
+  "policies": {
+    "live": {
+      "reached_target": 206,
+      "below_2000": 264,
+      "bankrupt": 53,
+      "mean_score": 3108.225,
+      "mean_bankroll": 3118.725,
+      "mean_drawdown": 1428.4,
+      "mean_bet_ms": 0.7253454175434897,
+      "mean_action_ms": 0.06363783993510591,
+      "exact_bets": 0,
+      "late_offers": 1370,
+      "early_actions": 0,
+      "target_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      },
+      "score_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      },
+      "sub2000_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      }
+    },
+    "exactLateBet": {
+      "reached_target": 210,
+      "below_2000": 241,
+      "bankrupt": 53,
+      "mean_score": 3170.6,
+      "mean_bankroll": 3181.1,
+      "mean_drawdown": 1450.05,
+      "mean_bet_ms": 17.58436340846163,
+      "mean_action_ms": 0.05436858477035356,
+      "exact_bets": 875,
+      "late_offers": 1370,
+      "early_actions": 0,
+      "target_delta": {
+        "mean": 0.004,
+        "ci95": [
+          8.589031136649761e-05,
+          0.007914109688633503
+        ],
+        "ci95_family4": [
+          -0.0009879037448205829,
+          0.008987903744820582
+        ],
+        "candidate_only": 4,
+        "control_only": 0
+      },
+      "score_delta": {
+        "mean": 62.375,
+        "ci95": [
+          46.40323813249921,
+          78.34676186750079
+        ],
+        "ci95_family4": [
+          42.02155639017039,
+          82.72844360982961
+        ],
+        "candidate_only": 269,
+        "control_only": 121
+      },
+      "sub2000_delta": {
+        "mean": -0.023,
+        "ci95": [
+          -0.03516298202464066,
+          -0.010837017975359343
+        ],
+        "ci95_family4": [
+          -0.038499765825436266,
+          -0.0075002341745637295
+        ],
+        "candidate_only": 8,
+        "control_only": 31
+      }
+    },
+    "futureUpcards": {
+      "reached_target": 206,
+      "below_2000": 259,
+      "bankrupt": 49,
+      "mean_score": 3125.975,
+      "mean_bankroll": 3135.575,
+      "mean_drawdown": 1413.9,
+      "mean_bet_ms": 9.357484190244431,
+      "mean_action_ms": 0.05726139379211655,
+      "exact_bets": 0,
+      "late_offers": 1372,
+      "early_actions": 0,
+      "target_delta": {
+        "mean": 0.0,
+        "ci95": [
+          -0.005546491103712649,
+          0.005546491103712649
+        ],
+        "ci95_family4": [
+          -0.007068111511325817,
+          0.007068111511325817
+        ],
+        "candidate_only": 4,
+        "control_only": 4
+      },
+      "score_delta": {
+        "mean": 17.75,
+        "ci95": [
+          8.511004657705744,
+          26.988995342294256
+        ],
+        "ci95_family4": [
+          5.9763852747831265,
+          29.523614725216873
+        ],
+        "candidate_only": 71,
+        "control_only": 35
+      },
+      "sub2000_delta": {
+        "mean": -0.005,
+        "ci95": [
+          -0.009373910274695982,
+          -0.000626089725304018
+        ],
+        "ci95_family4": [
+          -0.010573845695234453,
+          0.0005738456952344533
+        ],
+        "candidate_only": 0,
+        "control_only": 5
+      }
+    },
+    "fundedBet": {
+      "reached_target": 206,
+      "below_2000": 264,
+      "bankrupt": 51,
+      "mean_score": 3107.375,
+      "mean_bankroll": 3117.875,
+      "mean_drawdown": 1427.6,
+      "mean_bet_ms": 0.6717991976757106,
+      "mean_action_ms": 0.06188626158177824,
+      "exact_bets": 0,
+      "late_offers": 1373,
+      "early_actions": 0,
+      "target_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      },
+      "score_delta": {
+        "mean": -0.85,
+        "ci95": [
+          -2.9269530996578084,
+          1.2269530996578082
+        ],
+        "ci95_family4": [
+          -3.4967429294800034,
+          1.7967429294800032
+        ],
+        "candidate_only": 4,
+        "control_only": 6
+      },
+      "sub2000_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      }
+    },
+    "earlyActions": {
+      "reached_target": 226,
+      "below_2000": 265,
+      "bankrupt": 53,
+      "mean_score": 3074.85,
+      "mean_bankroll": 3085.35,
+      "mean_drawdown": 1464.75,
+      "mean_bet_ms": 0.0598042268451813,
+      "mean_action_ms": 1.587350704781519,
+      "exact_bets": 0,
+      "late_offers": 1378,
+      "early_actions": 600,
+      "target_delta": {
+        "mean": 0.02,
+        "ci95": [
+          0.006757933986257571,
+          0.03324206601374243
+        ],
+        "ci95_family4": [
+          0.003125115054666054,
+          0.03687488494533395
+        ],
+        "candidate_only": 33,
+        "control_only": 13
+      },
+      "score_delta": {
+        "mean": -33.375,
+        "ci95": [
+          -59.12527820437291,
+          -7.624721795627089
+        ],
+        "ci95_family4": [
+          -66.18959113390471,
+          -0.5604088660952868
+        ],
+        "candidate_only": 90,
+        "control_only": 145
+      },
+      "sub2000_delta": {
+        "mean": 0.001,
+        "ci95": [
+          -0.0009599999999999999,
+          0.00296
+        ],
+        "ci95_family4": [
+          -0.0014977049999999998,
+          0.003497705
+        ],
+        "candidate_only": 1,
+        "control_only": 0
+      }
+    }
+  },
+  "evidence": [
+    {
+      "file": "screen-scores-0.csv",
+      "sha256": "0c67beaa022864ff95bd39a77b6ed07b96aedc9224576c9544859f6ed820a320"
+    }
+  ]
+}

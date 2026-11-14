@@ -1,0 +1,330 @@
+{
+  "config": {
+    "names": [
+      "live",
+      "exactLateBet",
+      "futureUpcards",
+      "fundedBet",
+      "earlyActions"
+    ],
+    "scenario": {
+      "rules": {
+        "decks": 1,
+        "startingBankroll": 3000,
+        "betOptions": [
+          200,
+          350,
+          500
+        ],
+        "dealerHitsSoft17": false,
+        "naturalPayout": 1.5,
+        "splitTwentyOneIsNatural": false,
+        "dealerPeek": "peek",
+        "doubleOn": "any2",
+        "doubleAfterSplit": true,
+        "splitAcesOneCard": true,
+        "maxHands": 2,
+        "splitTens": "any-ten",
+        "insurance": false,
+        "surrender": false,
+        "lastHandWarningCards": 12,
+        "penaltyPerCard": 100,
+        "penaltyFreeCards": 20,
+        "timerSeconds": null
+      },
+      "cut": 4,
+      "clock": 0,
+      "cardSeconds": 2,
+      "decisionSeconds": 1.5
+    },
+    "training": [
+      8400000,
+      10000
+    ],
+    "modelHash": "4ed887764b2aab66876bd13b29cf0a16958530813c5208c7ccf6215fef679974",
+    "sourceHash": "2b90afb5d375e8d064c31440a816cfbe8f5a37e84bbc1a47c65276443ec0442c"
+  },
+  "shoes": 10000,
+  "first_seed": 9320000,
+  "last_seed": 9329999,
+  "policies": {
+    "live": {
+      "reached_target": 2071,
+      "below_2000": 2721,
+      "bankrupt": 513,
+      "mean_score": 3096.9275,
+      "mean_bankroll": 3105.1175,
+      "mean_drawdown": 1452.115,
+      "mean_bet_ms": 0.2183858141318025,
+      "mean_action_ms": 0.06388836386903597,
+      "exact_bets": 0,
+      "late_offers": 13866,
+      "early_actions": 0,
+      "target_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      },
+      "score_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      },
+      "sub2000_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      }
+    },
+    "exactLateBet": {
+      "reached_target": 2134,
+      "below_2000": 2470,
+      "bankrupt": 538,
+      "mean_score": 3167.05,
+      "mean_bankroll": 3175.24,
+      "mean_drawdown": 1472.685,
+      "mean_bet_ms": 18.80362607368074,
+      "mean_action_ms": 0.05966060460982725,
+      "exact_bets": 8875,
+      "late_offers": 13862,
+      "early_actions": 0,
+      "target_delta": {
+        "mean": 0.0063,
+        "ci95": [
+          0.004749128886812005,
+          0.007850871113187996
+        ],
+        "ci95_family4": [
+          0.004323664013385091,
+          0.008276335986614909
+        ],
+        "candidate_only": 63,
+        "control_only": 0
+      },
+      "score_delta": {
+        "mean": 70.1225,
+        "ci95": [
+          65.02701240992808,
+          75.21798759007193
+        ],
+        "ci95_family4": [
+          63.62911998410173,
+          76.61588001589827
+        ],
+        "candidate_only": 2831,
+        "control_only": 1289
+      },
+      "sub2000_delta": {
+        "mean": -0.0251,
+        "ci95": [
+          -0.028801939193690163,
+          -0.02139806080630984
+        ],
+        "ci95_family4": [
+          -0.029817526547844843,
+          -0.02038247345215516
+        ],
+        "candidate_only": 56,
+        "control_only": 307
+      }
+    },
+    "futureUpcards": {
+      "reached_target": 2069,
+      "below_2000": 2689,
+      "bankrupt": 498,
+      "mean_score": 3107.07,
+      "mean_bankroll": 3115.0,
+      "mean_drawdown": 1439.3225,
+      "mean_bet_ms": 2.3792091158522,
+      "mean_action_ms": 0.061008195395475695,
+      "exact_bets": 0,
+      "late_offers": 13881,
+      "early_actions": 0,
+      "target_delta": {
+        "mean": -0.0002,
+        "ci95": [
+          -0.002059508109861601,
+          0.001659508109861601
+        ],
+        "ci95_family4": [
+          -0.002569644236500954,
+          0.002169644236500954
+        ],
+        "candidate_only": 44,
+        "control_only": 46
+      },
+      "score_delta": {
+        "mean": 10.1425,
+        "ci95": [
+          6.915960933355082,
+          13.369039066644918
+        ],
+        "ci95_family4": [
+          6.030794510482478,
+          14.254205489517522
+        ],
+        "candidate_only": 532,
+        "control_only": 321
+      },
+      "sub2000_delta": {
+        "mean": -0.0032,
+        "ci95": [
+          -0.004612054386827624,
+          -0.0017879456131723768
+        ],
+        "ci95_family4": [
+          -0.004999436378699637,
+          -0.001400563621300363
+        ],
+        "candidate_only": 10,
+        "control_only": 42
+      }
+    },
+    "fundedBet": {
+      "reached_target": 2071,
+      "below_2000": 2725,
+      "bankrupt": 489,
+      "mean_score": 3097.1375,
+      "mean_bankroll": 3105.3275,
+      "mean_drawdown": 1450.97,
+      "mean_bet_ms": 0.23276103655559527,
+      "mean_action_ms": 0.05869049077362289,
+      "exact_bets": 0,
+      "late_offers": 13916,
+      "early_actions": 0,
+      "target_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family4": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      },
+      "score_delta": {
+        "mean": 0.21,
+        "ci95": [
+          -0.5871494485153501,
+          1.00714944851535
+        ],
+        "ci95_family4": [
+          -0.8058388588285881,
+          1.225838858828588
+        ],
+        "candidate_only": 64,
+        "control_only": 59
+      },
+      "sub2000_delta": {
+        "mean": 0.0004,
+        "ci95": [
+          8.058810292132026e-06,
+          0.000791941189707868
+        ],
+        "ci95_family4": [
+          -9.94660557343318e-05,
+          0.0008994660557343319
+        ],
+        "candidate_only": 4,
+        "control_only": 0
+      }
+    },
+    "earlyActions": {
+      "reached_target": 2283,
+      "below_2000": 2730,
+      "bankrupt": 513,
+      "mean_score": 3070.8625,
+      "mean_bankroll": 3079.0525,
+      "mean_drawdown": 1483.175,
+      "mean_bet_ms": 0.06706142004095587,
+      "mean_action_ms": 1.798898273358363,
+      "exact_bets": 0,
+      "late_offers": 13876,
+      "early_actions": 5862,
+      "target_delta": {
+        "mean": 0.0212,
+        "ci95": [
+          0.016547065860211332,
+          0.025852934139788668
+        ],
+        "ci95_family4": [
+          0.015270583231826094,
+          0.027129416768173906
+        ],
+        "candidate_only": 390,
+        "control_only": 178
+      },
+      "score_delta": {
+        "mean": -26.065,
+        "ci95": [
+          -34.8120840240629,
+          -17.3179159759371
+        ],
+        "ci95_family4": [
+          -37.21175280730716,
+          -14.918247192692846
+        ],
+        "candidate_only": 902,
+        "control_only": 1314
+      },
+      "sub2000_delta": {
+        "mean": 0.0009,
+        "ci95": [
+          0.00019349681877962692,
+          0.001606503181220373
+        ],
+        "ci95_family4": [
+          -3.247593112408421e-07,
+          0.001800324759311241
+        ],
+        "candidate_only": 11,
+        "control_only": 2
+      }
+    }
+  },
+  "evidence": [
+    {
+      "file": "fresh-scores-0.csv",
+      "sha256": "9ac93ac03c51537ba35b87bd7e4dd6617d464bf38c01f0b80dfb9e978e1162b5"
+    },
+    {
+      "file": "fresh-scores-1.csv",
+      "sha256": "ba9a36ad4a11618d5f371cf526f7c7ba93f050dd30e663387593b4cbc710e90c"
+    },
+    {
+      "file": "fresh-scores-2.csv",
+      "sha256": "01e89acc5eef6ed862d29ffbf3c147e016dedd87e9f3922a25b0099e80b5cb73"
+    },
+    {
+      "file": "fresh-scores-3.csv",
+      "sha256": "19ec2c56db5b03762c2ba86fc6fc47cbfc9226393fd8e49a99cacd89a0795b15"
+    }
+  ]
+}
