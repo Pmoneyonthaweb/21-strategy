@@ -1,0 +1,243 @@
+{
+  "config": {
+    "names": [
+      "combined",
+      "wideActions"
+    ],
+    "scenario": {
+      "rules": {
+        "decks": 1,
+        "startingBankroll": 3000,
+        "betOptions": [
+          200,
+          350,
+          500
+        ],
+        "dealerHitsSoft17": false,
+        "naturalPayout": 1.5,
+        "splitTwentyOneIsNatural": false,
+        "dealerPeek": "peek",
+        "doubleOn": "any2",
+        "doubleAfterSplit": true,
+        "splitAcesOneCard": true,
+        "maxHands": 2,
+        "splitTens": "any-ten",
+        "insurance": false,
+        "surrender": false,
+        "lastHandWarningCards": 12,
+        "penaltyPerCard": 100,
+        "penaltyFreeCards": 20,
+        "timerSeconds": null
+      },
+      "cut": 4,
+      "clock": 0,
+      "cardSeconds": 2,
+      "decisionSeconds": 1.5
+    },
+    "training": [
+      8400000,
+      10000
+    ],
+    "modelHash": "4ed887764b2aab66876bd13b29cf0a16958530813c5208c7ccf6215fef679974",
+    "sourceHash": "d86781967ef6d8146da07b5b478e5bcffbac8476a8d4047d806c4e951f722d90"
+  },
+  "shoes": 50000,
+  "first_seed": 9540000,
+  "last_seed": 9589999,
+  "policies": {
+    "combined": {
+      "reached_target": 11204,
+      "below_2000": 12390,
+      "bankrupt": 2739,
+      "mean_score": 3124.3535,
+      "median_score": 3000.0,
+      "p10_score": 800,
+      "worst_score": -1500,
+      "max_drawdown": 4250,
+      "mean_bankroll": 3133.2055,
+      "mean_drawdown": 1501.99,
+      "mean_bet_ms": 9.284345729908477,
+      "mean_action_ms": 0.8681002794739183,
+      "exact_bets": 44295,
+      "late_offers": 69350,
+      "early_actions": 29731,
+      "target_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family5": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      },
+      "score_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family5": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      },
+      "sub2000_delta": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "ci95_family5": [
+          0.0,
+          0.0
+        ],
+        "candidate_only": 0,
+        "control_only": 0
+      }
+    },
+    "wideActions": {
+      "reached_target": 11261,
+      "below_2000": 12492,
+      "bankrupt": 2739,
+      "mean_score": 3119.703,
+      "median_score": 3000.0,
+      "p10_score": 800,
+      "worst_score": -1500,
+      "max_drawdown": 4250,
+      "mean_bankroll": 3128.555,
+      "mean_drawdown": 1509.862,
+      "mean_bet_ms": 9.248340933455152,
+      "mean_action_ms": 1.624824613898054,
+      "exact_bets": 44322,
+      "late_offers": 69177,
+      "early_actions": 36812,
+      "target_delta": {
+        "mean": 0.00114,
+        "ci95": [
+          -2.1618098171535295e-06,
+          0.0022821618098171534
+        ],
+        "ci95_family5": [
+          -0.00036102747914360704,
+          0.002641027479143607
+        ],
+        "candidate_only": 453,
+        "control_only": 396
+      },
+      "score_delta": {
+        "mean": -4.6505,
+        "ci95": [
+          -7.269026920399455,
+          -2.031973079600546
+        ],
+        "ci95_family5": [
+          -8.091764476375802,
+          -1.2092355236241983
+        ],
+        "candidate_only": 1277,
+        "control_only": 1600
+      },
+      "sub2000_delta": {
+        "mean": 0.00204,
+        "ci95": [
+          0.0015968588222350934,
+          0.002483141177764907
+        ],
+        "ci95_family5": [
+          0.001457624473828562,
+          0.0026223755261714386
+        ],
+        "candidate_only": 115,
+        "control_only": 13
+      }
+    }
+  },
+  "evidence": [
+    {
+      "file": "confirm-summary-scores-0.csv",
+      "sha256": "3149dd4e99b3a901832ff27dbafe90cc5f7a7e194c70e82f6453e0f19d511270"
+    },
+    {
+      "file": "confirm-summary-scores-1.csv",
+      "sha256": "04884bdb7e6439e9780dae5a24bc886a1d87dde93dc2ce11c1e073635465f2c3"
+    },
+    {
+      "file": "confirm-summary-scores-2.csv",
+      "sha256": "cc84533f198ee4bcf6f817bf19c94447c7ea90e6242f2f6a4c3a60b013bb502c"
+    },
+    {
+      "file": "confirm-summary-scores-3.csv",
+      "sha256": "a48cad98a5ce59f9f0d83ce285601897cf6b38072233d0c9cb22caa3269683ff"
+    },
+    {
+      "file": "confirm-summary-scores-4.csv",
+      "sha256": "4b103ab1a00df4ce341780004b912661797947e17dbb1d825f8d95a523d36388"
+    },
+    {
+      "file": "confirm-summary-scores-5.csv",
+      "sha256": "99c5b0da928f30ad05aef7f2ee5051dc20e6f5056a6b69f8e8f2ca9675899f5a"
+    },
+    {
+      "file": "confirm-summary-scores-6.csv",
+      "sha256": "3378f039847d59ac20276e76f63a6654599c9bc5ae5d97ead3fe127cc32a74b0"
+    },
+    {
+      "file": "confirm-summary-scores-7.csv",
+      "sha256": "6cc5ef9cd95ac5d5a49ffc14fb86de96b7500703e6521f9ae06e191d72a1aa77"
+    },
+    {
+      "file": "confirm-summary-scores-8.csv",
+      "sha256": "867c636331cc48c3159c0c5b92eaea914539d04e5c7c5f1904685cd611d7e2b0"
+    },
+    {
+      "file": "confirm-summary-scores-9.csv",
+      "sha256": "bdc724e486beec4c794ed525e939e1dd0526bb798548b23ccf225312abae9b7e"
+    },
+    {
+      "file": "confirm-summary-scores-10.csv",
+      "sha256": "82cc350effc51040ea0e6f57852573156c4cdf41ca3522713be2e8ce9bd401de"
+    },
+    {
+      "file": "confirm-summary-scores-11.csv",
+      "sha256": "a979d48eb79d5886d9cee1293fa2f0c3116e03323269573cbdf38d5241baf110"
+    },
+    {
+      "file": "confirm-summary-scores-12.csv",
+      "sha256": "9669a4b4172f1f5839e525d58714aab2533b47236d21dbe8fdaea6e9fddce2df"
+    },
+    {
+      "file": "confirm-summary-scores-13.csv",
+      "sha256": "5a6244932bf12a549e58f274d45aaca5dce2709447b999bb9677578e23e31ba2"
+    },
+    {
+      "file": "confirm-summary-scores-14.csv",
+      "sha256": "5d5b3ce853fc28297ad22881622398a7eb294c676dcbdc275b8d7f23411c9ee1"
+    },
+    {
+      "file": "confirm-summary-scores-15.csv",
+      "sha256": "ddc22dde15984441d9dd3e0814c8662eea0ed8bde7f69723b471373a33e8481a"
+    },
+    {
+      "file": "confirm-summary-scores-16.csv",
+      "sha256": "3280d1c25a9da2656e9db29f697869409becabd65905d0afc982a2c328d9060f"
+    },
+    {
+      "file": "confirm-summary-scores-17.csv",
+      "sha256": "b151670d0b2783560bbc03994456bf8c3903bb245bc5c5f3308559bf1edaadae"
+    },
+    {
+      "file": "confirm-summary-scores-18.csv",
+      "sha256": "88e1252c3360d1ac9677f02018be177a9cc85d2feb488636c172f796f5e04fd1"
+    },
+    {
+      "file": "confirm-summary-scores-19.csv",
+      "sha256": "07c0bec6298bd70b99f1637fb26405f27594c08a7e7cf16ca3a88c18e78d38ec"
+    }
+  ]
+}
