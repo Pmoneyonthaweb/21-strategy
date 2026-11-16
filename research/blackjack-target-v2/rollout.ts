@@ -24,7 +24,8 @@ function publicSeed(s: MatchState): number {
   return seed;
 }
 
-export function rolloutBet(s: MatchState, sc: Scenario, elapsed: number, continuation: (cards: number, bankroll: number, time: number) => number): AuditChoice {
+export function rolloutBet(s: MatchState, sc: Scenario, elapsed: number, continuation: (cards: number, bankroll: number, time: number) => number, samples = SAMPLES): AuditChoice {
+  if (!Number.isSafeInteger(samples) || samples < 2) throw new Error('Invalid sample count');
   const random = createRng(publicSeed(s));
   const stakes = affordable(s);
   const start = s.bankroll;
@@ -32,7 +33,7 @@ export function rolloutBet(s: MatchState, sc: Scenario, elapsed: number, continu
   const nets = stakes.map(() => [] as number[]);
   const up = s.round!.up!;
   const dealerPeek = groupOf(up) === GROUP_ACE || groupOf(up) === GROUP_TEN;
-  for (let i = 0; i < SAMPLES; i++) {
+  for (let i = 0; i < samples; i++) {
     const { hole, second, shoe } = sampleBetWorld(s, random);
     const dealerNatural = dealerPeek && handTotal([up, hole]).total === 21;
     for (const [k, stake] of stakes.entries()) {
@@ -72,8 +73,8 @@ export function rolloutBet(s: MatchState, sc: Scenario, elapsed: number, continu
   const alternatives = values.map(v => {
     const deltas = observations[best.i]!.map((x, i) => x - observations[v.i]![i]!);
     const average = mean(deltas);
-    const se = Math.sqrt(deltas.reduce((sum, d) => sum + (d - average) ** 2, 0) / (SAMPLES * (SAMPLES - 1)));
-    return { ...v, pairedDeltaFromBest: average, pairedSimulationSE: se, samples: SAMPLES };
+    const se = Math.sqrt(deltas.reduce((sum, d) => sum + (d - average) ** 2, 0) / (samples * (samples - 1)));
+    return { ...v, pairedDeltaFromBest: average, pairedSimulationSE: se, samples };
   });
   return { choice: best.stake, basis: 'finite-composition current-round rollout with approximate continuation', alternatives };
 }
