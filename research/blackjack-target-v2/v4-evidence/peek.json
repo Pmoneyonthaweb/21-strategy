@@ -1,0 +1,44 @@
+{
+  "scenario": {
+    "rules": {
+      "decks": 1,
+      "startingBankroll": 3000,
+      "betOptions": [
+        200,
+        350,
+        500
+      ],
+      "dealerHitsSoft17": false,
+      "naturalPayout": 1.5,
+      "splitTwentyOneIsNatural": false,
+      "dealerPeek": "peek",
+      "doubleOn": "any2",
+      "doubleAfterSplit": true,
+      "splitAcesOneCard": true,
+      "maxHands": 2,
+      "splitTens": "any-ten",
+      "insurance": false,
+      "surrender": false,
+      "lastHandWarningCards": 12,
+      "penaltyPerCard": 100,
+      "penaltyFreeCards": 20,
+      "timerSeconds": null
+    },
+    "cut": 4,
+    "clock": 0,
+    "cardSeconds": 2,
+    "decisionSeconds": 1.5
+  },
+  "first": 9350000,
+  "games": 10000,
+  "natural": 4456,
+  "noNatural": 30886,
+  "holeLogPrior": 69921.16592325938,
+  "holeLogConditional": 66070.95548705324,
+  "drawLogPrior": 69691.22033311933,
+  "drawLogConditional": 69608.01829986648,
+  "holeMeanNllPrior": 2.2638465946791224,
+  "holeMeanNllConditional": 2.1391878354935323,
+  "drawMeanNllPrior": 2.256401616691036,
+  "drawMeanNllConditional": 2.253707773744301
+}
