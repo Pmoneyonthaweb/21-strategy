@@ -78,7 +78,7 @@ export interface GameRecord {
   audit?: AuditRecord[];
 }
 
-export function play(index: number, sc: Scenario, policy: Policy, options: { audit?: boolean; onRound?: (round: RoundRecord) => void } = {}): GameRecord {
+export function play(index: number, sc: Scenario, policy: Policy, options: { audit?: boolean; onRound?: (round: RoundRecord) => void; onPeek?: (state: MatchState, hole: number, next: number | null) => void } = {}): GameRecord {
   const deck = dealOrder(index, sc.rules.decks);
   let pos = 0;
   const draw = () => {
@@ -124,6 +124,7 @@ export function play(index: number, sc: Scenario, policy: Policy, options: { aud
     const stake = choose('bet', affordable(s)) as number;
     apply({ type: 'BET', stake });
     reveal('SECOND_CARD', p2);
+    if (dealerNaturalAllowed(s)) options.onPeek?.(s, hole, deck[pos] ?? null);
     if (dealerNaturalAllowed(s) && handTotal([up, hole]).total === 21) {
       apply({ type: 'PEEK', natural: true });
       reveal('HOLE_CARD', hole);
