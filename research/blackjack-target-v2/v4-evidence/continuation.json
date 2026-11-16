@@ -1,0 +1,74 @@
+{
+  "scenario": {
+    "rules": {
+      "decks": 1,
+      "startingBankroll": 3000,
+      "betOptions": [
+        200,
+        350,
+        500
+      ],
+      "dealerHitsSoft17": false,
+      "naturalPayout": 1.5,
+      "splitTwentyOneIsNatural": false,
+      "dealerPeek": "peek",
+      "doubleOn": "any2",
+      "doubleAfterSplit": true,
+      "splitAcesOneCard": true,
+      "maxHands": 2,
+      "splitTens": "any-ten",
+      "insurance": false,
+      "surrender": false,
+      "lastHandWarningCards": 12,
+      "penaltyPerCard": 100,
+      "penaltyFreeCards": 20,
+      "timerSeconds": null
+    },
+    "cut": 4,
+    "clock": 0,
+    "cardSeconds": 2,
+    "decisionSeconds": 1.5
+  },
+  "training": [
+    8410000,
+    3000
+  ],
+  "validation": [
+    9450000,
+    2000
+  ],
+  "trainOffers": 27247,
+  "weights": {
+    "basic": [
+      0.6669571817212385,
+      1.9383006877244902,
+      -0.07766815835492824,
+      -1.1811297047901048,
+      -0.9181999383742048,
+      -0.1314372953007663
+    ],
+    "composition": [
+      0.6687364278385375,
+      1.937713769832157,
+      -0.07736458902793422,
+      -1.1801120216719676,
+      -0.9194056234471407,
+      -0.1313581730486068,
+      0.09052437315201575,
+      0.006567608029808335,
+      -0.0915680722383077,
+      -0.06696518196600613
+    ]
+  },
+  "validationShoes": 2000,
+  "validationOffers": 18053,
+  "baseBrier": 0.11594231238132918,
+  "compositionBrier": 0.11592569359670693,
+  "baseLogLoss": 0.36603314096906153,
+  "compositionLogLoss": 0.3659437516191015,
+  "perShoeBrierDifference": -0.000015138015950968575,
+  "paired95": [
+    -0.00011434037708708968,
+    0.00008406434518515253
+  ]
+}
