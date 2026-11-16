@@ -43,11 +43,13 @@ interface SearchOptions {
   readonly exactFutureRounds?: boolean;
   readonly preserveChartUntilCut?: boolean;
   readonly maxNodes?: number;
+  /** Research-only override for a budgeted approximate continuation search. */
+  readonly maxUnseen?: number;
 }
 
 /** Exhaustive public-state solver for small shoes. Optional continuation prices post-round bankrolls. */
 export function endgame(s: MatchState, sc: Scenario, elapsed: number, objective: 'target' | 'ev', continuation?: (cards: number, bankroll: number, elapsed: number) => number, options: SearchOptions = {}) {
-  if (s.count.undealt + s.count.unknownDealt > ENDGAME_LIMIT) return null;
+  if (s.count.undealt + s.count.unknownDealt > (options.maxUnseen ?? ENDGAME_LIMIT)) return null;
   if (!continuation && !options.exactFutureRounds && s.count.undealt > Math.max(3, sc.cut) && !(sc.clock && elapsed >= sc.clock)) return null;
   if (s.phase !== 'bet' && s.phase !== 'action') return null;
   const openingBankroll = s.bankroll + s.committed;
