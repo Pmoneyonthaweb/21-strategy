@@ -1,0 +1,768 @@
+{
+  "scenario": {
+    "rules": {
+      "decks": 1,
+      "startingBankroll": 3000,
+      "betOptions": [
+        200,
+        350,
+        500
+      ],
+      "dealerHitsSoft17": false,
+      "naturalPayout": 1.5,
+      "splitTwentyOneIsNatural": false,
+      "dealerPeek": "peek",
+      "doubleOn": "any2",
+      "doubleAfterSplit": true,
+      "splitAcesOneCard": true,
+      "maxHands": 2,
+      "splitTens": "any-ten",
+      "insurance": false,
+      "surrender": false,
+      "lastHandWarningCards": 12,
+      "penaltyPerCard": 100,
+      "penaltyFreeCards": 20,
+      "timerSeconds": null
+    },
+    "cut": 4,
+    "clock": 0,
+    "cardSeconds": 2,
+    "decisionSeconds": 1.5
+  },
+  "examples": [
+    {
+      "category": "candidateOnly",
+      "seed": 9382552,
+      "liveScore": 4400,
+      "combinedScore": 5000,
+      "firstDifference": {
+        "live": {
+          "choice": 200,
+          "basis": "target DP with EV diagnostic",
+          "alternatives": [
+            {
+              "stake": 200,
+              "expectedChips": 19.36,
+              "pWin": 0.5088,
+              "pPush": 0.0512,
+              "pLose": 0.44,
+              "pTarget": 0,
+              "quality": "empirical approximation"
+            },
+            {
+              "stake": 350,
+              "expectedChips": 33.88,
+              "pWin": 0.5088,
+              "pPush": 0.0512,
+              "pLose": 0.44,
+              "pTarget": 0,
+              "quality": "empirical approximation"
+            },
+            {
+              "stake": 500,
+              "expectedChips": 48.4,
+              "pWin": 0.5088,
+              "pPush": 0.0512,
+              "pLose": 0.44,
+              "pTarget": 0,
+              "quality": "empirical approximation"
+            },
+            {
+              "comparedStake": 500,
+              "candidateStake": 200,
+              "targetDelta": 0,
+              "evDelta": -29.04,
+              "uncertainty": "approximate model estimates; state-level difference has no sampling interval"
+            }
+          ],
+          "legal": [
+            200,
+            350,
+            500
+          ],
+          "ms": 0.051046999999982745,
+          "state": {
+            "bankroll": 4000,
+            "committed": 0,
+            "undealt": 2,
+            "unknown": 2,
+            "unseen": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "up": 3,
+            "hands": [
+              [
+                11
+              ]
+            ]
+          },
+          "roundNet": 400,
+          "score": 4400
+        },
+        "combined": {
+          "choice": 500,
+          "basis": "exact late-shoe betting",
+          "nodes": 144,
+          "alternatives": [
+            {
+              "choice": 200,
+              "pTarget": 0,
+              "expectedChips": 49.99999999999999,
+              "pWin": 0.49999999999999994,
+              "pPush": 0,
+              "pLose": 0.5
+            },
+            {
+              "choice": 350,
+              "pTarget": 0,
+              "expectedChips": 87.5,
+              "pWin": 0.49999999999999994,
+              "pPush": 0,
+              "pLose": 0.5
+            },
+            {
+              "choice": 500,
+              "pTarget": 0.49999999999999994,
+              "expectedChips": 1.4210854715202004e-14,
+              "pWin": 0.49999999999999994,
+              "pPush": 0,
+              "pLose": 0.5
+            }
+          ],
+          "legal": [
+            200,
+            350,
+            500
+          ],
+          "ms": 0.6504999999999654,
+          "state": {
+            "bankroll": 4000,
+            "committed": 0,
+            "undealt": 2,
+            "unknown": 2,
+            "unseen": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "up": 3,
+            "hands": [
+              [
+                11
+              ]
+            ]
+          },
+          "roundNet": 1000,
+          "score": 5000
+        }
+      }
+    },
+    {
+      "category": "candidateOnly",
+      "seed": 9382555,
+      "liveScore": 3050,
+      "combinedScore": 5050,
+      "firstDifference": {
+        "live": {
+          "choice": "HIT",
+          "basis": "policy",
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE"
+          ],
+          "ms": 0.0012719999999717402,
+          "state": {
+            "bankroll": 4050,
+            "committed": 500,
+            "undealt": 9,
+            "unknown": 1,
+            "unseen": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              2,
+              1,
+              0
+            ],
+            "up": 12,
+            "hands": [
+              [
+                4,
+                10
+              ]
+            ]
+          },
+          "roundNet": -500,
+          "score": 3050
+        },
+        "combined": {
+          "choice": "STAND",
+          "basis": "exact round with approximate continuation",
+          "nodes": 235,
+          "alternatives": [
+            {
+              "choice": "STAND",
+              "pTarget": 0.21901144651595394,
+              "expectedChips": -213.18342151675483,
+              "pWin": 0.28681657848324515,
+              "pPush": 0,
+              "pLose": 0.7131834215167547
+            },
+            {
+              "choice": "HIT",
+              "pTarget": 0.1761829164093989,
+              "expectedChips": -288.2495590828924,
+              "pWin": 0.17350088183421514,
+              "pPush": 0.07649911816578484,
+              "pLose": 0.75
+            },
+            {
+              "choice": "DOUBLE",
+              "pTarget": 0.21012109422307396,
+              "expectedChips": -574.7354497354497,
+              "pWin": 0.17893885949441504,
+              "pPush": 0.06738683127572016,
+              "pLose": 0.7536743092298648
+            }
+          ],
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE"
+          ],
+          "ms": 4.72356400000001,
+          "state": {
+            "bankroll": 4050,
+            "committed": 500,
+            "undealt": 9,
+            "unknown": 1,
+            "unseen": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              2,
+              1,
+              0
+            ],
+            "up": 12,
+            "hands": [
+              [
+                4,
+                10
+              ]
+            ]
+          },
+          "roundNet": -500,
+          "score": 5050
+        }
+      }
+    },
+    {
+      "category": "candidateOnly",
+      "seed": 9382582,
+      "liveScore": 4950,
+      "combinedScore": 5450,
+      "firstDifference": {
+        "live": {
+          "choice": "STAND",
+          "basis": "policy",
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE",
+            "SPLIT"
+          ],
+          "ms": 0.0020630000000210202,
+          "state": {
+            "bankroll": 3950,
+            "committed": 500,
+            "undealt": 5,
+            "unknown": 1,
+            "unseen": [
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            "up": 7,
+            "hands": [
+              [
+                12,
+                9
+              ]
+            ]
+          },
+          "roundNet": 500,
+          "score": 4950
+        },
+        "combined": {
+          "choice": "SPLIT",
+          "basis": "exact round with approximate continuation",
+          "nodes": 2776,
+          "alternatives": [
+            {
+              "choice": "STAND",
+              "pTarget": 0.2179089588167682,
+              "expectedChips": 408.3333333333333,
+              "pWin": 0.8666666666666665,
+              "pPush": 0.08333333333333333,
+              "pLose": 0.049999999999999996
+            },
+            {
+              "choice": "HIT",
+              "pTarget": 0,
+              "expectedChips": -336.1111111111111,
+              "pWin": 0.1611111111111111,
+              "pPush": 0.005555555555555555,
+              "pLose": 0.8333333333333333
+            },
+            {
+              "choice": "DOUBLE",
+              "pTarget": 0.1611111111111111,
+              "expectedChips": -672.2222222222222,
+              "pWin": 0.1611111111111111,
+              "pPush": 0.005555555555555555,
+              "pLose": 0.8333333333333333
+            },
+            {
+              "choice": "SPLIT",
+              "pTarget": 0.41388888888888886,
+              "expectedChips": 215.27777777777774,
+              "pWin": 0.475,
+              "pPush": 0.16388888888888886,
+              "pLose": 0.36111111111111116
+            }
+          ],
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE",
+            "SPLIT"
+          ],
+          "ms": 21.884246000000076,
+          "state": {
+            "bankroll": 3950,
+            "committed": 500,
+            "undealt": 5,
+            "unknown": 1,
+            "unseen": [
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            "up": 7,
+            "hands": [
+              [
+                12,
+                9
+              ]
+            ]
+          },
+          "roundNet": 1000,
+          "score": 5450
+        }
+      }
+    },
+    {
+      "category": "controlOnly",
+      "seed": 9382581,
+      "liveScore": 5000,
+      "combinedScore": 2900,
+      "firstDifference": {
+        "live": {
+          "choice": "STAND",
+          "basis": "policy",
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE"
+          ],
+          "ms": 0.001471999999921536,
+          "state": {
+            "bankroll": 3000,
+            "committed": 500,
+            "undealt": 9,
+            "unknown": 1,
+            "unseen": [
+              0,
+              1,
+              1,
+              1,
+              0,
+              2,
+              0,
+              2,
+              0,
+              0,
+              1,
+              2,
+              0
+            ],
+            "up": 11,
+            "hands": [
+              [
+                6,
+                10
+              ]
+            ]
+          },
+          "roundNet": 500,
+          "score": 5000
+        },
+        "combined": {
+          "choice": "DOUBLE",
+          "basis": "exact round with approximate continuation",
+          "nodes": 66,
+          "alternatives": [
+            {
+              "choice": "STAND",
+              "pTarget": 0.02075084406026895,
+              "expectedChips": -200,
+              "pWin": 0.28888888888888886,
+              "pPush": 0.022222222222222223,
+              "pLose": 0.6888888888888889
+            },
+            {
+              "choice": "HIT",
+              "pTarget": 0.015053775516842898,
+              "expectedChips": -267.06349206349205,
+              "pWin": 0.20753968253968252,
+              "pPush": 0.050793650793650794,
+              "pLose": 0.7416666666666667
+            },
+            {
+              "choice": "DOUBLE",
+              "pTarget": 0.09058940933764727,
+              "expectedChips": -534.1269841269841,
+              "pWin": 0.20753968253968252,
+              "pPush": 0.050793650793650794,
+              "pLose": 0.7416666666666667
+            }
+          ],
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE"
+          ],
+          "ms": 0.6983819999998104,
+          "state": {
+            "bankroll": 3000,
+            "committed": 500,
+            "undealt": 9,
+            "unknown": 1,
+            "unseen": [
+              0,
+              1,
+              1,
+              1,
+              0,
+              2,
+              0,
+              2,
+              0,
+              0,
+              1,
+              2,
+              0
+            ],
+            "up": 11,
+            "hands": [
+              [
+                6,
+                10
+              ]
+            ]
+          },
+          "roundNet": -1000,
+          "score": 2900
+        }
+      }
+    },
+    {
+      "category": "controlOnly",
+      "seed": 9382652,
+      "liveScore": 5000,
+      "combinedScore": 4000,
+      "firstDifference": {
+        "live": {
+          "choice": "HIT",
+          "basis": "policy",
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE"
+          ],
+          "ms": 0.0011010000000624132,
+          "state": {
+            "bankroll": 3500,
+            "committed": 500,
+            "undealt": 8,
+            "unknown": 1,
+            "unseen": [
+              2,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              2,
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "up": 9,
+            "hands": [
+              [
+                12,
+                3
+              ]
+            ]
+          },
+          "roundNet": 500,
+          "score": 5000
+        },
+        "combined": {
+          "choice": "DOUBLE",
+          "basis": "exact round with approximate continuation",
+          "nodes": 130,
+          "alternatives": [
+            {
+              "choice": "STAND",
+              "pTarget": 0.09702659229422286,
+              "expectedChips": -282.31292517006807,
+              "pWin": 0.21768707482993196,
+              "pPush": 0,
+              "pLose": 0.782312925170068
+            },
+            {
+              "choice": "HIT",
+              "pTarget": 0.09882882801143704,
+              "expectedChips": -254.9319727891156,
+              "pWin": 0.21768707482993196,
+              "pPush": 0.05476190476190476,
+              "pLose": 0.7275510204081631
+            },
+            {
+              "choice": "DOUBLE",
+              "pTarget": 0.11335859255328425,
+              "expectedChips": -538.6054421768707,
+              "pWin": 0.20986394557823126,
+              "pPush": 0.04166666666666667,
+              "pLose": 0.7484693877551019
+            }
+          ],
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE"
+          ],
+          "ms": 3.4187979999999243,
+          "state": {
+            "bankroll": 3500,
+            "committed": 500,
+            "undealt": 8,
+            "unknown": 1,
+            "unseen": [
+              2,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              2,
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "up": 9,
+            "hands": [
+              [
+                12,
+                3
+              ]
+            ]
+          },
+          "roundNet": -1000,
+          "score": 4000
+        }
+      }
+    },
+    {
+      "category": "controlOnly",
+      "seed": 9382658,
+      "liveScore": 5050,
+      "combinedScore": 3050,
+      "firstDifference": {
+        "live": {
+          "choice": "HIT",
+          "basis": "policy",
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE"
+          ],
+          "ms": 0.0015820000000985601,
+          "state": {
+            "bankroll": 4050,
+            "committed": 500,
+            "undealt": 8,
+            "unknown": 1,
+            "unseen": [
+              1,
+              1,
+              0,
+              0,
+              0,
+              2,
+              2,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            "up": 11,
+            "hands": [
+              [
+                12,
+                4
+              ]
+            ]
+          },
+          "roundNet": -500,
+          "score": 5050
+        },
+        "combined": {
+          "choice": "DOUBLE",
+          "basis": "exact round with approximate continuation",
+          "nodes": 55,
+          "alternatives": [
+            {
+              "choice": "STAND",
+              "pTarget": 0.17161809856340451,
+              "expectedChips": -274.55357142857144,
+              "pWin": 0.22544642857142858,
+              "pPush": 0,
+              "pLose": 0.7745535714285714
+            },
+            {
+              "choice": "HIT",
+              "pTarget": 0.20745417889130882,
+              "expectedChips": -207.58928571428572,
+              "pWin": 0.2723214285714285,
+              "pPush": 0.040178571428571425,
+              "pLose": 0.6874999999999999
+            },
+            {
+              "choice": "DOUBLE",
+              "pTarget": 0.2913268584037896,
+              "expectedChips": -415.17857142857144,
+              "pWin": 0.2723214285714285,
+              "pPush": 0.040178571428571425,
+              "pLose": 0.6874999999999999
+            }
+          ],
+          "legal": [
+            "STAND",
+            "HIT",
+            "DOUBLE"
+          ],
+          "ms": 3.6413840000000164,
+          "state": {
+            "bankroll": 4050,
+            "committed": 500,
+            "undealt": 8,
+            "unknown": 1,
+            "unseen": [
+              1,
+              1,
+              0,
+              0,
+              0,
+              2,
+              2,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            "up": 11,
+            "hands": [
+              [
+                12,
+                4
+              ]
+            ]
+          },
+          "roundNet": -1000,
+          "score": 3050
+        }
+      }
+    }
+  ]
+}
