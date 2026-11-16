@@ -274,19 +274,19 @@
   },
   "evidence": [
     {
-      "file": "fresh-summary-scores-0.csv",
+      "file": "fresh-scores-0.csv",
       "sha256": "777a35ce26935decda9ec7f1d9e9420aacdad8002267fe1a6a77b89330c83916"
     },
     {
-      "file": "fresh-summary-scores-1.csv",
+      "file": "fresh-scores-1.csv",
       "sha256": "881b3b7fa4a0ae197baba3fd909f80620507b295c42ccfb22d0047ce1536ff5b"
     },
     {
-      "file": "fresh-summary-scores-2.csv",
+      "file": "fresh-scores-2.csv",
       "sha256": "2e84d964cb5cc5428654eb9e0b44582a309b30d141841d08474c96c8422f10b9"
     },
     {
-      "file": "fresh-summary-scores-3.csv",
+      "file": "fresh-scores-3.csv",
       "sha256": "4e0db359ae84cb3bbbc5e42e50114f8db899199e1b4bb988e35bc2633c97fe7e"
     }
   ]
