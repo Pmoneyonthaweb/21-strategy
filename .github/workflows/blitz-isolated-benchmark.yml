@@ -1,0 +1,28 @@
+name: Blitz isolated benchmark
+on:
+  push:
+    branches:
+      - tests/blitz-benchmark-20261121
+    paths:
+      - .github/workflows/blitz-isolated-benchmark.yml
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Run 100 new paired Blitz games on two variants
+        run: npx tsx scripts/blitzBenchmark.ts --arms base,selective --start 620000 --games 100 --threads 2 --out /tmp/blitz-20261121.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blitz-100-decks-20261121
+          path: /tmp/blitz-20261121.json
+          if-no-files-found: ignore
