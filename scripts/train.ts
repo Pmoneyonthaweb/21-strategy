@@ -27,6 +27,7 @@ import type { ValueModelData } from '../src/engine/valueModel';
 import { profileByName } from '../src/config/strategyProfiles';
 import { GAME_RULES, rulesVersion, withRules, type GameRules, type StackingMode, type StreakRuleId } from '../src/config/gameRules';
 import { BLITZ_RULES } from '../src/config/blitzRules';
+import { PERSISTENT_STREAK_RULES } from '../src/config/persistentStreakRules';
 import { DECK_SETS } from '../src/training/seeds';
 import { finalizeStats, type SimAccumulator } from '../src/engine/simulator';
 import { formatPaired, formatStats, pairedComparison } from '../src/training/report';
@@ -57,12 +58,16 @@ interface GenJob {
 }
 
 function rulesFor(streak?: string, stacking?: string, rulesId?: string): GameRules {
+  if (rulesId === 'persistent') {
+    if (streak || stacking) throw new Error('--rules persistent cannot be combined with --streak / --stacking');
+    return PERSISTENT_STREAK_RULES;
+  }
   // --rules blitz: the 21 Blitz preset (config/blitzRules.ts); streak / stacking overrides are Triumph-only knobs
   if (rulesId === 'blitz') {
     if (streak || stacking) throw new Error('--rules blitz cannot be combined with --streak / --stacking');
     return BLITZ_RULES;
   }
-  if (rulesId && rulesId !== 'triumph') throw new Error(`Unknown --rules "${rulesId}" (triumph | blitz)`);
+  if (rulesId && rulesId !== 'triumph') throw new Error(`Unknown --rules "${rulesId}" (triumph | blitz | persistent)`);
   if (!streak && !stacking) return GAME_RULES;
   return withRules({
     ...(streak ? { streakFormula: streak as StreakRuleId } : {}),
@@ -101,11 +106,17 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
   const lambda = Number(arg('lambda', '1e-3'));
   const validateGames = Number(arg('validate', '20000'));
   const baseName = arg('base');
-  const base = baseName ? STRATEGY_MODELS[baseName] : null;
-  if (baseName && !base) throw new Error(`Unknown base model "${baseName}"`);
   const streak = arg('streak');
   const stacking = arg('stacking');
   const rulesId = arg('rules');
+  const sourceBase = baseName ? STRATEGY_MODELS[baseName] : null;
+  if (baseName && !sourceBase) throw new Error(`Unknown base model "${baseName}"`);
+  // Explicit research transplant: the source model supplies behavior / rollout weights, while all rewards
+  // and labels use the persistent game. The produced model is tagged with the NEW rules version below.
+  const base = rulesId === 'persistent' && sourceBase && sourceBase.rulesVersion !== rulesVersion(PERSISTENT_STREAK_RULES)
+    ? { ...sourceBase, rulesVersion: undefined }
+    : sourceBase;
+  if (base !== sourceBase) console.warn(`Training with transplanted ${baseName} behavior; its old weights are unvalidated under persistent streaks.`);
   const rp = arg('rollout-policy', 'v1');
   const rolloutPolicy: 'v1' | 'greedy' | 'd1' | 'search' = rp === 'd1' ? 'd1' : rp === 'greedy' ? 'greedy' : rp === 'search' ? 'search' : 'v1';
   const rolloutNodes = Number(arg('rollout-nodes', '400'));
@@ -259,3 +270,4 @@ if (!isMainThread && parentPort && (workerData as { kind?: string })?.kind === '
   );
   console.log(`\nSaved model → ${file}   (registry updated: ${names.join(', ')})`);
 }
+

@@ -13,15 +13,17 @@
 import type { GameRules } from './gameRules';
 import { GAME_RULES, rulesVersion } from './gameRules';
 import { BLITZ_RULES } from './blitzRules';
+import { PERSISTENT_STREAK_RULES } from './persistentStreakRules';
+import { PERSISTENT_STREAK_ENGINE } from './persistentStreakEngine';
 import { OPTIMAL_ENGINE, optimalModel } from './optimalEngine';
 import { MAZE_ENGINE, mazeEvaluator } from './mazeEngine';
 import { BLITZ_ENGINE, BLITZ_LIVE_SEARCH, BLITZ_WORKER_SEARCH, blitzEvaluator } from './blitzEngine';
 import { OPTIMAL_LIVE_SEARCH, OPTIMAL_WORKER_SEARCH, type SearchConfig } from '../engine/strategyEngineV2';
 import type { ValueModelData } from '../engine/valueModel';
 
-export type PresetId = 'triumph' | 'triumph-maze' | 'blitz';
+export type PresetId = 'triumph' | 'triumph-maze' | 'persistent' | 'blitz';
 /** The game a preset plays (presets of one game share its saved session and history). */
-export type GameId = 'triumph' | 'blitz';
+export type GameId = 'triumph' | 'persistent' | 'blitz';
 
 export interface PresetFeatures {
   /** The Hold ("STAY") action exists (Triumph). */
@@ -102,6 +104,25 @@ export const PRESETS: Readonly<Record<PresetId, GamePreset>> = {
     features: { holds: true, wild: false, nextCard: false, gameUndo: false, timeAward: false },
     tenLabel: '10 / J / Q / K',
   },
+  persistent: {
+    id: 'persistent',
+    game: 'persistent',
+    label: '21 Streak',
+    publisher: 'New game · provisional name',
+    rules: PERSISTENT_STREAK_RULES,
+    rulesVersion: rulesVersion(PERSISTENT_STREAK_RULES),
+    engineId: PERSISTENT_STREAK_ENGINE.id,
+    engineLabel: PERSISTENT_STREAK_ENGINE.label,
+    engineDescription: PERSISTENT_STREAK_ENGINE.description,
+    timeBudgetMs: PERSISTENT_STREAK_ENGINE.timeBudgetMs,
+    model: PERSISTENT_STREAK_ENGINE.model,
+    evaluatorNote: null,
+    liveSearch: PERSISTENT_STREAK_ENGINE.liveSearch,
+    workerSearch: PERSISTENT_STREAK_ENGINE.workerSearch,
+    sessionKey: 'twentyone.session.persistent.v1',
+    features: { holds: true, wild: false, nextCard: false, gameUndo: false, timeAward: false },
+    tenLabel: '10 / J / Q / K',
+  },
   blitz: {
     id: 'blitz',
     game: 'blitz',
@@ -124,13 +145,13 @@ export const PRESETS: Readonly<Record<PresetId, GamePreset>> = {
 };
 
 /** The GAMES offered in the menu (the engine version of Triumph is a separate switch). */
-export const PRESET_IDS: readonly PresetId[] = ['triumph', 'blitz'];
+export const PRESET_IDS: readonly PresetId[] = ['triumph', 'persistent', 'blitz'];
 export const DEFAULT_PRESET: PresetId = 'triumph';
 /** Persisted active preset. Separate from the settings store (which holds booleans only). */
 export const PRESET_KEY = 'twentyone.preset.v1';
 
 export function isPresetId(x: unknown): x is PresetId {
-  return x === 'triumph' || x === 'triumph-maze' || x === 'blitz';
+  return x === 'triumph' || x === 'triumph-maze' || x === 'persistent' || x === 'blitz';
 }
 
 export function presetById(id: PresetId): GamePreset {
@@ -143,3 +164,4 @@ export function presetForRulesVersion(version: string | null | undefined): GameP
   for (const id of PRESET_IDS) if (PRESETS[id].rulesVersion === version) return PRESETS[id];
   return null;
 }
+

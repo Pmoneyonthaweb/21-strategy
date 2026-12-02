@@ -154,6 +154,7 @@ export function App() {
           recovery={session.lastRecovery ?? null}
           recoveryOffer={session.recoveryOffer ?? null}
           blitz={preset.features.wild}
+          persistentStreak={preset.id === 'persistent'}
         />
         <CardInput remaining={game.remainingDeck} showCount={settings.showDeck} rankCount={preset.rules.deckComposition.length} tenLabel={preset.tenLabel} nextCardMode={snap.nextCardMode} />
         <ColumnBoard
@@ -201,3 +202,4 @@ export function App() {
     </div>
   );
 }
+

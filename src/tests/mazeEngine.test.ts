@@ -21,7 +21,7 @@ describe('maze engine preset', () => {
     expect(m.workerSearch).toBe(t.workerSearch);
     expect(m.engineId).not.toBe(t.engineId);
     expect(isPresetId('triumph-maze')).toBe(true);
-    expect(PRESET_IDS).toEqual(['triumph', 'blitz']); // the engine version is a switch, not a third game
+    expect(PRESET_IDS).toEqual(['triumph', 'persistent', 'blitz']); // the maze engine version is a switch, not a game
   });
   it('the shipped maze model is compatible (no fallback) and carries the app rules version', () => {
     const e = mazeEvaluator();
@@ -42,3 +42,4 @@ describe('maze engine preset', () => {
     expect(environmentSnapshot(GAME_RULES).engineId).toBe(PRESETS.triumph.engineId);
   });
 });
+
