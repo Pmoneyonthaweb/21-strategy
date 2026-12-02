@@ -25,6 +25,7 @@ export interface RecommendationProps {
   /** 21 Blitz: every column busted and the game's Undo could do better – the three steps, applied only on confirmation. */
   readonly recoveryOffer?: UndoRecoveryOffer | null;
   readonly blitz?: boolean;
+  readonly persistentStreak?: boolean;
 }
 
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'ST' : n % 10 === 2 && n !== 12 ? 'ND' : n % 10 === 3 && n !== 13 ? 'RD' : 'TH'}`;
@@ -222,7 +223,7 @@ export const Recommendation = memo(function Recommendation(p: RecommendationProp
     }
 
     // The bonus for a 4th+ consecutive score has never been observed in the real game: ask for it.
-    const unverified = last.events.find((e) => e.type === 'SCORE' && e.streak > LONGEST_VERIFIED_STREAK);
+    const unverified = p.persistentStreak ? undefined : last.events.find((e) => e.type === 'SCORE' && e.streak > LONGEST_VERIFIED_STREAK);
     sub = (
       <div className="rec__sub">
         {ev.text && <div className={`rec__event tone-${ev.tone}`}>{ev.text}</div>}
@@ -272,3 +273,4 @@ export const Recommendation = memo(function Recommendation(p: RecommendationProp
     </section>
   );
 });
+

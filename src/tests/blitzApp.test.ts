@@ -17,8 +17,8 @@ import { cards, must, play, stateWithColumns } from './testUtils';
 const blitzRecommender: Recommender = createOptimalRecommender({ model: PRESETS.blitz.model, rules: BLITZ_RULES, search: PRESETS.blitz.liveSearch, timeBudgetMs: 15 });
 
 describe('presets', () => {
-  it('two presets with distinct rules versions, session keys and client features; Triumph is untouched', () => {
-    expect(PRESET_IDS).toEqual(['triumph', 'blitz']);
+  it('game presets with distinct rules versions, session keys and client features; Triumph is untouched', () => {
+    expect(PRESET_IDS).toEqual(['triumph', 'persistent', 'blitz']);
     expect(PRESETS.triumph.rules).toBe(GAME_RULES);
     expect(PRESETS.triumph.rulesVersion).toBe('r130489e2');
     expect(PRESETS.triumph.sessionKey).toBe('twentyone.session.v1');
@@ -226,3 +226,4 @@ describe('replay schema v2', () => {
     expect(v2.summary.noBustBonusAwarded).toBe(true);
   });
 });
+

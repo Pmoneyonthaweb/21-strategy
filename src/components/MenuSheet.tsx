@@ -174,6 +174,10 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
             </ul>
             <p className="menu__note">All Blitz rules live in src/config/blitzRules.ts (rules version {preset.rulesVersion}).</p>
           </Section>
+        ) : preset.id === 'persistent' ? (
+          <Section title="21 Streak rules">
+            <p className="menu__note">21 = 400; five-card 21 = 800. Each scoring clear adds to the streak: 1st +0, 2nd +250, 3rd +500, 4th and later +1,000. Setup cards keep the streak; busting or using a Hold resets it. There is no game clock. Other awards follow the Triumph rules until confirmed in this game.</p>
+          </Section>
         ) : (
           <Section title="Rule assumptions (need confirmation)">
             <ul className="menu__assumptions">
@@ -190,3 +194,4 @@ export const MenuSheet = memo(function MenuSheet({ view, onView, onClose, practi
     </div>
   );
 });
+
